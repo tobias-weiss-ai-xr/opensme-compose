@@ -577,6 +577,7 @@ dropped by traefik's slice parser — 1875 rps, zero 429s. The fix
 | MA5 | **Zustell-Roundtrip**: Mailbox rein, Post an sich selbst, INBOX raus | REST API provisions domain+mailbox (deterministic password via `edit/mailbox`) → authenticated SMTP submission → message found in INBOX over IMAPS — pure stdlib (`smtplib`/`imaplib`) |
 | MA6 | SOGo-Webmail antwortet | `/SOGo/` reachable through the same edge |
 | MA7 | Die REST-API wird NIEMALS an der Öffentlichkeit serviert | `/api/v1/...` via Traefik → 401/403/404 (the allowlist covers localhost only) |
+| MA8 | Intercom-Broadcast erreicht mailcow | `tests/05-e2e/mailcow_broadcast.py` — portal-netns reachability + fanout delivery + IMAPS receipt; container-level portal-web leg if the web profile is running |
 
 Integration facts (deliberately honest):
 
@@ -794,6 +795,7 @@ python3 tests/05-e2e/idempotency.py opensme.local
 git submodule update --init mail/mailcow-dockerized
 scripts/mailcow.sh up mail.opensme.local
 python3 tests/05-e2e/mailcow_journey.py opensme.local
+python3 tests/05-e2e/mailcow_broadcast.py opensme.local
 scripts/mailcow.sh down
 
 # static-ish subset (no credentials needed):

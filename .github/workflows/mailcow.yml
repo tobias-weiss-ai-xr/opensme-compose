@@ -73,6 +73,9 @@ jobs:
       - name: Run mailcow journey (Epic P — delivery round trip)
         run: python3 tests/05-e2e/mailcow_journey.py opensme.local
 
+      - name: Run mailcow broadcast integration journey
+        run: python3 tests/05-e2e/mailcow_broadcast.py opensme.local
+
       - name: Run exposure journey with mailcow surface
         run: python3 tests/05-e2e/exposure.py opensme.local
 
