@@ -38,6 +38,9 @@ COMPOSE_GLOBS = [
     "idm/*.yml",
     "opencloud/*.yml",
     "mail/*.yml",
+    # mailcow is an alternative backend with its own upstream image set;
+    # include its pinned submodule compose so SBOM/scan coverage is honest.
+    "mail/mailcow-dockerized/docker-compose.yml",
     "services/*.yml",
     "monitoring/*.yml",
     "profiles/*.yml",

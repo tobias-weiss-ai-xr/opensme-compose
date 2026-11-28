@@ -586,8 +586,11 @@ Integration facts (deliberately honest):
   eigenen Baum — kein Code wird in dieses Apache-2.0-Repo kopiert.
 - **`scripts/mailcow.sh` ist der einzige Entrypoint**: rendert
   `mail/mailcow.conf` (gitignored, Secrets) aus `.env`, bootet das
-  mailcow-Compose-Projekt, hängt Traefik ans mailcow-Netz und verwaltet
-  den dynamischen Router als Marker-Block in `traefik/dynamic.yml`.
+  mailcow-Compose-Projekt, hängt Traefik **und `opensme-portal`** ans
+  mailcow-Netz und verwaltet den dynamischen Router als Marker-Block in
+  `traefik/dynamic.yml`. Portal-web teilt das Netns von `opensme-portal`,
+  deshalb löst die Intercom-Broadcast-Mail-Leg bei `MAIL_BACKEND=mailcow`
+  `postfix-mailcow` auf; der Default bleibt `stalwart`.
 - **TLS gehört Traefik**: mailcows eigener ACME/HTTP-Weg ist aus, die
   Weboberfläche ist nur über die OpenSME-Edge erreichbar. Ein
   self-signed-Zertifikat (plus DH-Params) wird vom Wrapper in

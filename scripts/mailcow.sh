@@ -13,9 +13,11 @@
 #      web UI is reachable only through the overlay network
 #   2. boots the mailcow compose project (docker compose, project
 #      mailcowdockerized)
-#   3. attaches opensme-traefik to the mailcow network and injects the
-#      dynamic router (marker-managed block in traefik/dynamic.yml)
-#   4. `down` removes the router and detaches — the openSME core is
+#   3. attaches opensme-traefik AND opensme-portal to the mailcow network;
+#      portal-web shares portal's netns, so the intercom broadcast mail leg
+#      can resolve postfix-mailcow. It injects the dynamic router (marker-
+#      managed block in traefik/dynamic.yml) unless MAILCOW_NO_ROUTER=1
+#   4. `down` removes the router and detaches both — the openSME core is
 #      untouched
 #
 # Usage:
@@ -44,6 +46,9 @@ SUBMODULE_DIR="${REPO_DIR}/mail/mailcow-dockerized"
 CONF="${REPO_DIR}/mail/mailcow.conf"
 DYN="${REPO_DIR}/traefik/dynamic.yml"
 TRAEFIK_CONTAINER="opensme-traefik"
+# portal owns the merged netns used by opensme-portal-web; attaching it lets
+# the intercom broadcast worker resolve `postfix-mailcow` on the mailcow net.
+PORTAL_CONTAINER="opensme-portal"
 PROJECT="mailcowdockerized"
 MARK_BEGIN="# ── BEGIN MAILCOW ROUTER (managed by scripts/mailcow.sh) ──"
 MARK_END="# ── END MAILCOW ROUTER ──"
@@ -239,22 +244,26 @@ patch_ipv6_listen() {
   warn "host kernel runs without IPv6 — mailcow listeners patched to IPv4"
 }
 
-traefik_ip_on_mailcow_net() {
-  docker inspect "${TRAEFIK_CONTAINER}" --format \
+container_ip_on_mailcow_net() {
+  docker inspect "${1}" --format \
     '{{range $net, $cfg := .NetworkSettings.Networks}}{{$net}}={{$cfg.IPAddress}}{{"\n"}}{{end}}' \
     2>/dev/null | awk -F= -v p="${PROJECT}_mailcow-network" '$1==p{print $2}'
 }
 
 ensure_router() {
-  # 1) attach traefik to the mailcow network (idempotent) — still done in
-  #    isolated test mode so the mailcow stack is a member of the openSME
-  #    edge network, even when no public router is injected.
-  if ! docker network inspect "${PROJECT}_mailcow-network" \
-      --format '{{range .Containers}}{{.Name}} {{end}}' 2>/dev/null | grep -q "${TRAEFIK_CONTAINER}"; then
-    if docker network connect "${PROJECT}_mailcow-network" "${TRAEFIK_CONTAINER}" 2>/dev/null; then
-      info "traefik attached to the mailcow network"
+  # 1) attach traefik and portal to the mailcow network (idempotent) —
+  #    still done in isolated test mode so the mailcow stack is a member of
+  #    the openSME edge network, even when no public router is injected.
+  #    Portal attachment is what lets the intercom broadcast mail leg reach
+  #    `postfix-mailcow` (portal-web shares portal's netns).
+  for c in "${TRAEFIK_CONTAINER}" "${PORTAL_CONTAINER}"; do
+    if ! docker network inspect "${PROJECT}_mailcow-network" \
+        --format '{{range .Containers}}{{.Name}} {{end}}' 2>/dev/null | grep -q "${c}"; then
+      if docker network connect "${PROJECT}_mailcow-network" "${c}" 2>/dev/null; then
+        info "${c} attached to the mailcow network"
+      fi
     fi
-  fi
+  done
   if [[ "${MAILCOW_NO_ROUTER:-0}" == "1" ]]; then
     info "mailcow router disabled (MAILCOW_NO_ROUTER=1) — stack is internal/loopback only"
     return 0
@@ -314,6 +323,7 @@ if b in src:
     print("→ mailcow router removed from dynamic.yml")
 PYEOF
   docker network disconnect "${PROJECT}_mailcow-network" "${TRAEFIK_CONTAINER}" 2>/dev/null || true
+  docker network disconnect "${PROJECT}_mailcow-network" "${PORTAL_CONTAINER}" 2>/dev/null || true
 }
 
 restore_stalwart_hint() {
@@ -388,8 +398,10 @@ cmd_down() {
 cmd_status() {
   compose ps --format "table {{.Service}}\t{{.Status}}" 2>/dev/null || die "not running"
   echo ""
-  local tip; tip="$(traefik_ip_on_mailcow_net)"
+  local tip; tip="$(container_ip_on_mailcow_net "${TRAEFIK_CONTAINER}")"
   echo "   traefik on mailcow-net: ${tip:-not attached}"
+  local portal_ip; portal_ip="$(container_ip_on_mailcow_net "${PORTAL_CONTAINER}")"
+  echo "   portal on mailcow-net: ${portal_ip:-not attached}"
   grep -qF "${MARK_BEGIN}" "${DYN}" && echo "   router: injected" || echo "   router: absent"
 }
 

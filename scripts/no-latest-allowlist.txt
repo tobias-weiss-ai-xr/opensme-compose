@@ -25,3 +25,4 @@ lasuite/impress-y-provider:latest | upstream rolling image
 apache/tika:latest | upstream rolling image
 gotenberg/gotenberg:latest | upstream rolling image
 matrixdotorg/synapse:latest | upstream rolling image
+mcuadros/ofelia:latest | mailcow watchdog scheduler; upstream compose exposes only a rolling latest tag

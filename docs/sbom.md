@@ -8,8 +8,10 @@ evidence under `docs/sbom/`.
 ## Scope
 
 The canonical image set comes from the compose tree, not from the caller's
-environment. `scripts/fleet-inventory.sh` expands compose `${VAR:-default}`
-values and emits:
+environment. This includes the mailcow alternative backend's pinned
+submodule compose (`mail/mailcow-dockerized/docker-compose.yml`), so its
+upstream image set is covered by SBOM/scan/pin evidence too.
+`scripts/fleet-inventory.sh` expands compose `${VAR:-default}` values and emits:
 
 ```text
 service<TAB>image<TAB>digest<TAB>source

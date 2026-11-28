@@ -30,8 +30,21 @@ def inventory_rows(path: Path) -> list[dict]:
     return rows
 
 
+def image_base_tag(image: str) -> tuple[str, str]:
+    """Split an image reference into base and tag/digest without guessing."""
+    if "@" in image:
+        return image.split("@", 1)
+    if ":" in image:
+        return image.rsplit(":", 1)
+    return image, ""
+
+
 def find_bom(cdx_dir: Path, image: str) -> Path | None:
     # Filenames are service-safe-hash; scan metadata rather than guessing.
+    # Syft metadata.component keeps the base name and tag separately, so a
+    # strict name == image comparison would falsely mark every tagged image
+    # as missing.
+    base, tag = image_base_tag(image)
     for path in sorted(cdx_dir.glob("*.cdx.json")):
         if path.name == "fleet.cdx.json":
             continue
@@ -40,7 +53,12 @@ def find_bom(cdx_dir: Path, image: str) -> Path | None:
         except Exception:
             continue
         comp = (doc.get("metadata") or {}).get("component") or {}
-        if comp.get("name") == image:
+        name = comp.get("name") or ""
+        version = comp.get("version") or ""
+        if name == image:
+            return path
+        if name == base and (not tag or version == tag
+                             or (tag == "latest" and version.startswith("sha256:"))):
             return path
     return None
 

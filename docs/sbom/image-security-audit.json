@@ -1,0 +1,668 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-28T23:36:53.051188+00:00",
+  "inventory_digest": "4c2930fe1c71191f836711c649dc3d02836b938d113a6f7177bddfac16b2d668",
+  "summary": {
+    "total_images": 63,
+    "scanned": 54,
+    "unscanned": 9
+  },
+  "pinning": {
+    "digest_pinned": 0,
+    "tagged": 40,
+    "allowlisted": 23,
+    "fail": 0
+  },
+  "cve_totals": {
+    "CRITICAL": 222,
+    "HIGH": 4995,
+    "MEDIUM": 10013,
+    "LOW": 7143,
+    "UNKNOWN": 803
+  },
+  "images": {
+    "apache/tika:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 2,
+        "MEDIUM": 76,
+        "LOW": 6
+      }
+    },
+    "bitnamilegacy/pgbouncer:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 242,
+        "LOW": 261,
+        "MEDIUM": 389,
+        "UNKNOWN": 55,
+        "CRITICAL": 22
+      }
+    },
+    "calrs:1.6.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "casbin/casdoor:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 23,
+        "LOW": 7,
+        "CRITICAL": 1,
+        "HIGH": 5,
+        "UNKNOWN": 1
+      }
+    },
+    "collabora/code:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 5
+      }
+    },
+    "cryptpad/cryptpad:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 199,
+        "HIGH": 141,
+        "MEDIUM": 208,
+        "UNKNOWN": 24
+      }
+    },
+    "ghcr.io/berriai/litellm:main-stable": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 8,
+        "LOW": 4
+      }
+    },
+    "ghcr.io/dkluhzeb/crap-cms:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 2
+      }
+    },
+    "ghcr.io/ggml-org/llama.cpp:server-b11223": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 5,
+        "MEDIUM": 941,
+        "LOW": 75
+      }
+    },
+    "ghcr.io/mailcow/acme:1.98": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 139,
+        "MEDIUM": 176,
+        "CRITICAL": 1,
+        "LOW": 96,
+        "UNKNOWN": 2
+      }
+    },
+    "ghcr.io/mailcow/clamd:1.4.6-1": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 75,
+        "MEDIUM": 56,
+        "CRITICAL": 1,
+        "LOW": 49,
+        "UNKNOWN": 1
+      }
+    },
+    "ghcr.io/mailcow/dockerapi:2.12": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 5,
+        "HIGH": 95,
+        "MEDIUM": 144,
+        "LOW": 75
+      }
+    },
+    "ghcr.io/mailcow/dovecot:2.3.21.1-2": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 18,
+        "HIGH": 201,
+        "MEDIUM": 322,
+        "LOW": 60,
+        "UNKNOWN": 1
+      }
+    },
+    "ghcr.io/mailcow/netfilter:1.64": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 2,
+        "HIGH": 75,
+        "MEDIUM": 108,
+        "LOW": 45
+      }
+    },
+    "ghcr.io/mailcow/nginx:1.30.4-1": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 7,
+        "HIGH": 77,
+        "MEDIUM": 103,
+        "LOW": 83,
+        "UNKNOWN": 2
+      }
+    },
+    "ghcr.io/mailcow/olefy:1.15": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 145,
+        "LOW": 63,
+        "CRITICAL": 3,
+        "HIGH": 100
+      }
+    },
+    "ghcr.io/mailcow/phpfpm:8.2.29-3": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 4,
+        "MEDIUM": 147,
+        "LOW": 58,
+        "HIGH": 74,
+        "UNKNOWN": 3
+      }
+    },
+    "ghcr.io/mailcow/postfix-tlspol:1.11.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 308,
+        "LOW": 192,
+        "MEDIUM": 375,
+        "UNKNOWN": 59,
+        "CRITICAL": 8
+      }
+    },
+    "ghcr.io/mailcow/postfix:3.10.12-1": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 377,
+        "LOW": 272,
+        "MEDIUM": 480,
+        "UNKNOWN": 65,
+        "CRITICAL": 26
+      }
+    },
+    "ghcr.io/mailcow/rspamd:4.1.4-1": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 236,
+        "LOW": 390,
+        "MEDIUM": 259,
+        "UNKNOWN": 31,
+        "CRITICAL": 9
+      }
+    },
+    "ghcr.io/mailcow/sogo:5.12.11-1": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 239,
+        "LOW": 250,
+        "MEDIUM": 427,
+        "UNKNOWN": 68,
+        "CRITICAL": 18
+      }
+    },
+    "ghcr.io/mailcow/unbound:1.26.1-1": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 80,
+        "MEDIUM": 70,
+        "CRITICAL": 2,
+        "LOW": 62
+      }
+    },
+    "ghcr.io/mailcow/watchdog:2.11": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 12,
+        "HIGH": 139,
+        "MEDIUM": 193,
+        "LOW": 122,
+        "UNKNOWN": 2
+      }
+    },
+    "ghcr.io/nosdesk/nosdesk:1.0.12": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 163,
+        "LOW": 175,
+        "MEDIUM": 190,
+        "UNKNOWN": 22,
+        "CRITICAL": 5
+      }
+    },
+    "ghcr.io/open-webui/open-webui:main": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 1361,
+        "HIGH": 405,
+        "MEDIUM": 1660,
+        "UNKNOWN": 213,
+        "CRITICAL": 16
+      }
+    },
+    "ghcr.io/tobias-weiss-ai-xr/dev-agent:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "UNKNOWN": 18,
+        "CRITICAL": 24,
+        "HIGH": 594,
+        "MEDIUM": 541,
+        "LOW": 57
+      }
+    },
+    "ghcr.io/tobias-weiss-ai-xr/taskfleet:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "ghcr.io/zitadel/zitadel-login:v4.19.3": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 41,
+        "LOW": 7,
+        "HIGH": 18,
+        "CRITICAL": 5
+      }
+    },
+    "ghcr.io/zitadel/zitadel:v4.19.4": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 29,
+        "HIGH": 16,
+        "LOW": 5,
+        "UNKNOWN": 1
+      }
+    },
+    "gotenberg/gotenberg:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 607,
+        "HIGH": 319,
+        "MEDIUM": 587,
+        "UNKNOWN": 38,
+        "CRITICAL": 1
+      }
+    },
+    "invoiceninja-pg:5": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "lasuite/impress-backend:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 1
+      }
+    },
+    "lasuite/impress-frontend:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {}
+    },
+    "lasuite/impress-y-provider:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {}
+    },
+    "livekit/livekit-server:v1.13.11": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 14,
+        "LOW": 4,
+        "UNKNOWN": 1,
+        "HIGH": 2
+      }
+    },
+    "mariadb:10.11": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 136,
+        "LOW": 24,
+        "UNKNOWN": 1,
+        "CRITICAL": 1,
+        "HIGH": 25
+      }
+    },
+    "mariadb:11": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 79,
+        "LOW": 11,
+        "UNKNOWN": 1,
+        "CRITICAL": 1,
+        "HIGH": 25
+      }
+    },
+    "martialblog/limesurvey:6-apache": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 984,
+        "HIGH": 233,
+        "MEDIUM": 1047,
+        "UNKNOWN": 43,
+        "CRITICAL": 5
+      }
+    },
+    "matrixdotorg/synapse:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 170,
+        "HIGH": 97,
+        "MEDIUM": 148,
+        "UNKNOWN": 26,
+        "CRITICAL": 2
+      }
+    },
+    "mcuadros/ofelia:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 10,
+        "LOW": 4,
+        "HIGH": 4,
+        "UNKNOWN": 1
+      }
+    },
+    "memcached:alpine": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 7,
+        "LOW": 4
+      }
+    },
+    "nginx:alpine": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 7,
+        "HIGH": 6,
+        "LOW": 3
+      }
+    },
+    "ollama/ollama:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 33,
+        "LOW": 6,
+        "UNKNOWN": 1,
+        "HIGH": 1
+      }
+    },
+    "opensme-dev-maintenance-bot:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "opensme/paperless-ngx:3.3.4-oidc": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "operaton/operaton:2.1.5": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "CRITICAL": 5,
+        "HIGH": 66,
+        "MEDIUM": 70,
+        "LOW": 60
+      }
+    },
+    "postgres:17": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 164,
+        "HIGH": 99,
+        "MEDIUM": 146,
+        "UNKNOWN": 34,
+        "CRITICAL": 2
+      }
+    },
+    "python:3.12-alpine": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 16,
+        "MEDIUM": 17,
+        "LOW": 5
+      }
+    },
+    "raisfast:0.4.2": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "rclone/rclone:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 9,
+        "LOW": 4,
+        "UNKNOWN": 1
+      }
+    },
+    "redis:7.4.11-alpine": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 1
+      }
+    },
+    "redis:alpine": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 6,
+        "LOW": 4
+      }
+    },
+    "registry.hrz.uni-marburg.de/dockerio-cache/chrislusf/seaweedfs:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "UNKNOWN": 1
+      }
+    },
+    "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "salvoxia/sogo:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 773,
+        "HIGH": 73,
+        "MEDIUM": 168,
+        "UNKNOWN": 44,
+        "CRITICAL": 1
+      }
+    },
+    "sogo6-server:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "LOW": 167,
+        "HIGH": 67,
+        "MEDIUM": 119,
+        "UNKNOWN": 24,
+        "CRITICAL": 1
+      }
+    },
+    "sogo6-ui:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 14,
+        "LOW": 4
+      }
+    },
+    "stalwartlabs/stalwart:v0.15": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 125,
+        "LOW": 148,
+        "MEDIUM": 214,
+        "UNKNOWN": 18,
+        "CRITICAL": 6
+      }
+    },
+    "tomsquest/docker-radicale:3.9.0.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 19,
+        "MEDIUM": 32,
+        "LOW": 5,
+        "CRITICAL": 8
+      }
+    },
+    "traefik:v3.7.13": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 30,
+        "LOW": 9,
+        "HIGH": 10,
+        "UNKNOWN": 1
+      }
+    },
+    "vc-room:1.0.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
+    },
+    "vectorim/element-web:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "MEDIUM": 7,
+        "LOW": 4
+      }
+    }
+  },
+  "recommendations": [
+    "calrs:1.6.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "ghcr.io/tobias-weiss-ai-xr/dev-agent:latest: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "ghcr.io/tobias-weiss-ai-xr/taskfleet:latest: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "invoiceninja-pg:5: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "opensme-dev-maintenance-bot:latest: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "opensme/paperless-ngx:3.3.4-oidc: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "raisfast:0.4.2: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "vc-room:1.0.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan"
+  ]
+}

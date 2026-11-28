@@ -52,6 +52,19 @@ describe("broadcastConfig", () => {
     expect(cfg.fanoutScript).toMatch(/scripts[/\\]broadcast-fanout\.sh$/);
   });
 
+  it("mailcow backend selects postfix-mailcow for the broadcast mail leg", () => {
+    const cfg = broadcastConfig({ MAIL_BACKEND: "mailcow" });
+    expect(cfg.smtpHost).toBe("postfix-mailcow");
+  });
+
+  it("explicit BROADCAST_SMTP_HOST wins over the backend default", () => {
+    const cfg = broadcastConfig({
+      MAIL_BACKEND: "mailcow",
+      BROADCAST_SMTP_HOST: "mail.example.test",
+    });
+    expect(cfg.smtpHost).toBe("mail.example.test");
+  });
+
   it("E2E_TESTUSER_PASSWORD beats the eval2026 baseline; BROADCAST_* wins where set", () => {
     const cfg = broadcastConfig({
       E2E_TESTUSER_PASSWORD: "from-e2e",

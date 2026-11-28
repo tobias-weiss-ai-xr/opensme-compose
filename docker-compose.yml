@@ -591,6 +591,12 @@ services:
       SURVEYS_ADMIN_PASSWORD: ${SURVEYS_ADMIN_PASSWORD:-}
       SURVEYS_RPC_URL: ${SURVEYS_RPC_URL:-}
       INTERCOM_BROADCAST: ${INTERCOM_BROADCAST:-}
+      # Mail-backend-aware broadcast leg: stalwart by default; mailcow's
+      # postfix-mailcow when MAIL_BACKEND=mailcow. Explicit BROADCAST_SMTP_HOST
+      # wins. mailcow.sh attaches opensme-portal to the mailcow network.
+      MAIL_BACKEND: ${MAIL_BACKEND:-stalwart}
+      BROADCAST_SMTP_HOST: ${BROADCAST_SMTP_HOST:-}
+      BROADCAST_SMTP_PORT: ${BROADCAST_SMTP_PORT:-25}
       OLLAMA_URL: ${OLLAMA_URL:-}
       AI_MODEL: ${AI_MODEL:-}
       OPENAI_API_KEY: ${LITELLM_MASTER_KEY:-}

@@ -102,7 +102,8 @@ CI step or on its documented allowlist.
 - [x] `check_broadcast_consumer.py` — queued broadcast contract: cookie-gated
       publish endpoint, `broadcast.requested` with team visibility, no inline
       fanout in the web route, portal-web stream consumer with XACK/XAUTOCLAIM,
-      queued UI status
+      queued UI status, backend-aware mail leg (`MAIL_BACKEND=mailcow` →
+      `postfix-mailcow`), and mailcow.sh portal attachment/detachment
 - [x] `check_polls_events.py` — polls realtime events: `poll.created` (create +
       upload) and `poll.voted` published with Team visibility and a viewer-neutral
       payload, hook listens to both kinds, panel merges deltas and reconciles on

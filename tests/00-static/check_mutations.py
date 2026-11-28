@@ -602,6 +602,15 @@ MUTATIONS = [
                "broadcast.requested must fail the Layer-0 guard",
     },
     {
+        "name": "mailcow-broadcast-host-restored-to-stalwart",
+        "file": "portal/web/src/lib/broadcast.ts",
+        "old": 'env.MAIL_BACKEND === "mailcow" ? "postfix-mailcow" : "stalwart"',
+        "new": '"stalwart"',
+        "check": "tests/00-static/check_broadcast_consumer.py",
+        "why": "broadcast-consumer — the mailcow broadcast leg must resolve "
+               "postfix-mailcow when MAIL_BACKEND=mailcow",
+    },
+    {
         "name": "polls-vote-publish-removed",
         "file": "portal/src/main.rs",
         "old": '                    "poll.voted",',
