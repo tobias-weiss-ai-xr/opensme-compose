@@ -26,6 +26,11 @@
 #
 # Env:
 #   MAILCOW_HOSTNAME   FQDN of the web UI   (default: mail.${OPENSME_DOMAIN:-opensme.graphwiz.ai})
+#   MAILCOW_NO_ROUTER  =1 disables the public Traefik router (isolated test);
+#                      the stack is still attached to the edge network.
+#   MAILCOW_TEST_ISOLATED =1 bypasses the MAIL_BACKEND XOR guard so a mailcow
+#                      test stack can coexist with the live Stalwart/SOGo
+#                      backend on non-conflicting loopback ports.
 #   OPENSME_DOMAIN     mail domain for the demo (default: opensme.graphwiz.ai)
 #   MAILCOW_SKIP_CLAMD default y | SKIP_FTS default y — keep the demo lean
 #   MAILCOW_{SMTP,SMTPS,SUBMISSION,IMAP,IMAPS,POP,POPS}_PORT
@@ -63,6 +68,12 @@ MAIL_DOMAIN="${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
 # refuses to boot unless the switch says mailcow and Stalwart/SOGo are
 # not running.
 backend_switch_ok() {
+  # isolated test mode: coexist with the live Stalwart/SOGo backend on
+  # non-conflicting loopback ports — do not touch the running stack.
+  if [[ "${MAILCOW_TEST_ISOLATED:-0}" == "1" ]]; then
+    info "isolated test mode (MAILCOW_TEST_ISOLATED=1) — bypassing the XOR guard"
+    return 0
+  fi
   local b="${MAIL_BACKEND:-}"
   if [[ -z "$b" && -f "${REPO_DIR}/.env" ]]; then
     b="$(grep -E '^MAIL_BACKEND=' "${REPO_DIR}/.env" 2>/dev/null | head -1 | cut -d= -f2)"
@@ -134,17 +145,22 @@ IMAP_PORT=${MAILCOW_IMAP_PORT:-143}
 IMAPS_PORT=${MAILCOW_IMAPS_PORT:-993}
 POP_PORT=${MAILCOW_POP_PORT:-110}
 POPS_PORT=${MAILCOW_POPS_PORT:-995}
+SIEVE_PORT=${MAILCOW_SIEVE_PORT:-127.0.0.1:4190}
+
+SQL_PORT=${MAILCOW_SQL_PORT:-127.0.0.1:13306}
 
 DBNAME=mailcow
 DBUSER=mailcow
 DBPASS=${dbpass}
 DBROOT=$(rand_key)
 REDISPASS=${redispass}
-REDIS_PORT=127.0.0.1:7654
+REDIS_PORT=${MAILCOW_REDIS_PORT:-127.0.0.1:7654}
 
 # dual-stack off by default: hosts with IPv6 disabled in the kernel refuse
 # to create the br-mailcow bridge otherwise (enable on dual-stack hosts)
 ENABLE_IPV6=${MAILCOW_ENABLE_IPV6:-false}
+# bridge subnet; override to avoid collisions with an existing bridge
+IPV4_NETWORK=${MAILCOW_IPV4_NETWORK:-172.22.1}
 
 # REST API — reachable from localhost and the openSME network only.
 # The e2e journey uses it from inside the nginx container; the web UI
@@ -230,12 +246,18 @@ traefik_ip_on_mailcow_net() {
 }
 
 ensure_router() {
-  # 1) attach traefik to the mailcow network (idempotent)
+  # 1) attach traefik to the mailcow network (idempotent) — still done in
+  #    isolated test mode so the mailcow stack is a member of the openSME
+  #    edge network, even when no public router is injected.
   if ! docker network inspect "${PROJECT}_mailcow-network" \
       --format '{{range .Containers}}{{.Name}} {{end}}' 2>/dev/null | grep -q "${TRAEFIK_CONTAINER}"; then
     if docker network connect "${PROJECT}_mailcow-network" "${TRAEFIK_CONTAINER}" 2>/dev/null; then
       info "traefik attached to the mailcow network"
     fi
+  fi
+  if [[ "${MAILCOW_NO_ROUTER:-0}" == "1" ]]; then
+    info "mailcow router disabled (MAILCOW_NO_ROUTER=1) — stack is internal/loopback only"
+    return 0
   fi
   # 2) inject the dynamic router into traefik/dynamic.yml (marker block).
   #    The REST API is deliberately NOT allowlisted for traefik's IP —
@@ -338,7 +360,11 @@ credentials unknown. Run 'scripts/mailcow.sh down --purge' to reset (destroys ma
   docker compose --project-directory ${SUBMODULE_DIR} --env-file ${CONF} ps -a"
   fi
   echo ""
-  info "mailcow UI:  https://${MAILCOW_HOSTNAME}/  (via openSME Traefik)"
+  if [[ "${MAILCOW_NO_ROUTER:-0}" == "1" ]]; then
+    info "mailcow UI:  http://127.0.0.1:${MAILCOW_HTTP_PORT:-28080}/  (isolated, no public Traefik route)"
+  else
+    info "mailcow UI:  https://${MAILCOW_HOSTNAME}/  (via openSME Traefik)"
+  fi
   info "mail domain: ${MAIL_DOMAIN} — create mailboxes via the UI or REST API"
 }
 
