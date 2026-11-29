@@ -95,7 +95,11 @@ jobs:
           shopt -s nullglob
           for link in result result-*; do
             [ -e "$link" ] || continue
-            img=$(docker load -i "$link" | sed -n 's/^Loaded image: //p' | head -1)
+            # streamLayeredImage builds an executable that STREAMS the image
+            # tar to stdout — materialize it before docker load.
+            tar="$RUNNER_TEMP/$(basename "$link").tar"
+            "./$link" > "$tar"
+            img=$(docker load -i "$tar" | sed -n 's/^Loaded image: //p' | head -1)
             [ -n "$img" ] || { echo "::error::no image loaded from $link"; exit 1; }
             target="$REGISTRY/$IMAGE_OWNER/$img"
             echo "$img → $target"
@@ -164,7 +168,11 @@ jobs:
           shopt -s nullglob
           for link in result result-*; do
             [ -e "$link" ] || continue
-            img=$(docker load -i "$link" | sed -n 's/^Loaded image: //p' | head -1)
+            # streamLayeredImage builds an executable that STREAMS the image
+            # tar to stdout — materialize it before docker load.
+            tar="$RUNNER_TEMP/$(basename "$link").tar"
+            "./$link" > "$tar"
+            img=$(docker load -i "$tar" | sed -n 's/^Loaded image: //p' | head -1)
             [ -n "$img" ] || { echo "::error::no image loaded from $link"; exit 1; }
             target="$REGISTRY/$IMAGE_OWNER/$img-arm64"
             echo "$img → $target"
