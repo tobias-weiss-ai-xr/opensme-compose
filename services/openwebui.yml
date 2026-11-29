@@ -32,7 +32,7 @@ x-service-defaults: &service-defaults
 services:
   openwebui:
     <<: *service-defaults
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:v0.13.5
     container_name: opensme-openwebui
     restart: unless-stopped
     extra_hosts:
@@ -46,6 +46,9 @@ services:
       ENABLE_OLLAMA_API: "false"
       WEBUI_URL: ${WEBUI_URL:-https://ai.${OPENSME_DOMAIN:-home.opensme.graphwiz.ai}}
       ENABLE_SIGNUP: ${OPENWEBUI_ENABLE_SIGNUP:-true}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?WEBUI_SECRET_KEY must be set in .env}
+      ENABLE_TOOL_SERVERS: ${OPENWEBUI_ENABLE_TOOL_SERVERS:-false}
+      ENABLE_FORWARD_USER_INFO_HEADERS: ${OPENWEBUI_FORWARD_USER_INFO_HEADERS:-true}
       # SSO via Zitadel (OIDC). Callback path must match the Zitadel app's
       # redirect URI: https://ai.<domain>/oauth/oidc/callback
       ENABLE_OAUTH_SIGNUP: ${ENABLE_OAUTH_SIGNUP:-true}

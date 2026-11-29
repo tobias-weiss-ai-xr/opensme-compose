@@ -104,7 +104,7 @@ Modes:
 Options:
   --app NAME         which client to ensure/remove: opencloud (default),
                      portal, notes, synapse, ticketing, sogo, paperless,
-                     operaton, invoiceninja, calendar or intercom-broker —
+                     operaton, invoiceninja, calendar, intercom-broker or openwebui-mcp —
                      selects the
                      redirect URIs and the .env keys the Zitadel-issued
                      credentials are persisted under
@@ -136,7 +136,7 @@ while [[ $# -gt 0 ]]; do
     --remove)   MODE=remove; shift ;;
     --idp-url)  IDP_URL_OVERRIDE="${2:-}"; shift 2 ;;
     --app)
-      [[ -n "${2:-}" ]] || { err "--app requires a value (opencloud|portal|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"; exit 1; }
+      [[ -n "${2:-}" ]] || { err "--app requires a value (opencloud|portal|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker|openwebui-mcp)"; exit 1; }
       APP_KIND="$2"; shift 2 ;;
     --help|-h)  usage; exit 0 ;;
     *)          err "Unknown option: $1 (see --help)"; exit 1 ;;
@@ -421,6 +421,25 @@ case "$APP_KIND" in
     CLIENT_ID_LABEL="$(env_get INTERCOM_BROKER_OIDC_CLIENT_ID opensme-intercom-broker)"
     base_paths=("/callback")
     POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
+    ;;
+  openwebui-mcp)
+    APP_PROJECT="opensme"
+    APP_NAME="opensme-openwebui-mcp"
+    CLIENT_ID_KEY="OPENWEBUI_MCP_OIDC_CLIENT_ID"
+    CLIENT_SECRET_KEY="OPENWEBUI_MCP_OIDC_CLIENT_SECRET"
+    SECRET_ALIAS_KEY=""
+    TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_JWT}"
+    # OpenWebUI MCP OAuth 2.1 (Static) uses the redirect URI
+    #   <WEBUI_URL>/oauth/clients/mcp:<connection-id>/callback
+    # and sends client_secret_post for static auth. Register this app with
+    # authorization-code only and POST auth; the broker's own client remains
+    # BASIC for its RFC 8693 token exchange.
+    GRANT_TYPES=("OIDC_GRANT_TYPE_AUTHORIZATION_CODE")
+    app_domain="$(env_get AI_DOMAIN "ai.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
+    CLIENT_ID_LABEL="$(env_get OPENWEBUI_MCP_OIDC_CLIENT_ID opensme-openwebui-mcp)"
+    base_paths=("/oauth/clients/mcp:intercom-broker/callback")
+    POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
+    USE_POST_AUTH=1
     ;;
   *)
     err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"

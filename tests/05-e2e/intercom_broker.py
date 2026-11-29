@@ -19,6 +19,11 @@ Checks:
   IB10 token-exchange payload uses RFC 8693 + requested JWT + audience
   IB11 token endpoint authenticates with client_secret_basic
   IB12 upstream Set-Cookie is not forwarded to the browser
+  IB13 Matrix appservice login + proxied Matrix request
+  IB14 MCP initialize endpoint
+  IB15 MCP tools/list exposes broker_request
+  IB16 MCP tools/call executes an app request
+  IB17 MCP endpoint requires a bearer token
 
 Usage: python3 tests/05-e2e/intercom_broker.py
 """
@@ -162,6 +167,20 @@ class MockAppHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self._reply()
 
+    def do_POST(self) -> None:
+        if self.path == "/_matrix/client/v3/login":
+            if self.headers.get("Authorization", "") != "Bearer mock-as":
+                self._json(401, {"error": "invalid appservice token"})
+                return
+            body = json.dumps({"access_token": "matrix-access"}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self._reply()
+
     def do_PROPFIND(self) -> None:
         self._reply()
 
@@ -226,7 +245,8 @@ def main() -> bool:
         "INTERCOM_BROKER_NOTES_PROJECT_ID": "proj-notes",
         "INTERCOM_BROKER_SYNAPSE_PROJECT_ID": "proj-synapse",
         "INTERCOM_BROKER_CALRS_PROJECT_ID": "proj-calrs",
-        "INTERCOM_BROKER_MATRIX_AS_SECRET": "",
+        "INTERCOM_BROKER_MATRIX_AS_SECRET": "mock-as",
+        "INTERCOM_BROKER_MATRIX_USER": "ada",
         "CLOUD_BACKEND": "opencloud",
     })
 
@@ -327,6 +347,76 @@ def main() -> bool:
             r.status_code == 200 and "set-cookie" not in r.headers,
             str(r.headers.get("Set-Cookie", "")),
         )
+
+        # IB13 — Matrix appservice login + proxied Matrix request.
+        r = session.get(
+            base + "/broker/matrix/_matrix/client/v3/rooms/test",
+            timeout=10,
+        )
+        check(
+            "IB13 matrix appservice proxy",
+            r.status_code == 200
+            and r.json().get("authorization") == "Bearer matrix-access",
+            str(r.json())[:200],
+        )
+
+        # IB14–IB17 — MCP adapter with a Zitadel bearer token.
+        headers = {"Authorization": "Bearer mock-access"}
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                  "params": {"protocolVersion": "2025-03-26",
+                             "capabilities": {}, "clientInfo": {"name": "test"}}},
+            headers=headers,
+            timeout=10,
+        )
+        check(
+            "IB14 MCP initialize",
+            r.status_code == 200
+            and r.json().get("result", {}).get("protocolVersion") == "2025-03-26",
+            str(r.json())[:200],
+        )
+
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            headers=headers,
+            timeout=10,
+        )
+        check(
+            "IB15 MCP tools/list",
+            r.status_code == 200
+            and any(t.get("name") == "broker_request"
+                    for t in r.json().get("result", {}).get("tools", [])),
+            str(r.json())[:200],
+        )
+
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                  "params": {"name": "broker_request",
+                             "arguments": {"app": "opencloud", "method": "GET",
+                                           "path": "/dav/test"}}},
+            headers=headers,
+            timeout=10,
+        )
+        text = (
+            r.json().get("result", {}).get("content", [{}])[0].get("text", "")
+        )
+        check(
+            "IB16 MCP tools/call",
+            r.status_code == 200
+            and "dav/test" in text
+            and "app-token-proj-oc" in text,
+            text[:300],
+        )
+
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 4, "method": "initialize"},
+            timeout=10,
+        )
+        check("IB17 MCP requires bearer token", r.status_code == 401)
 
         # IB9
         r = session.get(base + "/logout", timeout=10)

@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-28T23:36:53.051188+00:00",
-  "inventory_digest": "594ae5bcaf5366aea310a352530535f69dc79a7a1dff3023f569a42d53945322",
+  "generated_at": "2026-11-29T08:27:11.670292+00:00",
+  "inventory_digest": "dd2ada3c6a1013d503c2bd9ce932c48328a4bacd73dc2054c290c8b86630674c",
   "summary": {
     "total_images": 64,
-    "scanned": 54,
-    "unscanned": 10
+    "scanned": 55,
+    "unscanned": 9
   },
   "pinning": {
     "digest_pinned": 0,
-    "tagged": 40,
+    "tagged": 41,
     "allowlisted": 23,
     "fail": 0
   },
   "cve_totals": {
     "CRITICAL": 222,
-    "HIGH": 4995,
-    "MEDIUM": 10013,
-    "LOW": 7143,
+    "HIGH": 5011,
+    "MEDIUM": 10030,
+    "LOW": 7154,
     "UNKNOWN": 803
   },
   "images": {
@@ -80,7 +80,7 @@
         "UNKNOWN": 24
       }
     },
-    "ghcr.io/berriai/litellm:main-stable": {
+    "ghcr.io/berriai/litellm:v1.108.21": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
@@ -283,12 +283,12 @@
         "CRITICAL": 5
       }
     },
-    "ghcr.io/open-webui/open-webui:main": {
+    "ghcr.io/open-webui/open-webui:v0.13.5": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "cve_tally": {
-        "LOW": 1361,
+        "LOW": 1365,
         "HIGH": 405,
         "MEDIUM": 1660,
         "UNKNOWN": 213,
@@ -485,6 +485,16 @@
       "has_scan": false,
       "cve_tally": {}
     },
+    "opensme/intercom-broker:0.1.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "cve_tally": {
+        "HIGH": 16,
+        "MEDIUM": 17,
+        "LOW": 7
+      }
+    },
     "opensme/paperless-ngx:3.3.4-oidc": {
       "pin": "tagged",
       "pin_ok": true,
@@ -652,12 +662,6 @@
         "MEDIUM": 7,
         "LOW": 4
       }
-    },
-    "opensme/intercom-broker:0.1.0": {
-      "pin": "tagged",
-      "pin_ok": true,
-      "has_scan": false,
-      "cve_tally": {}
     }
   },
   "recommendations": [
@@ -669,7 +673,6 @@
     "opensme/paperless-ngx:3.3.4-oidc: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
     "raisfast:0.4.2: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
     "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "vc-room:1.0.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "opensme/intercom-broker:0.1.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan"
+    "vc-room:1.0.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan"
   ]
 }

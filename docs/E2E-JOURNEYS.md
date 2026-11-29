@@ -587,6 +587,11 @@ Demo-Stack, kein Docker.
 | IB10 | Token-Exchange-Vertrag | RFC 8693 + `requested_token_type=JWT` + `audience` |
 | IB11 | Token-Endpoint nutzt `client_secret_basic` | Mock-Issuer verlangt Basic-Header; body-only Credentials → 401 |
 | IB12 | App-Cookies werden nicht weitergeleitet | Upstream `Set-Cookie` wird vom Broker entfernt |
+| IB13 | Matrix-Appservice-Login + Proxy | `/broker/matrix/*` nutzt `INTERCOM_BROKER_MATRIX_AS_SECRET`, Mock-Appservice-Login, danach Bearer-Proxy |
+| IB14 | MCP-Initialize | `/mcp` mit `Authorization: Bearer` und Protocol `2025-03-26` |
+| IB15 | MCP tools/list | Tool `broker_request` wird gelistet |
+| IB16 | MCP tools/call | `broker_request` ruft OpenCloud über Token-Exchange auf |
+| IB17 | MCP-Auth-Gate | `/mcp` ohne Bearer → 401 |
 
 Run: `python3 tests/05-e2e/intercom_broker.py`
 

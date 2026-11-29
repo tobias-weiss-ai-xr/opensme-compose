@@ -33,7 +33,7 @@ x-service-defaults: &service-defaults
 services:
   litellm:
     <<: *service-defaults
-    image: ghcr.io/berriai/litellm:main-stable
+    image: ghcr.io/berriai/litellm:v1.108.21
     container_name: opensme-litellm
     ports:
       - "127.0.0.1:4000:4000"   # host-side scripts (classifier, bot --check); authenticated endpoint

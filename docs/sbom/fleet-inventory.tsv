@@ -23,7 +23,7 @@ invoiceninja-web	nginx:alpine	-	upstream
 invoiceninja-worker	invoiceninja-pg:5	-	local-build
 limesurvey	martialblog/limesurvey:6-apache	-	upstream
 limesurvey-cloud-sync	rclone/rclone:latest	-	upstream
-litellm	ghcr.io/berriai/litellm:main-stable	-	upstream
+litellm	ghcr.io/berriai/litellm:v1.108.21	-	upstream
 memcached	memcached:alpine	-	upstream
 memcached-mailcow	memcached:alpine	-	upstream
 mysql-mailcow	mariadb:10.11	-	upstream
@@ -37,7 +37,7 @@ ofelia-mailcow	mcuadros/ofelia:latest	-	upstream
 olefy-mailcow	ghcr.io/mailcow/olefy:1.15	-	upstream
 ollama	ollama/ollama:latest	-	upstream
 opencloud	registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix	-	owned
-openwebui	ghcr.io/open-webui/open-webui:main	-	upstream
+openwebui	ghcr.io/open-webui/open-webui:v0.13.5	-	upstream
 paperless-cloud-sync	rclone/rclone:latest	-	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	-	upstream
 paperless-ngx	opensme/paperless-ngx:3.3.4-oidc	-	upstream

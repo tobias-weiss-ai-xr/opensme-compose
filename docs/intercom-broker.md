@@ -14,9 +14,10 @@ Zitadel and compose topology.
 
 openSME apps expose REST, WebDAV, CalDAV or app-specific APIs. They are not MCP
 servers. A broker gives one authenticated BFF session and injects app-specific
-bearer tokens into internal app requests. OpenWebUI can consume that broker through a configured OpenAPI tool server
-or an MCP adapter; neither adapter is implemented in `services/openwebui.yml`
-yet, and MCP is only the tool protocol, not the app-auth layer.
+bearer tokens into internal app requests. The broker now implements a minimal
+MCP adapter (`/mcp`); OpenWebUI's tool-server connection must still be
+registered by an admin, and `services/openwebui.yml` contains no OpenAPI
+tool-server connection. MCP is only the tool protocol, not the app-auth layer.
 
 ## Architecture
 
@@ -73,11 +74,15 @@ The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
 
 Matrix is a different path: Synapse's client-server API needs a Matrix user
 token, so the broker uses an application-service login, not the Zitadel
-project-audience JWT. `services/synapse.yml` currently has no appservice
-configuration, and `INTERCOM_BROKER_MATRIX_AS_SECRET` defaults to empty, so
-`/broker/matrix/*` returns 502 until an appservice and a user mapping are
-configured. Use `INTERCOM_BROKER_MATRIX_USER_MAP` (JSON email/sub → localpart)
-or `INTERCOM_BROKER_MATRIX_USER` (single service user).
+project-audience JWT. `services/synapse-setup.sh` now emits
+`/data/appservice.yaml` when `SYNAPSE_APPSERVICE_AS_TOKEN` is set (the same
+value as `INTERCOM_BROKER_MATRIX_AS_SECRET`). The appservice has `url: null`
+(no push endpoint), `sender_localpart: _broker`, and a non-exclusive `@.*`
+local-user namespace for broker logins. If the AS token is empty,
+`/broker/matrix/*` returns 502. Use
+`INTERCOM_BROKER_MATRIX_USER_MAP` (JSON email/sub → localpart) or
+`INTERCOM_BROKER_MATRIX_USER` (single service user). Only provisioned Matrix
+users in the appservice namespace can be logged in.
 
 ## Compose wiring (implemented optional overlay)
 
@@ -106,13 +111,23 @@ unauthenticated. If the edge is HTTPS, set
 ## OpenWebUI / MCP adapter
 
 OpenWebUI native MCP requires `WEBUI_SECRET_KEY`, `ENABLE_TOOL_SERVERS`, an
-admin-registered Streamable-HTTP endpoint, and a capable model. The broker
-itself is not MCP. A practical sequence is:
+admin-registered Streamable-HTTP endpoint, and a capable model. The broker now
+implements a minimal MCP adapter at `/mcp`:
 
-1. broker routes (app API/auth layer);
-2. OpenAPI tool-server spec for OpenWebUI (stable app APIs);
-3. optional MCP wrapper for multi-step agent workflows;
-4. per-user auth/scope and no public admin surface.
+- protocol `2025-03-26`;
+- Zitadel bearer auth (`Authorization: Bearer <access token>`);
+- tool `broker_request` with `app`, `method`, `path`, `body`;
+- default allowed methods `GET`, `HEAD`, `PROPFIND` (`INTERCOM_BROKER_MCP_ALLOWED_METHODS`);
+- app keys `opencloud`, `sogo6`, `paperless`, `notes`, `matrix`, `calendar`;
+- discovery at `/.well-known/oauth-protected-resource`.
+
+The MCP token must carry the target project-audience scopes, because the
+broker still performs Zitadel token exchange. Configure OpenWebUI MCP OAuth
+2.1 (Static) with the Zitadel OAuth server, the `openwebui-mcp` client (register
+with `scripts/zitadel-client.sh --app openwebui-mcp`), connection ID
+`intercom-broker`, and custom scopes including the app project audiences.
+The broker is not an MCP server for arbitrary tools; `broker_request` is the
+single adapter tool.
 
 ## Verification
 
@@ -132,4 +147,6 @@ with a mock OIDC issuer and mock app:
 - token endpoint authenticates with `client_secret_basic`;
 - proxy routes for OpenCloud, generic WebDAV and SOGo6 work;
 - upstream `Set-Cookie` is stripped (app cookies do not leak to the browser);
+- Matrix appservice login and a proxied Matrix request work;
+- MCP `initialize`, `tools/list`, `tools/call`, and bearer-token rejection work;
 - CORS preflight and logout/session clearing work.

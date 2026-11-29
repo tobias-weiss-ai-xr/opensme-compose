@@ -55,6 +55,12 @@ services:
       # issuer for the oidc_providers block — must be in the container env,
       # the setup script's fallback default is the wrong (non-live) domain
       ZITADEL_DOMAIN: ${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}
+      # Optional Matrix appservice for the intercom broker. The as_token is
+      # shared with INTERCOM_BROKER_MATRIX_AS_SECRET; when empty, no
+      # app_service_config_files entry is generated.
+      SYNAPSE_APPSERVICE_AS_TOKEN: ${INTERCOM_BROKER_MATRIX_AS_SECRET:-}
+      SYNAPSE_APPSERVICE_HS_TOKEN: ${SYNAPSE_APPSERVICE_HS_TOKEN:-}
+      SYNAPSE_APPSERVICE_SENDER_LOCALPART: ${SYNAPSE_APPSERVICE_SENDER_LOCALPART:-_broker}
     volumes:
       - synapse-data:/data
       - ./services/synapse-setup.sh:/entrypoint-setup.sh:ro

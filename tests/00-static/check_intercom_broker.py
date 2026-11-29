@@ -17,6 +17,10 @@ openEduSuite-inspired broker contract so the design cannot silently drift:
   B6  compose overlay status is honest (planned or implemented); if implemented, the file exists
   B7  implemented overlay has no host ports, no Traefik router, pinned image, opensme-net
   B8  the Zitadel registrar branch keeps BASIC auth + token-exchange grant
+  B9  Matrix appservice is opt-in: Synapse setup emits appservice.yaml when
+      the broker AS token is set
+  B10 MCP adapter contract: /mcp, Streamable-HTTP protocol 2025-03-26,
+      Zitadel bearer auth, broker_request tool, OpenWebUI adapter
 
 The runtime journey is separate; this check is pure file inspection and runs
 on a fresh checkout.
@@ -41,6 +45,10 @@ TOKEN_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"
 JWT_TYPE = "urn:ietf:params:oauth:token-type:jwt"
 AUD_PREFIX = "urn:zitadel:iam:org:project:id:"
 AUD_SUFFIX = ":aud"
+
+MCP_APP_KEYS = [
+    "opencloud", "sogo6", "paperless", "notes", "matrix", "calendar",
+]
 
 EXPECTED_ROUTES = {
     "/broker/cloud/webdav": ("INTERCOM_BROKER_OPENCLOUD_URL", "http://opencloud:9200", "INTERCOM_BROKER_OC_PROJECT_ID"),
@@ -254,6 +262,64 @@ def main() -> int:
                     "B7: services/intercom-broker.yml must attach to opensme-net"
                 )
 
+    # ── B10: MCP adapter contract ─────────────────────────────────
+    mcp = data.get("mcp") or {}
+    if mcp.get("endpoint") != "/mcp":
+        failures.append("B10: mcp.endpoint must be '/mcp'")
+    if mcp.get("protocol") != "2025-03-26":
+        failures.append("B10: mcp.protocol must be '2025-03-26'")
+    if mcp.get("auth") != "zitadel_bearer":
+        failures.append("B10: mcp.auth must be 'zitadel_bearer'")
+    if mcp.get("tool") != "broker_request":
+        failures.append("B10: mcp.tool must be 'broker_request'")
+    if mcp.get("adapter") != "openwebui_mcp":
+        failures.append("B10: mcp.adapter must be 'openwebui_mcp'")
+    if mcp.get("app_keys") != MCP_APP_KEYS:
+        failures.append(
+            "B10: mcp.app_keys must match the broker app routes"
+        )
+    if mcp.get("allowed_methods_env") != "INTERCOM_BROKER_MCP_ALLOWED_METHODS":
+        failures.append(
+            "B10: mcp.allowed_methods_env must be "
+            "'INTERCOM_BROKER_MCP_ALLOWED_METHODS'"
+        )
+    if mcp.get("default_allowed_methods") != ["GET", "HEAD", "PROPFIND"]:
+        failures.append(
+            "B10: mcp.default_allowed_methods must be GET/HEAD/PROPFIND"
+        )
+
+    # ── B9: Matrix appservice wiring ───────────────────────────────
+    synapse = ROOT / "services" / "synapse.yml"
+    setup = ROOT / "services" / "synapse-setup.sh"
+    if not synapse.is_file():
+        failures.append("B9: missing services/synapse.yml")
+    else:
+        text = synapse.read_text()
+        if "SYNAPSE_APPSERVICE_AS_TOKEN" not in text:
+            failures.append(
+                "B9: services/synapse.yml must pass SYNAPSE_APPSERVICE_AS_TOKEN"
+            )
+        if "INTERCOM_BROKER_MATRIX_AS_SECRET" not in text:
+            failures.append(
+                "B9: Synapse appservice AS token must use the broker Matrix secret"
+            )
+    if not setup.is_file():
+        failures.append("B9: missing services/synapse-setup.sh")
+    else:
+        text = setup.read_text()
+        if "appservice.yaml" not in text:
+            failures.append(
+                "B9: synapse-setup.sh must emit /data/appservice.yaml"
+            )
+        if "app_service_config_files" not in text:
+            failures.append(
+                "B9: synapse-setup.sh must set app_service_config_files"
+            )
+        if "url: null" not in text:
+            failures.append(
+                "B9: appservice config must use url: null (no push endpoint)"
+            )
+
     # ── B8: registrar auth method ──────────────────────────────────
     script = ROOT / "scripts" / "zitadel-client.sh"
     if script.is_file():
@@ -282,7 +348,7 @@ def main() -> int:
     else:
         result.ok(
             "broker contract: Zitadel JWT token exchange + project audience, "
-            "internal routes, no public router, optional overlay, Basic-auth token exchange, docs boundary"
+            "internal routes, no public router, optional overlay, Basic-auth token exchange, Matrix appservice, MCP adapter, docs boundary"
         )
 
     return result.summary()

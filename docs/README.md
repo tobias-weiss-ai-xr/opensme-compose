@@ -30,6 +30,7 @@ the deep dives.
 | Know what the tests actually prove | [VALIDATION.md](VALIDATION.md), [E2E-JOURNEYS.md](E2E-JOURNEYS.md) |
 | Extend the agents without breaking governance | [AGENTIC-AI.md](AGENTIC-AI.md), [audits/](audits/) |
 | Connect apps to AI through an API broker | [intercom-broker.md](intercom-broker.md) |
+| Configure the AI chat overlay and MCP adapter | [openwebui.md](openwebui.md) |
 | Contribute code, specs or docs | [CONTRIBUTING.md](../CONTRIBUTING.md), [tests/README.md](../tests/README.md) |
 | See what is planned | [ROADMAP.md](ROADMAP.md) |
 
@@ -42,6 +43,7 @@ the deep dives.
 | [ARC42.md](ARC42.md) | Full arc42 architecture: goals, constraints, context, building blocks, runtime, deployment, cross-cutting concepts, decisions, quality goals, risks, glossary |
 | [AGENTIC-AI.md](AGENTIC-AI.md) | How agentic capabilities are governed: saga → epic → user story → OpenSpec capability → contract → test |
 | [intercom-broker.md](intercom-broker.md) | openSME-tailored OIDC API broker: Zitadel token exchange, internal app routes, OpenWebUI/MCP boundary |
+| [openwebui.md](openwebui.md) | OpenWebUI overlay: pinned images, `WEBUI_SECRET_KEY`, MCP OAuth 2.1 (Static), broker adapter |
 | [audits/](audits/) | Audits of the agentic components (e.g. `dev-agent-watch.md`) |
 | [superpowers/](superpowers/) | Design notes produced while working with the pi workflows |
 | [OPENCLOUD-CAMPAIGNS-SUMMARY.md](OPENCLOUD-CAMPAIGNS-SUMMARY.md) | OpenCloud integration campaigns: results, lessons learned and remaining future work |

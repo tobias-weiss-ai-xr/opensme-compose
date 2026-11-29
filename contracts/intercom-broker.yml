@@ -62,6 +62,26 @@ auth:
   # The app resource servers validate JWTs (OC, notes, synapse, ticketing).
   # The broker must request a JWT, not Zitadel's opaque default.
 
+mcp:
+  endpoint: /mcp
+  protocol: "2025-03-26"
+  discovery_path: /.well-known/oauth-protected-resource
+  auth: zitadel_bearer
+  tool: broker_request
+  adapter: openwebui_mcp
+  allowed_methods_env: INTERCOM_BROKER_MCP_ALLOWED_METHODS
+  default_allowed_methods:
+    - GET
+    - HEAD
+    - PROPFIND
+  app_keys:
+    - opencloud
+    - sogo6
+    - paperless
+    - notes
+    - matrix
+    - calendar
+
 routes:
   - path: /broker/cloud/webdav
     target_env: INTERCOM_BROKER_OPENCLOUD_URL

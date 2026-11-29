@@ -114,6 +114,33 @@ BROKER_METHODS = [
     "OPTIONS", "PROPFIND", "MKCOL", "COPY", "MOVE",
 ]
 
+MCP_PROTOCOL_VERSION = "2025-03-26"
+MCP_APP_KEYS = [
+    "opencloud", "sogo6", "paperless", "notes", "matrix", "calendar",
+]
+MCP_ALLOWED_METHODS = [
+    m.strip().upper()
+    for m in env(
+        "INTERCOM_BROKER_MCP_ALLOWED_METHODS", "GET,HEAD,PROPFIND"
+    ).split(",")
+    if m.strip()
+]
+BROKER_TOOL = {
+    "name": "broker_request",
+    "description": "Call an internal openSME app through the authenticated broker.",
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "app": {"type": "string", "enum": MCP_APP_KEYS},
+            "method": {"type": "string", "enum": MCP_ALLOWED_METHODS,
+                       "default": "GET"},
+            "path": {"type": "string"},
+            "body": {"type": "object"},
+        },
+        "required": ["app", "path"],
+    },
+}
+
 # ── Session store ────────────────────────────────────────────────
 
 redis_client = None
@@ -362,6 +389,41 @@ class BrokerError(Exception):
     pass
 
 
+def bearer_token() -> str:
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        return auth[7:].strip()
+    return ""
+
+
+def mcp_response(rid, result=None, error=None, status: int = 200):
+    body = {"jsonrpc": "2.0", "id": rid}
+    if error is not None:
+        body["error"] = error
+    else:
+        body["result"] = result
+    return jsonify(body), status
+
+
+def exchange_subject_token(subject_token: str, app_key: str) -> str:
+    project_id = PROJECT_IDS.get(app_key)
+    if not project_id:
+        raise BrokerError(f"project audience missing for {app_key}")
+    payload = {
+        "grant_type": TOKEN_EXCHANGE_GRANT,
+        "subject_token": subject_token,
+        "subject_token_type": ACCESS_TOKEN_TYPE,
+        "requested_token_type": JWT_TOKEN_TYPE,
+        "audience": project_id,
+        "scope": "openid",
+    }
+    data = oidc_token_request(payload)
+    token = data.get("access_token")
+    if not token:
+        raise BrokerError(f"token exchange for {app_key} returned no access_token")
+    return token
+
+
 # ── Proxy ────────────────────────────────────────────────────────
 
 def target_url(app_key: str, rest: str) -> str:
@@ -558,6 +620,126 @@ def broker_matrix(rest: str):
 @app.route("/broker/calendar/<path:rest>", methods=BROKER_METHODS)
 def broker_calendar(rest: str):
     return proxy("calendar", rest)
+
+
+@app.get("/.well-known/oauth-protected-resource")
+def mcp_protected_resource():
+    public_url = env(
+        "INTERCOM_BROKER_PUBLIC_URL", "http://intercom-broker:8080"
+    ).rstrip("/")
+    return jsonify({
+        "resource": public_url + "/mcp",
+        "authorization_servers": [ISSUER_BASE_URL],
+    })
+
+
+@app.route("/mcp", methods=["POST"])
+def mcp():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return mcp_response(
+            None, error={"code": -32700, "message": "parse error"}, status=400
+        )
+    rid = payload.get("id")
+    token = bearer_token()
+    if not token:
+        return mcp_response(
+            rid, error={"code": -32001, "message": "authentication required"},
+            status=401,
+        )
+    try:
+        user = fetch_userinfo(token)
+    except BrokerError as exc:
+        return mcp_response(
+            rid, error={"code": -32001, "message": str(exc)}, status=401
+        )
+
+    method = payload.get("method")
+    if method == "initialize":
+        return mcp_response(rid, result={
+            "protocolVersion": MCP_PROTOCOL_VERSION,
+            "capabilities": {"tools": {}},
+            "serverInfo": {
+                "name": "openSME intercom broker",
+                "version": "0.1.0",
+            },
+        })
+    if method == "tools/list":
+        return mcp_response(rid, result={"tools": [BROKER_TOOL]})
+
+    if method == "tools/call":
+        params = payload.get("params") or {}
+        if params.get("name") != "broker_request":
+            return mcp_response(
+                rid, error={"code": -32602, "message": "unknown tool"}, status=400
+            )
+        args = params.get("arguments") or {}
+        if not isinstance(args, dict):
+            return mcp_response(
+                rid, error={"code": -32602, "message": "arguments must be an object"},
+                status=400,
+            )
+        app_key = args.get("app")
+        path = args.get("path")
+        method_name = str(args.get("method", "GET")).upper()
+        if app_key not in MCP_APP_KEYS or not isinstance(path, str):
+            return mcp_response(
+                rid, error={"code": -32602, "message": "invalid app/path"},
+                status=400,
+            )
+        if method_name not in MCP_ALLOWED_METHODS:
+            return mcp_response(
+                rid, error={"code": -32602, "message": "method not allowed"},
+                status=400,
+            )
+
+        try:
+            if app_key == "matrix":
+                session = {
+                    "access_token": token,
+                    "sub": user.get("sub", ""),
+                    "email": user.get("email", ""),
+                    "app_tokens": {},
+                }
+                sid = "mcp-" + uuid.uuid4().hex
+                app_token = matrix_token(session, sid)
+                delete_session(sid)
+            else:
+                app_token = exchange_subject_token(token, app_key)
+
+            headers = {"Authorization": f"Bearer {app_token}"}
+            data = None
+            body = args.get("body")
+            if body is not None:
+                if isinstance(body, (dict, list)):
+                    headers["Content-Type"] = "application/json"
+                    data = json.dumps(body)
+                else:
+                    data = str(body)
+            upstream = requests.request(
+                method_name,
+                target_url(app_key, path),
+                headers=headers,
+                data=data,
+                allow_redirects=False,
+                timeout=30,
+            )
+        except (BrokerError, requests.RequestException) as exc:
+            return mcp_response(
+                rid, error={"code": -32000, "message": str(exc)}, status=502
+            )
+
+        text = upstream.text
+        if len(text) > 20000:
+            text = text[:20000] + "…"
+        return mcp_response(rid, result={
+            "content": [{"type": "text", "text": text}],
+            "isError": upstream.status_code >= 400,
+        })
+
+    return mcp_response(
+        rid, error={"code": -32601, "message": "method not found"}, status=400
+    )
 
 
 # ── CORS ─────────────────────────────────────────────────────────

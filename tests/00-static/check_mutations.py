@@ -822,6 +822,16 @@ MUTATIONS = [
                "auth contract would fail with invalid_client",
     },
     {
+        "name": "intercom-broker-mcp-auth-none",
+        "file": "contracts/intercom-broker.yml",
+        "old": "  auth: zitadel_bearer",
+        "new": "  auth: none",
+        "check": "tests/00-static/check_intercom_broker.py",
+        "why": "intercom-broker — the MCP adapter must require a Zitadel "
+               "bearer token; an unauthenticated MCP contract would expose "
+               "app data",
+    },
+    {
         "name": "sbom-pin-allowlist-entry-removed",
         "file": "scripts/no-latest-allowlist.txt",
         "old": "ollama/ollama:latest | upstream publishes rolling tags",
