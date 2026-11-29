@@ -36,7 +36,7 @@ services:
     container_name: opensme-openwebui
     restart: unless-stopped
     extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.home.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.home.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     volumes:
       - openwebui-data:/app/backend/data
     environment:
