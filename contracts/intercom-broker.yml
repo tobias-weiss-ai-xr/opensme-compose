@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 openSME Contributors
+# SPDX-License-Identifier: Apache-2.0
+# ═══════════════════════════════════════════════════════════════
+# contracts/intercom-broker.yml — tailored openSME API broker (BFF)
+# ═══════════════════════════════════════════════════════════════
+# This is NOT the portal's notes/broadcast "intercom" (portal/src/intercom.rs).
+# It is a separate OIDC reverse-proxy / API broker modelled on the
+# openEduSuite intercom-service, but adapted to openSME:
+#
+#   - Zitadel instead of Keycloak
+#   - Zitadel RFC 8693 token exchange (project-audience scopes)
+#   - JWT access tokens for the JWKS-validating backends
+#   - internal compose targets (opencloud:9200, sogo6-server:5000, …)
+#   - no public Traefik router by default
+#
+# Status: contract/scaffold. The runtime service is planned, not yet
+# implemented; tests/00-static/check_intercom_broker.py enforces this
+# contract until the service lands.
+#
+# Enforced by: tests/00-static/check_intercom_broker.py (Layer 0).
+# ═══════════════════════════════════════════════════════════════
+
+name: intercom-broker
+description: >
+  openSME-tailored OIDC API broker: one authenticated BFF session, per-app
+  Zitadel token exchange, internal app routes, and no public router unless
+  explicitly enabled. It is the app-access layer for AI tools (OpenWebUI
+  OpenAPI/MCP adapters), not an MCP server itself.
+severity: error
+schema: 1
+
+broker:
+  service: intercom-broker
+  compose_file: services/intercom-broker.yml
+  overlay_status: planned
+  image_env: INTERCOM_BROKER_IMAGE
+  default_image: opensme/intercom-broker:0.1.0
+  public_router: false
+  network: opensme-net
+  session_store: redis
+  session_secret_env: INTERCOM_BROKER_SESSION_SECRET
+  redis_url_env: INTERCOM_BROKER_REDIS_URL
+  origin_regex_env: INTERCOM_BROKER_ORIGIN_REGEX
+
+auth:
+  issuer_env: ISSUER_BASE_URL
+  client_id_env: INTERCOM_BROKER_OIDC_CLIENT_ID
+  client_secret_env: INTERCOM_BROKER_OIDC_CLIENT_SECRET
+  confidential_client: true
+  grant_type: urn:ietf:params:oauth:grant-type:token-exchange
+  endpoint: /oauth/v2/token
+  requested_token_type: urn:ietf:params:oauth:token-type:jwt
+  audience_kind: project_id
+  audience_scope_prefix: "urn:zitadel:iam:org:project:id:"
+  audience_scope_suffix: ":aud"
+  login_scopes:
+    - openid
+    - offline_access
+  # The app resource servers validate JWTs (OC, notes, synapse, ticketing).
+  # The broker must request a JWT, not Zitadel's opaque default.
+
+routes:
+  - path: /broker/cloud/webdav
+    target_env: OPENCLOUD_URL
+    target_default: http://opencloud:9200
+    audience_env: OC_PROJECT_ID
+    backend_env: CLOUD_BACKEND
+    backends:
+      - opencloud
+      - nextcloud
+    kind: generic-webdav
+
+  - path: /broker/opencloud
+    target_env: OPENCLOUD_URL
+    target_default: http://opencloud:9200
+    audience_env: OC_PROJECT_ID
+    kind: app
+
+  - path: /broker/sogo6
+    target_env: SOGO6_URL
+    target_default: http://opensme-sogo6-server:5000
+    audience_env: SOGO_PROJECT_ID
+    kind: app
+
+  - path: /broker/paperless
+    target_env: PAPERLESS_URL
+    target_default: http://opensme-paperless:8000
+    audience_env: PAPERLESS_PROJECT_ID
+    kind: app
+
+  - path: /broker/notes
+    target_env: NOTES_URL
+    target_default: http://opensme-notes-backend:8000
+    audience_env: NOTES_PROJECT_ID
+    kind: app
+
+  - path: /broker/matrix
+    target_env: MATRIX_URL
+    target_default: http://synapse:8008
+    audience_env: SYNAPSE_PROJECT_ID
+    kind: appservice
+
+  - path: /broker/calendar
+    target_env: CALRS_URL
+    target_default: http://calendar:3000
+    audience_env: CALRS_PROJECT_ID
+    kind: app

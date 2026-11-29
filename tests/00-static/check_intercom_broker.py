@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""
+tests/00-static/check_intercom_broker.py — Layer 0 contract for the
+openSME-tailored intercom API broker (BFF).
+
+This is NOT the portal's notes/broadcast intercom. It pins the planned
+openEduSuite-inspired broker contract so the design cannot silently drift:
+
+  B1  service identity + no public Traefik router by default
+  B2  Zitadel OIDC token exchange: /oauth/v2/token, RFC 8693 grant,
+      requested JWT, project-audience scopes, confidential client
+  B3  internal route contract: generic WebDAV plus OpenCloud/SOGo6/
+      Paperless/Notes/Matrix/CalRS targets
+  B4  no mutable image tag in the contract
+  B5  documentation present and carries the auth/OpenWebUI/MCP boundary
+  B6  compose overlay is declared as planned, not silently assumed live
+
+The runtime journey is separate; this check is pure file inspection and runs
+on a fresh checkout.
+
+Usage: python3 tests/00-static/check_intercom_broker.py
+Exit:  0 pass, 1 fail.
+"""
+
+import sys
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from conftest import Result, ROOT
+
+CONTRACT = ROOT / "contracts" / "intercom-broker.yml"
+DOC = ROOT / "docs" / "intercom-broker.md"
+
+TOKEN_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"
+JWT_TYPE = "urn:ietf:params:oauth:token-type:jwt"
+AUD_PREFIX = "urn:zitadel:iam:org:project:id:"
+AUD_SUFFIX = ":aud"
+
+EXPECTED_ROUTES = {
+    "/broker/cloud/webdav": ("OPENCLOUD_URL", "http://opencloud:9200", "OC_PROJECT_ID"),
+    "/broker/opencloud": ("OPENCLOUD_URL", "http://opencloud:9200", "OC_PROJECT_ID"),
+    "/broker/sogo6": ("SOGO6_URL", "http://opensme-sogo6-server:5000", "SOGO_PROJECT_ID"),
+    "/broker/paperless": ("PAPERLESS_URL", "http://opensme-paperless:8000", "PAPERLESS_PROJECT_ID"),
+    "/broker/notes": ("NOTES_URL", "http://opensme-notes-backend:8000", "NOTES_PROJECT_ID"),
+    "/broker/matrix": ("MATRIX_URL", "http://synapse:8008", "SYNAPSE_PROJECT_ID"),
+    "/broker/calendar": ("CALRS_URL", "http://calendar:3000", "CALRS_PROJECT_ID"),
+}
+
+
+def main() -> int:
+    result = Result("intercom-broker")
+    result.header("Layer 0: openSME intercom API broker contract")
+    failures: list[str] = []
+
+    if not CONTRACT.is_file():
+        result.fail(f"missing {CONTRACT.relative_to(ROOT)}")
+        return 1
+
+    try:
+        data = yaml.safe_load(CONTRACT.read_text()) or {}
+    except yaml.YAMLError as e:
+        result.fail(f"contract YAML parse error: {e}")
+        return 1
+
+    broker = data.get("broker") or {}
+    auth = data.get("auth") or {}
+    routes = data.get("routes") or []
+
+    # ── B1: identity + exposure ─────────────────────────────────────
+    if broker.get("service") != "intercom-broker":
+        failures.append("B1: broker.service must be 'intercom-broker'")
+    if broker.get("public_router") is not False:
+        failures.append(
+            "B1: broker.public_router must be false — the broker is internal "
+            "infrastructure, not an unauthenticated public edge"
+        )
+    if broker.get("network") != "opensme-net":
+        failures.append("B1: broker.network must be 'opensme-net'")
+    if broker.get("session_store") != "redis":
+        failures.append("B1: broker.session_store must be 'redis'")
+
+    # ── B2: Zitadel token exchange ──────────────────────────────────
+    for key in ("issuer_env", "client_id_env", "client_secret_env"):
+        if not auth.get(key):
+            failures.append(f"B2: auth.{key} is missing")
+    if auth.get("confidential_client") is not True:
+        failures.append(
+            "B2: auth.confidential_client must be true — Zitadel token "
+            "exchange must not run through a public PKCE client"
+        )
+    if auth.get("grant_type") != TOKEN_GRANT:
+        failures.append(f"B2: auth.grant_type must be {TOKEN_GRANT!r}")
+    if auth.get("endpoint") != "/oauth/v2/token":
+        failures.append(
+            "B2: auth.endpoint must be '/oauth/v2/token' — Zitadel's token "
+            "endpoint, not Keycloak's /protocol/openid-connect/token"
+        )
+    if auth.get("requested_token_type") != JWT_TYPE:
+        failures.append(
+            f"B2: auth.requested_token_type must be {JWT_TYPE!r} — "
+            "JWKS-validating backends reject opaque tokens"
+        )
+    if auth.get("audience_kind") != "project_id":
+        failures.append(
+            "B2: auth.audience_kind must be 'project_id' — Zitadel token "
+            "exchange reduces to project audiences, not Keycloak client IDs"
+        )
+    if auth.get("audience_scope_prefix") != AUD_PREFIX:
+        failures.append(
+            f"B2: auth.audience_scope_prefix must be {AUD_PREFIX!r}"
+        )
+    if auth.get("audience_scope_suffix") != AUD_SUFFIX:
+        failures.append(
+            f"B2: auth.audience_scope_suffix must be {AUD_SUFFIX!r}"
+        )
+    scopes = auth.get("login_scopes") or []
+    if "openid" not in scopes or "offline_access" not in scopes:
+        failures.append(
+            "B2: auth.login_scopes must include openid + offline_access"
+        )
+
+    # ── B3: route contract ───────────────────────────────────────────
+    by_path = {r.get("path"): r for r in routes if isinstance(r, dict)}
+    for path, (target_env, default, audience_env) in EXPECTED_ROUTES.items():
+        r = by_path.get(path)
+        if not r:
+            failures.append(f"B3: route {path!r} is missing")
+            continue
+        if r.get("target_env") != target_env:
+            failures.append(f"B3: {path} target_env must be {target_env!r}")
+        if r.get("target_default") != default:
+            failures.append(f"B3: {path} target_default must be {default!r}")
+        if r.get("audience_env") != audience_env:
+            failures.append(f"B3: {path} audience_env must be {audience_env!r}")
+
+    webdav = by_path.get("/broker/cloud/webdav") or {}
+    if webdav.get("backend_env") != "CLOUD_BACKEND":
+        failures.append(
+            "B3: generic WebDAV route must switch via CLOUD_BACKEND"
+        )
+    if webdav.get("backends") != ["opencloud", "nextcloud"]:
+        failures.append(
+            "B3: generic WebDAV backends must be opencloud + nextcloud"
+        )
+    if webdav.get("kind") != "generic-webdav":
+        failures.append("B3: generic WebDAV route kind must be 'generic-webdav'")
+
+    # ── B4: image hygiene ────────────────────────────────────────────
+    image = broker.get("default_image") or ""
+    if not image:
+        failures.append("B4: broker.default_image is missing")
+    elif ":latest" in image:
+        failures.append(
+            "B4: broker.default_image must not be :latest — pin a version"
+        )
+    if broker.get("image_env") != "INTERCOM_BROKER_IMAGE":
+        failures.append("B4: broker.image_env must be INTERCOM_BROKER_IMAGE")
+
+    # ── B5: docs boundary ────────────────────────────────────────────
+    if not DOC.is_file():
+        failures.append(f"B5: missing {DOC.relative_to(ROOT)}")
+    else:
+        text = DOC.read_text()
+        for phrase in (
+            "Zitadel",
+            "token exchange",
+            "project audience",
+            "no public Traefik router",
+            "OpenWebUI",
+            "MCP",
+            "not MCP",
+        ):
+            if phrase.lower() not in text.lower():
+                failures.append(
+                    f"B5: docs/intercom-broker.md must mention {phrase!r}"
+                )
+
+    # ── B6: overlay status honesty ───────────────────────────────────
+    if broker.get("overlay_status") != "planned":
+        failures.append(
+            "B6: broker.overlay_status must be 'planned' while the runtime "
+            "service is not implemented"
+        )
+    if broker.get("compose_file") != "services/intercom-broker.yml":
+        failures.append(
+            "B6: broker.compose_file must name the planned overlay "
+            "'services/intercom-broker.yml'"
+        )
+
+    if failures:
+        for f in failures:
+            result.fail(f)
+    else:
+        result.ok(
+            "broker contract: Zitadel JWT token exchange + project audience, "
+            "internal routes, no public router, planned overlay, docs boundary"
+        )
+
+    return result.summary()
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main() else 1)

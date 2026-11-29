@@ -793,6 +793,25 @@ MUTATIONS = [
                "cursor; E7 must pin the combined gate",
     },
     {
+        "name": "intercom-broker-token-exchange-audience-wrong",
+        "file": "contracts/intercom-broker.yml",
+        "old": "  audience_kind: project_id",
+        "new": "  audience_kind: client_id",
+        "check": "tests/00-static/check_intercom_broker.py",
+        "why": "intercom-broker — Zitadel token exchange must reduce to a "
+               "project audience, not a Keycloak-style client audience; "
+               "flipping it silently breaks app-target tokens",
+    },
+    {
+        "name": "intercom-broker-public-router-enabled",
+        "file": "contracts/intercom-broker.yml",
+        "old": "  public_router: false",
+        "new": "  public_router: true",
+        "check": "tests/00-static/check_intercom_broker.py",
+        "why": "intercom-broker — the broker must stay internal; a public "
+               "router default would expose an unauthenticated app proxy",
+    },
+    {
         "name": "sbom-pin-allowlist-entry-removed",
         "file": "scripts/no-latest-allowlist.txt",
         "old": "ollama/ollama:latest | upstream publishes rolling tags",

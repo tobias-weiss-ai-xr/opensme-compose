@@ -1,0 +1,100 @@
+# Intercom API broker — openSME-tailored
+
+Status: **contract/scaffold** — the runtime service is planned, not yet
+implemented. The contract is enforced by
+`tests/00-static/check_intercom_broker.py`.
+
+This is **not** the portal's notes/broadcast intercom
+(`portal/src/intercom.rs`). It is a separate OIDC reverse-proxy / API broker,
+modelled on the openEduSuite `intercom-service` but adapted to openSME's
+Zitadel and compose topology.
+
+## Why a broker, not MCP
+
+openSME apps expose REST, WebDAV, CalDAV or app-specific APIs. They are not MCP
+servers. A broker gives one authenticated BFF session and injects app-specific
+bearer tokens into internal app requests. OpenWebUI can consume that broker via
+an OpenAPI tool server or an MCP adapter; MCP is only the tool protocol, not
+the app-auth layer.
+
+## Architecture
+
+1. User logs in to the broker via **Zitadel OIDC**.
+2. The broker stores its own server-side session (Redis).
+3. On login it requests project audience scopes:
+   - `urn:zitadel:iam:org:project:id:<project-id>:aud`
+4. For each app it performs a **Zitadel token exchange**:
+   - endpoint `/oauth/v2/token`
+   - grant `urn:ietf:params:oauth:grant-type:token-exchange`
+   - requested token type `urn:ietf:params:oauth:token-type:jwt`
+   - audience = the target **project ID**
+5. The proxy strips the broker cookie and injects `Authorization: Bearer …`.
+6. Routes are internal compose targets, not public app domains.
+
+## Important Zitadel caveat
+
+Zitadel's token exchange reduces the token audience; it does **not** add a
+client ID that was not already present. The subject token must therefore carry
+the target project's audience scope from the login request. Apps must accept
+the resulting project-audience JWT (or use an app-specific token acquisition
+path if they validate only their client ID). This is the main difference from
+openEduSuite's Keycloak client-audience exchange and must be verified before
+the broker is deployed.
+
+The broker OIDC client must be **confidential** and have the token-exchange
+grant enabled. Do not reuse a public PKCE app client for token exchange.
+
+## Route contract
+
+| Route | Internal target | Audience |
+|---|---|---|
+| `/broker/cloud/webdav/*` | `http://opencloud:9200` | `OC_PROJECT_ID` |
+| `/broker/opencloud/*` | `http://opencloud:9200` | `OC_PROJECT_ID` |
+| `/broker/sogo6/*` | `http://opensme-sogo6-server:5000` | `SOGO_PROJECT_ID` |
+| `/broker/paperless/*` | `http://opensme-paperless:8000` | `PAPERLESS_PROJECT_ID` |
+| `/broker/notes/*` | `http://opensme-notes-backend:8000` | `NOTES_PROJECT_ID` |
+| `/broker/matrix/*` | `http://synapse:8008` | `SYNAPSE_PROJECT_ID` (appservice token) |
+| `/broker/calendar/*` | `http://calendar:3000` | `CALRS_PROJECT_ID` |
+
+The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
+(`opencloud` / `nextcloud`), like the openEduSuite `/cloud/webdav/` route.
+
+## Compose wiring (planned overlay)
+
+`services/intercom-broker.yml` is planned. When implemented it should:
+
+- run on `opensme-net`;
+- have **no public Traefik router by default**;
+- use a pinned image, not `:latest`;
+- receive `ISSUER_BASE_URL`, broker OIDC client id/secret, session secret,
+  Redis URL, origin regex, and internal app target URLs;
+- be reachable from `opensme-webui`/portal only on the internal network.
+
+## OpenWebUI / MCP adapter
+
+OpenWebUI native MCP requires `WEBUI_SECRET_KEY`, `ENABLE_TOOL_SERVERS`, an
+admin-registered Streamable-HTTP endpoint, and a capable model. The broker
+itself is not MCP. A practical sequence is:
+
+1. broker routes (app API/auth layer);
+2. OpenAPI tool-server spec for OpenWebUI (stable app APIs);
+3. optional MCP wrapper for multi-step agent workflows;
+4. per-user auth/scope and no public admin surface.
+
+## Verification
+
+Static contract:
+
+```sh
+python3 tests/00-static/check_intercom_broker.py
+```
+
+Runtime journey (planned, currently skipped until the broker exists) should
+verify:
+
+- broker is running and attached to `opensme-net`;
+- anonymous broker routes return 401/302/403;
+- broker can reach `opencloud:9200` and `opensme-sogo6-server:5000`;
+- token exchange endpoint is reachable from the broker netns;
+- no public Traefik router is registered;
+- a signed-in request through the broker reaches OpenCloud WebDAV / SOGo6.
