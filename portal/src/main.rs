@@ -1284,7 +1284,20 @@ async fn handle_events(
         name: session.name.clone(),
         tenant: config.opensme_domain.clone(),
     };
-    config.event_bus.stream(viewer, last).await
+    let mut response = config.event_bus.stream(viewer, last).await;
+    // Marker: proves the SSE response came from the Rust portal, not the
+    // portal-web proxy — transport regressions must be attributable.
+    if let Ok(hv) = axum::http::HeaderValue::from_str(&format!(
+        "rust-portal bus={}",
+        if config.event_bus.is_disabled() {
+            "off"
+        } else {
+            "redis"
+        }
+    )) {
+        response.headers_mut().insert("x-events-source", hv);
+    }
+    response
 }
 
 /// Queue an internal event from the same-origin portal-web route. The

@@ -19,6 +19,7 @@ import re
 import secrets
 import socket
 import sys
+import threading
 import time
 import urllib3
 from pathlib import Path
@@ -119,9 +120,10 @@ def open_stream(session, base):
     # each proxy layer claim to apply to this response?
     try:
         print(f"  [sse] status={r.status_code} "
+              f"source={r.headers.get('x-events-source')!r} "
+              f"referrer-policy={r.headers.get('referrer-policy')!r} "
               f"content-encoding={r.headers.get('content-encoding')!r} "
-              f"transfer-encoding={r.headers.get('transfer-encoding')!r} "
-              f"content-type={r.headers.get('content-type')!r}")
+              f"transfer-encoding={r.headers.get('transfer-encoding')!r}")
     except Exception:
         pass
     return r
@@ -136,50 +138,104 @@ def has_kind(payloads, kind, marker=None):
     )
 
 
-def wait_for_ready(stream, seconds):
-    """Consume frames until the backend's `ready` proves XREAD is live.
+def stream_frames(stream, on_ready=None, expect=None, marker=None,
+                  wait_ready_s=None, window_s=None):
+    """ONE single iter_lines pass per streaming HTTP response.
 
-    `ready` is emitted only after the cursor check is conclusive and a batch
-    read succeeded. Keep-alive comments are also sent on read-error paths, so
-    they are NOT a valid liveness proof for the delivery assertions below.
+    requests/urllib3 do NOT survive a second `iter_lines()` on the same
+    streaming response: once the first generator is abandoned mid-stream
+    (e.g. after a `wait_for_ready` pre-pass), the follow-up call sees an
+    exhausted/EOF stream and yields nothing (CI 2026-11-29: the portal logged
+    every frame delivered, the client read zero raw lines). Everything a leg
+    needs therefore happens inside this single pass:
+
+    * readiness: the backend's `ready` frame (emitted only after the cursor
+      check is conclusive and a batch read succeeded),
+    * `on_ready`: fired ONCE when `ready` lands — e.g. the note POST that the
+      listener must precede (cursor at `$`),
+    * collection: `event:`/`data:` blocks, parsed as JSON payloads; keep-alive
+      comments skipped. `expect`+`marker` short-circuits once the SPECIFIC
+      event lands.
+
+    The collect window starts when `on_ready` returns, so its POST retries do
+    not eat into the window. A dead connection (read timeout) or the ready
+    deadline simply ends the pass with whatever was collected.
+    Returns (payloads, ready_seen).
     """
-    end = time.time() + seconds
-    try:
-        for line in stream.iter_lines(decode_unicode=True):
-            if line == "event: ready":
-                return True
-            if time.time() > end:
-                break
-    except requests.RequestException:
-        pass
-    return False
-
-
-def collect(stream, seconds, expect=None, marker=None):
-    """Collect `data:` JSON payloads until the window ends or `expect` lands.
-
-    Frames are `event:`/`id:`/`data:`/blank; the keep-alive comment is ignored.
-    A read timeout simply ends the window with whatever was collected. `marker`
-    makes the short-circuit wait for a SPECIFIC event, not just its kind.
-    """
+    if wait_ready_s is None:
+        wait_ready_s = WINDOW
+    if window_s is None:
+        window_s = WINDOW
     payloads = []
-    end = time.time() + seconds
-    collect.raw_lines = 0
+    ready = False
+    posted = on_ready is None
+    end = None
+    started = time.time()
+    buf = []
+    stream_frames.raw_lines = 0
     try:
         for line in stream.iter_lines(decode_unicode=True):
-            collect.raw_lines += 1
-            if line and line.startswith("data: "):
-                try:
-                    payloads.append(json.loads(line[6:]))
-                except json.JSONDecodeError:
-                    pass
-                if expect and has_kind(payloads, expect, marker):
-                    break
-            if time.time() > end:
+            stream_frames.raw_lines += 1
+            if line:
+                buf.append(line)
+            elif buf:
+                block = "\n".join(buf)
+                buf = []
+                if not block.startswith(":"):  # keep-alive: parse, no proof
+                    event = None
+                    data = ""
+                    for ln in block.splitlines():
+                        if ln.startswith("event:"):
+                            event = ln[len("event:"):].strip()
+                        elif ln.startswith("data:"):
+                            data += ln[len("data:"):].strip()
+                    if event == "ready":
+                        ready = True
+                    elif event and data:
+                        try:
+                            payloads.append(json.loads(data))
+                        except json.JSONDecodeError:
+                            pass
+            # Window/expect checks on EVERY iteration — keep-alive-only
+            # stretches must still end the pass once the window closes.
+            if ready and not posted:
+                posted = True
+                if on_ready is not None:
+                    on_ready()
+                end = time.time() + window_s
+            if end is not None and time.time() > end:
+                break
+            if expect and has_kind(payloads, expect, marker):
+                break
+            if not ready and time.time() > started + wait_ready_s:
                 break
     except requests.RequestException as exc:
-        collect.raw_lines = f"{collect.raw_lines} (interrupted: {exc.__class__.__name__})"
-    return payloads
+        stream_frames.raw_lines = (
+            f"{stream_frames.raw_lines} (interrupted: {exc.__class__.__name__})")
+    return payloads, ready
+
+
+def pump(stream, sink, **kwargs):
+    """Run stream_frames in its own thread — one pass, one owner per stream.
+
+    Two SSE responses must be read CONCURRENTLY (task leg: B's stream and A's
+    actor stream each need a ready-wait + collection). Each thread performs
+    exactly one stream_frames pass on its own response; results land in
+    `sink` as {"seen": [...], "ready": bool}.
+    """
+    def run():
+        try:
+            # Signal readiness the MOMENT the `ready` frame lands, so the
+            # main thread can POST before the collection window closes.
+            kwargs.setdefault("on_ready", lambda: sink.__setitem__("ready", True))
+            seen, ready = stream_frames(stream, **kwargs)
+            sink["seen"], sink["ready"] = seen, ready
+        except Exception as exc:  # keep the join() bounded
+            sink["seen"], sink["ready"] = [], False
+            sink["error"] = f"{exc.__class__.__name__}: {exc}"
+    th = threading.Thread(target=run, daemon=True)
+    th.start()
+    return th
 
 
 def second_session(result, base, idp):
@@ -291,22 +347,30 @@ def run_journey(result, a, b, base):
             if stream.status_code != 200:
                 result.fail(f"note leg SSE stream HTTP {stream.status_code} — delivery assertion cannot run")
                 return 1
-            if not wait_for_ready(stream, WINDOW):
-                result.fail("note leg SSE reader never became live — delivery assertion cannot run")
-                return 1
-            # Retry transient non-201s: the shared entrypoint rate-limit
-            # bucket (avg 100/s, burst 200, per source IP) can still be
-            # refilling after the rate-limit journey's 1000-req flood —
-            # a 429/5xx here is environment noise, not a product regression.
-            for attempt in range(3):
-                sent["r"] = a.post(base + "/api/intercom",
-                                   json={"text": note, "kind": "info"}, timeout=T)
-                if sent["r"] is not None and sent["r"].status_code == 201:
-                    break
-                time.sleep(2)
-            seen = collect(stream, WINDOW, expect="intercom.created")
+
+            def post_note():
+                # Retry transient non-201s: the shared entrypoint rate-limit
+                # bucket (avg 100/s, burst 200, per source IP) can still be
+                # refilling after the rate-limit journey's 1000-req flood —
+                # a 429/5xx here is environment noise, not a product regression.
+                for attempt in range(3):
+                    sent["r"] = a.post(base + "/api/intercom",
+                                       json={"text": note, "kind": "info"}, timeout=T)
+                    if sent["r"] is not None and sent["r"].status_code == 201:
+                        break
+                    time.sleep(2)
+
+            # ONE single pass on B's stream: ready-wait → POST → collect.
+            # (A second iter_lines on the same response reads nothing —
+            # abandoned-generator EOF, the 2026-11-29 CI regression.)
+            seen, ready = stream_frames(stream, on_ready=post_note,
+                                        expect="intercom.created")
     except requests.RequestException as exc:
         result.fail(f"note leg request failed: {exc.__class__.__name__}")
+        return 1
+    if not ready:
+        result.fail(f"note leg SSE reader never became live "
+                    f"(raw_lines={getattr(stream_frames, 'raw_lines', '?')})")
         return 1
     r = sent.get("r")
     if r is None or r.status_code != 201:
@@ -324,7 +388,7 @@ def run_journey(result, a, b, base):
         "intercom.created event delivered across sessions"
         if "intercom.created" in kinds
         else f"intercom.created event missing (saw {kinds}, "
-             f"raw_lines={getattr(collect, 'raw_lines', '?')})"
+             f"raw_lines={getattr(stream_frames, 'raw_lines', '?')})"
     )
 
     # Prove THIS stream is live before trusting the absence of task.created:
@@ -340,8 +404,24 @@ def run_journey(result, a, b, base):
                 result.fail(f"task leg SSE streams not healthy (B={stream.status_code}, "
                             f"A={actor_stream.status_code}) — privacy assertion cannot run")
                 return 1
-            if not wait_for_ready(stream, WINDOW) or not wait_for_ready(actor_stream, WINDOW):
-                result.fail("task leg SSE readers never became live — privacy assertion cannot run")
+            # ONE pass per response, read CONCURRENTLY (a second iter_lines
+            # on the same response reads nothing — abandoned-generator EOF).
+            b_sink, a_sink = {}, {}
+            # Generous windows: the pumps must stay alive across the two
+            # POST retries below (rate-limit backoff) and still catch the
+            # events they land.
+            tb = pump(stream, b_sink, wait_ready_s=WINDOW * 3, window_s=WINDOW * 3)
+            ta = pump(actor_stream, a_sink, wait_ready_s=WINDOW * 3, window_s=WINDOW * 3)
+            deadline = time.time() + WINDOW * 2
+            while time.time() < deadline:
+                if b_sink.get("ready") and a_sink.get("ready"):
+                    break
+                time.sleep(0.2)
+            if not (b_sink.get("ready") and a_sink.get("ready")):
+                result.fail("task leg SSE readers never became live — privacy assertion "
+                            f"cannot run (B ready={b_sink.get('ready')}, "
+                            f"A ready={a_sink.get('ready')}, B err={b_sink.get('error')}, "
+                            f"A err={a_sink.get('error')})")
                 return 1
             # Same transient-retry rationale as the note leg above.
             for attempt in range(3):
@@ -355,15 +435,6 @@ def run_journey(result, a, b, base):
                 code = control["r"].status_code if control["r"] is not None else "no response"
                 result.fail(f"liveness control note failed: HTTP {code}")
                 return 1
-            control_seen = collect(stream, WINDOW,
-                                   expect="intercom.created", marker=marker)
-            if not has_kind(control_seen, "intercom.created", marker):
-                kinds_seen = [e.get("kind") for e in control_seen]
-                result.fail(f"SSE liveness control not received on session B "
-                            f"(saw {kinds_seen}, raw_lines={getattr(collect, 'raw_lines', '?')})")
-                return 1
-            result.ok("SSE liveness control delivered before privacy assertion")
-
             # TaskCreate requires `assignee`; recipients are the actor's sub,
             # the stamped author (A's email) and this unrelated assignee —
             # never B's identity.
@@ -375,8 +446,17 @@ def run_journey(result, a, b, base):
                 if created["r"] is not None and created["r"].status_code == 201:
                     break
                 time.sleep(2)
-            actor_seen = collect(actor_stream, WINDOW, expect="task.created")
-            seen2 = collect(stream, WINDOW)
+            tb.join(timeout=WINDOW * 3)
+            ta.join(timeout=WINDOW * 3)
+            control_seen = b_sink.get("seen") or []
+            actor_seen = a_sink.get("seen") or []
+            seen2 = control_seen
+            if not has_kind(control_seen, "intercom.created", marker):
+                kinds_seen = [e.get("kind") for e in control_seen]
+                result.fail(f"SSE liveness control not received on session B "
+                            f"(saw {kinds_seen}, raw_lines={getattr(stream_frames, 'raw_lines', '?')})")
+                return 1
+            result.ok("SSE liveness control delivered before privacy assertion")
     except requests.RequestException as exc:
         result.fail(f"task leg request failed: {exc.__class__.__name__}")
         return 1
