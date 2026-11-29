@@ -32,5 +32,9 @@
 - [x] 3.5 nix-images.yml: build+push monitoring flake images and dev-maintenance-bot
       to the owned namespace; path-scoped triggers
 - [x] 3.6 sbom.yml: ghcr login (`packages: read`) so CI can scan the private owned images
-- [ ] 3.7 After first green CI run: verify the four owned packages exist on ghcr and
+- [x] 3.7 After first green CI run: verify the four owned packages exist on ghcr and
       remain scannable in the sbom workflow (pull via GITHUB_TOKEN)
+      — nix-images run 46311992191 pushed all 4; manifest-inspect OK anonymously;
+      sbom workflow 46314077966 scanned them green (28m28s run)
+- [x] 3.8 Digest-pin the 4 owned refs in compose defaults + spec mirror
+      (ref@sha256); inventory digest column populated; audit/M10 made digest-aware
