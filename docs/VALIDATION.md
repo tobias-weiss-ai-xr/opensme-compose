@@ -82,6 +82,7 @@ CI step or on its documented allowlist.
 - [x] `check_monitoring.py` — suite-monitor guards M1–M9: cron monitor exists, guards (accessTokenType event-store, opaque-token signature, traefik edge-latency C5, container health, mail alerting + cooldown, cron wiring); forbids opencloud access-log durations as a latency signal (M9 — they measure the upstream TCP connection age)
 - [x] `check_mutations.py` — every wired check has teeth (mutation-flipped red) or a documented shadow-incompat reason; prints `mutation-coverage: N/M` and fails on any uncovered wired check
 - [x] `check_predictive_agent.py` — predictive-agent privacy/parse gate: TUD gateway default, outbound scrub before external LLM calls, docker-ps format avoids `{{.Health}}`, status-derived health, fenced/prose TUD JSON parsing
+- [x] `check_portal_ai_privacy.py` — portal AI outbound privacy gate: `llm.ts` exports `scrub()` with the four regex categories (secrets, private IPs, internal hostnames, user paths), `buildTranscript` scrubs author+text before the summarize/draft prompts, categories mirror the predictive-agent scrubber
 - [x] `check_oidc.py` — Zitadel OIDC client registration
 - [x] `check_outbound_patterns.py` — outbound LLM payload pattern catalog still detects secrets/IPs/paths/hosts (teeth for AE1)
 - [x] `check_notes_broker.py` — notes celery broker URL uses DJANGO_ prefix + REDIS_PASSWORD (no passwordless default)

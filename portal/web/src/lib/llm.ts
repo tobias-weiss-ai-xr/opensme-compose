@@ -332,10 +332,41 @@ export async function fetchIntercomThread(cookie: string | null): Promise<Interc
   }
 }
 
+/** Marker for content the scrubber removed before an LLM prompt. */
+export const REDACTED = "[REDACTED]";
+
+/**
+ * Outbound privacy scrubber for LLM prompts — the web-side twin of the
+ * predictive-agent's `privacy.scrub` (contracts/agents.yml privacy.strip).
+ * Before intercom thread text reaches the configured upstream (LiteLLM
+ * gateway or Ollama) it is stripped of: credential-shaped assignments,
+ * RFC1918/link-local/loopback IPs, internal hostnames / compose service
+ * names, and absolute user paths. A thread summary never needs those —
+ * and internal notes must not leak infrastructure into an external LLM.
+ */
+const SECRET_RE =
+  /(?:password|passwd|pass|pwd|secret|token|api[_-]?key|apikey|auth|private[_-]?key|access[_-]?key|accesskey|credential)\s*[=:]\s*[A-Za-z0-9+/=_.-]{8,}/gi;
+const PRIVATE_IP_RE =
+  /\b(?:0\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.(?:\d{1,3}\.){2}\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.(?:\d{1,3}\.)\d{1,3}|192\.168\.(?:\d{1,3}\.)\d{1,3}|169\.254\.(?:\d{1,3}\.)\d{1,3}|127\.(?:\d{1,3}\.){2}\d{1,3})\b/g;
+const INTERNAL_HOST_RE =
+  /\b(?:opensme|opendesk-sme|sogo6?|paperless|zitadel|stalwart|postgres|redis|traefik|kalender|opencloud|invoice-ninja|dev-agent|dev-maintenance-bot|predictive-agent|taskfleet|ollama|pgbouncer|gotenberg|collabora|memcached|mailcow)(?:\.local|\.internal|\.compose|\.opensme|\.docker)?\b/gi;
+const USER_PATH_RE = /\/(?:home|Users|root)\/[\w][\w-]*\/[^\s"']*/g;
+
+export function scrub(text: string): string {
+  if (!text) return text;
+  let out = text.replace(SECRET_RE, REDACTED);
+  out = out.replace(PRIVATE_IP_RE, REDACTED);
+  out = out.replace(INTERNAL_HOST_RE, REDACTED);
+  out = out.replace(USER_PATH_RE, REDACTED);
+  return out;
+}
+
 /**
  * Render the thread notes as a numbered transcript for the prompt. The
  * target note (the one being summarized / replied to) is marked so the
  * model knows where to anchor. Newest first — matching the API order.
+ * Author and text are scrubbed (privacy hardening 2026-11): the prompt
+ * never carries raw secrets/IPs/internal hostnames upstream.
  */
 export function buildTranscript(
   messages: IntercomMessage[],
@@ -345,8 +376,8 @@ export function buildTranscript(
   return messages
     .slice(0, cap)
     .map((m) => {
-      const author = m.author?.trim() || "unbekannt";
-      const text = m.text?.trim() || "(leer)";
+      const author = scrub(m.author?.trim()) || "unbekannt";
+      const text = scrub(m.text?.trim()) || "(leer)";
       const marker = m.id === targetId ? "  ← Antwort-Ziel" : "";
       return `[#${m.id}] ${author}: ${text}${marker}`;
     })

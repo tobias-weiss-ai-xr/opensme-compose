@@ -15,6 +15,7 @@ import {
   openaiChat,
   openaiModel,
   runAiHelper,
+  scrub,
   summarizeMessages,
 } from "./llm";
 import type { ChatMessage } from "./llm";
@@ -398,6 +399,52 @@ describe("buildTranscript + prompts", () => {
     expect(msgs[0].role).toBe("system");
     expect(msgs[1].content).toContain("← Antwort-Ziel");
     expect(msgs[1].content).toContain("[#2] Anna: Kunde wartet auf Feedback");
+  });
+});
+
+describe("outbound scrub (privacy hardening)", () => {
+  it("redacts credential-shaped assignments", () => {
+    const out = scrub("bitte pruefen: password=hunter2secure und api_key: sk-abc-1234567890");
+    expect(out).not.toContain("hunter2secure");
+    expect(out).not.toContain("sk-abc-1234567890");
+    expect(out).toContain("[REDACTED]");
+  });
+
+  it("redacts RFC1918/link-local/loopback IPs", () => {
+    const out = scrub("edge 10.1.2.3, nas 192.168.4.5, docker 172.18.0.9, lb 169.254.1.1, local 127.0.0.1");
+    expect(out).not.toMatch(/\b(10|192|172|169|127)\.\d/);
+    expect(out).toContain("[REDACTED]");
+  });
+
+  it("redacts internal hostnames and compose service names", () => {
+    const out = scrub("sogo6, paperless-ngx, zitadel, stalwart, dev-agent, foo.opensme.local");
+    for (const bad of ["sogo6", "paperless", "zitadel", "stalwart", "dev-agent", "opensme.local"]) {
+      expect(out).not.toContain(bad);
+    }
+    expect(out).toContain("[REDACTED]");
+  });
+
+  it("redacts absolute user paths", () => {
+    const out = scrub("log liegt in /home/alice/builds/opensme/logs/x.txt");
+    expect(out).not.toContain("/home/alice");
+    expect(out).toContain("[REDACTED]");
+  });
+
+  it("keeps safe non-sensitive text intact", () => {
+    const text = "Release ist eingecheckt, Kunde wartet auf Feedback";
+    expect(scrub(text)).toBe(text);
+  });
+
+  it("buildTranscript scrubs note text and authors before rendering", () => {
+    const notes = [
+      note({ id: 2, text: "token: ghp_abcdefghijklmnopqrst", author: "Anna" }),
+      note({ id: 1, text: "NAS hängt an 192.168.1.10", author: "192.168.1.1 admin" }),
+    ];
+    const transcript = buildTranscript(notes, 2);
+    expect(transcript).not.toContain("ghp_abcdefghijklmnopqrst");
+    expect(transcript).not.toContain("192.168.1.10");
+    expect(transcript).toContain("[REDACTED]");
+    expect(transcript).toContain("← Antwort-Ziel");
   });
 });
 

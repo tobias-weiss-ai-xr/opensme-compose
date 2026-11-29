@@ -869,6 +869,16 @@ MUTATIONS = [
                "explicit lab-fixture allowlist; removing the allowlist entry "
                "must fail the scanner so unreviewed keys cannot be committed",
     },
+    {
+        "name": "portal-ai-scrub-removed",
+        "file": "portal/web/src/lib/llm.ts",
+        "old": '      const text = scrub(m.text?.trim()) || "(leer)";',
+        "new": '      const text = m.text?.trim() || "(leer)"; // scrub removed (mutation)',
+        "check": "tests/00-static/check_portal_ai_privacy.py",
+        "why": "AI privacy — removing the transcript scrub must fail the "
+               "gate, otherwise intercom content (secrets/IPs/internal "
+               "hosts) reaches the LLM upstream unredacted",
+    },
 ]
 
 

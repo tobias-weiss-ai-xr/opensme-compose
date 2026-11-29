@@ -101,7 +101,11 @@ this prose explains the hardening choices.
    which is the intended single-tenant demo credential.
 5. **Taskfleet Docker socket** is still read-write and runs root; pin/triage the
    un-scanned `taskfleet:latest` image and isolate it on a dedicated host.
-6. **Portal AI summarize/draft still sends intercom text to the configured
-   upstream.** Add scrub/consent if external LLM use is enabled.
+6. **Portal AI summarize/draft scrub.** CLOSED: intercom transcripts are
+   now scrubbed (secrets, private IPs, internal hostnames, user paths) in
+   `buildTranscript` before any summarize/draft prompt leaves the stack —
+   gated by `tests/00-static/check_portal_ai_privacy.py` and the
+   `portal-ai-scrub-removed` mutation. Remaining: an explicit consent
+   banner if the upstream leaves the stack.
 7. **Broker CSRF guard is Origin-based**, not a token. For a browser-facing
    public edge, add a CSRF token or strict portal-side proxy and HTTPS cookies.
