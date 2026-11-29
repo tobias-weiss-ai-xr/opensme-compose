@@ -19,18 +19,23 @@ rc=0
 
 if [ "$rc" -ne 0 ]; then
   # Optional server-side evidence: CI_E2E_DEBUG_LOGS="opensme-portal opensme-redis"
-  # tails those containers into the summary (XADD/XREAD failure lines etc.).
+  # tails those containers into BOTH the job log (grouped, API-fetchable) and
+  # the step summary (XADD/XREAD failure lines etc.).
   if [ -n "${CI_E2E_DEBUG_LOGS:-}" ]; then
-    {
-      echo "### container debug logs"
-      echo
-      for c in $CI_E2E_DEBUG_LOGS; do
-        echo "#### $c (tail 40)"
+    echo "::group::container debug logs (${CI_E2E_DEBUG_LOGS})"
+    for c in $CI_E2E_DEBUG_LOGS; do
+      echo "#### $c (tail 60)"
+      docker logs --tail 60 "$c" 2>&1 || true
+    done
+    echo "::endgroup::"
+    for c in $CI_E2E_DEBUG_LOGS; do
+      {
+        echo "#### $c (tail 60)"
         echo '```'
-        docker logs --tail 40 "$c" 2>&1 || true
+        docker logs --tail 60 "$c" 2>&1 || true
         echo '```'
-      done
-    } >> "$SUMMARY"
+      } >> "$SUMMARY"
+    done
   fi
   {
     echo "## \`$*\` failed (rc=$rc)"
