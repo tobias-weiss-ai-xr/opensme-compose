@@ -66,7 +66,8 @@ urn:zitadel:iam:org:project:id:<project-id>:aud
    - URL: `http://intercom-broker:8080/mcp`
    - auth: **OAuth 2.1 (Static)**
    - OAuth Server URL: `https://auth.<domain>`
-   - client id/secret: `OPENWEBUI_MCP_OIDC_CLIENT_ID` / `..._SECRET`
+   - client credentials from `OPENWEBUI_MCP_OIDC_CLIENT_ID` and
+     `OPENWEBUI_MCP_OIDC_CLIENT_SECRET`
    - connection ID: `intercom-broker`
    - custom OAuth scopes: `openid profile email` plus the project-audience scopes
      for the apps you want to expose.
