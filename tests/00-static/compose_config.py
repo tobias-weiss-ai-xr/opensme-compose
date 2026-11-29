@@ -50,6 +50,12 @@ MATRIX = [
                     "opencloud/minio.yml"], ["standalone"], None),
     ("base+mail", ["docker-compose.yml", "mail/stalwart.yml", "mail/sogo.yml"],
      ["standalone"], None),
+    # Live mail overlay (SOGo6 + Stalwart; replaced mail/sogo.yml on 2026-10-20).
+    # Its OIDC RP settings are deployment secrets created by
+    # scripts/zitadel-client.sh --app sogo, so the render env supplies dummies
+    # (this gate validates shape, not credentials).
+    ("base+mail6", ["docker-compose.yml", "mail/stalwart.yml", "mail/sogo6.yml"],
+     ["standalone"], None),
     ("base+invoice", ["docker-compose.yml", "services/invoice-ninja.yml"],
      ["invoice"], None),
     ("base+paperless", ["docker-compose.yml", "services/paperless.yml"],
@@ -93,6 +99,11 @@ MATRIX = [
 
 # Extra env per MATRIX label (see run_config).
 MATRIX_ENV: dict[str, dict[str, str]] = {
+    "base+mail6": {
+        "SOGO_OIDC_CLIENT_ID": "dummy-for-config-validation-only",
+        "SOGO_OIDC_CLIENT_SECRET": "dummy-for-config-validation-only",
+        "SOGO_P_ADMIN_PWD": "dummy-for-config-validation-only",
+    },
     "registry": {"REGISTRY_PROXY_PASSWORD": "dummy-for-config-validation-only"},
     # AI overlay is authenticated; the live secret is deployment-specific.
     "base+ai": {"AI_API_KEY": "dummy-for-config-validation-only"},
