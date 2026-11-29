@@ -264,14 +264,15 @@ def matrix_token(session: dict, sid: str) -> str:
             f"matrix login returned {resp.status_code}: {resp.text[:200]}"
         )
     try:
-        token = resp.json().get("access_token")
+        payload = resp.json()
+        access_token_value = payload.get("access_token")
     except json.JSONDecodeError as exc:
         raise BrokerError(f"matrix login response is not JSON: {exc}") from exc
-    if not token:
+    if not access_token_value:
         raise BrokerError("matrix login returned no access_token")
-    session["matrix_token"] = token
+    session["matrix_token"] = access_token_value
     save_session(sid, session)
-    return token
+    return access_token_value
 
 
 class BrokerError(Exception):

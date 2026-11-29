@@ -72,6 +72,17 @@ include it via `COMPOSE_FILE` and `--profile broker`. It:
   Redis URL, origin regex, and internal app target URLs;
 - is reachable from `opensme-webui`/portal only on the internal network.
 
+## Public edge and browser login
+
+The overlay has **no Traefik router by default**. That is intentional: the
+broker is internal infrastructure for portal/OpenWebUI-side calls. A browser
+login needs an explicit edge router or a portal-side proxy whose public
+`/callback` URI is registered in the Zitadel client. Without that, the
+`/login` redirect points at `broker.<domain>/callback`, which is not served.
+Register the chosen public callback with `scripts/zitadel-client.sh --app
+intercom-broker` and add the router explicitly; do not expose the broker
+unauthenticated.
+
 ## OpenWebUI / MCP adapter
 
 OpenWebUI native MCP requires `WEBUI_SECRET_KEY`, `ENABLE_TOOL_SERVERS`, an
