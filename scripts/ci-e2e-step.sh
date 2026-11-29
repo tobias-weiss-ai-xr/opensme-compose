@@ -22,6 +22,21 @@ if [ "$rc" -ne 0 ]; then
   # tails those containers into BOTH the job log (grouped, API-fetchable) and
   # the step summary (XADD/XREAD failure lines etc.).
   if [ -n "${CI_E2E_DEBUG_LOGS:-}" ]; then
+    # Redis stream state — did the XADD land? (password + stream from .env)
+    if [ -f .env ]; then
+      set -a; . ./.env; set +a
+      echo "::group::redis event stream state"
+      echo "XLEN:"; docker exec opensme-redis redis-cli --no-auth-warning -a "$REDIS_PASSWORD" XLEN "${EVENTS_STREAM:-opensme:events}" 2>&1 || true
+      echo "XRANGE last 5:"; docker exec opensme-redis redis-cli --no-auth-warning -a "$REDIS_PASSWORD" XREVRANGE "${EVENTS_STREAM:-opensme:events}" + - COUNT 5 2>&1 || true
+      echo "::endgroup::"
+      {
+        echo "### redis event stream state"
+        echo '```'
+        echo "XLEN:"; docker exec opensme-redis redis-cli --no-auth-warning -a "$REDIS_PASSWORD" XLEN "${EVENTS_STREAM:-opensme:events}" 2>&1 || true
+        echo "XRANGE last 5:"; docker exec opensme-redis redis-cli --no-auth-warning -a "$REDIS_PASSWORD" XREVRANGE "${EVENTS_STREAM:-opensme:events}" + - COUNT 5 2>&1 || true
+        echo '```'
+      } >> "$SUMMARY"
+    fi
     echo "::group::container debug logs (${CI_E2E_DEBUG_LOGS})"
     for c in $CI_E2E_DEBUG_LOGS; do
       echo "#### $c (tail 60)"

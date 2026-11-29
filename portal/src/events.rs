@@ -171,14 +171,21 @@ impl EventBus {
     /// Build the bus from config. A malformed Redis URL degrades to disabled.
     pub fn from_config(cfg: StreamConfig) -> Self {
         if !cfg.enabled {
+            tracing::info!("event bus: disabled (EVENTS_ENABLED not set)");
             return Self::disabled();
         }
         match redis::Client::open(cfg.url.clone()) {
-            Ok(client) => Self(BusInner::Redis {
-                client,
-                config: cfg,
-            }),
-            Err(_) => Self::disabled(),
+            Ok(client) => {
+                tracing::info!(stream = %cfg.stream, "event bus: redis streams");
+                Self(BusInner::Redis {
+                    client,
+                    config: cfg,
+                })
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "event bus: redis URL rejected — disabled");
+                Self::disabled()
+            }
         }
     }
 
@@ -223,7 +230,11 @@ impl EventBus {
                     .query_async(&mut conn)
                     .await;
                 match id {
-                    Ok(id) => Some(id),
+                    Ok(id) => {
+                        tracing::info!(kind = %event.kind, stream = %config.stream, id = %id,
+                                       "event bus: published");
+                        Some(id)
+                    }
                     Err(e) => {
                         tracing::warn!(error = %e, "event bus: XADD failed");
                         None
@@ -409,7 +420,14 @@ pub async fn stream_events(
             match reader.next_batch().await {
                 Ok(events) => {
                     errors = 0;
-                    for event in filter_visible(events, &viewer) {
+                    if !events.is_empty() {
+                        tracing::info!(count = events.len(), "events: batch read");
+                    }
+                    let visible = filter_visible(events, &viewer);
+                    if visible.len() != 0 && std::env::var("EVENTS_DEBUG_FILTER").ok().as_deref() == Some("1") {
+                        tracing::info!(delivered = visible.len(), "events: after visibility filter");
+                    }
+                    for event in visible {
                         if tx.send(Ok(sse_frame(&event))).await.is_err() {
                             return;
                         }
