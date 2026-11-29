@@ -80,6 +80,18 @@ services:
       SOGO_MAX_ATTACHMENT_SIZE: "25000000"
       # LDAP (disabled for openSME: no LDAP service in base stack)
       SOGO_LDAP_URI: ""
+      # OIDC RP settings consumed by the shipped init JSON (scripts/init/
+      # domain_settings.json, ${VAR} placeholders expanded at first boot):
+      # AUTH_TYPE=openid + Zitadel discovery URL + the sogo-webmail client.
+      SOGO_D_OPENID_CONFIG_URL: ${SOGO_D_OPENID_CONFIG_URL:-https://auth.home.opensme.graphwiz.ai/.well-known/openid-configuration}
+      SOGO_OIDC_CLIENT_ID: ${SOGO_OIDC_CLIENT_ID:?SOGO_OIDC_CLIENT_ID must be set in .env (scripts/zitadel-client.sh --app sogo)}
+      SOGO_OIDC_CLIENT_SECRET: ${SOGO_OIDC_CLIENT_SECRET:?SOGO_OIDC_CLIENT_SECRET must be set in .env}
+      # Required in openid mode: callback faces the IdP may redirect back to.
+      # Comma-separated tenant domains; the server derives
+      # {PUBLIC_BASE_URL}/api/user/v1/auth/callback/{domain} for each (plus
+      # its *.local face). Defaults to the webmail tenant + IdP login domain
+      # — the same set scripts/zitadel-client.sh --app sogo registers.
+      SOGO_D_OPENID_REDIRECT_DOMAINS: ${SOGO_OIDC_DOMAIN:-home.${OPENSME_DOMAIN}},${ZITADEL_LOGIN_DOMAIN:-opensme.${ZITADEL_DOMAIN}}
       # Stalwart Mail (openSME service name is 'stalwart' in opensme-net)
       SOGO_SMTP_SERVER: stalwart
       SOGO_STALWART_IMAP_PORT: "143"
@@ -149,10 +161,9 @@ services:
       - "traefik.http.routers.sogo6-ui.tls.certresolver=mytlschallenge"
       - "traefik.http.services.sogo6-ui.loadbalancer.server.port=3000"
     healthcheck:
-      # The UI serves the SPA at / (root). The backend's /api/user/v1/health
-      # returns 503 "degraded" (LDAP disabled fleet-wide), so it can't be
-      # used as a happy-path probe — checking / proves the Next.js process
-      # is up; backend connectivity is proven separately by the API proxy.
+      # Through the UI's own /api proxy (catch-all -> API_PROXY_TARGET),
+      # so a green health check proves proxy AND backend. The backend's
+      # health route lives under /api/user/v1 — /api/health is a 404.
       test: ["CMD", "curl", "-f", "http://localhost:3000/"]
       interval: 30s
       timeout: 10s
