@@ -693,7 +693,7 @@ services:
     # (admin panel), not in these envs — enable via dashboard → admin →
     # OIDC or POST /dashboard/admin/oidc with an admin session.
     extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     # NOTE: no depends_on calendar-radicale — radicale shares THIS netns
     # (network_mode "service:calendar"), which compose turns into an
     # implicit radicale→calendar edge; an explicit edge here would be a

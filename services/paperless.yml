@@ -128,7 +128,7 @@ services:
     # TLS and routes by Host header back to zitadel (same pattern as
     # camunda/opencloud).
     extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     depends_on:
       postgres:
         condition: service_healthy

@@ -63,7 +63,7 @@ services:
     # instead: traefik (host network, :443) terminates TLS and routes by
     # Host header back to zitadel; the Let's Encrypt chain is JRE-trusted.
     extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     restart: unless-stopped
     profiles: ["camunda"]
     environment:
