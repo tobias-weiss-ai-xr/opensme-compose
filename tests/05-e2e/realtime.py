@@ -285,7 +285,11 @@ def run_journey(result, a, b, base):
         # Never trust Response truthiness here: requests makes every
         # >=400 response FALSY (`bool(r) == r.ok`), which misreported
         # real HTTP errors as "no response".
-        result.fail(f"note post failed: HTTP {r.status_code if r is not None else 'no response'}")
+        body = ""
+        if r is not None:
+            body = (r.text or "")[:200]
+        result.fail(f"note post failed: HTTP {r.status_code if r is not None else 'no response'}"
+                    + (f" — {body}" if body else ""))
         return 1
     kinds = [e.get("kind") for e in seen]
     (result.ok if "intercom.created" in kinds else result.fail)(

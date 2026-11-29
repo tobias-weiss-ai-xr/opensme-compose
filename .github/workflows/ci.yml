@@ -409,6 +409,8 @@ jobs:
       - name: Run rate limit journey (the edge limiter actually limits)
         run: bash scripts/ci-e2e-step.sh python3 tests/05-e2e/rate_limit.py opensme.local
       - name: Run real-time events journey (SSE across sessions)
+        env:
+          CI_E2E_DEBUG_LOGS: opensme-portal opensme-redis
         run: bash scripts/ci-e2e-step.sh python3 tests/05-e2e/realtime.py opensme.local
       - name: Run tls contract journey (legacy TLS refused, HSTS, cert window)
         run: bash scripts/ci-e2e-step.sh python3 tests/05-e2e/tls_contract.py opensme.local

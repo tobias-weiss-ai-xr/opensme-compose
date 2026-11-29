@@ -18,6 +18,20 @@ rc=0
 "$@" 2>&1 | tee "$LOG" || rc=$?
 
 if [ "$rc" -ne 0 ]; then
+  # Optional server-side evidence: CI_E2E_DEBUG_LOGS="opensme-portal opensme-redis"
+  # tails those containers into the summary (XADD/XREAD failure lines etc.).
+  if [ -n "${CI_E2E_DEBUG_LOGS:-}" ]; then
+    {
+      echo "### container debug logs"
+      echo
+      for c in $CI_E2E_DEBUG_LOGS; do
+        echo "#### $c (tail 40)"
+        echo '```'
+        docker logs --tail 40 "$c" 2>&1 || true
+        echo '```'
+      done
+    } >> "$SUMMARY"
+  fi
   {
     echo "## \`$*\` failed (rc=$rc)"
     echo
