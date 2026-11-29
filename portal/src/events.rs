@@ -420,14 +420,15 @@ pub async fn stream_events(
             match reader.next_batch().await {
                 Ok(events) => {
                     errors = 0;
-                    if !events.is_empty() {
-                        tracing::info!(count = events.len(), "events: batch read");
+                    let total = events.len();
+                    if total > 0 {
+                        tracing::info!(count = total, "events: batch read");
                     }
                     let visible = filter_visible(events, &viewer);
-                    if !events.is_empty() {
+                    if total > 0 {
                         tracing::info!(
                             delivered = visible.len(),
-                            total = events.len(),
+                            total,
                             "events: after visibility filter"
                         );
                     }
