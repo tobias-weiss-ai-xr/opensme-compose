@@ -95,11 +95,16 @@ docker pull livekit/livekit-server:v1.13.11
 COMPOSE_PROFILES="...,vc" docker compose ... up -d vc-livekit vc-room
 ```
 
-The live host currently runs VC via a `services/vc.yml` overlay + a tiny
+Until 2026-11-29 the live host ran VC via a `services/vc.yml` overlay + a tiny
 `portal/vc-url.yml` (adds `VC_URL` to the portal env) appended to the
 19-file chain + `--profile vc` (mirroring the pre-adoption calendar
-pattern); the canonical home of the definitions is core
-docker-compose.yml. Verified live end-to-end on 2026-11-07 with
+pattern). Neither overlay was ever tracked; the live `services/vc.yml` was a
+strict subset of the core definition (core additionally sets
+`no-new-privileges`) and was archived on the host
+(`/root/opensme-attic/2026-11-29-untracked-compose-files/`). The canonical —
+and only — definition is core docker-compose.yml, profile `vc`; `VC_URL`
+reaches `portal`/`portal-web` from core as well. Running vc containers still
+carry the overlay in their compose labels until their next recreate from core. Verified live end-to-end on 2026-11-07 with
 `/tmp/vc_twoparty.py` (two headless WebRTC clients, both render two
 tiles with two videos) via:
 
