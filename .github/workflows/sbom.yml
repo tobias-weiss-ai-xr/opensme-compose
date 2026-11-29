@@ -59,10 +59,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out
+      - name: Check out (with submodules)
+        # submodules: recursive — the pin-gate allowlist and the canonical
+        # inventory reference images declared in the mailcow submodule's
+        # compose tree; without it check_no_latest sees a "stale" allowlist
+        # entry (same fix as the ci.yml static job).
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          submodules: recursive
 
       - name: Install tooling (pinned)
         run: |
