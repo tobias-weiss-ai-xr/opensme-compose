@@ -122,6 +122,11 @@ if [[ "$FORCE_ENV" == true ]] || [[ ! -f .env ]]; then
 OPENSME_DOMAIN=opensme.local
 OPENCLOUD_DOMAIN=cloud.opensme.local
 ZITADEL_DOMAIN=auth.opensme.local
+# The portal operator (info/warn intercom banners, admin surfaces) is the
+# seeded IdP admin human user — 273d8c2 gated banner posting behind
+# PORTAL_ADMIN_EMAILS, and the demo must ship WITH its operator configured,
+# not with an empty admin set (the realtime e2e journey posts kind=info).
+PORTAL_ADMIN_EMAILS=admin@auth.opensme.local
 IDP_URL=https://auth.opensme.local
 PORTAL_DOMAIN=portal.opensme.local
 MAIL_DOMAIN=mail.opensme.local
