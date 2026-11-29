@@ -476,6 +476,19 @@ services:
       - "traefik.http.routers.portal-web.tls=true"
       - "traefik.http.routers.portal-web.entrypoints=websecure"
       - "traefik.http.services.portal-web.loadbalancer.server.port=3000"
+      # SSE bypass: /api/events goes STRAIGHT to the Rust portal (priority
+      # 200 beats portal-web's 100). The Rust route sits inside its own
+      # session firewall and streams the bus reader via axum; the Next.js
+      # /api/events proxy route buffers/stalls the infinite stream behind
+      # its fetch plumbing (CI realtime 2026-11-29: server delivered every
+      # frame, the browser/journey saw EOF after `ready`). Same origin, so
+      # CSP connect-src 'self' still holds; the proxy route remains for
+      # topologies without this edge router.
+      - "traefik.http.routers.portal-sse.rule=Host(`${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}`) && PathPrefix(`/api/events`)"
+      - "traefik.http.routers.portal-sse.priority=200"
+      - "traefik.http.routers.portal-sse.tls=true"
+      - "traefik.http.routers.portal-sse.entrypoints=websecure"
+      - "traefik.http.routers.portal-sse.service=portal"
       # Explicit service links (see calendar: traefik v2.11 refuses
       # auto-linking when a container defines multiple services).
       - "traefik.http.routers.portal.service=portal"
