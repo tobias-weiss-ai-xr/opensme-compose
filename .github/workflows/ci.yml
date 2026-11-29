@@ -197,7 +197,7 @@ jobs:
           # compose tree lives in a submodule that `git grep` cannot see) —
           # derive the same dotted PREFIX form so the default and every
           # address inside it count as topology.
-          git grep -hoE 'MAILCOW_IPV4_NETWORK[=:]+[0-9.]+' -- '*.sh' '*.yml' '*.yaml' 2>/dev/null             | sed -E 's/.*[=:]//'             | awk -F. '{ if (NF >= 2) print $1"."$2"." }' >> "$ALLOW" || true
+          git grep -hoE 'MAILCOW_IPV4_NETWORK[=:]-?[0-9.]+' -- '*.sh' '*.yml' '*.yaml' 2>/dev/null             | sed -E 's/.*[=:]//; s/^[-"]+//'             | awk -F. '{ if (NF >= 2) print $1"."$2"." }' >> "$ALLOW" || true
           allow_filter() {
             if [ -s "$ALLOW" ]; then grep -vFf "$ALLOW"; else cat; fi
           }
@@ -208,7 +208,7 @@ jobs:
             #  - *_test.go / *_test.py canary fixtures deliberately embed
             #    private IPs and fake secrets to test the redactor
             case "$f" in
-              */node_modules/*|*_test.go|*_test.py) continue ;;
+              */node_modules/*|*_test.go|*_test.py|*.test.ts|*.test.tsx|*.test.js|*.test.jsx) continue ;;
             esac
             # RFC1918 10/8 — full dotted-quad only (avoids numeric literals)
             if grep -E '\b10\.([0-9]{1,3}\.){2}[0-9]{1,3}\b' "$f" 2>/dev/null \

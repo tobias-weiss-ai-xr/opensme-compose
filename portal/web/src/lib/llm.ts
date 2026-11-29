@@ -376,8 +376,8 @@ export function buildTranscript(
   return messages
     .slice(0, cap)
     .map((m) => {
-      const author = scrub(m.author?.trim()) || "unbekannt";
-      const text = scrub(m.text?.trim()) || "(leer)";
+      const author = scrub(m.author?.trim() ?? "") || "unbekannt";
+      const text = scrub(m.text?.trim() ?? "") || "(leer)";
       const marker = m.id === targetId ? "  ← Antwort-Ziel" : "";
       return `[#${m.id}] ${author}: ${text}${marker}`;
     })

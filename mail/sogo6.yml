@@ -60,7 +60,9 @@ services:
       # working and DNS falls through to the opensme-net alias (Zitadel's
       # plain 8080, no TLS) -> "Failed to build OIDC auth URL". Set it to the
       # docker0 address explicitly there (IDP_HOST_GATEWAY=<docker0 address>).
-      - "auth.home.opensme.graphwiz.ai:${IDP_HOST_GATEWAY:-host-gateway}"
+      # Hostname = ZITADEL_DOMAIN — the host SOGO_D_OPENID_CONFIG_URL points to
+      # (never a literal: .env.example ships a different ZITADEL_DOMAIN).
+      - "${ZITADEL_DOMAIN:?ZITADEL_DOMAIN must be set in .env}:${IDP_HOST_GATEWAY:-host-gateway}"
     environment:
       TZ: ${TZ:-Europe/Berlin}
       FLASK_ENV: production
@@ -90,7 +92,7 @@ services:
       # OIDC RP settings consumed by the shipped init JSON (scripts/init/
       # domain_settings.json, ${VAR} placeholders expanded at first boot):
       # AUTH_TYPE=openid + Zitadel discovery URL + the sogo-webmail client.
-      SOGO_D_OPENID_CONFIG_URL: ${SOGO_D_OPENID_CONFIG_URL:-https://auth.home.opensme.graphwiz.ai/.well-known/openid-configuration}
+      SOGO_D_OPENID_CONFIG_URL: ${SOGO_D_OPENID_CONFIG_URL:-https://${ZITADEL_DOMAIN:?ZITADEL_DOMAIN must be set in .env}/.well-known/openid-configuration}
       SOGO_OIDC_CLIENT_ID: ${SOGO_OIDC_CLIENT_ID:?SOGO_OIDC_CLIENT_ID must be set in .env (scripts/zitadel-client.sh --app sogo)}
       SOGO_OIDC_CLIENT_SECRET: ${SOGO_OIDC_CLIENT_SECRET:?SOGO_OIDC_CLIENT_SECRET must be set in .env}
       # Required in openid mode: callback faces the IdP may redirect back to.

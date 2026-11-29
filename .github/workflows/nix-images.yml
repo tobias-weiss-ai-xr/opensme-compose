@@ -86,6 +86,9 @@ jobs:
         # `result-<attr>` (multiple installables) — handle both. The
         # target ref is composed from the image name:tag the flake itself
         # produced, so this loop needs no per-image knowledge.
+        # Same working-directory as the build step: the result-* out-links
+        # live in nix/ (root-cwd globbing was why this job never shipped).
+        working-directory: nix
         run: |
           set -euo pipefail
           : > "$RUNNER_TEMP/pushed-tags"
@@ -154,6 +157,7 @@ jobs:
       - name: Load, tag with -arm64 suffix and push
         # Same tag the x86 job pushed plus the -arm64 suffix — the
         # documented multi-arch strategy (see the header comment).
+        working-directory: nix
         run: |
           set -euo pipefail
           : > "$RUNNER_TEMP/pushed-tags"
