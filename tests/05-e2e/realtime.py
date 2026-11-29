@@ -105,9 +105,26 @@ def viewer_sub(session, base):
 
 
 def open_stream(session, base):
-    """Open the authenticated SSE stream (cursor is set at connect time)."""
-    return session.get(base + "/api/events", stream=True,
-                       timeout=(5, WINDOW + 2), verify=False)
+    """Open the authenticated SSE stream (cursor is set at connect time).
+
+    Accept-Encoding: identity — requests defaults to `gzip, deflate`, and a
+    gzipped SSE body buffers (Next's compression layer / any intermediary),
+    stalling frames behind the first flush. The stream must traverse every
+    hop UNCOMPRESSED; SSE frames are tiny and latency-bound.
+    """
+    r = session.get(base + "/api/events", stream=True,
+                    timeout=(5, WINDOW + 2), verify=False,
+                    headers={"Accept-Encoding": "identity"})
+    # Server-side evidence for delivery stalls: which transformations did
+    # each proxy layer claim to apply to this response?
+    try:
+        print(f"  [sse] status={r.status_code} "
+              f"content-encoding={r.headers.get('content-encoding')!r} "
+              f"transfer-encoding={r.headers.get('transfer-encoding')!r} "
+              f"content-type={r.headers.get('content-type')!r}")
+    except Exception:
+        pass
+    return r
 
 
 def has_kind(payloads, kind, marker=None):

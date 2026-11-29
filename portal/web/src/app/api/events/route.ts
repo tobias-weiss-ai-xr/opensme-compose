@@ -39,6 +39,13 @@ export async function GET(req: NextRequest) {
       "cache-control": "no-cache, no-transform",
       connection: "keep-alive",
       "x-accel-buffering": "no",
+      // content-encoding: identity — Next's built-in compression middleware
+      // skips responses that already carry a content-encoding header. Without
+      // this, a client that accepts gzip (requests' default!) gets its SSE
+      // stream gzipped: the zlib buffer emits the first flush (the `ready`
+      // frame) and then stalls ~8KB — journeys/EventSource see silence.
+      // 2026-11-29 CI realtime: server delivered every frame, client saw EOF.
+      "content-encoding": "identity",
     },
   });
 }

@@ -33,6 +33,9 @@ describe("SSE proxy", () => {
     const res = await GET(req as never);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/event-stream");
+    // compression bypass — Next's compress middleware skips pre-encoded
+    // responses; without it gzipped SSE stalls behind the zlib buffer.
+    expect(res.headers.get("content-encoding")).toBe("identity");
     expect(await res.text()).toBe(chunks.join(""));
     const call = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
     expect((call.headers as Headers).get("cookie")).toBe("OPENSMEPORTALSESSION=abc");
