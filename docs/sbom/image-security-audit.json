@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-29T20:48:07.836904+00:00",
-  "inventory_digest": "5f756f138d926889fb35fc151968a104bfe30989d36dbd8e914e5ff6b5cb9036",
+  "generated_at": "2026-11-29T21:33:48.476771+00:00",
+  "inventory_digest": "1ddc5b7cb796738e6fe6c9f62416ced111c520a4bdd672c7f7b5cacb8267bd37",
   "summary": {
     "total_images": 64,
     "scanned": 64,
@@ -14,11 +14,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 215,
-    "HIGH": 5149,
-    "MEDIUM": 10917,
-    "LOW": 8058,
-    "UNKNOWN": 1200
+    "CRITICAL": 137,
+    "HIGH": 3956,
+    "MEDIUM": 9513,
+    "LOW": 7347,
+    "UNKNOWN": 1170
   },
   "images": {
     "apache/tika:latest": {
@@ -121,182 +121,169 @@
         "LOW": 75
       }
     },
-    "ghcr.io/mailcow/acme:1.98": {
+    "ghcr.io/mailcow/acme:1.99": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 139,
-        "MEDIUM": 176,
-        "CRITICAL": 1,
-        "LOW": 96,
-        "UNKNOWN": 2
+        "HIGH": 39,
+        "MEDIUM": 47,
+        "LOW": 9
       }
     },
-    "ghcr.io/mailcow/clamd:1.4.6-1": {
+    "ghcr.io/mailcow/clamd:1.4.7-1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 75,
-        "MEDIUM": 56,
-        "CRITICAL": 1,
-        "LOW": 49,
+        "MEDIUM": 9,
+        "LOW": 7,
+        "HIGH": 7
+      }
+    },
+    "ghcr.io/mailcow/dockerapi:2.16": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "MEDIUM": 16,
+        "LOW": 7,
+        "HIGH": 1
+      }
+    },
+    "ghcr.io/mailcow/dovecot:2.3.21.1-5": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "CRITICAL": 11,
+        "HIGH": 164,
+        "MEDIUM": 302,
+        "LOW": 47,
         "UNKNOWN": 1
       }
     },
-    "ghcr.io/mailcow/dockerapi:2.12": {
+    "ghcr.io/mailcow/netfilter:1.67": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "CRITICAL": 5,
-        "HIGH": 95,
-        "MEDIUM": 144,
-        "LOW": 75
+        "MEDIUM": 14,
+        "LOW": 5,
+        "HIGH": 10
       }
     },
-    "ghcr.io/mailcow/dovecot:2.3.21.1-2": {
+    "ghcr.io/mailcow/nginx:1.30.7-1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "CRITICAL": 18,
-        "HIGH": 201,
-        "MEDIUM": 322,
-        "LOW": 60,
-        "UNKNOWN": 1
+        "MEDIUM": 16,
+        "LOW": 8,
+        "HIGH": 8
       }
     },
-    "ghcr.io/mailcow/netfilter:1.64": {
+    "ghcr.io/mailcow/olefy:1.16": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "CRITICAL": 2,
-        "HIGH": 75,
-        "MEDIUM": 108,
-        "LOW": 45
+        "MEDIUM": 17,
+        "LOW": 7,
+        "HIGH": 9
       }
     },
-    "ghcr.io/mailcow/nginx:1.30.4-1": {
+    "ghcr.io/mailcow/phpfpm:8.2.36-1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "CRITICAL": 7,
-        "HIGH": 77,
-        "MEDIUM": 103,
-        "LOW": 83,
-        "UNKNOWN": 2
+        "MEDIUM": 36,
+        "HIGH": 16,
+        "LOW": 3
       }
     },
-    "ghcr.io/mailcow/olefy:1.15": {
+    "ghcr.io/mailcow/postfix-tlspol:1.14.5": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 145,
-        "LOW": 63,
-        "CRITICAL": 3,
-        "HIGH": 100
+        "LOW": 155,
+        "HIGH": 162,
+        "MEDIUM": 229,
+        "UNKNOWN": 54,
+        "CRITICAL": 4
       }
     },
-    "ghcr.io/mailcow/phpfpm:8.2.29-3": {
+    "ghcr.io/mailcow/postfix:3.10.13-1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "CRITICAL": 4,
-        "MEDIUM": 147,
-        "LOW": 58,
-        "HIGH": 74,
-        "UNKNOWN": 3
+        "LOW": 235,
+        "HIGH": 223,
+        "MEDIUM": 317,
+        "UNKNOWN": 56,
+        "CRITICAL": 12
       }
     },
-    "ghcr.io/mailcow/postfix-tlspol:1.11.0": {
+    "ghcr.io/mailcow/rspamd:4.2.3-2": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 308,
-        "LOW": 192,
-        "MEDIUM": 375,
-        "UNKNOWN": 59,
-        "CRITICAL": 8
+        "LOW": 360,
+        "HIGH": 131,
+        "MEDIUM": 162,
+        "UNKNOWN": 28,
+        "CRITICAL": 4
       }
     },
-    "ghcr.io/mailcow/postfix:3.10.12-1": {
+    "ghcr.io/mailcow/sogo:5.12.13-1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 377,
-        "LOW": 272,
-        "MEDIUM": 480,
+        "LOW": 239,
+        "HIGH": 190,
+        "MEDIUM": 355,
         "UNKNOWN": 65,
-        "CRITICAL": 26
+        "CRITICAL": 5
       }
     },
-    "ghcr.io/mailcow/rspamd:4.1.4-1": {
+    "ghcr.io/mailcow/unbound:1.26.2-1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 236,
-        "LOW": 390,
-        "MEDIUM": 259,
-        "UNKNOWN": 31,
-        "CRITICAL": 9
+        "HIGH": 23,
+        "MEDIUM": 21,
+        "LOW": 9
       }
     },
-    "ghcr.io/mailcow/sogo:5.12.11-1": {
+    "ghcr.io/mailcow/watchdog:2.13": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 239,
-        "LOW": 250,
-        "MEDIUM": 427,
-        "UNKNOWN": 68,
-        "CRITICAL": 18
-      }
-    },
-    "ghcr.io/mailcow/unbound:1.26.1-1": {
-      "pin": "tagged",
-      "pin_ok": true,
-      "has_scan": true,
-      "owned": false,
-      "cve_tally": {
-        "HIGH": 80,
-        "MEDIUM": 70,
-        "CRITICAL": 2,
-        "LOW": 62
-      }
-    },
-    "ghcr.io/mailcow/watchdog:2.11": {
-      "pin": "tagged",
-      "pin_ok": true,
-      "has_scan": true,
-      "owned": false,
-      "cve_tally": {
-        "CRITICAL": 12,
-        "HIGH": 139,
-        "MEDIUM": 193,
-        "LOW": 122,
-        "UNKNOWN": 2
+        "HIGH": 37,
+        "MEDIUM": 54,
+        "LOW": 9,
+        "CRITICAL": 2
       }
     },
     "ghcr.io/nosdesk/nosdesk:1.0.12": {
@@ -631,13 +618,15 @@
         "UNKNOWN": 1
       }
     },
-    "redis:7.4.11-alpine": {
+    "redis:7.4.12-alpine": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 1
+        "HIGH": 2,
+        "MEDIUM": 7,
+        "LOW": 6
       }
     },
     "redis:alpine": {

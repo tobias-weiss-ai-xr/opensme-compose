@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:86489b79-de22-4c70-aae6-99978fce5b9f",
+  "serialNumber": "urn:uuid:8a080c2b-c465-4703-b3b2-6195b3bee750",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-29T20:50:32.810030+00:00",
+    "timestamp": "2026-11-29T21:33:39.538911+00:00",
     "tools": [
       {
         "type": "application",
@@ -192,12 +192,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/acme:1.98",
-      "bom-ref": "ghcr.io/mailcow/acme:1.98",
+      "name": "ghcr.io/mailcow/acme:1.99",
+      "bom-ref": "ghcr.io/mailcow/acme:1.99",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/acme:1.98"
+          "value": "ghcr.io/mailcow/acme:1.99"
         },
         {
           "name": "openSME:digest",
@@ -211,12 +211,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/clamd:1.4.6-1",
-      "bom-ref": "ghcr.io/mailcow/clamd:1.4.6-1",
+      "name": "ghcr.io/mailcow/clamd:1.4.7-1",
+      "bom-ref": "ghcr.io/mailcow/clamd:1.4.7-1",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/clamd:1.4.6-1"
+          "value": "ghcr.io/mailcow/clamd:1.4.7-1"
         },
         {
           "name": "openSME:digest",
@@ -230,12 +230,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/dockerapi:2.12",
-      "bom-ref": "ghcr.io/mailcow/dockerapi:2.12",
+      "name": "ghcr.io/mailcow/dockerapi:2.16",
+      "bom-ref": "ghcr.io/mailcow/dockerapi:2.16",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/dockerapi:2.12"
+          "value": "ghcr.io/mailcow/dockerapi:2.16"
         },
         {
           "name": "openSME:digest",
@@ -249,12 +249,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/dovecot:2.3.21.1-2",
-      "bom-ref": "ghcr.io/mailcow/dovecot:2.3.21.1-2",
+      "name": "ghcr.io/mailcow/dovecot:2.3.21.1-5",
+      "bom-ref": "ghcr.io/mailcow/dovecot:2.3.21.1-5",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/dovecot:2.3.21.1-2"
+          "value": "ghcr.io/mailcow/dovecot:2.3.21.1-5"
         },
         {
           "name": "openSME:digest",
@@ -268,12 +268,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/netfilter:1.64",
-      "bom-ref": "ghcr.io/mailcow/netfilter:1.64",
+      "name": "ghcr.io/mailcow/netfilter:1.67",
+      "bom-ref": "ghcr.io/mailcow/netfilter:1.67",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/netfilter:1.64"
+          "value": "ghcr.io/mailcow/netfilter:1.67"
         },
         {
           "name": "openSME:digest",
@@ -287,12 +287,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/nginx:1.30.4-1",
-      "bom-ref": "ghcr.io/mailcow/nginx:1.30.4-1",
+      "name": "ghcr.io/mailcow/nginx:1.30.7-1",
+      "bom-ref": "ghcr.io/mailcow/nginx:1.30.7-1",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/nginx:1.30.4-1"
+          "value": "ghcr.io/mailcow/nginx:1.30.7-1"
         },
         {
           "name": "openSME:digest",
@@ -306,12 +306,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/olefy:1.15",
-      "bom-ref": "ghcr.io/mailcow/olefy:1.15",
+      "name": "ghcr.io/mailcow/olefy:1.16",
+      "bom-ref": "ghcr.io/mailcow/olefy:1.16",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/olefy:1.15"
+          "value": "ghcr.io/mailcow/olefy:1.16"
         },
         {
           "name": "openSME:digest",
@@ -325,12 +325,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/phpfpm:8.2.29-3",
-      "bom-ref": "ghcr.io/mailcow/phpfpm:8.2.29-3",
+      "name": "ghcr.io/mailcow/phpfpm:8.2.36-1",
+      "bom-ref": "ghcr.io/mailcow/phpfpm:8.2.36-1",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/phpfpm:8.2.29-3"
+          "value": "ghcr.io/mailcow/phpfpm:8.2.36-1"
         },
         {
           "name": "openSME:digest",
@@ -344,12 +344,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/postfix-tlspol:1.11.0",
-      "bom-ref": "ghcr.io/mailcow/postfix-tlspol:1.11.0",
+      "name": "ghcr.io/mailcow/postfix-tlspol:1.14.5",
+      "bom-ref": "ghcr.io/mailcow/postfix-tlspol:1.14.5",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/postfix-tlspol:1.11.0"
+          "value": "ghcr.io/mailcow/postfix-tlspol:1.14.5"
         },
         {
           "name": "openSME:digest",
@@ -363,12 +363,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/postfix:3.10.12-1",
-      "bom-ref": "ghcr.io/mailcow/postfix:3.10.12-1",
+      "name": "ghcr.io/mailcow/postfix:3.10.13-1",
+      "bom-ref": "ghcr.io/mailcow/postfix:3.10.13-1",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/postfix:3.10.12-1"
+          "value": "ghcr.io/mailcow/postfix:3.10.13-1"
         },
         {
           "name": "openSME:digest",
@@ -382,12 +382,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/rspamd:4.1.4-1",
-      "bom-ref": "ghcr.io/mailcow/rspamd:4.1.4-1",
+      "name": "ghcr.io/mailcow/rspamd:4.2.3-2",
+      "bom-ref": "ghcr.io/mailcow/rspamd:4.2.3-2",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/rspamd:4.1.4-1"
+          "value": "ghcr.io/mailcow/rspamd:4.2.3-2"
         },
         {
           "name": "openSME:digest",
@@ -401,12 +401,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/sogo:5.12.11-1",
-      "bom-ref": "ghcr.io/mailcow/sogo:5.12.11-1",
+      "name": "ghcr.io/mailcow/sogo:5.12.13-1",
+      "bom-ref": "ghcr.io/mailcow/sogo:5.12.13-1",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/sogo:5.12.11-1"
+          "value": "ghcr.io/mailcow/sogo:5.12.13-1"
         },
         {
           "name": "openSME:digest",
@@ -420,12 +420,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/unbound:1.26.1-1",
-      "bom-ref": "ghcr.io/mailcow/unbound:1.26.1-1",
+      "name": "ghcr.io/mailcow/unbound:1.26.2-1",
+      "bom-ref": "ghcr.io/mailcow/unbound:1.26.2-1",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/unbound:1.26.1-1"
+          "value": "ghcr.io/mailcow/unbound:1.26.2-1"
         },
         {
           "name": "openSME:digest",
@@ -439,12 +439,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/mailcow/watchdog:2.11",
-      "bom-ref": "ghcr.io/mailcow/watchdog:2.11",
+      "name": "ghcr.io/mailcow/watchdog:2.13",
+      "bom-ref": "ghcr.io/mailcow/watchdog:2.13",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/mailcow/watchdog:2.11"
+          "value": "ghcr.io/mailcow/watchdog:2.13"
         },
         {
           "name": "openSME:digest",
@@ -1009,12 +1009,12 @@
     },
     {
       "type": "container",
-      "name": "redis:7.4.11-alpine",
-      "bom-ref": "redis:7.4.11-alpine",
+      "name": "redis:7.4.12-alpine",
+      "bom-ref": "redis:7.4.12-alpine",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "redis:7.4.11-alpine"
+          "value": "redis:7.4.12-alpine"
         },
         {
           "name": "openSME:digest",
