@@ -69,6 +69,13 @@ LimeSurvey sync sidecar idles). Requires
 | `CLOUD_WEBDAV_URL` | Base WebDAV URL for the service account (internal service address). Point at the OpenCloud DAV endpoint. | — (empty) | no (empty disables cloud uploads) | `http://opensme-opencloud:9200/remote.php/dav/files/uploader` | portal (`docker-compose.yml`), `limesurvey-cloud-sync` (`services/limesurvey.yml`) |
 | `CLOUD_WEBDAV_USER` | Basic-auth username for the WebDAV service account (created in OpenCloud's IDM). Often the same as `OC_ADMIN_USERNAME` for a single-account setup. | — (empty) | no | `uploader` | portal, `limesurvey-cloud-sync` |
 | `CLOUD_WEBDAV_PASS` | Basic-auth password for the WebDAV service account. Keep secret; rotate via the OpenCloud IDM. | — (empty) | no | `s3cr3t-dav` | portal, `limesurvey-cloud-sync` |
+
+> **Security boundary (shared service account):** the portal cloud bridge
+> authenticates as one WebDAV service account. Every signed-in portal user
+> can therefore read/write that account's WebDAV tree. This is acceptable for
+> a single-tenant deployment, but it is not per-user isolation. Per-user
+> OIDC bearer or dedicated per-user credentials are a future hardening step,
+> not implemented here.
 | `CLOUD_SHARE_URL` | Optional override for the OCS shares API endpoint (public share-link creation). Default is derived from `CLOUD_WEBDAV_URL`'s host. Set only when the shares endpoint differs from the WebDAV host. | derived from `CLOUD_WEBDAV_URL` | no | `http://opensme-opencloud:9200/ocs/v2.php/apps/files_sharing/api/v1/shares` | portal (`portal/src/cloud.rs`) |
 
 > **WebDAV/OCS endpoints**

@@ -79,8 +79,8 @@ services:
       HISTORY_FILE: /var/lib/opensme/analysis-history.json
       HISTORY_MAX: ${PREDICTIVE_AGENT_HISTORY_MAX:-100}
       # HTTP
-      OPERATOR_METRICS_BIND_ADDRESS: "0.0.0.0:8080"
-      OPERATOR_HEALTH_PROBE_BIND_ADDRESS: "0.0.0.0:8081"
+      OPERATOR_METRICS_BIND_ADDRESS: ${PREDICTIVE_AGENT_METRICS_BIND_ADDRESS:-127.0.0.1:8080}
+      OPERATOR_HEALTH_PROBE_BIND_ADDRESS: ${PREDICTIVE_AGENT_HEALTH_BIND_ADDRESS:-127.0.0.1:8081}
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8081/healthz"]

@@ -40,7 +40,12 @@ broker:
   session_store: redis
   session_secret_env: INTERCOM_BROKER_SESSION_SECRET
   redis_url_env: INTERCOM_BROKER_REDIS_URL
-  origin_regex_env: INTERCOM_BROKER_ORIGIN_REGEX
+  allowed_origins_env: INTERCOM_BROKER_ALLOWED_ORIGINS
+  mutation_origin_required: true
+  max_body_bytes_env: INTERCOM_BROKER_MAX_BODY_BYTES
+  memory_session_max_env: INTERCOM_BROKER_MEMORY_SESSION_MAX
+  session_cookie_secure_env: INTERCOM_BROKER_SESSION_COOKIE_SECURE
+  session_cookie_secure_when_https: true
 
 auth:
   issuer_env: ISSUER_BASE_URL

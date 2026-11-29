@@ -24,6 +24,8 @@ Checks:
   IB15 MCP tools/list exposes broker_request
   IB16 MCP tools/call executes an app request
   IB17 MCP endpoint requires a bearer token
+  IB18 CORS rejects origins outside the exact allowlist
+  IB19 browser mutations require an allowed Origin header
 
 Usage: python3 tests/05-e2e/intercom_broker.py
 """
@@ -232,7 +234,7 @@ def main() -> bool:
         "INTERCOM_BROKER_OIDC_CLIENT_SECRET": "broker-secret",
         "INTERCOM_BROKER_SESSION_SECRET": "test-session-secret",
         "INTERCOM_BROKER_SESSION_COOKIE_SECURE": "false",
-        "INTERCOM_BROKER_ORIGIN_REGEX": r"^http://127\.0\.0\.1.*$",
+        "INTERCOM_BROKER_ALLOWED_ORIGINS": "http://127.0.0.1:3000",
         "INTERCOM_BROKER_OPENCLOUD_URL": f"http://127.0.0.1:{app_port}",
         "INTERCOM_BROKER_SOGO6_URL": f"http://127.0.0.1:{app_port}",
         "INTERCOM_BROKER_PAPERLESS_URL": f"http://127.0.0.1:{app_port}",
@@ -338,6 +340,40 @@ def main() -> bool:
             r.status_code == 204
             and r.headers.get("Access-Control-Allow-Origin") == "http://127.0.0.1:3000"
             and r.headers.get("Access-Control-Allow-Credentials") == "true",
+        )
+
+        # IB18 — exact origin allowlist: a sibling port must not get CORS.
+        r = session.get(
+            base + "/broker/opencloud/dav/test",
+            headers={"Origin": "http://127.0.0.1:3001"},
+            timeout=10,
+        )
+        check(
+            "IB18 CORS rejects unlisted origin",
+            r.status_code == 200
+            and r.headers.get("Access-Control-Allow-Origin") is None,
+            str(r.headers.get("Access-Control-Allow-Origin", "")),
+        )
+
+        # IB19 — state-changing browser proxy calls need an allowed Origin.
+        r = session.post(
+            base + "/broker/opencloud/dav/test",
+            headers={"Origin": "http://127.0.0.1:3000"},
+            timeout=10,
+        )
+        check(
+            "IB19 mutation with allowed Origin",
+            r.status_code == 200 and r.json().get("method") == "POST",
+            str(r.json())[:200],
+        )
+        r = session.post(
+            base + "/broker/opencloud/dav/test",
+            timeout=10,
+        )
+        check(
+            "IB19 mutation without Origin is rejected",
+            r.status_code == 403,
+            str(r.json())[:200],
         )
 
         # IB12 — upstream Set-Cookie must not be forwarded to the browser.

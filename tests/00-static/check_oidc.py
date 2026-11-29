@@ -240,7 +240,7 @@ def check_ocis_backchannel_pin(result: Result) -> None:
     hosts = svc.get("extra_hosts") or []
     entries = hosts.values() if isinstance(hosts, dict) else hosts
     pinned = any(
-        isinstance(e, str) and e.endswith(":host-gateway") for e in entries
+        isinstance(e, str) and "host-gateway" in e for e in entries
     )
     if pinned:
         result.ok("ocis IdP backchannel pinned to host-gateway (extra_hosts)")
@@ -766,7 +766,7 @@ def _pinned(svc: dict) -> bool:
     hosts = svc.get("extra_hosts") or []
     entries = hosts.values() if isinstance(hosts, dict) else hosts
     for e in entries:
-        if not isinstance(e, str) or not e.endswith(":host-gateway"):
+        if not isinstance(e, str) or "host-gateway" not in e:
             continue
         host = e.rsplit(":", 1)[0]
         if "${ZITADEL_DOMAIN" in host or host.startswith("auth."):
@@ -775,10 +775,10 @@ def _pinned(svc: dict) -> bool:
 
 
 def _env(svc: dict) -> dict:
-    """Flattened service environment ({} when absent)."""
+    """Flattened service environment ({} when absent), values stringified."""
     env = svc.get("environment") or {}
     if isinstance(env, dict):
-        return dict(env)
+        return {k: str(v) for k, v in env.items() if v is not None}
     out = {}
     for item in env:
         if isinstance(item, str) and "=" in item:
@@ -833,7 +833,7 @@ def check_idp_dialer_pins(result: Result) -> None:
                 )
         elif _pinned(svc):
             result.ok(f"{name}: IdP dialer pinned to host-gateway (extra_hosts)")
-        elif any(INTERNAL := ("http://zitadel" in v for v in env.values())):
+        elif any("http://zitadel" in v for v in env.values()):
             result.ok(
                 f"{name}: dials the internal http://zitadel:8080 listener "
                 "(no TLS pin needed)"

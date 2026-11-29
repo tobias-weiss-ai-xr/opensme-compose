@@ -24,9 +24,12 @@ x-service-defaults: &service-defaults
 # Requires in .env:
 #   LITELLM_MASTER_KEY   gateway auth (shared with services/litellm.yml)
 #
-# First start: sign up once — the first account becomes admin; then set
-# ENABLE_SIGNUP=false in .env and recreate to lock the instance down.
-# SSO via Zitadel OIDC is a documented follow-up (OPENWEBUI_OAUTH_* env).
+# Secure default: signup is disabled. For first boot the operator must
+# temporarily set OPENWEBUI_ENABLE_SIGNUP=true, create the admin account,
+# then set it back to false and recreate. Do not leave signup or email
+# account-merging enabled on a shared/public deployment.
+# SSO via Zitadel OIDC uses OPENWEBUI_OAUTH_* env and is documented in
+# docs/openwebui.md.
 # ═══════════════════════════════════════════════════════════════
 
 services:
@@ -45,14 +48,14 @@ services:
       OPENAI_API_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY required (gateway auth)}
       ENABLE_OLLAMA_API: "false"
       WEBUI_URL: ${WEBUI_URL:-https://ai.${OPENSME_DOMAIN:-home.opensme.graphwiz.ai}}
-      ENABLE_SIGNUP: ${OPENWEBUI_ENABLE_SIGNUP:-true}
+      ENABLE_SIGNUP: ${OPENWEBUI_ENABLE_SIGNUP:-false}
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?WEBUI_SECRET_KEY must be set in .env}
       ENABLE_TOOL_SERVERS: ${OPENWEBUI_ENABLE_TOOL_SERVERS:-false}
-      ENABLE_FORWARD_USER_INFO_HEADERS: ${OPENWEBUI_FORWARD_USER_INFO_HEADERS:-true}
+      ENABLE_FORWARD_USER_INFO_HEADERS: ${OPENWEBUI_FORWARD_USER_INFO_HEADERS:-false}
       # SSO via Zitadel (OIDC). Callback path must match the Zitadel app's
       # redirect URI: https://ai.<domain>/oauth/oidc/callback
-      ENABLE_OAUTH_SIGNUP: ${ENABLE_OAUTH_SIGNUP:-true}
-      OAUTH_MERGE_ACCOUNTS_BY_EMAIL: ${OAUTH_MERGE_ACCOUNTS_BY_EMAIL:-true}
+      ENABLE_OAUTH_SIGNUP: ${ENABLE_OAUTH_SIGNUP:-false}
+      OAUTH_MERGE_ACCOUNTS_BY_EMAIL: ${OAUTH_MERGE_ACCOUNTS_BY_EMAIL:-false}
       OAUTH_PROVIDER_NAME: ${OAUTH_PROVIDER_NAME:-oidc}
       OAUTH_CLIENT_ID: ${OPENWEBUI_OAUTH_CLIENT_ID:?OPENWEBUI_OAUTH_CLIENT_ID must be set in .env}
       OAUTH_CLIENT_SECRET: ${OPENWEBUI_OAUTH_CLIENT_SECRET:?OPENWEBUI_OAUTH_CLIENT_SECRET must be set in .env}

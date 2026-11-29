@@ -33,6 +33,7 @@ the deep dives.
 | Configure the AI chat overlay and MCP adapter | [openwebui.md](openwebui.md) |
 | Contribute code, specs or docs | [CONTRIBUTING.md](../CONTRIBUTING.md), [tests/README.md](../tests/README.md) |
 | See what is planned | [ROADMAP.md](ROADMAP.md) |
+| Review security hardening and remaining risks | [security-hardening.md](security-hardening.md) |
 
 ## Documents
 
@@ -70,6 +71,7 @@ directories:
 | [rotate-backups.md](rotate-backups.md) | Off-site retention policy via `rclone` |
 | [pin-images.md](pin-images.md) | Resolving image tags to sha256 digests → `manifests/pinned-images.env` |
 | [sbom.md](sbom.md) | SBOM/VEX supply-chain gate: canonical inventory, pin allowlist, Syft/Trivy evidence, freshness and rollback |
+| [security-hardening.md](security-hardening.md) | Implemented security fixes: portal RBAC, loopback monitoring, broker origin/body/session hardening, OpenWebUI bootstrap, AI bot allowlist, remaining risks |
 | [mail.md](mail.md) | Mail scope: closed system by design — why no MX/SPF/DKIM/DMARC are published, what still works, and the checklist for opening it later |
 | [COMPLIANCE.md](COMPLIANCE.md) | Compliance reporting (`make compliance`), report formats, scheduling |
 | [ROADMAP.md](ROADMAP.md) | Current scope, in-flight work, backlog, perf-budget targets |

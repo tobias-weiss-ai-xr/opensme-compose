@@ -42,7 +42,8 @@ Environment (all optional, defaults complete):
   MATRIX_DOMAIN    server_name                       default matrix.home.opensme.graphwiz.ai
   MATRIX_HOMESERVER client API base                  default https://$MATRIX_DOMAIN
   MATRIX_USER      listening account                 default testuser
-  MATRIX_PASSWORD  its password                      default $E2E_TESTUSER_PASSWORD then eval2026
+  MATRIX_PASSWORD  its password                      required (or E2E_TESTUSER_PASSWORD)
+  AI_BOT_ALLOWED_ROOMS  comma-separated room IDs       default empty = no invites
   MATRIX_ROOM      '#alias' or '!room_id'            default #support:$MATRIX_DOMAIN
   LITELLM_BASE     gateway base URL                  default http://litellm:4000/v1
   LITELLM_API_KEY  gateway bearer key                default unset → gateway calls fail cleanly
@@ -86,7 +87,9 @@ from email.message import EmailMessage
 MATRIX_DOMAIN = os.environ.get("MATRIX_DOMAIN", "matrix.home.opensme.graphwiz.ai")
 MATRIX_HOMESERVER = os.environ.get("MATRIX_HOMESERVER", f"https://{MATRIX_DOMAIN}")
 MATRIX_USER = os.environ.get("MATRIX_USER", "testuser")
-MATRIX_PASSWORD = os.environ.get("MATRIX_PASSWORD", os.environ.get("E2E_TESTUSER_PASSWORD", "eval2026"))
+MATRIX_PASSWORD = os.environ.get("MATRIX_PASSWORD") or os.environ.get("E2E_TESTUSER_PASSWORD", "")
+if not MATRIX_PASSWORD:
+    raise SystemExit("ai-room-bot: MATRIX_PASSWORD or E2E_TESTUSER_PASSWORD must be set")
 MATRIX_ROOM = os.environ.get("MATRIX_ROOM", f"#support:{MATRIX_DOMAIN}")
 LITELLM_BASE = os.environ.get("LITELLM_BASE", "http://litellm:4000/v1").rstrip("/")
 LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY", "")
@@ -95,6 +98,13 @@ AI_BOT_PREFIX = os.environ.get("AI_BOT_PREFIX", "!ai")
 TRIGGER = AI_BOT_PREFIX + " "
 ENTWURF_CMD = "!entwurf"      # '!entwurf <empfänger>: <stichpunkte>'
 BRIEF_CMD = "!brief"          # '!brief' → inbox brief in the room
+
+# Only auto-join invites from explicitly allowed room IDs. Empty means no
+# arbitrary invites are accepted; the configured MATRIX_ROOM is still served.
+ALLOWED_ROOMS = {
+    r.strip() for r in os.environ.get("AI_BOT_ALLOWED_ROOMS", "").split(",")
+    if r.strip()
+}
 SYNC_POLL_MS = 29000          # just under the 30s container-healthcheck horizon
 GATEWAY_TIMEOUT = 120         # glm-class upstreams answer in <5s; generous budget
 SYSTEM_PROMPT = (
@@ -219,7 +229,13 @@ JOIN_HELLO = ("🤖 KI-Bot ist jetzt auch in diesem Raum: !ai <frage>, "
 
 
 def handle_invite(token: str, own_user_id: str, room_id: str, served: set[str]) -> None:
-    """Invite for the bot account → join, serve the room, announce once."""
+    """Invite for the bot account → join only if room_id is allowlisted."""
+    if not ALLOWED_ROOMS or room_id not in ALLOWED_ROOMS:
+        print(
+            f"ai-room-bot: refusing invite to {room_id} (not in AI_BOT_ALLOWED_ROOMS)",
+            flush=True,
+        )
+        return
     if room_id in served:
         return
     if not join_room(token, room_id):

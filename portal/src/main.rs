@@ -55,6 +55,7 @@ struct AppConfig {
     cloud: Option<cloud::CloudFiles>,
     feed_fetcher: Arc<feeds::FeedFetcher>,
     session: session::SessionConfig,
+    admin_emails: Vec<String>,
     event_bus: events::EventBus,
 }
 
@@ -97,6 +98,39 @@ fn load_env(key: &str, default: &str) -> String {
         warn!(%key, "environment variable not set, using default");
         default.to_string()
     })
+}
+
+fn parse_admin_emails(raw: &str) -> Vec<String> {
+    raw.split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_ascii_lowercase())
+        .collect()
+}
+
+fn is_admin(config: &AppConfig, session: &session::Session) -> bool {
+    config
+        .admin_emails
+        .iter()
+        .any(|e| e.eq_ignore_ascii_case(session.email.trim()))
+}
+
+fn author_matches(session: &session::Session, author: Option<&str>) -> bool {
+    author
+        .map(|a| {
+            let a = a.trim();
+            a.eq_ignore_ascii_case(session.name.trim())
+                || a.eq_ignore_ascii_case(session.email.trim())
+        })
+        .unwrap_or(false)
+}
+
+fn forbidden(msg: &str) -> axum::response::Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(serde_json::json!({ "error": msg })),
+    )
+        .into_response()
 }
 
 /// Parse PORTAL_ANNOUNCEMENTS: a JSON array of {"level": "info"|"warn",
@@ -1271,6 +1305,9 @@ async fn handle_event_publish(
     if body.kind != "broadcast.requested" {
         return StatusCode::BAD_REQUEST.into_response();
     }
+    if !is_admin(&config, &session) {
+        return forbidden("nur Betreiber darf Broadcasts auslösen");
+    }
     let text = body.text.trim();
     if text.is_empty() || text.len() > 2000 {
         return StatusCode::BAD_REQUEST.into_response();
@@ -1515,9 +1552,19 @@ async fn handle_tasks_patch(
         )
             .into_response();
     };
-    // Status changes are restricted to assignee or author; anyone may
-    // edit title/description/due/priority and (re)assign.
-    if patch.status.is_some() && !tasks::may_complete(&session.email, &session.name, &task) {
+    // Completion/deletion and reassignment are restricted to author,
+    // assignee, or an operator admin. Anyone may edit title/description/
+    // due/priority but not steal ownership to bypass the completion rule.
+    if patch.assignee.is_some()
+        && !tasks::may_complete(&session.email, &session.name, &task)
+        && !is_admin(&config, &session)
+    {
+        return forbidden("nur Autor oder Zuständiger darf Aufgaben umverteilen");
+    }
+    if patch.status.is_some()
+        && !tasks::may_complete(&session.email, &session.name, &task)
+        && !is_admin(&config, &session)
+    {
         return forbidden_tasks();
     }
     match config.task_store.patch(id, patch) {
@@ -1560,7 +1607,7 @@ async fn handle_tasks_delete(
         )
             .into_response();
     };
-    if !tasks::may_complete(&session.email, &session.name, &task) {
+    if !tasks::may_complete(&session.email, &session.name, &task) && !is_admin(&config, &session) {
         return forbidden_tasks();
     }
     if config.task_store.delete(id) {
@@ -1614,6 +1661,21 @@ async fn handle_intercom_delete(
     axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Path(id): axum::extract::Path<u64>,
 ) -> impl IntoResponse {
+    let message = config
+        .intercom_store
+        .list()
+        .into_iter()
+        .find(|m| m.id == id);
+    let Some(message) = message else {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": "message not found" })),
+        )
+            .into_response();
+    };
+    if !is_admin(&config, &session) && !author_matches(&session, message.author.as_deref()) {
+        return forbidden("nur Autor oder Betreiber darf Nachrichten löschen");
+    }
     if config.intercom_store.delete(id) {
         let _ = config
             .event_bus
@@ -2732,6 +2794,10 @@ async fn handle_intercom_post(
         Ok(k) => k,
         Err(e) => return bad(&e).into_response(),
     };
+    if (kind == intercom::KIND_INFO || kind == intercom::KIND_WARN) && !is_admin(&config, &session)
+    {
+        return forbidden("nur Betreiber darf Info/Warn-Banner posten");
+    }
 
     let attachment =
         match resolve_cloud_attachment(&config, post.attachment_url.as_deref().unwrap_or("")).await
@@ -2891,6 +2957,7 @@ fn load_config() -> Arc<AppConfig> {
         // (timeout, no redirects, egress proxy + internal-host bypass).
         cloud: cloud::CloudFiles::from_env().map(|c| c.with_client(intercom_client.clone())),
         session: session::SessionConfig::from_env(),
+        admin_emails: parse_admin_emails(&load_env("PORTAL_ADMIN_EMAILS", "")),
         event_bus: events::EventBus::from_config(events::StreamConfig::from_env(|k| {
             let v = load_env(k, "");
             (!v.is_empty()).then_some(v)
@@ -2996,6 +3063,7 @@ mod tests {
             cloud: None,
             intercom_client: reqwest::Client::new(),
             feed_fetcher: Arc::new(feeds::FeedFetcher::new(feeds::parse_columns(""))),
+            admin_emails: Vec::new(),
             session: session::SessionConfig {
                 idp_url: "https://auth.example".into(),
                 idp_internal_url: String::new(),
@@ -3494,15 +3562,18 @@ mod tests {
     use std::sync::Mutex;
     use tower::ServiceExt;
 
-    async fn respond(
+    async fn respond_as(
         cfg: AppConfig,
         method: &str,
         uri: &str,
         json: Option<serde_json::Value>,
+        sub: &str,
+        name: &str,
+        email: &str,
     ) -> axum::http::Response<Body> {
         // Intercom/polls live behind the signed-session firewall; the tests
         // act as an authenticated user with a freshly minted session cookie.
-        let cookie = session::mint_session(&cfg.session, "test-user", "Test User", "t@example");
+        let cookie = session::mint_session(&cfg.session, sub, name, email);
         let router = build_router(Arc::new(cfg));
         let builder = axum::http::Request::builder()
             .method(method)
@@ -3519,6 +3590,24 @@ mod tests {
             None => builder.body(Body::empty()).unwrap(),
         };
         router.oneshot(request).await.unwrap()
+    }
+
+    async fn respond(
+        cfg: AppConfig,
+        method: &str,
+        uri: &str,
+        json: Option<serde_json::Value>,
+    ) -> axum::http::Response<Body> {
+        respond_as(
+            cfg,
+            method,
+            uri,
+            json,
+            "test-user",
+            "Test User",
+            "t@example",
+        )
+        .await
     }
 
     /// Anonymous variant — no session cookie, exactly what a fresh visitor
@@ -3744,7 +3833,7 @@ mod tests {
             .unwrap();
         assert_eq!(resp.status(), StatusCode::CREATED);
         let id = tasks_body(resp).await["id"].as_u64().unwrap();
-        // unrelated member: status change → 403, delete → 403, but reassign → 200
+        // unrelated member: status change → 403, delete → 403, reassign → 403
         let resp = build_router(Arc::new(cfg.clone()))
             .oneshot(req(
                 "PATCH",
@@ -3777,7 +3866,8 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
-        // anyone may (re)assign
+        // reassignment is author/assignee/admin-only: the unrelated member
+        // is rejected…
         let resp = build_router(Arc::new(cfg.clone()))
             .oneshot(req(
                 "PATCH",
@@ -3787,7 +3877,22 @@ mod tests {
             ))
             .await
             .unwrap();
-        assert_eq!(resp.status(), StatusCode::OK, "anyone may (re)assign");
+        assert_eq!(
+            resp.status(),
+            StatusCode::FORBIDDEN,
+            "reassignment is not open to unrelated members"
+        );
+        // …while the current assignee may still hand the task on.
+        let resp = build_router(Arc::new(cfg.clone()))
+            .oneshot(req(
+                "PATCH",
+                format!("/api/tasks/{id}"),
+                Some(serde_json::json!({"assignee": "caro@firma.de"})),
+                &bob_cookie,
+            ))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK, "assignee may reassign");
     }
 
     fn cloud_cfg(cloud: Option<cloud::CloudFiles>) -> AppConfig {
@@ -4212,12 +4317,18 @@ mod tests {
         let body = body_json(resp).await;
         assert_eq!(body["error"], "message not found");
 
-        // A real post (banner kind) → 204 and the note is gone.
-        let resp = respond(
-            cfg.clone(),
+        // A real post (banner kind; operator-admin only since RBAC) → 204
+        // and the note is gone.
+        let mut admin = cfg.clone();
+        admin.admin_emails = vec!["t@example".into()];
+        let resp = respond_as(
+            admin.clone(),
             "POST",
             "/api/intercom",
             Some(serde_json::json!({ "text": "moderate me", "kind": "warn" })),
+            "test-user",
+            "Test User",
+            "t@example",
         )
         .await;
         assert_eq!(resp.status(), StatusCode::CREATED);
@@ -4225,16 +4336,34 @@ mod tests {
         assert_eq!(created["message"]["kind"], "warn");
         let id = created["message"]["id"].as_u64().expect("numeric id");
 
-        let resp = respond(cfg.clone(), "DELETE", &format!("/api/intercom/{id}"), None).await;
+        let resp = respond_as(
+            admin.clone(),
+            "DELETE",
+            &format!("/api/intercom/{id}"),
+            None,
+            "test-user",
+            "Test User",
+            "t@example",
+        )
+        .await;
         assert_eq!(resp.status(), StatusCode::NO_CONTENT);
         assert_eq!(
-            cfg.intercom_store.list().len(),
+            admin.intercom_store.list().len(),
             0,
             "deleted note must be gone from the store"
         );
 
         // Deleting the same id again → 404 (idempotent-ish miss).
-        let resp = respond(cfg, "DELETE", &format!("/api/intercom/{id}"), None).await;
+        let resp = respond_as(
+            admin,
+            "DELETE",
+            &format!("/api/intercom/{id}"),
+            None,
+            "test-user",
+            "Test User",
+            "t@example",
+        )
+        .await;
         assert_eq!(resp.status(), StatusCode::NOT_FOUND);
     }
 
@@ -4280,11 +4409,16 @@ mod tests {
         assert_eq!(created["message"]["kind"], "note");
         let first = created["message"]["id"].as_u64().unwrap();
 
-        let resp = respond(
-            cfg.clone(),
+        let mut admin = cfg.clone();
+        admin.admin_emails = vec!["t@example".into()];
+        let resp = respond_as(
+            admin,
             "POST",
             "/api/intercom",
             Some(serde_json::json!({ "text": "banner", "kind": "info" })),
+            "test-user",
+            "Test User",
+            "t@example",
         )
         .await;
         assert_eq!(resp.status(), StatusCode::CREATED);
@@ -4948,5 +5082,173 @@ mod tests {
             name: "Bob".into(),
             tenant: "example.org".into(),
         }));
+    }
+
+    #[tokio::test]
+    async fn intercom_warn_requires_operator_admin() {
+        let cfg = cfg_with("", None, "");
+        let resp = respond(
+            cfg.clone(),
+            "POST",
+            "/api/intercom",
+            Some(serde_json::json!({ "text": "wartung", "kind": "warn" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        let mut admin = cfg_with("", None, "");
+        admin.admin_emails = vec!["t@example".into()];
+        let resp = respond(
+            admin,
+            "POST",
+            "/api/intercom",
+            Some(serde_json::json!({ "text": "wartung", "kind": "warn" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::CREATED);
+    }
+
+    #[tokio::test]
+    async fn intercom_delete_is_author_or_admin_only() {
+        let cfg = cfg_with("", None, "");
+        let resp = respond(
+            cfg.clone(),
+            "POST",
+            "/api/intercom",
+            Some(serde_json::json!({ "text": "note by test user" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::CREATED);
+        let created = body_json(resp).await;
+        let id = created["message"]["id"].as_u64().expect("numeric id");
+
+        let resp = respond_as(
+            cfg.clone(),
+            "DELETE",
+            &format!("/api/intercom/{id}"),
+            None,
+            "other",
+            "Other User",
+            "other@example",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        let resp = respond(cfg.clone(), "DELETE", &format!("/api/intercom/{id}"), None).await;
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+
+        let resp = respond_as(
+            cfg.clone(),
+            "POST",
+            "/api/intercom",
+            Some(serde_json::json!({ "text": "note by other user" })),
+            "other",
+            "Other User",
+            "other@example",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::CREATED);
+        let created = body_json(resp).await;
+        let id2 = created["message"]["id"].as_u64().expect("numeric id");
+
+        let mut admin = cfg.clone();
+        admin.admin_emails = vec!["t@example".into()];
+        let resp = respond_as(
+            admin,
+            "DELETE",
+            &format!("/api/intercom/{id2}"),
+            None,
+            "test-user",
+            "Test User",
+            "t@example",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+    }
+
+    #[tokio::test]
+    async fn broadcast_request_requires_operator_admin() {
+        let cfg = cfg_with("", None, "");
+        let resp = respond(
+            cfg.clone(),
+            "POST",
+            "/api/events/publish",
+            Some(serde_json::json!({ "kind": "broadcast.requested", "text": "hi" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        let mut admin = cfg_with("", None, "");
+        admin.admin_emails = vec!["t@example".into()];
+        let resp = respond(
+            admin,
+            "POST",
+            "/api/events/publish",
+            Some(serde_json::json!({ "kind": "broadcast.requested", "text": "hi" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::ACCEPTED);
+    }
+
+    #[tokio::test]
+    async fn task_reassignment_is_author_assignee_or_admin_only() {
+        let cfg = cfg_with("", None, "");
+        let resp = respond(
+            cfg.clone(),
+            "POST",
+            "/api/tasks",
+            Some(serde_json::json!({ "title": "A", "assignee": "bob@example" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::CREATED);
+        let created = body_json(resp).await;
+        let id = created["id"].as_u64().expect("numeric id");
+
+        let resp = respond_as(
+            cfg.clone(),
+            "PATCH",
+            &format!("/api/tasks/{id}"),
+            Some(serde_json::json!({ "assignee": "other@example" })),
+            "other",
+            "Other User",
+            "other@example",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        let resp = respond(
+            cfg.clone(),
+            "PATCH",
+            &format!("/api/tasks/{id}"),
+            Some(serde_json::json!({ "assignee": "bob@example" })),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        let resp = respond_as(
+            cfg.clone(),
+            "PATCH",
+            &format!("/api/tasks/{id}"),
+            Some(serde_json::json!({ "status": "done" })),
+            "other",
+            "Other User",
+            "other@example",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        let mut admin = cfg.clone();
+        admin.admin_emails = vec!["t@example".into()];
+        let resp = respond_as(
+            admin,
+            "PATCH",
+            &format!("/api/tasks/{id}"),
+            Some(serde_json::json!({ "assignee": "other@example" })),
+            "test-user",
+            "Test User",
+            "t@example",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK);
     }
 }

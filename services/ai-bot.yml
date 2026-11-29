@@ -23,8 +23,10 @@ x-service-defaults: &service-defaults
 #
 # Credentials reuse existing conventions:
 #   LITELLM_API_KEY  ← LITELLM_MASTER_KEY (gateway auth)
-#   MATRIX_PASSWORD  ← E2E_TESTUSER_PASSWORD (else eval2026 baseline),
+#   MATRIX_PASSWORD  ← E2E_TESTUSER_PASSWORD (required; no eval2026 fallback),
 #                      same account convention as scripts/booking-notify.sh
+#   AI_BOT_ALLOWED_ROOMS  comma-separated room IDs for invite auto-join;
+#                         empty means the bot refuses arbitrary invites.
 
 services:
   ai-bot:
@@ -38,7 +40,8 @@ services:
     environment:
       MATRIX_DOMAIN: ${MATRIX_DOMAIN:-matrix.home.opensme.graphwiz.ai}
       MATRIX_USER: ${AI_BOT_MATRIX_USER:-testuser}
-      MATRIX_PASSWORD: ${E2E_TESTUSER_PASSWORD:-eval2026}
+      MATRIX_PASSWORD: ${E2E_TESTUSER_PASSWORD:?E2E_TESTUSER_PASSWORD must be set in .env}
+      AI_BOT_ALLOWED_ROOMS: ${AI_BOT_ALLOWED_ROOMS:-}
       MATRIX_ROOM: ${AI_BOT_MATRIX_ROOM:-#support:matrix.home.opensme.graphwiz.ai}
       LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-}
       LITELLM_BASE: ${AI_BOT_LITELLM_BASE:-http://litellm:4000/v1}

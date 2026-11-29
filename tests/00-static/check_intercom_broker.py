@@ -21,6 +21,8 @@ openEduSuite-inspired broker contract so the design cannot silently drift:
       the broker AS token is set
   B10 MCP adapter contract: /mcp, Streamable-HTTP protocol 2025-03-26,
       Zitadel bearer auth, broker_request tool, OpenWebUI adapter
+  B11 browser mutation origin guard, body-size cap, Secure cookie on HTTPS,
+      memory-session cap
 
 The runtime journey is separate; this check is pure file inspection and runs
 on a fresh checkout.
@@ -320,6 +322,36 @@ def main() -> int:
                 "B9: appservice config must use url: null (no push endpoint)"
             )
 
+    # ── B11: browser mutation / body / session hardening ──────────
+    if broker.get("allowed_origins_env") != "INTERCOM_BROKER_ALLOWED_ORIGINS":
+        failures.append(
+            "B11: broker.allowed_origins_env must be "
+            "'INTERCOM_BROKER_ALLOWED_ORIGINS'"
+        )
+    if broker.get("mutation_origin_required") is not True:
+        failures.append(
+            "B11: broker.mutation_origin_required must be true (CSRF/origin guard)"
+        )
+    if broker.get("max_body_bytes_env") != "INTERCOM_BROKER_MAX_BODY_BYTES":
+        failures.append(
+            "B11: broker.max_body_bytes_env must be "
+            "'INTERCOM_BROKER_MAX_BODY_BYTES'"
+        )
+    if broker.get("memory_session_max_env") != "INTERCOM_BROKER_MEMORY_SESSION_MAX":
+        failures.append(
+            "B11: broker.memory_session_max_env must be "
+            "'INTERCOM_BROKER_MEMORY_SESSION_MAX'"
+        )
+    if broker.get("session_cookie_secure_env") != "INTERCOM_BROKER_SESSION_COOKIE_SECURE":
+        failures.append(
+            "B11: broker.session_cookie_secure_env must be "
+            "'INTERCOM_BROKER_SESSION_COOKIE_SECURE'"
+        )
+    if broker.get("session_cookie_secure_when_https") is not True:
+        failures.append(
+            "B11: session cookies must be Secure when PUBLIC_URL is HTTPS"
+        )
+
     # ── B8: registrar auth method ──────────────────────────────────
     script = ROOT / "scripts" / "zitadel-client.sh"
     if script.is_file():
@@ -348,7 +380,7 @@ def main() -> int:
     else:
         result.ok(
             "broker contract: Zitadel JWT token exchange + project audience, "
-            "internal routes, no public router, optional overlay, Basic-auth token exchange, Matrix appservice, MCP adapter, docs boundary"
+            "internal routes, no public router, optional overlay, Basic-auth token exchange, Matrix appservice, MCP adapter, origin/body/session hardening, docs boundary"
         )
 
     return result.summary()

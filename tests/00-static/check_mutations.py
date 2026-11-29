@@ -224,8 +224,8 @@ MUTATIONS = [
     {
         "name": "tasks-status-guard-removed",
         "file": "portal/src/main.rs",
-        "old": "if patch.status.is_some() && !tasks::may_complete(&session.email, &session.name, &task) {",
-        "new": "if patch.status.is_some() {",
+        "old": "if patch.status.is_some()\n        && !tasks::may_complete(&session.email, &session.name, &task)\n        && !is_admin(&config, &session)\n    {\n        return forbidden_tasks();\n    }",
+        "new": "if patch.status.is_some() {\n        return forbidden_tasks();\n    }",
         "check": "tests/00-static/check_tasks.py",
         "why": "portal-tasks — status changes are restricted to assignee/author; "
               "dropping the may_complete guard lets anyone complete any task",
@@ -288,8 +288,8 @@ MUTATIONS = [
     {
         "name": "sso-oc-hostgateway-pin",
         "file": "opencloud/opencloud.yml",
-        "old": ":host-gateway",
-        "new": ":203.0.113.10",
+        "old": "      - \"${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}\"",
+        "new": "      - \"${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:203.0.113.10\"",
         "check": "tests/00-static/check_oidc.py",
         "why": "R4 — the ocis IdP backchannel must stay pinned to "
               "host-gateway (a hardcoded container IP dead-ends discovery)",
@@ -361,7 +361,7 @@ MUTATIONS = [
     {
         "name": "sso-notes-dialer-pin",
         "file": "services/notes.yml",
-        "old": "    extra_hosts:\n      - \"${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway\"",
+        "old": "    extra_hosts:\n      - \"${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}\"",
         "new": "    # extra_hosts pin removed (mutation)",
         "check": "tests/00-static/check_oidc.py",
         "why": "R10 — a server-side IdP dialer without the host-gateway pin "

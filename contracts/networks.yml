@@ -45,6 +45,10 @@ rules:
       - taskfleet
       - camunda
       - intercom-broker
+      - ai
+      - ai-bot
+      - litellm
+      - openwebui
 
   - type: no-host-network
     description: "No service may use network_mode: host"

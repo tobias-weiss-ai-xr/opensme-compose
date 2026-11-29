@@ -1,0 +1,100 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tobias Weiss
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Security hardening — review remediation
+
+This document records the security review's implemented fixes and the risks
+that remain. The executable artifacts (compose, contracts, tests) are normative;
+this prose explains the hardening choices.
+
+## Implemented in this pass
+
+### Portal authorization
+
+- `PORTAL_ADMIN_EMAILS` is a comma-separated operator/admin allowlist.
+- `POST /api/events/publish` with `broadcast.requested` requires an operator
+  admin. Any signed-in member cannot trigger the broadcast.
+- `POST /api/intercom` accepts `kind=note` from any signed-in member, but
+  `kind=info` / `kind=warn` operator banners require an admin.
+- `DELETE /api/intercom/{id}` requires the note author or an operator admin.
+- Task reassignment is limited to the task author, current assignee, or an
+  operator admin; unrelated members cannot reassign a task to themselves and
+  then use the completion rule. Task delete/complete keeps the author/assignee
+  rule, with an admin override.
+
+### Monitoring APIs
+
+- `dev-agent` and `predictive-agent` bind their metrics/API endpoints to
+  loopback (`127.0.0.1`) by default. `/status`, `/history`, `/cache`,
+  `/reanalyze`, `/heal`, and draft-approval endpoints are no longer exposed to
+  every peer container. `DEV_AGENT_ALLOW_HEAL` remains off by default.
+- Operators can override the bind addresses explicitly for a bridge-address
+  curl/extension path, but that is a deliberate trust-boundary change.
+
+### Taskfleet
+
+- `TF_LOCAL_ONLY=1` is the default, blocking external API workers.
+- The read-write `/var/run/docker.sock` mount remains a high-privilege surface;
+  run taskfleet only on a dedicated build host and remove the mount if it does
+  not build containers. This is documented, not eliminated.
+
+### Broker hardening
+
+- Exact `INTERCOM_BROKER_ALLOWED_ORIGINS` allowlist instead of a catch-all
+  HTTPS regex.
+- Browser mutations on `/broker/*` require an allowed `Origin` header
+  (CSRF-style origin guard); `/mcp` remains bearer-authenticated.
+- `INTERCOM_BROKER_MAX_BODY_BYTES` caps request bodies.
+- Memory-session fallback has a TTL and `INTERCOM_BROKER_MEMORY_SESSION_MAX`
+  cap; Redis outages fail safe without unbounded growth.
+- Session cookies are `Secure` automatically when `INTERCOM_BROKER_PUBLIC_URL`
+  is HTTPS. The overlay still has no public Traefik router by default.
+- Security headers (`nosniff`, `no-referrer`, `DENY` framing) are added.
+
+### OpenWebUI bootstrap
+
+- Signup, OAuth signup, and email account-merging default to `false`.
+- `OPENWEBUI_FORWARD_USER_INFO_HEADERS=false` by default.
+- Required Zitadel OAuth variables are documented and added to `.env.example`:
+  `OPENWEBUI_OAUTH_CLIENT_ID`, `OPENWEBUI_OAUTH_CLIENT_SECRET`,
+  `OPENID_PROVIDER_URL`.
+- Bootstrap instruction: enable signup once, create the known admin, then
+  disable signup and recreate. Do not leave `CHANGEME` secrets in production.
+
+### AI authentication and bot invitations
+
+- `services/ai.yml` requires `AI_API_KEY`; the AI route is not open by default.
+- `services/ai-bot.yml` requires `E2E_TESTUSER_PASSWORD` rather than falling
+  back to `eval2026`.
+- `scripts/ai-room-bot.py` refuses arbitrary Matrix invites unless the room ID
+  is in `AI_BOT_ALLOWED_ROOMS`; empty means no arbitrary invites. `!brief`
+  therefore stays within explicitly allowed rooms.
+
+### Contract completeness
+
+- AI overlays (`services/ai.yml`, `services/ai-bot.yml`, `services/litellm.yml`,
+  `services/openwebui.yml`) are now covered by env/network/security contracts.
+- LiteLLM's `127.0.0.1:4000` host-side test port is an explicit loopback-only
+  exception in the port contract.
+
+## Remaining risks / follow-ups
+
+1. **Supply-chain gate is still warning-only.** `SBOM_BASELINE=1`, 5156
+   CRITICAL/HIGH findings untriaged, 9 images unscanned, and zero digest-pinned
+   images in the audit. Triage and set `SBOM_BASELINE=0` for blocking CI.
+2. **Cloud bridge still uses one shared WebDAV service account.** Any signed-in
+   portal user can access that account's tree. This is a single-tenant boundary,
+   not per-user isolation.
+3. **Committed lab TLS key.** `traefik/certs/selfsigned.key` is tracked and the
+   secret scanner does not scan `.key`. Do not reuse the lab key in production.
+4. **`eval2026` fallbacks** remain in booking/caldav scripts and portal broadcast
+   config for demo compatibility. Set `E2E_TESTUSER_PASSWORD` (and
+   `MATRIX_PASSWORD` where applicable) in production.
+5. **Taskfleet Docker socket** is still read-write and runs root; pin/triage the
+   un-scanned `taskfleet:latest` image and isolate it on a dedicated host.
+6. **Portal AI summarize/draft still sends intercom text to the configured
+   upstream.** Add scrub/consent if external LLM use is enabled.
+7. **Broker CSRF guard is Origin-based**, not a token. For a browser-facing
+   public edge, add a CSRF token or strict portal-side proxy and HTTPS cookies.

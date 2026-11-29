@@ -51,8 +51,8 @@ services:
       # excluded from backup.sh on purpose)
       LLAMA_CACHE: /models/cache
       HOME: /models
-      # optional: require a bearer key for chat/UI (portal sends AI_API_KEY)
-      LLAMA_API_KEY: ${AI_API_KEY:-}
+      # required: the AI route is authenticated (portal sends AI_API_KEY)
+      LLAMA_API_KEY: ${AI_API_KEY:?AI_API_KEY must be set in .env}
     volumes:
       - ai-models:/models
     labels:

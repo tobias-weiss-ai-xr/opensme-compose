@@ -94,6 +94,8 @@ MATRIX = [
 # Extra env per MATRIX label (see run_config).
 MATRIX_ENV: dict[str, dict[str, str]] = {
     "registry": {"REGISTRY_PROXY_PASSWORD": "dummy-for-config-validation-only"},
+    # AI overlay is authenticated; the live secret is deployment-specific.
+    "base+ai": {"AI_API_KEY": "dummy-for-config-validation-only"},
     # Operaton SSO secrets are deployment secrets deliberately absent from
     # .env.example — shape-only dummies let the base+camunda render gate pass.
     "base+camunda": {

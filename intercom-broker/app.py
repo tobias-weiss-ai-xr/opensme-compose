@@ -17,7 +17,6 @@ Run: python3 app.py   (PORT=8080)
 import base64
 import json
 import os
-import re
 import secrets
 import sys
 import time
@@ -67,12 +66,22 @@ CLIENT_SECRET = env("INTERCOM_BROKER_OIDC_CLIENT_SECRET")
 
 SESSION_COOKIE = "intercom_broker_sid"
 STATE_COOKIE = "intercom_broker_state"
+PUBLIC_URL = env(
+    "INTERCOM_BROKER_PUBLIC_URL", "http://intercom-broker:8080"
+).rstrip("/")
+ALLOWED_ORIGINS = {
+    o.strip().rstrip("/")
+    for o in env("INTERCOM_BROKER_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+}
 SESSION_TTL = int(env("INTERCOM_BROKER_SESSION_TTL", "86400"))
-COOKIE_SECURE = bool_env("INTERCOM_BROKER_SESSION_COOKIE_SECURE", False)
-
-ORIGIN_RE = re.compile(
-    env("INTERCOM_BROKER_ORIGIN_REGEX", r"^https://.*$")
+COOKIE_SECURE = (
+    bool_env("INTERCOM_BROKER_SESSION_COOKIE_SECURE", False)
+    or PUBLIC_URL.startswith("https://")
 )
+MAX_BODY_BYTES = int(env("INTERCOM_BROKER_MAX_BODY_BYTES", "2097152"))
+MEMORY_SESSION_MAX = int(env("INTERCOM_BROKER_MEMORY_SESSION_MAX", "1000"))
+app.config["MAX_CONTENT_LENGTH"] = MAX_BODY_BYTES
 
 TOKEN_EXCHANGE_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"
 ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token"
@@ -158,6 +167,29 @@ if redis is not None and env("INTERCOM_BROKER_REDIS_URL"):
 memory_sessions: dict[str, dict] = {}
 
 
+def _prune_memory_sessions() -> None:
+    now = int(time.time())
+    for sid, data in list(memory_sessions.items()):
+        if data.get("expires_at", 0) <= now:
+            memory_sessions.pop(sid, None)
+    if len(memory_sessions) > MEMORY_SESSION_MAX:
+        oldest = sorted(
+            memory_sessions,
+            key=lambda s: memory_sessions[s].get("expires_at", 0),
+        )[: len(memory_sessions) - MEMORY_SESSION_MAX]
+        for sid in oldest:
+            memory_sessions.pop(sid, None)
+
+
+def _memory_session(sid: str) -> dict | None:
+    _prune_memory_sessions()
+    data = memory_sessions.get(sid)
+    if data is not None and data.get("expires_at", 0) <= int(time.time()):
+        memory_sessions.pop(sid, None)
+        return None
+    return data
+
+
 def load_session(sid: str | None) -> dict | None:
     if not sid:
         return None
@@ -166,18 +198,20 @@ def load_session(sid: str | None) -> dict | None:
             raw = redis_client.get(f"broker:session:{sid}")
         except Exception as exc:  # Redis outage: fail safe to memory
             print(f"intercom-broker: redis read failed: {exc}", file=sys.stderr)
-            return memory_sessions.get(sid)
+            return _memory_session(sid)
         if raw is None:
-            return None
+            return _memory_session(sid)
         try:
             data = json.loads(raw)
         except json.JSONDecodeError:
             return None
         return data if isinstance(data, dict) else None
-    return memory_sessions.get(sid)
+    return _memory_session(sid)
 
 
 def save_session(sid: str, data: dict) -> None:
+    data = dict(data)
+    data["expires_at"] = int(time.time()) + SESSION_TTL
     if redis_client is not None:
         try:
             redis_client.setex(
@@ -187,6 +221,7 @@ def save_session(sid: str, data: dict) -> None:
         except Exception as exc:  # Redis outage: keep the running process alive
             print(f"intercom-broker: redis write failed: {exc}", file=sys.stderr)
     memory_sessions[sid] = data
+    _prune_memory_sessions()
 
 
 def delete_session(sid: str | None) -> None:
@@ -492,6 +527,20 @@ def proxy(app_key: str, rest: str) -> Response:
     )
 
 
+# ── CSRF / origin guard for browser mutations ─────────────────────
+
+MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE", "MKCOL", "COPY", "MOVE"}
+
+
+@app.before_request
+def require_origin_for_broker_mutations():
+    if request.method in MUTATING_METHODS and request.path.startswith("/broker/"):
+        origin = (request.headers.get("Origin") or "").rstrip("/")
+        if origin not in ALLOWED_ORIGINS:
+            return jsonify({"error": "origin not allowed"}), 403
+    return None
+
+
 # ── Routes ───────────────────────────────────────────────────────
 
 @app.get("/health")
@@ -624,11 +673,8 @@ def broker_calendar(rest: str):
 
 @app.get("/.well-known/oauth-protected-resource")
 def mcp_protected_resource():
-    public_url = env(
-        "INTERCOM_BROKER_PUBLIC_URL", "http://intercom-broker:8080"
-    ).rstrip("/")
     return jsonify({
-        "resource": public_url + "/mcp",
+        "resource": PUBLIC_URL + "/mcp",
         "authorization_servers": [ISSUER_BASE_URL],
     })
 
@@ -668,7 +714,12 @@ def mcp():
         return mcp_response(rid, result={"tools": [BROKER_TOOL]})
 
     if method == "tools/call":
-        params = payload.get("params") or {}
+        params = payload.get("params")
+        if not isinstance(params, dict):
+            return mcp_response(
+                rid, error={"code": -32602, "message": "params must be an object"},
+                status=400,
+            )
         if params.get("name") != "broker_request":
             return mcp_response(
                 rid, error={"code": -32602, "message": "unknown tool"}, status=400
@@ -746,8 +797,11 @@ def mcp():
 
 @app.after_request
 def add_cors(resp: Response) -> Response:
-    origin = request.headers.get("Origin")
-    if origin and ORIGIN_RE.match(origin):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    origin = (request.headers.get("Origin") or "").rstrip("/")
+    if origin and origin in ALLOWED_ORIGINS:
         resp.headers["Access-Control-Allow-Origin"] = origin
         resp.headers["Access-Control-Allow-Credentials"] = "true"
         resp.headers["Vary"] = "Origin"

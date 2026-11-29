@@ -93,7 +93,7 @@ include it via `COMPOSE_FILE` and `--profile broker`. It:
 - has **no public Traefik router by default**;
 - uses a pinned image, not `:latest`;
 - receives `ISSUER_BASE_URL`, broker OIDC client id/secret, session secret,
-  Redis URL, origin regex, and internal app target URLs;
+  Redis URL, exact allowed origins, body-size cap, and internal app target URLs;
 - is reachable from `opensme-webui`/portal only on the internal network.
 
 ## Public edge and browser login
@@ -105,8 +105,20 @@ login needs an explicit edge router or a portal-side proxy whose public
 `/login` redirect points at `broker.<domain>/callback`, which is not served.
 Register the chosen public callback with `scripts/zitadel-client.sh --app
 intercom-broker` and add the router explicitly; do not expose the broker
-unauthenticated. If the edge is HTTPS, set
-`INTERCOM_BROKER_SESSION_COOKIE_SECURE=true`; the local/test default is false.
+unauthenticated. The broker marks session cookies `Secure` automatically when
+`INTERCOM_BROKER_PUBLIC_URL` is HTTPS; `INTERCOM_BROKER_SESSION_COOKIE_SECURE`
+is an explicit override. The local/test default is false.
+
+Browser-facing hardening:
+
+- `INTERCOM_BROKER_ALLOWED_ORIGINS` is an exact comma-separated allowlist, not a
+  catch-all regex. CORS credentials are only returned for those origins.
+- State-changing `/broker/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`, `MKCOL`,
+  `COPY`, `MOVE`) require an allowed `Origin` header. This is a CSRF-style
+  origin guard, not a bearer-token substitute.
+- `INTERCOM_BROKER_MAX_BODY_BYTES` caps request bodies (Flask `413`).
+- Memory-session fallback has a TTL and `INTERCOM_BROKER_MEMORY_SESSION_MAX`
+  cap, so a Redis outage cannot grow an unbounded session map.
 
 ## OpenWebUI / MCP adapter
 
@@ -149,4 +161,5 @@ with a mock OIDC issuer and mock app:
 - upstream `Set-Cookie` is stripped (app cookies do not leak to the browser);
 - Matrix appservice login and a proxied Matrix request work;
 - MCP `initialize`, `tools/list`, `tools/call`, and bearer-token rejection work;
-- CORS preflight and logout/session clearing work.
+- CORS preflight and logout/session clearing work;
+- exact-origin CORS rejection and Origin-required broker mutations work.

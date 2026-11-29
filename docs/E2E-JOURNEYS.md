@@ -592,6 +592,8 @@ Demo-Stack, kein Docker.
 | IB15 | MCP tools/list | Tool `broker_request` wird gelistet |
 | IB16 | MCP tools/call | `broker_request` ruft OpenCloud über Token-Exchange auf |
 | IB17 | MCP-Auth-Gate | `/mcp` ohne Bearer → 401 |
+| IB18 | CORS nur exakte Origins | GET mit `Origin: http://127.0.0.1:3001` → kein `Access-Control-Allow-Origin` |
+| IB19 | Browser-Mutationen brauchen Origin | `POST /broker/...` ohne `Origin` → 403; mit erlaubtem Origin → 200 |
 
 Run: `python3 tests/05-e2e/intercom_broker.py`
 

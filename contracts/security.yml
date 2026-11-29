@@ -45,6 +45,10 @@ rules:
       - vc-livekit
       - vc-room
       - intercom-broker
+      - ai
+      - ai-bot
+      - litellm
+      - openwebui
 
 ---
 
@@ -77,6 +81,10 @@ rules:
       - monitoring/ollama.yml
       - monitoring/taskfleet.yml
       - services/intercom-broker.yml
+      - services/ai.yml
+      - services/ai-bot.yml
+      - services/litellm.yml
+      - services/openwebui.yml
       - profiles/soho.yml
       - profiles/small.yml
       - profiles/medium.yml

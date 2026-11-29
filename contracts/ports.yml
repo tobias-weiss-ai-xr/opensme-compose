@@ -1,14 +1,16 @@
 # ═══════════════════════════════════════════════════════════════
 # contracts/ports.yml — Port exposure rules
 # ═══════════════════════════════════════════════════════════════
-# Only Traefik and mail (Stalwart) may expose host ports.
-# All other services must be internal-only (accessed via Traefik reverse proxy).
+# Only Traefik, mail (Stalwart), and the loopback LiteLLM test endpoint may
+# expose host ports. All other services must be internal-only (accessed via
+# Traefik reverse proxy).
 
 name: port-exposure
 description: >
   Internal services must not expose ports to the host. Only Traefik
-  (80/443) and Stalwart (25/587/993/4190) may bind host ports.
-  This prevents direct access to databases, caches, and app backends.
+  (80/443), Stalwart mail ports, and LiteLLM's loopback-only host-side test
+  port may bind. This prevents direct access to databases, caches, and app
+  backends.
 severity: error
 
 rules:
@@ -49,3 +51,4 @@ rules:
     services:
       traefik: [80, 443]
       stalwart: [25, 143, 465, 587, 993]
+      litellm: [4000]   # loopback-only in services/litellm.yml
