@@ -88,6 +88,12 @@ services:
       PROXY_TLS: "false"
       OC_LOG_LEVEL: ${LOG_LEVEL:-info}
       OC_LOG_PRETTY: ${LOG_PRETTY:-true}
+      # 9.1.0-nix ships only OC_CONFIG_DIR/TZ as ENV — the upstream image's
+      # ENV OC_BASE_DATA_PATH=/var/lib/opencloud is missing. With HOME=/ the
+      # server then keeps ALL state (IDM accounts, spaces, caches) in
+      # /.opencloud inside the ephemeral layer and every recreate wiped it
+      # (2026-11-27: service account gone -> cloud-sync 401). Pin it.
+      OC_BASE_DATA_PATH: /var/lib/opencloud
       OC_ADMIN_USERNAME: ${OC_ADMIN_USERNAME:-admin}
       OC_ADMIN_PASSWORD: ${OC_ADMIN_PASSWORD:?OC_ADMIN_PASSWORD must be set in .env}
       # 8->9: idm/admin LDAP binds must agree on ONE password. 8.x aligned

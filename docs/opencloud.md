@@ -292,6 +292,18 @@ names; Zitadel/SOGo/portal keep their own names.
    matches.
 4. Restart the portal so it picks up the new env.
 
+**Account gone after a recreate?** The nix-built `9.1.0-nix` image ships
+only `OC_CONFIG_DIR`/`TZ` as ENV — the upstream image's
+`OC_BASE_DATA_PATH=/var/lib/opencloud` is missing. With `HOME=/` the server then
+kept its entire state (IDM accounts, spaces, caches) under `/.opencloud` in the
+container's ephemeral layer and every `--force-recreate` deleted the service
+account (2026-11-27: cloud-sync sidecars 401). `opencloud/opencloud.yml` now
+pins `OC_BASE_DATA_PATH`. Verify on the host:
+`docker top opensme-opencloud -eo pid,comm` and `ls -l /proc/<pid>/fd | grep boltdb`
+— the path must read `/var/lib/opencloud/idm/idm.boltdb`, never `/.opencloud/…`.
+Then re-create the account (§2.1) and restart the consumers (portal + cloud-sync
+sidecars — they read `CLOUD_WEBDAV_PASS` at start).
+
 ### 3.4 S3 errors from Notes / Invoice Ninja (`OC_S3_SECRET_KEY must be set`)
 
 **Cause:** `OC_S3_SECRET_KEY` is the only `OC_S3_*` var with a hard
