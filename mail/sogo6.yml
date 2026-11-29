@@ -53,7 +53,14 @@ services:
     # to the PUBLIC IP: the external-calendar IcsFetcher rejects private
     # ranges as SSRF, so the edge CalDAV URL is reached via NAT hairpin.
     extra_hosts:
-      - "auth.home.opensme.graphwiz.ai:host-gateway"
+      # IDP_HOST_GATEWAY: what the IdP hostname resolves to inside the
+      # container. Defaults to Docker's "host-gateway" (docker0 IP). On hosts
+      # where docker0 is DOWN (no service on the default bridge) Docker 29
+      # writes "invalid IP" into /etc/hosts instead — the pin silently stops
+      # working and DNS falls through to the opensme-net alias (Zitadel's
+      # plain 8080, no TLS) -> "Failed to build OIDC auth URL". Set it to the
+      # docker0 address explicitly there, e.g. IDP_HOST_GATEWAY=172.17.0.1.
+      - "auth.home.opensme.graphwiz.ai:${IDP_HOST_GATEWAY:-host-gateway}"
     environment:
       TZ: ${TZ:-Europe/Berlin}
       FLASK_ENV: production
