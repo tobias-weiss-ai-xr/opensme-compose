@@ -13,9 +13,9 @@
 #   - internal compose targets (opencloud:9200, sogo6-server:5000, …)
 #   - no public Traefik router by default
 #
-# Status: contract/scaffold. The runtime service is planned, not yet
-# implemented; tests/00-static/check_intercom_broker.py enforces this
-# contract until the service lands.
+# Status: contract + implemented optional overlay. The runtime service is
+# in services/intercom-broker.yml + intercom-broker/app.py; the static check
+# enforces the contract and the runtime journey exercises it.
 #
 # Enforced by: tests/00-static/check_intercom_broker.py (Layer 0).
 # ═══════════════════════════════════════════════════════════════
@@ -47,6 +47,7 @@ auth:
   client_id_env: INTERCOM_BROKER_OIDC_CLIENT_ID
   client_secret_env: INTERCOM_BROKER_OIDC_CLIENT_SECRET
   confidential_client: true
+  client_auth_method: client_secret_basic
   grant_type: urn:ietf:params:oauth:grant-type:token-exchange
   endpoint: /oauth/v2/token
   requested_token_type: urn:ietf:params:oauth:token-type:jwt
@@ -55,6 +56,8 @@ auth:
   audience_scope_suffix: ":aud"
   login_scopes:
     - openid
+    - profile
+    - email
     - offline_access
   # The app resource servers validate JWTs (OC, notes, synapse, ticketing).
   # The broker must request a JWT, not Zitadel's opaque default.
@@ -99,6 +102,9 @@ routes:
     target_default: http://synapse:8008
     audience_env: INTERCOM_BROKER_SYNAPSE_PROJECT_ID
     kind: appservice
+    as_token_env: INTERCOM_BROKER_MATRIX_AS_SECRET
+    user_map_env: INTERCOM_BROKER_MATRIX_USER_MAP
+    user_env: INTERCOM_BROKER_MATRIX_USER
 
   - path: /broker/calendar
     target_env: INTERCOM_BROKER_CALRS_URL

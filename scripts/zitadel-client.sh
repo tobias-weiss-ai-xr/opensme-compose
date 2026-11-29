@@ -413,6 +413,9 @@ case "$APP_KIND" in
     TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_JWT}"
     # The broker must be a CONFIDENTIAL web app: authorization-code + RFC 8693
     # token-exchange grants. It does NOT reuse the public PKCE portal client.
+    # Keep the default BASIC (client_secret_basic) auth method: Zitadel's
+    # token-exchange grant reads client credentials from the Basic header.
+    # Do not set USE_POST_AUTH=1 or USE_PUBLIC_AUTH=1 for this app.
     GRANT_TYPES=("OIDC_GRANT_TYPE_AUTHORIZATION_CODE" "OIDC_GRANT_TYPE_TOKEN_EXCHANGE")
     app_domain="$(env_get INTERCOM_BROKER_DOMAIN "broker.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
     CLIENT_ID_LABEL="$(env_get INTERCOM_BROKER_OIDC_CLIENT_ID opensme-intercom-broker)"

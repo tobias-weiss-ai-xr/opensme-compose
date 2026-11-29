@@ -14,9 +14,9 @@ Zitadel and compose topology.
 
 openSME apps expose REST, WebDAV, CalDAV or app-specific APIs. They are not MCP
 servers. A broker gives one authenticated BFF session and injects app-specific
-bearer tokens into internal app requests. OpenWebUI can consume that broker via
-an OpenAPI tool server or an MCP adapter; MCP is only the tool protocol, not
-the app-auth layer.
+bearer tokens into internal app requests. OpenWebUI can consume that broker through a configured OpenAPI tool server
+or an MCP adapter; neither adapter is implemented in `services/openwebui.yml`
+yet, and MCP is only the tool protocol, not the app-auth layer.
 
 ## Architecture
 
@@ -34,6 +34,10 @@ the app-auth layer.
 
 ## Important Zitadel caveat
 
+The login requests `openid`, `profile`, `email`, `offline_access`, and the
+project-audience scopes for the configured apps, so userinfo carries the
+identity/email needed for session and Matrix mapping.
+
 Zitadel's token exchange reduces the token audience; it does **not** add a
 client ID that was not already present. The subject token must therefore carry
 the target project's audience scope from the login request. Apps must accept
@@ -45,6 +49,13 @@ the broker is deployed.
 The broker OIDC client must be **confidential** and have the token-exchange
 grant enabled. Do not reuse a public PKCE app client for token exchange.
 
+The broker uses Zitadel's **`client_secret_basic`** method: the token endpoint
+gets `Authorization: Basic <base64(formUrlEncode(client_id):formUrlEncode(secret))>`.
+Zitadel's RFC 8693 token-exchange grant reads client credentials from the
+Basic header, not from the form body; a body-only `client_id`/`client_secret`
+shape is rejected with `invalid_client`. The registrar branch therefore keeps
+`BASIC` and must not set `USE_POST_AUTH` for this app.
+
 ## Route contract
 
 | Route | Internal target | Audience |
@@ -54,11 +65,19 @@ grant enabled. Do not reuse a public PKCE app client for token exchange.
 | `/broker/sogo6/*` | `http://sogo6-server:5000` | `INTERCOM_BROKER_SOGO_PROJECT_ID` |
 | `/broker/paperless/*` | `http://paperless-ngx:8000` | `INTERCOM_BROKER_PAPERLESS_PROJECT_ID` |
 | `/broker/notes/*` | `http://notes-backend:8000` | `INTERCOM_BROKER_NOTES_PROJECT_ID` |
-| `/broker/matrix/*` | `http://synapse:8008` | `INTERCOM_BROKER_SYNAPSE_PROJECT_ID` (appservice token) |
+| `/broker/matrix/*` | `http://synapse:8008` | appservice token; mapping via `INTERCOM_BROKER_MATRIX_USER_MAP` / `INTERCOM_BROKER_MATRIX_USER` |
 | `/broker/calendar/*` | `http://calendar:3000` | `INTERCOM_BROKER_CALRS_PROJECT_ID` |
 
 The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
 (`opencloud` / `nextcloud`), like the openEduSuite `/cloud/webdav/` route.
+
+Matrix is a different path: Synapse's client-server API needs a Matrix user
+token, so the broker uses an application-service login, not the Zitadel
+project-audience JWT. `services/synapse.yml` currently has no appservice
+configuration, and `INTERCOM_BROKER_MATRIX_AS_SECRET` defaults to empty, so
+`/broker/matrix/*` returns 502 until an appservice and a user mapping are
+configured. Use `INTERCOM_BROKER_MATRIX_USER_MAP` (JSON email/sub → localpart)
+or `INTERCOM_BROKER_MATRIX_USER` (single service user).
 
 ## Compose wiring (implemented optional overlay)
 
@@ -81,7 +100,8 @@ login needs an explicit edge router or a portal-side proxy whose public
 `/login` redirect points at `broker.<domain>/callback`, which is not served.
 Register the chosen public callback with `scripts/zitadel-client.sh --app
 intercom-broker` and add the router explicitly; do not expose the broker
-unauthenticated.
+unauthenticated. If the edge is HTTPS, set
+`INTERCOM_BROKER_SESSION_COOKIE_SECURE=true`; the local/test default is false.
 
 ## OpenWebUI / MCP adapter
 
@@ -109,7 +129,7 @@ with a mock OIDC issuer and mock app:
 - login redirect carries project audience scope(s);
 - login → callback sets a session cookie;
 - token exchange produces per-app project-audience JWTs;
+- token endpoint authenticates with `client_secret_basic`;
 - proxy routes for OpenCloud, generic WebDAV and SOGo6 work;
-- CORS preflight and logout/session clearing work;
-- no public Traefik router is registered in the overlay.
-- a signed-in request through the broker reaches OpenCloud WebDAV / SOGo6.
+- upstream `Set-Cookie` is stripped (app cookies do not leak to the browser);
+- CORS preflight and logout/session clearing work.

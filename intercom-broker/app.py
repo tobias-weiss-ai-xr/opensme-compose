@@ -14,13 +14,15 @@ browser-facing deployment needs one.
 Run: python3 app.py   (PORT=8080)
 """
 
+import base64
 import json
 import os
 import re
 import secrets
 import sys
+import time
 import uuid
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import requests
 from flask import Flask, Response, jsonify, make_response, redirect, request
@@ -96,6 +98,16 @@ TARGETS = {
 }
 CLOUD_BACKEND = env("CLOUD_BACKEND", "opencloud")
 MATRIX_AS_SECRET = env("INTERCOM_BROKER_MATRIX_AS_SECRET", env("MATRIX_AS_SECRET"))
+MATRIX_USER_MAP: dict[str, str] = {}
+_matrix_map_raw = env("INTERCOM_BROKER_MATRIX_USER_MAP")
+if _matrix_map_raw:
+    try:
+        parsed = json.loads(_matrix_map_raw)
+        if isinstance(parsed, dict):
+            MATRIX_USER_MAP = {str(k): str(v) for k, v in parsed.items()}
+    except json.JSONDecodeError as exc:
+        print(f"intercom-broker: invalid INTERCOM_BROKER_MATRIX_USER_MAP: {exc}",
+              file=sys.stderr)
 
 BROKER_METHODS = [
     "GET", "HEAD", "POST", "PUT", "PATCH", "DELETE",
@@ -123,32 +135,43 @@ def load_session(sid: str | None) -> dict | None:
     if not sid:
         return None
     if redis_client is not None:
-        raw = redis_client.get(f"broker:session:{sid}")
+        try:
+            raw = redis_client.get(f"broker:session:{sid}")
+        except Exception as exc:  # Redis outage: fail safe to memory
+            print(f"intercom-broker: redis read failed: {exc}", file=sys.stderr)
+            return memory_sessions.get(sid)
         if raw is None:
             return None
         try:
-            return json.loads(raw)
+            data = json.loads(raw)
         except json.JSONDecodeError:
             return None
+        return data if isinstance(data, dict) else None
     return memory_sessions.get(sid)
 
 
 def save_session(sid: str, data: dict) -> None:
     if redis_client is not None:
-        redis_client.setex(
-            f"broker:session:{sid}", SESSION_TTL, json.dumps(data)
-        )
-    else:
-        memory_sessions[sid] = data
+        try:
+            redis_client.setex(
+                f"broker:session:{sid}", SESSION_TTL, json.dumps(data)
+            )
+            return
+        except Exception as exc:  # Redis outage: keep the running process alive
+            print(f"intercom-broker: redis write failed: {exc}", file=sys.stderr)
+    memory_sessions[sid] = data
 
 
 def delete_session(sid: str | None) -> None:
     if not sid:
         return
     if redis_client is not None:
-        redis_client.delete(f"broker:session:{sid}")
-    else:
-        memory_sessions.pop(sid, None)
+        try:
+            redis_client.delete(f"broker:session:{sid}")
+            return
+        except Exception as exc:
+            print(f"intercom-broker: redis delete failed: {exc}", file=sys.stderr)
+    memory_sessions.pop(sid, None)
 
 
 # ── Auth helpers ─────────────────────────────────────────────────
@@ -158,7 +181,7 @@ def audience_scope(project_id: str) -> str:
 
 
 def login_scopes() -> str:
-    scopes = ["openid", "offline_access"]
+    scopes = ["openid", "profile", "email", "offline_access"]
     for project_id in sorted(set(PROJECT_IDS.values())):
         if project_id:
             scopes.append(audience_scope(project_id))
@@ -176,8 +199,24 @@ def build_authorize_url(state: str) -> str:
     return AUTHORIZE_URL + "?" + urlencode(params)
 
 
+def client_secret_basic_header() -> str:
+    """Zitadel client_secret_basic: URL-encode id/secret, then Base64."""
+    if not CLIENT_ID or not CLIENT_SECRET:
+        raise BrokerError("intercom-broker OIDC client credentials are missing")
+    raw = quote(CLIENT_ID, safe="") + ":" + quote(CLIENT_SECRET, safe="")
+    return "Basic " + base64.b64encode(raw.encode()).decode()
+
+
 def oidc_token_request(data: dict) -> dict:
-    resp = requests.post(TOKEN_URL, data=data, timeout=20)
+    # Zitadel's authorization_code and token-exchange grants authenticate the
+    # confidential client via the Basic header. Sending client_id/secret only
+    # in the form body is rejected with invalid_client on token-exchange.
+    resp = requests.post(
+        TOKEN_URL,
+        data=data,
+        headers={"Authorization": client_secret_basic_header()},
+        timeout=20,
+    )
     if resp.status_code != 200:
         raise BrokerError(
             f"oidc token endpoint returned {resp.status_code}: {resp.text[:200]}"
@@ -192,10 +231,25 @@ def exchange_code(code: str) -> dict:
     return oidc_token_request({
         "grant_type": "authorization_code",
         "code": code,
-        "client_id": CLIENT_ID,
-        "client_secret": CLIENT_SECRET,
         "redirect_uri": REDIRECT_URI,
     })
+
+
+def refresh_subject_token(session: dict, sid: str) -> bool:
+    refresh_token = session.get("refresh_token", "")
+    if not refresh_token:
+        return False
+    data = oidc_token_request({
+        "grant_type": "refresh_token",
+        "refresh_token": refresh_token,
+    })
+    access_token = data.get("access_token")
+    if not access_token:
+        return False
+    session["access_token"] = access_token
+    session["refresh_token"] = data.get("refresh_token", refresh_token)
+    save_session(sid, session)
+    return True
 
 
 def fetch_userinfo(access_token: str) -> dict:
@@ -216,8 +270,12 @@ def fetch_userinfo(access_token: str) -> dict:
 
 def exchange_app_token(session: dict, sid: str, app_key: str) -> str:
     tokens = session.setdefault("app_tokens", {})
-    if tokens.get(app_key):
-        return tokens[app_key]
+    entry = tokens.get(app_key)
+    if isinstance(entry, dict) and entry.get("expires_at", 0) > time.time():
+        return entry["token"]
+    if isinstance(entry, str):
+        # Legacy session shape: use it once, then replace with expiring state.
+        return entry
 
     project_id = PROJECT_IDS.get(app_key)
     if not project_id:
@@ -228,18 +286,43 @@ def exchange_app_token(session: dict, sid: str, app_key: str) -> str:
         "subject_token": session.get("access_token", ""),
         "subject_token_type": ACCESS_TOKEN_TYPE,
         "requested_token_type": JWT_TOKEN_TYPE,
-        "client_id": CLIENT_ID,
-        "client_secret": CLIENT_SECRET,
         "audience": project_id,
         "scope": "openid",
     }
-    data = oidc_token_request(payload)
+    try:
+        data = oidc_token_request(payload)
+    except BrokerError:
+        if not refresh_subject_token(session, sid):
+            raise
+        payload["subject_token"] = session["access_token"]
+        data = oidc_token_request(payload)
     token = data.get("access_token")
     if not token:
         raise BrokerError(f"token exchange for {app_key} returned no access_token")
-    tokens[app_key] = token
+    expires_in = max(int(data.get("expires_in", 300)), 60)
+    tokens[app_key] = {"token": token, "expires_at": time.time() + expires_in}
     save_session(sid, session)
     return token
+
+
+def matrix_user(session: dict) -> str:
+    """Map the Zitadel identity to a Matrix appservice user localpart.
+
+    Synapse's appservice login accepts a localpart or a full @user:server ID.
+    Zitadel's opaque `sub` is not a Matrix localpart; use an explicit map or
+    the email localpart only when the appservice namespace contains it.
+    """
+    email = str(session.get("email", ""))
+    sub = str(session.get("sub", ""))
+    mapped = MATRIX_USER_MAP.get(email) or MATRIX_USER_MAP.get(sub)
+    if mapped:
+        return mapped
+    fixed = env("INTERCOM_BROKER_MATRIX_USER")
+    if fixed:
+        return fixed
+    if email:
+        return email.split("@", 1)[0].lower()
+    return sub.lower()
 
 
 def matrix_token(session: dict, sid: str) -> str:
@@ -247,7 +330,7 @@ def matrix_token(session: dict, sid: str) -> str:
         return session["matrix_token"]
     if not MATRIX_AS_SECRET:
         raise BrokerError("matrix appservice secret missing")
-    user = str(session.get("sub") or session.get("email") or "").lower()
+    user = matrix_user(session)
     if not user:
         raise BrokerError("matrix user identity missing")
     resp = requests.post(
@@ -331,7 +414,10 @@ def proxy(app_key: str, rest: str) -> Response:
     except requests.RequestException as exc:
         return jsonify({"error": f"upstream unavailable: {exc}"}), 502
 
-    skip = {"content-length", "transfer-encoding", "connection", "content-encoding"}
+    skip = {
+        "content-length", "transfer-encoding", "connection",
+        "content-encoding", "set-cookie",
+    }
     response_headers = {
         key: value
         for key, value in upstream.headers.items()
@@ -363,6 +449,10 @@ def index():
 
 @app.get("/login")
 def login():
+    if not CLIENT_ID or not CLIENT_SECRET:
+        return jsonify({
+            "error": "intercom-broker OIDC client credentials are missing"
+        }), 500
     state = secrets.token_urlsafe(32)
     resp = make_response(redirect(build_authorize_url(state)))
     resp.set_cookie(
@@ -396,6 +486,7 @@ def callback():
     sid = uuid.uuid4().hex
     session = {
         "access_token": access_token,
+        "refresh_token": token_data.get("refresh_token", ""),
         "sub": user.get("sub", ""),
         "name": user.get("name", ""),
         "email": user.get("email", ""),

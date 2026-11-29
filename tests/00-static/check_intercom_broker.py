@@ -8,12 +8,15 @@ openEduSuite-inspired broker contract so the design cannot silently drift:
 
   B1  service identity + no public Traefik router by default
   B2  Zitadel OIDC token exchange: /oauth/v2/token, RFC 8693 grant,
-      requested JWT, project-audience scopes, confidential client
+      requested JWT, project-audience scopes, confidential client,
+      client_secret_basic (Zitadel token exchange reads Basic auth)
   B3  internal route contract: generic WebDAV plus OpenCloud/SOGo6/
       Paperless/Notes/Matrix/CalRS targets
   B4  no mutable image tag in the contract
   B5  documentation present and carries the auth/OpenWebUI/MCP boundary
   B6  compose overlay status is honest (planned or implemented); if implemented, the file exists
+  B7  implemented overlay has no host ports, no Traefik router, pinned image, opensme-net
+  B8  the Zitadel registrar branch keeps BASIC auth + token-exchange grant
 
 The runtime journey is separate; this check is pure file inspection and runs
 on a fresh checkout.
@@ -22,6 +25,7 @@ Usage: python3 tests/00-static/check_intercom_broker.py
 Exit:  0 pass, 1 fail.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -90,6 +94,12 @@ def main() -> int:
             "B2: auth.confidential_client must be true — Zitadel token "
             "exchange must not run through a public PKCE client"
         )
+    if auth.get("client_auth_method") != "client_secret_basic":
+        failures.append(
+            "B2: auth.client_auth_method must be 'client_secret_basic' — "
+            "Zitadel token-exchange reads client credentials from the Basic "
+            "header, not from the form body"
+        )
     if auth.get("grant_type") != TOKEN_GRANT:
         failures.append(f"B2: auth.grant_type must be {TOKEN_GRANT!r}")
     if auth.get("endpoint") != "/oauth/v2/token":
@@ -147,6 +157,17 @@ def main() -> int:
     if webdav.get("kind") != "generic-webdav":
         failures.append("B3: generic WebDAV route kind must be 'generic-webdav'")
 
+    matrix = by_path.get("/broker/matrix") or {}
+    if matrix.get("kind") != "appservice":
+        failures.append("B3: /broker/matrix kind must be 'appservice'")
+    for key, expected in (
+        ("as_token_env", "INTERCOM_BROKER_MATRIX_AS_SECRET"),
+        ("user_map_env", "INTERCOM_BROKER_MATRIX_USER_MAP"),
+        ("user_env", "INTERCOM_BROKER_MATRIX_USER"),
+    ):
+        if matrix.get(key) != expected:
+            failures.append(f"B3: /broker/matrix {key} must be {expected!r}")
+
     # ── B4: image hygiene ────────────────────────────────────────────
     image = broker.get("default_image") or ""
     if not image:
@@ -171,6 +192,7 @@ def main() -> int:
             "OpenWebUI",
             "MCP",
             "not MCP",
+            "client_secret_basic",
         ):
             if phrase.lower() not in text.lower():
                 failures.append(
@@ -200,13 +222,67 @@ def main() -> int:
             "'services/intercom-broker.yml'"
         )
 
+    # ── B7: implemented overlay hygiene ─────────────────────────────
+    if broker.get("overlay_status") == "implemented":
+        compose = ROOT / broker.get("compose_file", "")
+        if compose.is_file():
+            try:
+                doc = yaml.safe_load(compose.read_text()) or {}
+            except yaml.YAMLError as exc:
+                failures.append(f"B7: compose YAML parse error: {exc}")
+                doc = {}
+            svc = (doc.get("services") or {}).get("intercom-broker") or {}
+            if svc.get("ports"):
+                failures.append(
+                    "B7: services/intercom-broker.yml must not publish host ports"
+                )
+            labels = svc.get("labels") or {}
+            if isinstance(labels, dict) and any(
+                str(k).lower().startswith("traefik") for k in labels
+            ):
+                failures.append(
+                    "B7: services/intercom-broker.yml must not carry Traefik labels"
+                )
+            image = svc.get("image") or ""
+            if ":latest" in image:
+                failures.append(
+                    "B7: services/intercom-broker.yml must not use :latest"
+                )
+            nets = svc.get("networks") or []
+            if "opensme-net" not in nets:
+                failures.append(
+                    "B7: services/intercom-broker.yml must attach to opensme-net"
+                )
+
+    # ── B8: registrar auth method ──────────────────────────────────
+    script = ROOT / "scripts" / "zitadel-client.sh"
+    if script.is_file():
+        text = script.read_text()
+        m = re.search(r"^  intercom-broker\)\n(.*?^    ;;)", text, re.S | re.M)
+        if not m:
+            failures.append(
+                "B8: scripts/zitadel-client.sh has no intercom-broker case branch"
+            )
+        else:
+            block = m.group(1)
+            if re.search(r"^\s*USE_(PUBLIC|POST)_AUTH=1\s*$", block, re.M):
+                failures.append(
+                    "B8: intercom-broker client must use BASIC auth; do not set "
+                    "USE_PUBLIC_AUTH or USE_POST_AUTH"
+                )
+            if "OIDC_GRANT_TYPE_TOKEN_EXCHANGE" not in block:
+                failures.append(
+                    "B8: intercom-broker client must register the RFC 8693 "
+                    "token-exchange grant"
+                )
+
     if failures:
         for f in failures:
             result.fail(f)
     else:
         result.ok(
             "broker contract: Zitadel JWT token exchange + project audience, "
-            "internal routes, no public router, optional overlay, docs boundary"
+            "internal routes, no public router, optional overlay, Basic-auth token exchange, docs boundary"
         )
 
     return result.summary()

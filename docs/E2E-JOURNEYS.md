@@ -585,6 +585,8 @@ Demo-Stack, kein Docker.
 | IB8 | CORS-Preflight ist erlaubt | `OPTIONS` → 204 + `Access-Control-Allow-Origin` |
 | IB9 | Logout löscht die Session | `/logout` → 200, danach App-Route → 401 |
 | IB10 | Token-Exchange-Vertrag | RFC 8693 + `requested_token_type=JWT` + `audience` |
+| IB11 | Token-Endpoint nutzt `client_secret_basic` | Mock-Issuer verlangt Basic-Header; body-only Credentials → 401 |
+| IB12 | App-Cookies werden nicht weitergeleitet | Upstream `Set-Cookie` wird vom Broker entfernt |
 
 Run: `python3 tests/05-e2e/intercom_broker.py`
 

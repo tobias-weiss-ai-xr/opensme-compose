@@ -812,6 +812,16 @@ MUTATIONS = [
                "router default would expose an unauthenticated app proxy",
     },
     {
+        "name": "intercom-broker-client-auth-post",
+        "file": "contracts/intercom-broker.yml",
+        "old": "  client_auth_method: client_secret_basic",
+        "new": "  client_auth_method: client_secret_post",
+        "check": "tests/00-static/check_intercom_broker.py",
+        "why": "intercom-broker — Zitadel token exchange reads client "
+               "credentials from the Basic header; a POST-only client "
+               "auth contract would fail with invalid_client",
+    },
+    {
         "name": "sbom-pin-allowlist-entry-removed",
         "file": "scripts/no-latest-allowlist.txt",
         "old": "ollama/ollama:latest | upstream publishes rolling tags",

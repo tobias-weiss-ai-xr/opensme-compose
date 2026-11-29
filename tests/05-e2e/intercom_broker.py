@@ -7,20 +7,23 @@ internal app, imports the broker app, and drives a real HTTP login →
 token-exchange → proxy flow. It does not require the demo stack or Docker.
 
 Checks:
-  IB1 broker health endpoint is reachable
-  IB2 anonymous app route is 401 (no session)
-  IB3 /login redirect carries the project audience scope(s)
-  IB4 login → callback succeeds and sets a session cookie
-  IB5 broker proxies OpenCloud with an exchanged project-audience JWT
-  IB6 generic WebDAV route works
-  IB7 SOGo6 route works
-  IB8 CORS preflight is allowed for the configured origin
-  IB9 logout clears the session and subsequent routes are 401
+  IB1  broker health endpoint is reachable
+  IB2  anonymous app route is 401 (no session)
+  IB3  /login redirect carries the project audience scope(s)
+  IB4  login → callback succeeds and sets a session cookie
+  IB5  broker proxies OpenCloud with an exchanged project-audience JWT
+  IB6  generic WebDAV route works
+  IB7  SOGo6 route works
+  IB8  CORS preflight is allowed for the configured origin
+  IB9  logout clears the session and subsequent routes are 401
   IB10 token-exchange payload uses RFC 8693 + requested JWT + audience
+  IB11 token endpoint authenticates with client_secret_basic
+  IB12 upstream Set-Cookie is not forwarded to the browser
 
 Usage: python3 tests/05-e2e/intercom_broker.py
 """
 
+import base64
 import importlib.util
 import json
 import os
@@ -35,9 +38,18 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 
+TOKEN_EXCHANGE_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"
+JWT_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:jwt"
+EXPECTED_BASIC_AUTH = "Basic " + base64.b64encode(
+    b"broker-client:broker-secret"
+).decode()
+TOKEN_REQUESTS: list[dict] = []
+
 # ── Mock OIDC issuer ────────────────────────────────────────────
 
 class MockOIDCHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:
+        return
     def _json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload).encode()
         self.send_response(status)
@@ -82,6 +94,14 @@ class MockOIDCHandler(BaseHTTPRequestHandler):
         form = parse_qs(body)
         grant = form.get("grant_type", [""])[0]
 
+        # Pin Zitadel client_secret_basic. A body-only client_id/secret shape
+        # must fail here, not silently pass.
+        if self.headers.get("Authorization", "") != EXPECTED_BASIC_AUTH:
+            self._json(401, {"error": "invalid_client"})
+            return
+
+        TOKEN_REQUESTS.append({"grant_type": grant, "form": form})
+
         if grant == "authorization_code":
             if form.get("code", [""])[0] != "mock-code":
                 self._json(400, {"error": "bad code"})
@@ -120,6 +140,9 @@ class MockOIDCHandler(BaseHTTPRequestHandler):
 # ── Mock internal app ───────────────────────────────────────────
 
 class MockAppHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:
+        return
+
     def _reply(self) -> None:
         auth = self.headers.get("Authorization", "")
         body = json.dumps({
@@ -131,6 +154,8 @@ class MockAppHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        # Deliberately leak an app cookie; the broker must strip it.
+        self.send_header("Set-Cookie", "app-leak=1; Path=/")
         self.end_headers()
         self.wfile.write(body)
 
@@ -295,17 +320,39 @@ def main() -> bool:
             and r.headers.get("Access-Control-Allow-Credentials") == "true",
         )
 
+        # IB12 — upstream Set-Cookie must not be forwarded to the browser.
+        r = session.get(base + "/broker/opencloud/dav/test", timeout=10)
+        check(
+            "IB12 upstream Set-Cookie stripped",
+            r.status_code == 200 and "set-cookie" not in r.headers,
+            str(r.headers.get("Set-Cookie", "")),
+        )
+
         # IB9
         r = session.get(base + "/logout", timeout=10)
         check("IB9 logout 200", r.status_code == 200)
         r = session.get(base + "/broker/opencloud/dav/test", timeout=10)
         check("IB9 post-logout route 401", r.status_code == 401)
 
-        # IB10 — the mock token endpoint only returns a token when the broker
-        # sends RFC 8693 + requested JWT + audience; IB5 already proves that.
+        # IB10 — inspect the actual token-exchange request body.
+        exchange_requests = [
+            r for r in TOKEN_REQUESTS if r["grant_type"] == TOKEN_EXCHANGE_GRANT
+        ]
         check(
-            "IB10 token exchange contract implied by proxied token",
-            True,
+            "IB10 token exchange payload",
+            any(
+                r["form"].get("requested_token_type") == [JWT_TOKEN_TYPE]
+                and r["form"].get("audience") == ["proj-oc"]
+                and r["form"].get("subject_token") == ["mock-access"]
+                for r in exchange_requests
+            ),
+        )
+
+        # IB11 — token endpoint accepted Basic auth; a body-only client secret
+        # would have returned 401 invalid_client before any token was issued.
+        check(
+            "IB11 client_secret_basic auth",
+            len(exchange_requests) > 0,
         )
 
     finally:
