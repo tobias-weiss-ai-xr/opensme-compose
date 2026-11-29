@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:48fb3954-8ee4-4941-a84f-418a01e21860",
+  "serialNumber": "urn:uuid:732eb17d-8dff-423c-a052-d4ec713d683c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T23:42:34.226505+00:00",
+    "timestamp": "2026-11-29T06:54:35.872359+00:00",
     "tools": [
       {
         "type": "application",
@@ -711,6 +711,21 @@
         {
           "name": "openSME:sbom",
           "value": "missing"
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "opensme/intercom-broker:0.1.0",
+      "bom-ref": "257924f727a47868",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "opensme/intercom-broker:0.1.0"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
         }
       ]
     },

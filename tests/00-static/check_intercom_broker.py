@@ -13,7 +13,7 @@ openEduSuite-inspired broker contract so the design cannot silently drift:
       Paperless/Notes/Matrix/CalRS targets
   B4  no mutable image tag in the contract
   B5  documentation present and carries the auth/OpenWebUI/MCP boundary
-  B6  compose overlay is declared as planned, not silently assumed live
+  B6  compose overlay status is honest (planned or implemented); if implemented, the file exists
 
 The runtime journey is separate; this check is pure file inspection and runs
 on a fresh checkout.
@@ -39,13 +39,13 @@ AUD_PREFIX = "urn:zitadel:iam:org:project:id:"
 AUD_SUFFIX = ":aud"
 
 EXPECTED_ROUTES = {
-    "/broker/cloud/webdav": ("OPENCLOUD_URL", "http://opencloud:9200", "OC_PROJECT_ID"),
-    "/broker/opencloud": ("OPENCLOUD_URL", "http://opencloud:9200", "OC_PROJECT_ID"),
-    "/broker/sogo6": ("SOGO6_URL", "http://opensme-sogo6-server:5000", "SOGO_PROJECT_ID"),
-    "/broker/paperless": ("PAPERLESS_URL", "http://opensme-paperless:8000", "PAPERLESS_PROJECT_ID"),
-    "/broker/notes": ("NOTES_URL", "http://opensme-notes-backend:8000", "NOTES_PROJECT_ID"),
-    "/broker/matrix": ("MATRIX_URL", "http://synapse:8008", "SYNAPSE_PROJECT_ID"),
-    "/broker/calendar": ("CALRS_URL", "http://calendar:3000", "CALRS_PROJECT_ID"),
+    "/broker/cloud/webdav": ("INTERCOM_BROKER_OPENCLOUD_URL", "http://opencloud:9200", "INTERCOM_BROKER_OC_PROJECT_ID"),
+    "/broker/opencloud": ("INTERCOM_BROKER_OPENCLOUD_URL", "http://opencloud:9200", "INTERCOM_BROKER_OC_PROJECT_ID"),
+    "/broker/sogo6": ("INTERCOM_BROKER_SOGO6_URL", "http://sogo6-server:5000", "INTERCOM_BROKER_SOGO_PROJECT_ID"),
+    "/broker/paperless": ("INTERCOM_BROKER_PAPERLESS_URL", "http://paperless-ngx:8000", "INTERCOM_BROKER_PAPERLESS_PROJECT_ID"),
+    "/broker/notes": ("INTERCOM_BROKER_NOTES_URL", "http://notes-backend:8000", "INTERCOM_BROKER_NOTES_PROJECT_ID"),
+    "/broker/matrix": ("INTERCOM_BROKER_MATRIX_URL", "http://synapse:8008", "INTERCOM_BROKER_SYNAPSE_PROJECT_ID"),
+    "/broker/calendar": ("INTERCOM_BROKER_CALRS_URL", "http://calendar:3000", "INTERCOM_BROKER_CALRS_PROJECT_ID"),
 }
 
 
@@ -177,15 +177,26 @@ def main() -> int:
                     f"B5: docs/intercom-broker.md must mention {phrase!r}"
                 )
 
-    # ── B6: overlay status honesty ───────────────────────────────────
-    if broker.get("overlay_status") != "planned":
+    # ── B6: optional overlay status honesty ──────────────────────────
+    if broker.get("overlay_status") not in {"planned", "implemented"}:
         failures.append(
-            "B6: broker.overlay_status must be 'planned' while the runtime "
-            "service is not implemented"
+            "B6: broker.overlay_status must be 'planned' or 'implemented'"
         )
+    if broker.get("overlay_status") == "implemented":
+        compose = ROOT / broker.get("compose_file", "")
+        if not compose.is_file():
+            failures.append(
+                "B6: implemented broker overlay must exist at "
+                "services/intercom-broker.yml"
+            )
+        elif "intercom-broker" not in compose.read_text():
+            failures.append(
+                "B6: services/intercom-broker.yml must define the "
+                "intercom-broker service"
+            )
     if broker.get("compose_file") != "services/intercom-broker.yml":
         failures.append(
-            "B6: broker.compose_file must name the planned overlay "
+            "B6: broker.compose_file must name the optional overlay "
             "'services/intercom-broker.yml'"
         )
 
@@ -195,7 +206,7 @@ def main() -> int:
     else:
         result.ok(
             "broker contract: Zitadel JWT token exchange + project audience, "
-            "internal routes, no public router, planned overlay, docs boundary"
+            "internal routes, no public router, optional overlay, docs boundary"
         )
 
     return result.summary()

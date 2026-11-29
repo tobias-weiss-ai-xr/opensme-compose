@@ -43,6 +43,7 @@ rules:
       - calendar
       - calendar-radicale
       - vc-room
+      - intercom-broker
 
   - type: allowed-host-ports
     services:

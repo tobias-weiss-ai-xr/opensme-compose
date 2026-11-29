@@ -104,7 +104,8 @@ Modes:
 Options:
   --app NAME         which client to ensure/remove: opencloud (default),
                      portal, notes, synapse, ticketing, sogo, paperless,
-                     operaton, invoiceninja or calendar — selects the
+                     operaton, invoiceninja, calendar or intercom-broker —
+                     selects the
                      redirect URIs and the .env keys the Zitadel-issued
                      credentials are persisted under
   --dry-run          print the plan and the resolved configuration, change nothing
@@ -135,7 +136,7 @@ while [[ $# -gt 0 ]]; do
     --remove)   MODE=remove; shift ;;
     --idp-url)  IDP_URL_OVERRIDE="${2:-}"; shift 2 ;;
     --app)
-      [[ -n "${2:-}" ]] || { err "--app requires a value (opencloud|portal|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar)"; exit 1; }
+      [[ -n "${2:-}" ]] || { err "--app requires a value (opencloud|portal|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"; exit 1; }
       APP_KIND="$2"; shift 2 ;;
     --help|-h)  usage; exit 0 ;;
     *)          err "Unknown option: $1 (see --help)"; exit 1 ;;
@@ -403,8 +404,23 @@ case "$APP_KIND" in
     CLIENT_ID_LABEL="$(env_get CALRS_OIDC_CLIENT_ID opensme-calendar)"
     base_paths=("/auth/oidc/callback")
     ;;
+  intercom-broker)
+    APP_PROJECT="opensme"
+    APP_NAME="opensme-intercom-broker"
+    CLIENT_ID_KEY="INTERCOM_BROKER_OIDC_CLIENT_ID"
+    CLIENT_SECRET_KEY="INTERCOM_BROKER_OIDC_CLIENT_SECRET"
+    SECRET_ALIAS_KEY=""
+    TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_JWT}"
+    # The broker must be a CONFIDENTIAL web app: authorization-code + RFC 8693
+    # token-exchange grants. It does NOT reuse the public PKCE portal client.
+    GRANT_TYPES=("OIDC_GRANT_TYPE_AUTHORIZATION_CODE" "OIDC_GRANT_TYPE_TOKEN_EXCHANGE")
+    app_domain="$(env_get INTERCOM_BROKER_DOMAIN "broker.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
+    CLIENT_ID_LABEL="$(env_get INTERCOM_BROKER_OIDC_CLIENT_ID opensme-intercom-broker)"
+    base_paths=("/callback")
+    POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
+    ;;
   *)
-    err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar)"
+    err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"
     exit 1
     ;;
 esac
@@ -558,11 +574,14 @@ enforce_oidc_config() {
     --arg tokentype "$TOKEN_TYPE" \
     --argjson r "$(printf '%s\n' "${REDIRECTS[@]}" | jq -R . | jq -s -c .)" \
     --argjson l "$(printf '%s\n' "${POST_LOGOUT[@]}" | jq -R . | jq -s -c .)" \
+    --argjson grants "$(printf '%s\n' "${GRANT_TYPES[@]}" | jq -R . | jq -s -c .)" \
     --argjson pub "$( [[ "${USE_PUBLIC_AUTH:-0}" == 1 ]] && echo true || echo false )" \
     --argjson post "$( [[ "${USE_POST_AUTH:-0}" == 1 ]] && echo true || echo false )" \
     '{ accessTokenType: $tokentype,
        redirectUris: $r,
        postLogoutRedirectUris: $l,
+       grantTypes: $grants,
+       responseTypes: ["OIDC_RESPONSE_TYPE_CODE"],
        authMethodType: (if $pub then "OIDC_AUTH_METHOD_TYPE_NONE"
                       elif $post then "OIDC_AUTH_METHOD_TYPE_POST"
                       else "OIDC_AUTH_METHOD_TYPE_BASIC" end) }')"
@@ -787,12 +806,13 @@ app_body="$(jq -nc --arg name "$APP_NAME" \
   --argjson post "$( [[ "${USE_POST_AUTH:-0}" == 1 ]] && echo true || echo false )" \
   --argjson redirects "$(printf '%s\n' "${REDIRECTS[@]}" | jq -R . | jq -s -c .)" \
   --argjson logout "$(printf '%s\n' "${POST_LOGOUT[@]}" | jq -R . | jq -s -c .)" \
+  --argjson grants "$(printf '%s\n' "${GRANT_TYPES[@]}" | jq -R . | jq -s -c .)" \
   '{ name: $name,
      redirectUris: $redirects,
      postLogoutRedirectUris: $logout,
      accessTokenType: $tokentype,
      responseTypes: ["OIDC_RESPONSE_TYPE_CODE"],
-     grantTypes: ["OIDC_GRANT_TYPE_AUTHORIZATION_CODE"],
+     grantTypes: $grants,
      appType: "OIDC_APP_TYPE_WEB",
      authMethodType: (if $pub then "OIDC_AUTH_METHOD_TYPE_NONE"
                     elif $post then "OIDC_AUTH_METHOD_TYPE_POST"

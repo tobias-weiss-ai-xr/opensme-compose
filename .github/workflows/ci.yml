@@ -144,6 +144,13 @@ jobs:
         # secret scan), so CI must not call tests/00-static/*.py directly.
         run: python3 tests/run.py --static
 
+      - name: Intercom broker runtime journey (mock OIDC + mock app)
+        # Self-contained: no demo stack. It imports the broker app and drives
+        # login → token exchange → proxy against a mock issuer and mock app.
+        run: |
+          pip install -r intercom-broker/requirements.txt
+          python3 tests/05-e2e/intercom_broker.py
+
   leak-scan:
     name: Generic internal-ref scan (defense in depth)
     runs-on: ubuntu-latest

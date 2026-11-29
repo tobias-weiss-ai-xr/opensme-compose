@@ -15,6 +15,7 @@ dev-maintenance-bot	opensme-dev-maintenance-bot:latest	-	local-build
 dockerapi-mailcow	ghcr.io/mailcow/dockerapi:2.12	-	upstream
 dovecot-mailcow	ghcr.io/mailcow/dovecot:2.3.21.1-2	-	upstream
 element-web	vectorim/element-web:latest	-	upstream
+intercom-broker	opensme/intercom-broker:0.1.0	-	local-build
 invoiceninja	invoiceninja-pg:5	-	local-build
 invoiceninja-cloud-sync	rclone/rclone:latest	-	upstream
 invoiceninja-db	mariadb:11	-	upstream

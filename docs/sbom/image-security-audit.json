@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "generated_at": "2026-11-28T23:36:53.051188+00:00",
-  "inventory_digest": "4c2930fe1c71191f836711c649dc3d02836b938d113a6f7177bddfac16b2d668",
+  "inventory_digest": "594ae5bcaf5366aea310a352530535f69dc79a7a1dff3023f569a42d53945322",
   "summary": {
-    "total_images": 63,
+    "total_images": 64,
     "scanned": 54,
-    "unscanned": 9
+    "unscanned": 10
   },
   "pinning": {
     "digest_pinned": 0,
@@ -652,6 +652,12 @@
         "MEDIUM": 7,
         "LOW": 4
       }
+    },
+    "opensme/intercom-broker:0.1.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "cve_tally": {}
     }
   },
   "recommendations": [
@@ -663,6 +669,7 @@
     "opensme/paperless-ngx:3.3.4-oidc: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
     "raisfast:0.4.2: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
     "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "vc-room:1.0.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan"
+    "vc-room:1.0.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
+    "opensme/intercom-broker:0.1.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan"
   ]
 }

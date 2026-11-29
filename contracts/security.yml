@@ -44,6 +44,7 @@ rules:
       - calendar-radicale
       - vc-livekit
       - vc-room
+      - intercom-broker
 
 ---
 
@@ -75,6 +76,7 @@ rules:
       - monitoring/predictive-agent.yml
       - monitoring/ollama.yml
       - monitoring/taskfleet.yml
+      - services/intercom-broker.yml
       - profiles/soho.yml
       - profiles/small.yml
       - profiles/medium.yml

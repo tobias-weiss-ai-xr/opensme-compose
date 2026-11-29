@@ -124,6 +124,7 @@ class ComposeLoader:
         "services/cms.yml",
         "services/store.yml",
         "services/ai.yml",
+        "services/intercom-broker.yml",
         "services/limesurvey.yml",
         "monitoring/dev-agent.yml",
         "monitoring/predictive-agent.yml",

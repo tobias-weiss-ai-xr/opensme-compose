@@ -562,6 +562,36 @@ name-suffixed key form of the entrypoint middleware flags was silently
 dropped by traefik's slice parser — 1875 rps, zero 429s. The fix
 (repeated-flag form) is pinned by measuring, not by reading config.
 
+## Epic IB — Intercom API broker (OIDC BFF)
+
+> *Als Betreiber will ich einen internen API-Broker, der Zitadel-Logins in
+> per-App-Projektaudienz-JWTs umtauscht und OpenCloud, SOGo6, Paperless,
+> Notes, Matrix und CalRS hinter einer Session erreicht.*
+
+`tests/05-e2e/intercom_broker.py` ist ein **self-contained runtime journey**:
+Es startet einen Mock-OIDC-Issuer und eine Mock-App, importiert den Broker
+und fährt einen echten HTTP-Login → Token-Exchange → Proxy-Flow. Kein
+Demo-Stack, kein Docker.
+
+| # | User story | Journey test |
+|---|------------|--------------|
+| IB1 | Broker-Health ist erreichbar | `GET /health` → 200 `{"status":"ok"}` |
+| IB2 | Anonymous App-Route wird abgewiesen | `GET /broker/opencloud/dav/test` → 401 |
+| IB3 | Login trägt Projekt-Audienz-Scopes | `/login` Redirect enthält `urn:zitadel:iam:org:project:id:<project-id>:aud` |
+| IB4 | Login → Callback setzt Session | Mock-Authorize → Broker-Callback → Session-Cookie |
+| IB5 | OpenCloud-Proxy nutzt Projekt-Audienz-JWT | Mock-App sieht `Bearer app-token-<audience>` |
+| IB6 | Generischer WebDAV-Pfad funktioniert | `/broker/cloud/webdav/dav/test` → 200 |
+| IB7 | SOGo6 nutzt eigene Audienz | `/broker/sogo6/api/test` → `app-token-proj-sogo` |
+| IB8 | CORS-Preflight ist erlaubt | `OPTIONS` → 204 + `Access-Control-Allow-Origin` |
+| IB9 | Logout löscht die Session | `/logout` → 200, danach App-Route → 401 |
+| IB10 | Token-Exchange-Vertrag | RFC 8693 + `requested_token_type=JWT` + `audience` |
+
+Run: `python3 tests/05-e2e/intercom_broker.py`
+
+The runtime broker itself is optional: include `services/intercom-broker.yml`
+via `COMPOSE_FILE` and `--profile broker`. It has no public Traefik router by
+default; `contracts/intercom-broker.yml` pins the designed contract.
+
 ## Epic MA — Mail, for real: mailcow delivers actual mail
 
 > *Als Betreiber will ich die volle Mail-Server-Option (mailcow-dockerized,

@@ -102,7 +102,7 @@ SETUID_IMAGES = {
 # nothing inside the container performs a privilege transition.
 # vc-room is the same profile: python-slim with setuid bits stripped in
 # the Dockerfile, runs `user: "1000:1000"`, flask needs no caps.
-CAP_DROP_ALL_OK = {"traefik", "seaweedfs", "portal", "portal-web", "dev-agent", "vc-room", "events-gateway"}
+CAP_DROP_ALL_OK = {"traefik", "seaweedfs", "portal", "portal-web", "dev-agent", "vc-room", "events-gateway", "intercom-broker"}
 
 # Intentionally simplistic image<->service mapping used by the checks below.
 # Keyed by service name as defined in the compose files.
@@ -129,6 +129,7 @@ IMAGE_OF = {
     "ai": "llama.cpp",
     "camunda": "operaton",
     "dev-agent": "dev-agent",
+    "intercom-broker": "intercom-broker",
 }
 
 # ── 9. Allowed healthcheck binaries per service image ──────────────────
@@ -158,6 +159,7 @@ HEALTHCHECK_BINS = {
     "invoiceninja-cloud-sync": ["pidof"],  # rclone/rclone (alpine busybox)
     "paperless-cloud-sync": ["pidof"],  # rclone/rclone (alpine busybox)
     "dev-agent": ["curl"],
+    "intercom-broker": ["python"],
 }
 
 

@@ -9,8 +9,9 @@ evidence under `docs/sbom/`.
 
 The canonical image set comes from the compose tree, not from the caller's
 environment. This includes the mailcow alternative backend's pinned
-submodule compose (`mail/mailcow-dockerized/docker-compose.yml`), so its
-upstream image set is covered by SBOM/scan/pin evidence too.
+submodule compose (`mail/mailcow-dockerized/docker-compose.yml`) and the
+optional intercom broker overlay (`services/intercom-broker.yml`), so their
+image sets are covered by SBOM/scan/pin evidence too.
 `scripts/fleet-inventory.sh` expands compose `${VAR:-default}` values and emits:
 
 ```text

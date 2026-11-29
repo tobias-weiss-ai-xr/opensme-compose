@@ -590,6 +590,7 @@ Each feature is a separate Docker Compose file. Combine via `COMPOSE_FILE`:
 | `services/synapse.yml` | Synapse (Matrix) | `matrix.*` | For chat (`--profile chat`) |
 | `services/element.yml` | Element-Web | `element.*` | For Matrix client (`--profile element`) |
 | `services/notes.yml` | Notes/Impress + Y-Provider | `notes.*` | For collaborative notes (`--profile notes`) |
+| `services/intercom-broker.yml` | Internal OIDC API broker (BFF) | — | For AI/app integration (`--profile broker`) |
 | `services/ticketing.yml` | Nosdesk (helpdesk) | `help.*` | For tickets & KB (`--profile ticketing`) |
 | `services/cms.yml` | crap-cms (website CMS) | `www.*` | For public website (`--profile cms`) |
 | `services/store.yml` | RaisFast (e-commerce) | `shop.*` | For storefront (`--profile store`) |

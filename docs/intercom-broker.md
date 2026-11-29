@@ -1,8 +1,9 @@
 # Intercom API broker — openSME-tailored
 
-Status: **contract/scaffold** — the runtime service is planned, not yet
-implemented. The contract is enforced by
-`tests/00-static/check_intercom_broker.py`.
+Status: **contract + implemented optional overlay** — the runtime service is
+implemented in `services/intercom-broker.yml` and `intercom-broker/app.py`.
+The contract is enforced by `tests/00-static/check_intercom_broker.py`; the
+runtime journey is `tests/05-e2e/intercom_broker.py`.
 
 This is **not** the portal's notes/broadcast intercom
 (`portal/src/intercom.rs`). It is a separate OIDC reverse-proxy / API broker,
@@ -48,27 +49,28 @@ grant enabled. Do not reuse a public PKCE app client for token exchange.
 
 | Route | Internal target | Audience |
 |---|---|---|
-| `/broker/cloud/webdav/*` | `http://opencloud:9200` | `OC_PROJECT_ID` |
-| `/broker/opencloud/*` | `http://opencloud:9200` | `OC_PROJECT_ID` |
-| `/broker/sogo6/*` | `http://opensme-sogo6-server:5000` | `SOGO_PROJECT_ID` |
-| `/broker/paperless/*` | `http://opensme-paperless:8000` | `PAPERLESS_PROJECT_ID` |
-| `/broker/notes/*` | `http://opensme-notes-backend:8000` | `NOTES_PROJECT_ID` |
-| `/broker/matrix/*` | `http://synapse:8008` | `SYNAPSE_PROJECT_ID` (appservice token) |
-| `/broker/calendar/*` | `http://calendar:3000` | `CALRS_PROJECT_ID` |
+| `/broker/cloud/webdav/*` | `http://opencloud:9200` | `INTERCOM_BROKER_OC_PROJECT_ID` |
+| `/broker/opencloud/*` | `http://opencloud:9200` | `INTERCOM_BROKER_OC_PROJECT_ID` |
+| `/broker/sogo6/*` | `http://sogo6-server:5000` | `INTERCOM_BROKER_SOGO_PROJECT_ID` |
+| `/broker/paperless/*` | `http://paperless-ngx:8000` | `INTERCOM_BROKER_PAPERLESS_PROJECT_ID` |
+| `/broker/notes/*` | `http://notes-backend:8000` | `INTERCOM_BROKER_NOTES_PROJECT_ID` |
+| `/broker/matrix/*` | `http://synapse:8008` | `INTERCOM_BROKER_SYNAPSE_PROJECT_ID` (appservice token) |
+| `/broker/calendar/*` | `http://calendar:3000` | `INTERCOM_BROKER_CALRS_PROJECT_ID` |
 
 The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
 (`opencloud` / `nextcloud`), like the openEduSuite `/cloud/webdav/` route.
 
-## Compose wiring (planned overlay)
+## Compose wiring (implemented optional overlay)
 
-`services/intercom-broker.yml` is planned. When implemented it should:
+`services/intercom-broker.yml` now implements the runtime. It is optional:
+include it via `COMPOSE_FILE` and `--profile broker`. It:
 
-- run on `opensme-net`;
-- have **no public Traefik router by default**;
-- use a pinned image, not `:latest`;
-- receive `ISSUER_BASE_URL`, broker OIDC client id/secret, session secret,
+- runs on `opensme-net`;
+- has **no public Traefik router by default**;
+- uses a pinned image, not `:latest`;
+- receives `ISSUER_BASE_URL`, broker OIDC client id/secret, session secret,
   Redis URL, origin regex, and internal app target URLs;
-- be reachable from `opensme-webui`/portal only on the internal network.
+- is reachable from `opensme-webui`/portal only on the internal network.
 
 ## OpenWebUI / MCP adapter
 
@@ -89,12 +91,14 @@ Static contract:
 python3 tests/00-static/check_intercom_broker.py
 ```
 
-Runtime journey (planned, currently skipped until the broker exists) should
-verify:
+Runtime journey (`tests/05-e2e/intercom_broker.py`) verifies, self-contained
+with a mock OIDC issuer and mock app:
 
-- broker is running and attached to `opensme-net`;
-- anonymous broker routes return 401/302/403;
-- broker can reach `opencloud:9200` and `opensme-sogo6-server:5000`;
-- token exchange endpoint is reachable from the broker netns;
-- no public Traefik router is registered;
+- broker health and anonymous route handling (401);
+- login redirect carries project audience scope(s);
+- login → callback sets a session cookie;
+- token exchange produces per-app project-audience JWTs;
+- proxy routes for OpenCloud, generic WebDAV and SOGo6 work;
+- CORS preflight and logout/session clearing work;
+- no public Traefik router is registered in the overlay.
 - a signed-in request through the broker reaches OpenCloud WebDAV / SOGo6.

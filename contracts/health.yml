@@ -45,6 +45,7 @@ rules:
       - calendar-radicale
       - vc-livekit
       - vc-room
+      - intercom-broker
 
   - type: healthcheck-exempt
     services:

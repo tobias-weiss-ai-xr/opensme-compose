@@ -111,6 +111,7 @@ COMPOSE_CANDIDATES = [
     "services/notes.yml",
     "services/synapse.yml",
     "services/paperless.yml",
+    "services/intercom-broker.yml",
 ]
 
 

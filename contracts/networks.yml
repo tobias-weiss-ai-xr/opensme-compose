@@ -44,6 +44,7 @@ rules:
       - ollama
       - taskfleet
       - camunda
+      - intercom-broker
 
   - type: no-host-network
     description: "No service may use network_mode: host"

@@ -32,7 +32,7 @@ schema: 1
 broker:
   service: intercom-broker
   compose_file: services/intercom-broker.yml
-  overlay_status: planned
+  overlay_status: implemented
   image_env: INTERCOM_BROKER_IMAGE
   default_image: opensme/intercom-broker:0.1.0
   public_router: false
@@ -61,9 +61,9 @@ auth:
 
 routes:
   - path: /broker/cloud/webdav
-    target_env: OPENCLOUD_URL
+    target_env: INTERCOM_BROKER_OPENCLOUD_URL
     target_default: http://opencloud:9200
-    audience_env: OC_PROJECT_ID
+    audience_env: INTERCOM_BROKER_OC_PROJECT_ID
     backend_env: CLOUD_BACKEND
     backends:
       - opencloud
@@ -71,37 +71,37 @@ routes:
     kind: generic-webdav
 
   - path: /broker/opencloud
-    target_env: OPENCLOUD_URL
+    target_env: INTERCOM_BROKER_OPENCLOUD_URL
     target_default: http://opencloud:9200
-    audience_env: OC_PROJECT_ID
+    audience_env: INTERCOM_BROKER_OC_PROJECT_ID
     kind: app
 
   - path: /broker/sogo6
-    target_env: SOGO6_URL
-    target_default: http://opensme-sogo6-server:5000
-    audience_env: SOGO_PROJECT_ID
+    target_env: INTERCOM_BROKER_SOGO6_URL
+    target_default: http://sogo6-server:5000
+    audience_env: INTERCOM_BROKER_SOGO_PROJECT_ID
     kind: app
 
   - path: /broker/paperless
-    target_env: PAPERLESS_URL
-    target_default: http://opensme-paperless:8000
-    audience_env: PAPERLESS_PROJECT_ID
+    target_env: INTERCOM_BROKER_PAPERLESS_URL
+    target_default: http://paperless-ngx:8000
+    audience_env: INTERCOM_BROKER_PAPERLESS_PROJECT_ID
     kind: app
 
   - path: /broker/notes
-    target_env: NOTES_URL
-    target_default: http://opensme-notes-backend:8000
-    audience_env: NOTES_PROJECT_ID
+    target_env: INTERCOM_BROKER_NOTES_URL
+    target_default: http://notes-backend:8000
+    audience_env: INTERCOM_BROKER_NOTES_PROJECT_ID
     kind: app
 
   - path: /broker/matrix
-    target_env: MATRIX_URL
+    target_env: INTERCOM_BROKER_MATRIX_URL
     target_default: http://synapse:8008
-    audience_env: SYNAPSE_PROJECT_ID
+    audience_env: INTERCOM_BROKER_SYNAPSE_PROJECT_ID
     kind: appservice
 
   - path: /broker/calendar
-    target_env: CALRS_URL
+    target_env: INTERCOM_BROKER_CALRS_URL
     target_default: http://calendar:3000
-    audience_env: CALRS_PROJECT_ID
+    audience_env: INTERCOM_BROKER_CALRS_PROJECT_ID
     kind: app
