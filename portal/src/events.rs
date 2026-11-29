@@ -424,8 +424,13 @@ pub async fn stream_events(
                         tracing::info!(count = events.len(), "events: batch read");
                     }
                     let visible = filter_visible(events, &viewer);
-                    if visible.len() != 0 && std::env::var("EVENTS_DEBUG_FILTER").ok().as_deref() == Some("1") {
-                        tracing::info!(delivered = visible.len(), "events: after visibility filter");
+                    if visible.len() != 0
+                        && std::env::var("EVENTS_DEBUG_FILTER").ok().as_deref() == Some("1")
+                    {
+                        tracing::info!(
+                            delivered = visible.len(),
+                            "events: after visibility filter"
+                        );
                     }
                     for event in visible {
                         if tx.send(Ok(sse_frame(&event))).await.is_err() {
