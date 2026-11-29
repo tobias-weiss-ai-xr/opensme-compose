@@ -93,9 +93,12 @@ this prose explains the hardening choices.
    fails the secret scan (mutation-guarded). The fixture itself is a regenerable
    throwaway (`scripts/gen-lab-cert.sh`, `*.lab` SANs only); do not reuse it in
    production and keep it off public-facing deployments.
-4. **`eval2026` fallbacks** remain in booking/caldav scripts and portal broadcast
-   config for demo compatibility. Set `E2E_TESTUSER_PASSWORD` (and
-   `MATRIX_PASSWORD` where applicable) in production.
+4. **`eval2026` demo baseline (demo IdP user).** All production-path fallbacks
+   are gone: portal broadcast, `booking-notify.sh`, `provision-sogo-caldav.sh`
+   and `sogo6-webmail-activate.sh` require `MATRIX_PASSWORD` / `E2E_TESTUSER_PASSWORD`
+   from the environment (read-only `--dry-run`/`--check` still work without).
+   The literal remains only in the demo IdP user fixture and e2e test files,
+   which is the intended single-tenant demo credential.
 5. **Taskfleet Docker socket** is still read-write and runs root; pin/triage the
    un-scanned `taskfleet:latest` image and isolate it on a dedicated host.
 6. **Portal AI summarize/draft still sends intercom text to the configured

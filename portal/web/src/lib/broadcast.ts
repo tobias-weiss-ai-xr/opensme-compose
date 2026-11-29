@@ -80,7 +80,9 @@ export function broadcastConfig(
   return {
     matrixHomeserver: env.MATRIX_HOMESERVER || `https://${domain}`,
     matrixUser: env.MATRIX_USER || "testuser",
-    matrixPassword: env.MATRIX_PASSWORD || env.E2E_TESTUSER_PASSWORD || "eval2026",
+    // No demo fallback: with neither MATRIX_PASSWORD nor E2E_TESTUSER_PASSWORD
+    // set the broadcast Matrix leg fails fast at login (hardening 2026-11).
+    matrixPassword: env.MATRIX_PASSWORD || env.E2E_TESTUSER_PASSWORD || "",
     matrixRoom: env.MATRIX_ROOM || `#support:${domain}`,
     mailTo: env.BROADCAST_MAIL_TO || "",
     // The broadcast mail leg follows the active backend: Stalwart by
@@ -153,6 +155,9 @@ async function mxLogin(cfg: BroadcastConfig): Promise<string> {
     res = await mxReq(cfg.matrixHomeserver, "POST", "/_matrix/client/v3/login", loginBody);
   }
   const token = res.json?.access_token;
+  if (!cfg.matrixPassword) {
+    throw new Error("matrix login skipped: MATRIX_PASSWORD/E2E_TESTUSER_PASSWORD not set");
+  }
   if (res.status !== 200 || typeof token !== "string" || token.length === 0) {
     throw new Error(`matrix login failed (HTTP ${res.status})`);
   }

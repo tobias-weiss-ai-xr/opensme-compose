@@ -36,7 +36,7 @@
 #   WEBMAIL_URL / SOGO6_URL   default https://webmail.home.opensme.graphwiz.ai
 #   CALENDAR_URL              default https://calendar.home.opensme.graphwiz.ai
 #   E2E_ZITADEL_PAT, E2E_ZITADEL_LOGINCLIENT_PAT   (machinekey PATs)
-#   E2E_TESTUSER_PASSWORD     default eval2026
+#   E2E_TESTUSER_PASSWORD     required (no demo fallback)
 #   RADICALE_USER, RADICALE_PASSWORD
 set -euo pipefail
 
@@ -45,7 +45,7 @@ WM="${WEBMAIL_URL:-${SOGO6_URL:-https://webmail.home.opensme.graphwiz.ai}}"
 CAL="${CALENDAR_URL:-https://calendar.home.opensme.graphwiz.ai}"
 CALDAV_URL="${CALDAV_URL:-$CAL/dav/booking/main/}"
 TESTUSER_MAIL="${TESTUSER_MAIL:-testuser@opensme.local}"
-TESTUSER_PW="${E2E_TESTUSER_PASSWORD:-eval2026}"
+TESTUSER_PW="${E2E_TESTUSER_PASSWORD:?E2E_TESTUSER_PASSWORD must be set in the environment}"
 
 fetch() { ssh "$VPS" "$1"; }
 

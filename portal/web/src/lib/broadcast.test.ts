@@ -44,7 +44,7 @@ describe("broadcastConfig", () => {
     const cfg = broadcastConfig({});
     expect(cfg.matrixHomeserver).toBe("https://matrix.home.opensme.graphwiz.ai");
     expect(cfg.matrixUser).toBe("testuser");
-    expect(cfg.matrixPassword).toBe("eval2026");
+    expect(cfg.matrixPassword).toBe(""); // no eval2026 fallback (hardening)
     expect(cfg.matrixRoom).toBe("#support:matrix.home.opensme.graphwiz.ai");
     expect(cfg.smtpHost).toBe("stalwart");
     expect(cfg.smtpPort).toBe("25");
@@ -65,7 +65,7 @@ describe("broadcastConfig", () => {
     expect(cfg.smtpHost).toBe("mail.example.test");
   });
 
-  it("E2E_TESTUSER_PASSWORD beats the eval2026 baseline; BROADCAST_* wins where set", () => {
+  it("E2E_TESTUSER_PASSWORD supplies the Matrix password; BROADCAST_* wins where set", () => {
     const cfg = broadcastConfig({
       E2E_TESTUSER_PASSWORD: "from-e2e",
       BROADCAST_MAIL_TO: "a@x.test,b@y.test",

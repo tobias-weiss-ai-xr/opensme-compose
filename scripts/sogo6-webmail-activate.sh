@@ -171,7 +171,7 @@ verify() {
 ──────────────────────────────────────────────────────────────
  Webmail login:  https://webmail.home.opensme.graphwiz.ai/en
    user:   testuer@opensme.auth.home.opensme.graphwiz.ai
-   pass:   Eval2026
+   pass:   <E2E_TESTUSER_PASSWORD from your .env>
 ──────────────────────────────────────────────────────────────
 EOF
 }

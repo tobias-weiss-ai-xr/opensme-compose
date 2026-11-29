@@ -25,9 +25,8 @@
 #   MATRIX_HOMESERVER   client API base URL     (default https://$MATRIX_DOMAIN)
 #   MATRIX_USER         posting account         (default testuser — the
 #                       bootstrap/demo-users.json test user)
-#   MATRIX_PASSWORD     its password            (default $E2E_TESTUSER_PASSWORD
-#                       or eval2026, the demo baseline — same convention as
-#                       scripts/provision-sogo-caldav.sh)
+#   MATRIX_PASSWORD     its password            (default $E2E_TESTUSER_PASSWORD;
+#                       required — no demo fallback)
 #   MATRIX_ROOM         target room: '!room_id' or '#alias' (default
 #                       #support:$MATRIX_DOMAIN; created automatically when
 #                       missing — see below)
@@ -210,8 +209,10 @@ unset ENV_KEEP
 MATRIX_DOMAIN="${MATRIX_DOMAIN:-matrix.home.opensme.graphwiz.ai}"
 MATRIX_HOMESERVER="${MATRIX_HOMESERVER:-https://${MATRIX_DOMAIN}}"
 MATRIX_USER="${MATRIX_USER:-testuser}"
-# demo baseline password — same convention as provision-sogo-caldav.sh
-MATRIX_PASSWORD="${MATRIX_PASSWORD:-${E2E_TESTUSER_PASSWORD:-eval2026}}"
+# no demo fallback (hardening 2026-11): MATRIX_PASSWORD / E2E_TESTUSER_PASSWORD
+# must come from the environment/.env — enforced where the password is actually
+# used (mx_login) so --dry-run/--check still work read-only without it
+MATRIX_PASSWORD="${MATRIX_PASSWORD:-${E2E_TESTUSER_PASSWORD:-}}"
 MATRIX_ROOM="${MATRIX_ROOM:-#support:${MATRIX_DOMAIN}}"
 MATRIX_ROOM_INVITE="${MATRIX_ROOM_INVITE:-}"
 CALENDAR_CONTAINER="${CALENDAR_CONTAINER:-opensme-calendar}"
@@ -371,6 +372,10 @@ mx_req() {
 # passes must not fail just because a previous pass logged in recently.
 mx_login() {
   local f resp attempt code
+  if [[ -z "$MATRIX_PASSWORD" ]]; then
+    err "MATRIX_PASSWORD/E2E_TESTUSER_PASSWORD is not set — the posting pass requires it (no demo fallback)"
+    return 1
+  fi
   f="$(scratch_file)" || { err "no scratch file for login body"; return 1; }
   jq -n --arg user "$MATRIX_USER" --arg pass "$MATRIX_PASSWORD" \
     '{type:"m.login.password",
