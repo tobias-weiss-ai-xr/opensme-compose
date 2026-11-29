@@ -147,8 +147,10 @@ def collect(stream, seconds, expect=None, marker=None):
     """
     payloads = []
     end = time.time() + seconds
+    collect.raw_lines = 0
     try:
         for line in stream.iter_lines(decode_unicode=True):
+            collect.raw_lines += 1
             if line and line.startswith("data: "):
                 try:
                     payloads.append(json.loads(line[6:]))
@@ -158,8 +160,8 @@ def collect(stream, seconds, expect=None, marker=None):
                     break
             if time.time() > end:
                 break
-    except requests.RequestException:
-        pass
+    except requests.RequestException as exc:
+        collect.raw_lines = f"{collect.raw_lines} (interrupted: {exc.__class__.__name__})"
     return payloads
 
 
@@ -304,7 +306,8 @@ def run_journey(result, a, b, base):
     (result.ok if "intercom.created" in kinds else result.fail)(
         "intercom.created event delivered across sessions"
         if "intercom.created" in kinds
-        else f"intercom.created event missing (saw {kinds})"
+        else f"intercom.created event missing (saw {kinds}, "
+             f"raw_lines={getattr(collect, 'raw_lines', '?')})"
     )
 
     # Prove THIS stream is live before trusting the absence of task.created:
@@ -339,7 +342,8 @@ def run_journey(result, a, b, base):
                                    expect="intercom.created", marker=marker)
             if not has_kind(control_seen, "intercom.created", marker):
                 kinds_seen = [e.get("kind") for e in control_seen]
-                result.fail(f"SSE liveness control not received on session B (saw {kinds_seen})")
+                result.fail(f"SSE liveness control not received on session B "
+                            f"(saw {kinds_seen}, raw_lines={getattr(collect, 'raw_lines', '?')})")
                 return 1
             result.ok("SSE liveness control delivered before privacy assertion")
 
