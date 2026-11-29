@@ -74,9 +74,11 @@ def main() -> int:
             )
 
     if failures:
-        print("pin gate: FAIL", file=sys.stderr)
+        # stdout (not stderr): check_sbom.py surfaces the gate message in its
+        # failure list, which only captures stdout.
+        print("pin gate: FAIL")
         for failure in failures:
-            print(f"  ✗ {failure}", file=sys.stderr)
+            print(f"  ✗ {failure}")
         return 1
 
     mutable = sum(1 for r in rows if tag_of(r["image"]) == "latest")

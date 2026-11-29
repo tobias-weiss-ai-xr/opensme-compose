@@ -59,7 +59,7 @@ services:
       # writes "invalid IP" into /etc/hosts instead — the pin silently stops
       # working and DNS falls through to the opensme-net alias (Zitadel's
       # plain 8080, no TLS) -> "Failed to build OIDC auth URL". Set it to the
-      # docker0 address explicitly there, e.g. IDP_HOST_GATEWAY=172.17.0.1.
+      # docker0 address explicitly there (IDP_HOST_GATEWAY=<docker0 address>).
       - "auth.home.opensme.graphwiz.ai:${IDP_HOST_GATEWAY:-host-gateway}"
     environment:
       TZ: ${TZ:-Europe/Berlin}

@@ -184,8 +184,12 @@ def main() -> int:
                 report["cve_totals"][sev] = report["cve_totals"].get(sev, 0) + cnt
         else:
             report["summary"]["unscanned"] += 1
+            # Relative path in committed evidence: an absolute build-host path
+            # (e.g. /home/<user>/git/…) is a host-filesystem leak that the CI
+            # internal-ref scan correctly rejects.
+            scan_rel = Path(args.scan_dir).resolve().relative_to(ROOT) if Path(args.scan_dir).resolve().is_relative_to(ROOT) else Path(args.scan_dir)
             report["recommendations"].append(
-                f"{img}: no Trivy scan found in {args.scan_dir}"
+                f"{img}: no Trivy scan found in {scan_rel}"
             )
 
         report["images"][img] = {

@@ -166,7 +166,8 @@ def main() -> int:
             capture_output=True, text=True, timeout=60, cwd=str(ROOT),
         )
         if pin.returncode != 0:
-            failures.append("pin gate failed: " + pin.stdout.strip())
+            detail = pin.stdout.strip() or pin.stderr.strip()
+            failures.append("pin gate failed: " + detail)
     except Exception as exc:
         failures.append(f"pin gate could not run: {exc}")
 

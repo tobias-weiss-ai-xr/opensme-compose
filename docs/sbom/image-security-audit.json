@@ -665,14 +665,14 @@
     }
   },
   "recommendations": [
-    "calrs:1.6.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "ghcr.io/tobias-weiss-ai-xr/dev-agent:latest: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "ghcr.io/tobias-weiss-ai-xr/taskfleet:latest: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "invoiceninja-pg:5: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "opensme-dev-maintenance-bot:latest: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "opensme/paperless-ngx:3.3.4-oidc: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "raisfast:0.4.2: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan",
-    "vc-room:1.0.0: no Trivy scan found in /home/weissto_local/git/openSME-compose/docs/sbom/artifacts/scan"
+    "calrs:1.6.0: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "ghcr.io/tobias-weiss-ai-xr/dev-agent:latest: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "ghcr.io/tobias-weiss-ai-xr/taskfleet:latest: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "invoiceninja-pg:5: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "opensme-dev-maintenance-bot:latest: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "opensme/paperless-ngx:3.3.4-oidc: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "raisfast:0.4.2: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan",
+    "vc-room:1.0.0: no Trivy scan found in <repo-root>/docs/sbom/artifacts/scan"
   ]
 }

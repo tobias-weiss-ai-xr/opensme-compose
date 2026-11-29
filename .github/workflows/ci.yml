@@ -126,8 +126,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout
+      - name: Checkout (with submodules)
+        # submodules: recursive — the pin-gate allowlist and the canonical
+        # inventory reference images declared in the mailcow submodule's
+        # compose tree; without it check_no_latest sees a "stale" allowlist
+        # entry and the static suite fails.
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -187,6 +193,11 @@ jobs:
                   else                              print $0;              # /32 static
                 }'
           } | sort -u > "$ALLOW" || true
+          # mailcow's network default is declared in scripts (the mailcow
+          # compose tree lives in a submodule that `git grep` cannot see) —
+          # derive the same dotted PREFIX form so the default and every
+          # address inside it count as topology.
+          git grep -hoE 'MAILCOW_IPV4_NETWORK[=:]+[0-9.]+' -- '*.sh' '*.yml' '*.yaml' 2>/dev/null             | sed -E 's/.*[=:]//'             | awk -F. '{ if (NF >= 2) print $1"."$2"." }' >> "$ALLOW" || true
           allow_filter() {
             if [ -s "$ALLOW" ]; then grep -vFf "$ALLOW"; else cat; fi
           }
