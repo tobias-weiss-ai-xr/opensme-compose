@@ -81,7 +81,7 @@ services:
       # Server-side OIDC token/userinfo calls hit the public IdP FQDN.
       # Inside the compose network that name resolves to the Zitadel
       # container IP where only :8080 listens, so pin it to host-gateway.
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     networks:
       - opensme-net
     healthcheck:
