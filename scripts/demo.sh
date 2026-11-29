@@ -140,7 +140,11 @@ COLLABORA_DOMAIN=collabora.opensme.local
 
 # Random passwords
 POSTGRES_PASSWORD=$(pw)
-REDIS_PASSWORD=$(pw)
+# redis:// URL-safe BY CONSTRUCTION: pw() base64 can contain '/' and break
+# the REDIS_URL authority split (redis://:pw@redis:6379) — a URL-hostile
+# password made redis::Client::open fail and silently disabled the event bus
+# (SSE 204) on ~39% of CI boots. Hex has no URL-hostile characters.
+REDIS_PASSWORD=$(openssl rand -hex 24)
 ZITADEL_DB_PASSWORD=$(pw)
 SOGO_DB_PASSWORD=$(pw)
 ZITADEL_ADMIN_PASSWORD=$(pw)
