@@ -46,6 +46,11 @@ concurrency:
 
 permissions:
   contents: read
+  # packages:read — the owned monitoring images (dev-agent, taskfleet,
+  # predictive-agent, dev-maintenance-bot) live in the private repo-owned
+  # ghcr namespace; anonymous trivy/syft pulls 404 and would leave them
+  # permanently unscanned (--allow-missing forever).
+  packages: read
 
 env:
   SYFT_VERSION: "1.57.1"
@@ -68,6 +73,13 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Log in to ghcr.io (owned-image scan access)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install tooling (pinned)
         run: |

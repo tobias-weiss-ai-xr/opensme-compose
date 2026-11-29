@@ -75,27 +75,45 @@ for image in "${images[@]}"; do
   scan="$OUT_DIR/${base}.trivy.json"
   meta="$OUT_DIR/${base}.meta.json"
 
-  if trivy image --format json "$image" > "$scan"; then
-    python3 - "$image" "$scan" "$meta" "$trivy_version" <<'PY'
+  via="trivy-image"
+  if ! trivy image --format json "$image" > "$scan" 2>/dev/null; then
+    # Fallback for images trivy cannot unpack (nix streamLayeredImage tar
+    # quirks): syft reads the image and trivy vulnerability-matches the SBOM.
+    rm -f "$scan"
+    cdx="$OUT_DIR/${base}.cdx.tmp.json"
+    via=""
+    for src in "docker:${image}" "registry:${image}"; do
+      if syft "$src" -o cyclonedx-json="$cdx" >/dev/null 2>&1 \
+         && trivy sbom --format json "$cdx" > "$scan" 2>/dev/null; then
+        via="syft-sbom-fallback"
+        break
+      fi
+      rm -f "$scan"
+    done
+    rm -f "$OUT_DIR/${base}.cdx.tmp.json"
+    if [ -z "$via" ]; then
+      failed=$((failed + 1))
+      rm -f "$scan" "$meta"
+      echo "scan failed: $image" >&2
+      continue
+    fi
+  fi
+  python3 - "$image" "$scan" "$meta" "$trivy_version" "$via" <<'PY'
 import json, sys
 from datetime import datetime, timezone
-image, scan, meta, trivy_version = sys.argv[1:]
+image, scan, meta, trivy_version, via = sys.argv[1:]
 doc = json.load(open(scan))
 meta_doc = {
     "schema": 1,
     "image": image,
     "scanned_at": datetime.now(timezone.utc).isoformat(),
     "trivy_version": trivy_version,
+    "via": via,
     "source": doc.get("Metadata", {}).get("RepoTags") or [],
 }
 json.dump(meta_doc, open(meta, "w"), indent=2)
 PY
-    echo "scan: $image -> ${base}.trivy.json"
-  else
-    failed=$((failed + 1))
-    rm -f "$scan" "$meta"
-    echo "scan failed: $image" >&2
-  fi
+    echo "scan: $image -> ${base}.trivy.json (${via})"
 done
 
 if [ "$failed" -gt 0 ] && [ "$ALLOW_MISSING" -ne 1 ]; then

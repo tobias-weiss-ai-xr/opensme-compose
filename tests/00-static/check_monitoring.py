@@ -203,6 +203,63 @@ def main() -> bool:
             "the monitor must be schedulable on a fresh host"
         )
 
+    # M10 — monitoring image refs must match the built nix tags exactly.
+    # monitoring/nix/{dev-agent,predictive-agent,taskfleet}.nix each define
+    # name+tag; nix-images.yml pushes them as
+    # ghcr.io/<owner>/opensme-compose/<name>:<tag>. The compose overlays
+    # (and their spec mirrors) MUST default to exactly those versioned refs
+    # — a drift here silently references a package that does not exist
+    # (the pre-2026-11 state: ghcr 404 on every monitoring image).
+    expected = {}
+    for nix_file in sorted((ROOT / "monitoring" / "nix").glob("*.nix")):
+        nix_src = nix_file.read_text()
+        m_name = re.search(r'name\s*=\s*"([^"]+)"', nix_src)
+        m_tag = re.search(r'tag\s*=\s*"([^"]+)"', nix_src)
+        if m_name and m_tag:
+            expected[m_name.group(1)] = m_tag.group(1)
+    owned_prefix = "ghcr.io/tobias-weiss-ai-xr/opensme-compose/"
+    m10_checks = 0
+    for compose_file, var in (
+        ("monitoring/dev-agent.yml", "DEV_AGENT_IMAGE"),
+        ("monitoring/taskfleet.yml", "TASKFLEET_IMAGE"),
+        ("monitoring/predictive-agent.yml", "PREDICTIVE_AGENT_IMAGE"),
+        ("monitoring/dev-agent.yml", "DEV_MAINTENANCE_BOT_IMAGE"),
+        ("specs/monitoring.yml", "DEV_AGENT_IMAGE"),
+        ("specs/monitoring.yml", "TASKFLEET_IMAGE"),
+    ):
+        text = (ROOT / compose_file).read_text()
+        m = re.search(re.escape(var) + r":?-([\w./:@-]+)", text)
+        if not m:
+            result.fail(
+                f"{compose_file} lacks a {var} default (M10) — the owned "
+                "namespace versioned ref must be the default"
+            )
+            continue
+        m10_checks += 1
+        ref = m.group(1)
+        if not ref.startswith(owned_prefix):
+            result.fail(
+                f"{compose_file}:{var} default {ref!r} is outside the "
+                f"owned namespace {owned_prefix} (M10)"
+            )
+            continue
+        img = ref[len(owned_prefix):]
+        name, _, tag = img.partition(":")
+        if name in expected and expected[name] != tag:
+            result.fail(
+                f"{compose_file}:{var} tag {tag!r} != nix tag "
+                f"{expected[name]!r} for {name} (M10)"
+            )
+        elif name not in expected and name != "dev-maintenance-bot":
+            result.fail(
+                f"{compose_file}:{var} references {name!r} which has no "
+                "monitoring/nix definition (M10)"
+            )
+        else:
+            result.ok(f"M10: {compose_file}:{var} → {ref}")
+    if m10_checks == 0:
+        result.fail("M10: no monitoring image defaults found to verify")
+
     return result.failed == 0
 
 

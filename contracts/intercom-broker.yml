@@ -42,6 +42,11 @@ broker:
   redis_url_env: INTERCOM_BROKER_REDIS_URL
   allowed_origins_env: INTERCOM_BROKER_ALLOWED_ORIGINS
   mutation_origin_required: true
+  csrf_token_required: true
+  csrf_cookie: INTERCOM_BROKER_CSRF
+  csrf_header: X-CSRF-Token
+  csrf_cookie_samesite: strict
+  csrf_cookie_httponly: false
   max_body_bytes_env: INTERCOM_BROKER_MAX_BODY_BYTES
   memory_session_max_env: INTERCOM_BROKER_MEMORY_SESSION_MAX
   session_cookie_secure_env: INTERCOM_BROKER_SESSION_COOKIE_SECURE

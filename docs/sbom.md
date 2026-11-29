@@ -49,11 +49,25 @@ the digest is not yet known). Images that cannot be resolved are recorded as
 plus metadata. `scripts/build_vex.py` deduplicates Trivy findings, emits
 `docs/sbom/openvex.json`, and writes an actionable `docs/sbom/vex-report.json`.
 
+If `trivy image` cannot unpack an image (nix `streamLayeredImage` tar quirks —
+seen on `opencloud:9.1.0-nix`), the script falls back to syft SBOM generation
+followed by `trivy sbom`; the meta sidecar records
+`"via": "syft-sbom-fallback"` for provenance. Every canonical image must end
+up with a scan artifact either way — the coverage gate rejects gaps.
+
 Every `not_affected` statement must carry a justification in `sbom-triage.json`.
 The gate is blocking when `SBOM_BASELINE=0`: any CRITICAL/HIGH finding without
 VEX justification fails. The workflow currently defaults to `SBOM_BASELINE=1`
 (warning-only) for the initial baseline; flip it to `0` after the findings are
 triaged or fixed.
+
+**Owned-image CRITICAL gate (always blocking).** Images under the repo-owned
+namespace `ghcr.io/tobias-weiss-ai-xr/opensme-compose/*` are ours to fix, so
+the audit fails with a non-zero exit when ANY of them reports a CRITICAL —
+independent of the baseline. Upstream third-party findings stay under the
+transitional baseline until per-CVE VEX triage lands. As of 2026-11-29 all
+owned images report 0 CRITICAL (dev-agent slims to docker-client, bases on
+nixpkgs 26.11; maintenance-bot on alpine:3.22/golang:1.25).
 
 ## Freshness and delta
 
@@ -71,7 +85,9 @@ report that cross-references the canonical inventory with per-image Trivy scans.
 It tallies pinning status (digest vs tagged vs allowlisted vs mutable FAIL),
 scan coverage, and CVE totals by severity, with actionable recommendations
 (e.g., images to pin, images missing scans, or images to triage). The
-audit runs in CI; the report is committed as informative evidence.
+audit runs in CI; the report is committed as evidence and validated by the
+Layer 0 check: full scan coverage, the owned-CRITICAL gate passing, and zero
+open recommendations are required, otherwise `check_sbom.py` fails.
 
 ## Artifact hygiene
 

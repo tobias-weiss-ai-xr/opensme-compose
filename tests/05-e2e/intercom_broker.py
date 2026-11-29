@@ -355,15 +355,43 @@ def main() -> bool:
             str(r.headers.get("Access-Control-Allow-Origin", "")),
         )
 
-        # IB19 — state-changing browser proxy calls need an allowed Origin.
+        # IB19 — state-changing browser proxy calls need an allowed Origin
+        # AND the double-submit CSRF token issued at login.
+        csrf_token = session.cookies.get("INTERCOM_BROKER_CSRF", "")
+        check("IB19 CSRF cookie issued at login", bool(csrf_token), csrf_token[:8])
+        csrf_headers = {
+            "Origin": "http://127.0.0.1:3000",
+            "X-CSRF-Token": csrf_token,
+        }
+        r = session.post(
+            base + "/broker/opencloud/dav/test",
+            headers=csrf_headers,
+            timeout=10,
+        )
+        check(
+            "IB19 mutation with allowed Origin + CSRF token",
+            r.status_code == 200 and r.json().get("method") == "POST",
+            str(r.json())[:200],
+        )
         r = session.post(
             base + "/broker/opencloud/dav/test",
             headers={"Origin": "http://127.0.0.1:3000"},
             timeout=10,
         )
         check(
-            "IB19 mutation with allowed Origin",
-            r.status_code == 200 and r.json().get("method") == "POST",
+            "IB19 mutation without CSRF token is rejected",
+            r.status_code == 403,
+            str(r.json())[:200],
+        )
+        r = session.post(
+            base + "/broker/opencloud/dav/test",
+            headers={"Origin": "http://127.0.0.1:3000",
+                     "X-CSRF-Token": "0" * 64},
+            timeout=10,
+        )
+        check(
+            "IB19 mutation with wrong CSRF token is rejected",
+            r.status_code == 403,
             str(r.json())[:200],
         )
         r = session.post(

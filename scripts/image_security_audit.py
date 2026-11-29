@@ -196,8 +196,23 @@ def main() -> int:
             "pin": pin_status_val,
             "pin_ok": pin_ok == "OK",
             "has_scan": scan is not None,
+            "owned": img.startswith("ghcr.io/tobias-weiss-ai-xr/"),
             "cve_tally": severity_tally(vulns_for(scan)) if scan else {},
         }
+
+    # ── Owned-image CRITICAL gate ────────────────────────────────────
+    # Images under the repo-owned ghcr namespace are ours to fix: a
+    # CRITICAL there blocks. CRITICALs in upstream images stay warning-
+    # only until the SBOM_BASELINE triage lands (tracked, not excused).
+    owned_crit = [
+        f"{img}: {t.get('cve_tally', {}).get('CRITICAL', 0)} CRITICAL"
+        for img, t in sorted(report["images"].items())
+        if t.get("owned") and t.get("cve_tally", {}).get("CRITICAL", 0) > 0
+    ]
+    report["owned_critical_gate"] = {
+        "fail": bool(owned_crit),
+        "findings": owned_crit,
+    }
 
     # Sort recommendations for determinism
     report["recommendations"] = sorted(set(report["recommendations"]))
@@ -237,6 +252,11 @@ def main() -> int:
     else:
         print("\nNo recommendations — all images pinned and scanned.")
 
+    if report["owned_critical_gate"]["fail"]:
+        print("\nOWNED-CRITICAL GATE FAIL:")
+        for f_ in report["owned_critical_gate"]["findings"]:
+            print(f"  - {f_}")
+        return 1
     return 0
 
 if __name__ == "__main__":

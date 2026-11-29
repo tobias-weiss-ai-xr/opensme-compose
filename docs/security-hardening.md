@@ -107,5 +107,43 @@ this prose explains the hardening choices.
    gated by `tests/00-static/check_portal_ai_privacy.py` and the
    `portal-ai-scrub-removed` mutation. Remaining: an explicit consent
    banner if the upstream leaves the stack.
-7. **Broker CSRF guard is Origin-based**, not a token. For a browser-facing
-   public edge, add a CSRF token or strict portal-side proxy and HTTPS cookies.
+7. **Broker CSRF guard is Origin-based**, not a token. CLOSED (2026-11-29): `/broker/*`
+   mutations now additionally require a double-submit CSRF token — login
+   issues a per-session token in the `INTERCOM_BROKER_CSRF` cookie
+   (`SameSite=Strict`, JS-readable) and mutations must echo it in
+   `X-CSRF-Token` (constant-time compare). Pinned by `check_intercom_broker.py`
+   (B12) and covered by the broker e2e journey. The origin guard stays as
+   defense in depth.
+
+
+## Hardening pass 2026-11-29 (image security saturation)
+
+- **Scan coverage 64/64.** All canonical images now have Trivy evidence: the 9
+  previously-unscanned images were scanned (calrs:1.6.0, paperless-ngx:3.3.4-oidc,
+  opencloud:9.1.0-nix, invoiceninja-pg:5, vc-room:1.0.0, raisfast:0.4.2,
+  opensme-dev-maintenance-bot, dev-agent, taskfleet). `scan-sbom.sh` gained a
+  syft → `trivy sbom` fallback for nix streamLayeredImages that `trivy image`
+  cannot unpack (opencloud). All artifacts imported with correct meta sidecars.
+- **Owned-image CRITICAL gate (blocking).** `image_security_audit.py` fails on any
+  CRITICAL in `ghcr.io/tobias-weiss-ai-xr/opensme-compose/*` regardless of
+  `SBOM_BASELINE`. Validated by `check_sbom.py` against the committed audit.
+- **Monitoring images got real provenance.** dev-agent/predictive-agent/taskfleet
+  were referenced as `ghcr.io/tobias-weiss-ai-xr/<name>:latest` — packages that
+  never existed (404). They are now versioned (3.1.0 / 4.0.0 / 1.0.0), built from
+  `monitoring/nix`, and pushed by `nix-images.yml` to the owned
+  `opensme-compose/` namespace; compose defaults + spec mirrors retargeted;
+  drift pinned by `check_monitoring.py` M10. allowlist lost the 4 obsolete
+  rolling entries.
+- **dev-agent no longer ships a container runtime.** The image carried dockerd,
+  containerd, runc, buildx, compose (24 CRITICAL from their Go stdlib alone).
+  Now `docker-client` only. nixpkgs base bumped 25.05 (frozen 2026-01-02) →
+  26.11 for BOTH flakes; predictive-agent 594→28 HIGH, taskfleet 632→38 HIGH,
+  dev-agent 594→7 HIGH, 0 CRITICAL everywhere owned.
+- **maintenance-bot bases refreshed** (golang:1.22-alpine → 1.25-alpine,
+  alpine:3.19 → 3.22): 1 CRITICAL → 0.
+- **Broker CSRF token (double-submit)** added on top of the Origin guard:
+  `INTERCOM_BROKER_CSRF` cookie (SameSite=Strict) + `X-CSRF-Token` header on
+  `/broker/*` mutations, constant-time compare, cleared on logout. Pinned by
+  B12 + e2e (IB19 extended). security-hardening #7 CLOSED.
+- Follow-ups: per-CVE VEX triage of upstream findings then `SBOM_BASELINE=0`;
+  digest-pin owned refs after the first CI push creates the ghcr packages.

@@ -9,16 +9,15 @@
 #   nix build .#predictive-agent && docker load < result
 #   nix build .#taskfleet && docker load < result
 #
-# Then tag for your registry:
-#   docker tag dev-agent:latest-nix ghcr.io/tobias-weiss-ai-xr/dev-agent:latest
-#   docker tag predictive-agent:latest-nix ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest
-#   docker tag taskfleet:latest-nix ghcr.io/tobias-weiss-ai-xr/taskfleet:latest
+# Registry: nix-images.yml pushes these to the repo-owned namespace
+#   ghcr.io/<owner>/opensme-compose/{dev-agent,predictive-agent,taskfleet}:<version>
+# The compose overlays (monitoring/*.yml) reference those versioned tags.
 
 {
   description = "openSME monitoring Docker images (Nix-built, reproducible)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
   };
 

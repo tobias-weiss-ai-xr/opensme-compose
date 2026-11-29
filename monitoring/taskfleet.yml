@@ -47,7 +47,7 @@ x-service-defaults: &service-defaults
 services:
   taskfleet:
     <<: *service-defaults
-    image: ${TASKFLEET_IMAGE:-ghcr.io/tobias-weiss-ai-xr/taskfleet:latest}
+    image: ${TASKFLEET_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0}
     container_name: opensme-taskfleet
     profiles: ["taskfleet"]
     restart: "no"

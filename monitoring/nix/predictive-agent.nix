@@ -39,7 +39,7 @@ let
 in
 pkgs.dockerTools.buildLayeredImage {
   name = "predictive-agent";
-  tag = "latest-nix";
+  tag = "4.0.0";
 
   contents = with pkgs; [
     python3

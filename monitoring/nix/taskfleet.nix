@@ -78,7 +78,7 @@ let
 in
 pkgs.dockerTools.buildLayeredImage {
   name = "taskfleet";
-  tag = "latest-nix";
+  tag = "1.0.0";
 
   contents = with pkgs; [
     bash

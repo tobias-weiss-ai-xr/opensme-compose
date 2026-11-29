@@ -43,7 +43,7 @@ let
 in
 pkgs.dockerTools.buildLayeredImage {
   name = "dev-agent";
-  tag = "latest-nix";
+  tag = "3.1.0";
 
   contents = with pkgs; [
     python3
@@ -54,7 +54,10 @@ pkgs.dockerTools.buildLayeredImage {
     gnused
     procps
     cacert
-    docker
+    # CLI only — the agent talks to the host Docker socket. The full
+    # pkgs.docker closure (dockerd, containerd, runc, buildx) bloated the
+    # image with an entire container runtime a monitor must never carry.
+    docker-client
     devAgentDir
     etcFiles
   ];
@@ -83,7 +86,7 @@ pkgs.dockerTools.buildLayeredImage {
       "OPERATOR_HEALTH_PROBE_BIND_ADDRESS=0.0.0.0:8081"
       "HISTORY_FILE=/var/lib/opensme/analysis-history.json"
       "HISTORY_MAX=100"
-      "PATH=${pkgs.python3}/bin:${pkgs.curl}/bin:${pkgs.bash}/bin:${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:${pkgs.gnused}/bin:${pkgs.procps}/bin:${pkgs.docker}/bin"
+      "PATH=${pkgs.python3}/bin:${pkgs.curl}/bin:${pkgs.bash}/bin:${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:${pkgs.gnused}/bin:${pkgs.procps}/bin:${pkgs.docker-client}/bin"
       "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
       "HOME=/home/opensme"
     ];

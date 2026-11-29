@@ -94,7 +94,7 @@ def findings_for(doc: dict) -> list[dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="build OpenVEX/report")
-    parser.add_argument("--scan-dir", default=str(ROOT / "docs/sbom/scan"))
+    parser.add_argument("--scan-dir", default=str(ROOT / "docs/sbom/artifacts/scan"))
     parser.add_argument("--inventory", default=str(ROOT / "docs/sbom/fleet-inventory.tsv"))
     parser.add_argument("--triage", default=str(DEFAULT_TRIAGE))
     parser.add_argument("--openvex", default=str(ROOT / "docs/sbom/openvex.json"))

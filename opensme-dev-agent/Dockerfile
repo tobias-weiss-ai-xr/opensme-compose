@@ -1,7 +1,7 @@
 # dev-maintenance-bot — multi-stage build.
 # Build context is the REPO ROOT (go.mod + opensme-knowledge live there):
 #   docker build -f opensme-dev-agent/Dockerfile -t opensme-dev-maintenance-bot:latest .
-FROM golang:1.22-alpine AS build
+FROM golang:1.25-alpine AS build
 WORKDIR /src
 COPY go.mod ./
 COPY main.go ./
@@ -9,7 +9,7 @@ COPY internal ./internal
 COPY opensme-knowledge ./opensme-knowledge
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/agent .
 
-FROM alpine:3.19
+FROM alpine:3.22
 # docker-cli: the checker/healer shell out to the docker CLI over the
 # read-only socket — no SDK, works on any base image.
 RUN apk add --no-cache docker-cli ca-certificates tzdata

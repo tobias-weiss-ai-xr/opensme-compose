@@ -33,6 +33,15 @@ name: Nix images (x86_64 + aarch64 → ghcr.io)
 on:
   push:
     branches: [main]
+    paths:
+      - nix/**
+      - monitoring/nix/**
+      - opensme-dev-agent/**
+      - go.mod
+      - go.sum
+      - internal/**
+      - opensme-knowledge/**
+      - .github/workflows/nix-images.yml
   workflow_dispatch:
 
 concurrency:
@@ -87,6 +96,22 @@ jobs:
         working-directory: nix
         run: nix build .#opencloud .#vc-room .#portal .#calrs
 
+      - name: Build the monitoring nix images
+        # monitoring/nix flake: dev-agent, predictive-agent, taskfleet —
+        # versioned tags defined in the respective .nix files (the compose
+        # overlays in monitoring/*.yml must reference the same tags; pinned
+        # by tests/00-static/check_monitoring.py).
+        working-directory: monitoring/nix
+        run: nix build .#dev-agent .#predictive-agent .#taskfleet
+
+      - name: Build dev-maintenance-bot
+        # Dockerfile-based build (repo-root context); versioned tag must
+        # match monitoring/dev-agent.yml's DEV_MAINTENANCE_BOT_IMAGE default.
+        run: |
+          docker build -f opensme-dev-agent/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/dev-maintenance-bot:1.0.0" .
+          echo "$REGISTRY/$IMAGE_OWNER/dev-maintenance-bot:1.0.0" >> "$RUNNER_TEMP/maintenance-tag"
+
       - name: Load, tag and push each image to ghcr.io
         # nix names out-links `result` (single installable) or
         # `result-<attr>` (multiple installables) — handle both. The
@@ -101,10 +126,15 @@ jobs:
           shopt -s nullglob
           for link in result result-*; do
             [ -e "$link" ] || continue
-            # streamLayeredImage builds an executable that STREAMS the image
-            # tar to stdout — materialize it before docker load.
-            tar="$RUNNER_TEMP/$(basename "$link").tar"
-            "./$link" > "$tar"
+            # buildLayeredImage/streamLayeredImage both materialize to a
+            # tarball artifact; streamLayeredImage output is an executable
+            # that STREAMS the tar — handle both shapes.
+            tar="$RUNNER_TEMP/nix-$(basename "$link").tar"
+            if [ -x "$link" ]; then
+              "./$link" > "$tar"
+            else
+              cp -L "$link" "$tar"
+            fi
             img=$(docker load -i "$tar" | sed -n 's/^Loaded image: //p' | head -1)
             [ -n "$img" ] || { echo "::error::no image loaded from $link"; exit 1; }
             target="$REGISTRY/$IMAGE_OWNER/$img"
@@ -114,11 +144,40 @@ jobs:
             echo "$target" >> "$RUNNER_TEMP/pushed-tags"
           done
           # Silent-glob-empty guard: zero out-links means the flake no
-          # longer exposes the four packages — fail loudly, not quietly.
+          # longer exposes the packages — fail loudly, not quietly.
           [ -s "$RUNNER_TEMP/pushed-tags" ] || {
-            echo "::error::nothing was built/loaded — check the flake exposes .#opencloud .#vc-room .#portal .#calrs"
+            echo "::error::nothing was built/loaded — check the flake exposes its packages"
             exit 1
           }
+
+      - name: Load, tag and push monitoring images
+        working-directory: monitoring/nix
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for link in result result-*; do
+            [ -e "$link" ] || continue
+            tar="$RUNNER_TEMP/mon-$(basename "$link").tar"
+            if [ -x "$link" ]; then
+              "./$link" > "$tar"
+            else
+              cp -L "$link" "$tar"
+            fi
+            img=$(docker load -i "$tar" | sed -n 's/^Loaded image: //p' | head -1)
+            [ -n "$img" ] || { echo "::error::no image loaded from $link"; exit 1; }
+            target="$REGISTRY/$IMAGE_OWNER/$img"
+            echo "$img → $target"
+            docker tag "$img" "$target"
+            docker push "$target"
+            echo "$target" >> "$RUNNER_TEMP/pushed-tags"
+          done
+
+      - name: Push dev-maintenance-bot
+        run: |
+          set -euo pipefail
+          tag=$(cat "$RUNNER_TEMP/maintenance-tag")
+          docker push "$tag"
+          echo "$tag" >> "$RUNNER_TEMP/pushed-tags"
 
       - name: Verify pushed tags (best effort)
         # docker manifest inspect immediately after push can hit a short

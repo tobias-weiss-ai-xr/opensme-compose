@@ -116,6 +116,12 @@ Browser-facing hardening:
 - State-changing `/broker/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`, `MKCOL`,
   `COPY`, `MOVE`) require an allowed `Origin` header. This is a CSRF-style
   origin guard, not a bearer-token substitute.
+- On top of the origin guard, `/broker/*` mutations require a double-submit
+  CSRF token: login (`/callback`) issues a per-session random token via the
+  JS-readable `INTERCOM_BROKER_CSRF` cookie (`SameSite=Strict`), and every
+  mutation must echo it in the `X-CSRF-Token` header (constant-time compare).
+  Missing or wrong tokens are rejected with `403`. `/mcp` stays
+  bearer-authenticated and is unaffected. Logout clears the CSRF cookie.
 - `INTERCOM_BROKER_MAX_BODY_BYTES` caps request bodies (Flask `413`).
 - Memory-session fallback has a TTL and `INTERCOM_BROKER_MEMORY_SESSION_MAX`
   cap, so a Redis outage cannot grow an unbounded session map.

@@ -31,7 +31,7 @@ x-service-defaults: &service-defaults
 services:
   dev-agent:
     <<: *service-defaults
-    image: ${DEV_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/dev-agent:latest}
+    image: ${DEV_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0}
     # Reproducible local fallback: build from the in-repo sources when the
     # image cannot be pulled (offline / no registry access). Docker uses the
     # image name for the build tag.
@@ -112,7 +112,7 @@ services:
     build:
       context: ..
       dockerfile: opensme-dev-agent/Dockerfile
-    image: ${DEV_MAINTENANCE_BOT_IMAGE:-opensme-dev-maintenance-bot:latest}
+    image: ${DEV_MAINTENANCE_BOT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0}
     container_name: opensme-dev-maintenance-bot
     restart: "no"
     command: ["-once"]

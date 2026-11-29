@@ -13,7 +13,7 @@
   description = "openSME opencloud Docker image (Nix-built, reproducible, pinned release)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
     # Rust toolchain input: the locked nixos-25.05 rustc is below the MSRV of locked portal/calrs deps.
     nixpkgs-rust.url = "github:NixOS/nixpkgs/nixpkgs-unstable";

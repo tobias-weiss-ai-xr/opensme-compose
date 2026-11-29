@@ -47,6 +47,7 @@ REQUIRED_SCRIPTS = [
     "scripts/build_vex.py",
     "scripts/check_sbom_freshness.py",
     "sbom-triage.json",
+    "docs/sbom/image-security-audit.json",
 ]
 
 
@@ -110,6 +111,61 @@ def load_json(path: Path, label: str) -> dict:
         raise ValueError(f"{label}: invalid JSON ({exc})") from exc
 
 
+def check_audit_gate(failures: list[str]) -> None:
+    """Owned-image CRITICAL gate + scan coverage from the committed audit.
+
+    The audit (scripts/image_security_audit.py) is the blocking image
+    security gate:
+
+      - every canonical inventory image MUST have a Trivy scan (the
+        syft-sbom fallback in scan-sbom.sh exists precisely so nix
+        streamLayeredImages cannot become permanent scan gaps),
+      - the owned-image CRITICAL gate MUST pass: images under the
+        repo-owned ghcr namespace are ours to fix, so a CRITICAL there
+        fails (0 CRITICAL is the only acceptable owned state),
+      - the report MUST be recommendation-free (missing scans, mutable
+        tags, untagged images would surface here).
+    """
+    audit_path = ROOT / "docs" / "sbom" / "image-security-audit.json"
+    try:
+        audit = json.loads(audit_path.read_text())
+    except (OSError, ValueError) as exc:
+        failures.append(f"image-security-audit.json unreadable: {exc}")
+        return
+    if audit.get("schema") != 1:
+        failures.append("image-security-audit.json schema must be 1")
+    images = audit.get("images") or {}
+    if not images:
+        failures.append("image-security-audit.json has no images section")
+        return
+    inventory = {row["image"] for row in _inventory_rows()}
+    missing = sorted(inventory - set(images))
+    if missing:
+        failures.append(
+            "image-security-audit.json is missing inventory images: "
+            + ", ".join(missing[:5])
+            + (" …" if len(missing) > 5 else "")
+        )
+    unscanned = sorted(k for k, v in images.items() if not v.get("has_scan"))
+    if unscanned:
+        failures.append(
+            "images without scan evidence: " + ", ".join(unscanned[:5])
+            + (" …" if len(unscanned) > 5 else "")
+        )
+    gate = audit.get("owned_critical_gate") or {}
+    if gate.get("fail"):
+        failures.append(
+            "owned-image CRITICAL gate FAILED: " + "; ".join(gate.get("findings") or [])
+        )
+    if gate not in ({}, None) and "findings" not in gate:
+        failures.append("owned_critical_gate must carry a findings list")
+    recs = audit.get("recommendations") or []
+    if recs:
+        failures.append(
+            f"image-security-audit has {len(recs)} open recommendation(s)"
+        )
+
+
 def main() -> int:
     result = Result("sme-sbom-vex")
     result.header("Layer 0: SBOM/VEX supply-chain gate")
@@ -171,6 +227,9 @@ def main() -> int:
     except Exception as exc:
         failures.append(f"pin gate could not run: {exc}")
 
+    # ── owned-CRITICAL + scan-coverage gate (committed audit evidence) ──
+    check_audit_gate(failures)
+
     # ── 4. aggregate SBOM ──────────────────────────────────────────────
     aggregate = SBOM_DIR / "fleet.cdx.json"
     if not aggregate.exists():
@@ -201,7 +260,8 @@ def main() -> int:
             doc = load_json(aggregate, "fleet.cdx.json")
             names = {c.get("name") for c in (doc.get("components") or [])}
             missing = sorted(
-                r for r in inventory_rows if r["image"] not in names
+                (r for r in inventory_rows if r["image"] not in names),
+                key=lambda r: r["image"],
             )
             for row in missing:
                 failures.append(

@@ -17,6 +17,7 @@ Run: python3 app.py   (PORT=8080)
 import base64
 import json
 import os
+import hmac
 import secrets
 import sys
 import time
@@ -65,6 +66,12 @@ CLIENT_ID = env("INTERCOM_BROKER_OIDC_CLIENT_ID")
 CLIENT_SECRET = env("INTERCOM_BROKER_OIDC_CLIENT_SECRET")
 
 SESSION_COOKIE = "intercom_broker_sid"
+# Double-submit CSRF token: set as a JS-readable cookie at session creation,
+# required back as X-CSRF-Token on every /broker/* mutation. SameSite=Strict
+# keeps the cookie out of cross-site navigation; the header requirement holds
+# even when Origin headers are absent or misconfigured.
+CSRF_COOKIE = "INTERCOM_BROKER_CSRF"
+CSRF_HEADER = "X-CSRF-Token"
 STATE_COOKIE = "intercom_broker_state"
 PUBLIC_URL = env(
     "INTERCOM_BROKER_PUBLIC_URL", "http://intercom-broker:8080"
@@ -538,6 +545,18 @@ def require_origin_for_broker_mutations():
         origin = (request.headers.get("Origin") or "").rstrip("/")
         if origin not in ALLOWED_ORIGINS:
             return jsonify({"error": "origin not allowed"}), 403
+        # Double-submit CSRF token: the browser session must echo the token
+        # issued at login (cookie) through the header. /mcp stays
+        # bearer-authenticated and is not covered by this guard.
+        session = load_session(request.cookies.get(SESSION_COOKIE))
+        session_csrf = (session or {}).get("csrf", "")
+        header_csrf = request.headers.get(CSRF_HEADER, "")
+        if (
+            not session_csrf
+            or not header_csrf
+            or not hmac.compare_digest(session_csrf, header_csrf)
+        ):
+            return jsonify({"error": "csrf token missing or invalid"}), 403
     return None
 
 
@@ -602,6 +621,7 @@ def callback():
         "name": user.get("name", ""),
         "email": user.get("email", ""),
         "app_tokens": {},
+        "csrf": secrets.token_hex(32),
     }
     save_session(sid, session)
 
@@ -614,6 +634,14 @@ def callback():
         samesite="Lax",
         max_age=SESSION_TTL,
     )
+    resp.set_cookie(
+        CSRF_COOKIE,
+        session["csrf"],
+        httponly=False,
+        secure=COOKIE_SECURE,
+        samesite="Strict",
+        max_age=SESSION_TTL,
+    )
     resp.delete_cookie(STATE_COOKIE)
     return resp
 
@@ -624,6 +652,7 @@ def logout():
     delete_session(sid)
     resp = make_response(jsonify({"status": "logged_out"}))
     resp.delete_cookie(SESSION_COOKIE)
+    resp.delete_cookie(CSRF_COOKIE)
     return resp
 
 

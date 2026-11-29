@@ -23,6 +23,10 @@ openEduSuite-inspired broker contract so the design cannot silently drift:
       Zitadel bearer auth, broker_request tool, OpenWebUI adapter
   B11 browser mutation origin guard, body-size cap, Secure cookie on HTTPS,
       memory-session cap
+  B12 double-submit CSRF token for /broker/* mutations: per-session token
+      (secrets), INTERCOM_BROKER_CSRF cookie (SameSite=Strict, readable by
+      JS), X-CSRF-Token header required on every mutating call, constant-time
+      compare; logout clears the cookie
 
 The runtime journey is separate; this check is pure file inspection and runs
 on a fresh checkout.
@@ -342,6 +346,38 @@ def main() -> int:
             "B11: broker.memory_session_max_env must be "
             "'INTERCOM_BROKER_MEMORY_SESSION_MAX'"
         )
+    # ── B12: double-submit CSRF token ─────────────────────────────
+    if broker.get("csrf_token_required") is not True:
+        failures.append(
+            "B12: broker.csrf_token_required must be true (token CSRF guard)"
+        )
+    if broker.get("csrf_cookie") != "INTERCOM_BROKER_CSRF":
+        failures.append("B12: broker.csrf_cookie must be 'INTERCOM_BROKER_CSRF'")
+    if broker.get("csrf_header") != "X-CSRF-Token":
+        failures.append("B12: broker.csrf_header must be 'X-CSRF-Token'")
+    if broker.get("csrf_cookie_samesite") != "strict":
+        failures.append("B12: broker.csrf_cookie_samesite must be 'strict'")
+    if broker.get("csrf_cookie_httponly") is not False:
+        failures.append(
+            "B12: broker.csrf_cookie_httponly must be false (JS double-submit)"
+        )
+    app_py = ROOT / "intercom-broker" / "app.py"
+    if app_py.exists():
+        app_src = app_py.read_text()
+        for needle, why in (
+            ('CSRF_COOKIE = "INTERCOM_BROKER_CSRF"', "B12 CSRF cookie name"),
+            ('CSRF_HEADER = "X-CSRF-Token"', "B12 CSRF header name"),
+            ("secrets.token_hex", "B12 per-session token generation"),
+            ("compare_digest", "B12 constant-time token compare"),
+            ('samesite="Strict"', "B12 CSRF cookie SameSite=Strict"),
+        ):
+            if needle not in app_src:
+                failures.append(f"B12: app.py must contain {why}: {needle!r}")
+        if "csrf" not in app_src.split("def require_origin_for_broker_mutations")[1].split("@app.get")[0]:
+            failures.append(
+                "B12: app.py origin guard must also verify the CSRF token"
+            )
+
     if broker.get("session_cookie_secure_env") != "INTERCOM_BROKER_SESSION_COOKIE_SECURE":
         failures.append(
             "B11: broker.session_cookie_secure_env must be "

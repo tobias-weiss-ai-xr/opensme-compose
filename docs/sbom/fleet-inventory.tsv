@@ -10,8 +10,8 @@ clamd-mailcow	ghcr.io/mailcow/clamd:1.4.6-1	-	upstream
 cms	ghcr.io/dkluhzeb/crap-cms:latest	-	upstream
 collabora	collabora/code:latest	-	upstream
 cryptpad	cryptpad/cryptpad:latest	-	upstream
-dev-agent	ghcr.io/tobias-weiss-ai-xr/dev-agent:latest	-	local-build
-dev-maintenance-bot	opensme-dev-maintenance-bot:latest	-	local-build
+dev-agent	ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0	-	local-build
+dev-maintenance-bot	ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0	-	local-build
 dockerapi-mailcow	ghcr.io/mailcow/dockerapi:2.12	-	upstream
 dovecot-mailcow	ghcr.io/mailcow/dovecot:2.3.21.1-2	-	upstream
 element-web	vectorim/element-web:latest	-	upstream
@@ -47,7 +47,7 @@ php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.29-3	-	upstream
 postfix-mailcow	ghcr.io/mailcow/postfix:3.10.12-1	-	upstream
 postfix-tlspol-mailcow	ghcr.io/mailcow/postfix-tlspol:1.11.0	-	upstream
 postgres	postgres:17	-	upstream
-predictive-agent	ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest	-	owned
+predictive-agent	ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0	-	owned
 redis	redis:alpine	-	upstream
 redis-mailcow	redis:7.4.11-alpine	-	upstream
 rspamd-mailcow	ghcr.io/mailcow/rspamd:4.1.4-1	-	upstream
@@ -61,7 +61,7 @@ sogo6-ui	sogo6-ui:latest	-	upstream
 stalwart	stalwartlabs/stalwart:v0.15	-	upstream
 store	raisfast:0.4.2	-	local-build
 synapse	matrixdotorg/synapse:latest	-	upstream
-taskfleet	ghcr.io/tobias-weiss-ai-xr/taskfleet:latest	-	owned
+taskfleet	ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0	-	owned
 traefik	traefik:v3.7.13	-	upstream
 unbound-mailcow	ghcr.io/mailcow/unbound:1.26.1-1	-	upstream
 vc-livekit	livekit/livekit-server:v1.13.11	-	upstream
