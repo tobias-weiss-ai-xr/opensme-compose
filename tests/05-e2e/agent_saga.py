@@ -80,6 +80,9 @@ def run_bot(allow_heal: bool, extra_env: dict | None = None):
                                         # mock is found promptly (CI timing)
         "DEV_AGENT_ALLOW_HEAL": "true" if allow_heal else "false",
         "DEV_AGENT_HISTORY_MAX": "50",
+        # e2e-only re-exposure: production default is loopback-only
+        # (DEV_AGENT_API_ADDR=127.0.0.1:8082); the harness reaches the
+        # API from another container, so bind all interfaces here.
         "DEV_AGENT_API_ADDR": "0.0.0.0:8082",
     })
     args = ["docker", "run", "-d", "--name", BOT, "--restart", "no",

@@ -113,6 +113,16 @@ SCAN_EXTS = {".yml", ".yaml", ".sh", ".py", ".md", ".env", ".env.example", ".env
 # excludes) — never scan them.
 _SCAN_SKIP_NAME = re.compile(r'(^|_)(test)\.(py|go)$|_test\.(py|go)$|(^|/)node_modules/|(^|/)scan_secrets\.py$')
 
+# Tracked private-key material (.key/.pem). A PEM body in a tracked .key file
+# is a finding unless the file is on this explicit lab-fixture allowlist —
+# self-signed throwaway cert for the *.lab bring-up (regenerate any time with
+# scripts/gen-lab-cert.sh; never a production key). Anything else must live
+# outside git.
+PRIVATE_KEY_EXTS = {".key", ".pem"}
+PRIVATE_KEY_FIXTURE_ALLOWLIST = {
+    "traefik/certs/selfsigned.key",  # lab-only, *.lab SANs, no production use
+}
+
 
 def _submodule_paths() -> set[Path]:
     """Absolute paths of registered git submodules (from .gitmodules)."""
@@ -304,6 +314,20 @@ def main():
         if _in_submodule(fp):
             continue
         keep = fp.name in ("Dockerfile",) or fp.suffix in SCAN_EXTS or fp.name.endswith((".env.example", ".env.demo", ".env"))
+        rel = fp.relative_to(scan_root).as_posix() if fp.is_relative_to(scan_root) else str(fp)
+        # Tracked private-key material: scanned below; unknown tracked keys
+        # fail outright even before content inspection.
+        if fp.suffix in PRIVATE_KEY_EXTS:
+            files_scanned += 1
+            if rel in PRIVATE_KEY_FIXTURE_ALLOWLIST:
+                result.ok(f"tracked private-key fixture allowlisted: {rel}")
+                continue
+            total_findings += 1
+            result.fail(f"{rel} — tracked private-key file: real keys must not "
+                        "be committed; add a documented lab fixture to "
+                        "PRIVATE_KEY_FIXTURE_ALLOWLIST only if it is a "
+                        "regenerable throwaway (scripts/gen-lab-cert.sh)")
+            continue
         if not keep:
             continue
         if not fp.is_file():

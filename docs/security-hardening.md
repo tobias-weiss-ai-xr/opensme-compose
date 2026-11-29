@@ -87,8 +87,12 @@ this prose explains the hardening choices.
 2. **Cloud bridge still uses one shared WebDAV service account.** Any signed-in
    portal user can access that account's tree. This is a single-tenant boundary,
    not per-user isolation.
-3. **Committed lab TLS key.** `traefik/certs/selfsigned.key` is tracked and the
-   secret scanner does not scan `.key`. Do not reuse the lab key in production.
+3. **Committed lab TLS key.** `traefik/certs/selfsigned.key` is the only tracked
+   private-key file and is pinned to an explicit scanner allowlist (`PRIVATE_KEY_FIXTURE_ALLOWLIST`
+   in `tests/00-static/scan_secrets.py`) — any other tracked `.key`/`.pem` file now
+   fails the secret scan (mutation-guarded). The fixture itself is a regenerable
+   throwaway (`scripts/gen-lab-cert.sh`, `*.lab` SANs only); do not reuse it in
+   production and keep it off public-facing deployments.
 4. **`eval2026` fallbacks** remain in booking/caldav scripts and portal broadcast
    config for demo compatibility. Set `E2E_TESTUSER_PASSWORD` (and
    `MATRIX_PASSWORD` where applicable) in production.

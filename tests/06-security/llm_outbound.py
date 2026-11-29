@@ -133,6 +133,9 @@ def start_bot(mock_llm_url: str) -> bool:
         "DEV_AGENT_INTERVAL": "2s",
         "DEV_AGENT_ALLOW_HEAL": "false",
         "DEV_AGENT_HISTORY_MAX": "50",
+        # e2e-only re-exposure: production default is loopback-only
+        # (DEV_AGENT_API_ADDR=127.0.0.1:8082); the harness reaches the
+        # API from another container, so bind all interfaces here.
         "DEV_AGENT_API_ADDR": "0.0.0.0:8082",
         "DEV_AGENT_STATE_DIR": STATE,
         # Wire the bot to our mock LLM backend

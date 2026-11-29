@@ -859,6 +859,16 @@ MUTATIONS = [
         "why": "SBOM hygiene — internal hostnames in committed evidence must fail "
                "the gate, or the public artifact silently leaks infrastructure",
     },
+    {
+        "name": "secrets-lab-key-allowlist-removed",
+        "file": "tests/00-static/scan_secrets.py",
+        "old": '    "traefik/certs/selfsigned.key",  # lab-only, *.lab SANs, no production use',
+        "new": "    # lab-key allowlist removed (mutation)",
+        "check": "tests/00-static/scan_secrets.py",
+        "why": "secret-scan — the only tracked private key must stay on the "
+               "explicit lab-fixture allowlist; removing the allowlist entry "
+               "must fail the scanner so unreviewed keys cannot be committed",
+    },
 ]
 
 
