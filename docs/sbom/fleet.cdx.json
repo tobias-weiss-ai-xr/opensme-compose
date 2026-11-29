@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:8a080c2b-c465-4703-b3b2-6195b3bee750",
+  "serialNumber": "urn:uuid:84cc7ab2-4e97-4364-94c4-5901b8d672ae",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-29T21:33:39.538911+00:00",
+    "timestamp": "2026-11-29T21:42:01.013637+00:00",
     "tools": [
       {
         "type": "application",
@@ -496,16 +496,16 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc",
+      "bom-ref": "9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0"
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc"
         },
         {
           "name": "openSME:digest",
-          "value": "-"
+          "value": "9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc"
         },
         {
           "name": "openSME:sbom",
@@ -515,16 +515,16 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0@sha256:ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9",
+      "bom-ref": "ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0"
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0@sha256:ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9"
         },
         {
           "name": "openSME:digest",
-          "value": "-"
+          "value": "ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9"
         },
         {
           "name": "openSME:sbom",
@@ -534,16 +534,16 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba",
+      "bom-ref": "e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0"
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba"
         },
         {
           "name": "openSME:digest",
-          "value": "-"
+          "value": "e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba"
         },
         {
           "name": "openSME:sbom",
@@ -553,16 +553,16 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
+      "bom-ref": "266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0"
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
         },
         {
           "name": "openSME:digest",
-          "value": "-"
+          "value": "266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
         },
         {
           "name": "openSME:sbom",

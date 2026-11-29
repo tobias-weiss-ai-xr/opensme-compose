@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-29T21:33:47.788197+00:00",
-  "inventory_digest": "f5fdcb5d59491da813dd3f771ddacafab9349f85074e71629060eac251ced639",
+  "generated_at": "2026-11-29T21:42:01.622327+00:00",
+  "inventory_digest": "7776e2a39bd09be1da80fab7276f0963a33c0490e2a7e8defdbe6050ff23fee0",
   "inventory_scan_count": 64,
   "finding_count": 21947,
   "gate_findings": 4027,

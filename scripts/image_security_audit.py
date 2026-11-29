@@ -100,6 +100,12 @@ def load_scans(scan_dir):
         scans[img] = scan
         # Add normalized lowercased for lookup
         scans[img.lower()] = scan
+        # Digest-pinned inventory refs (name:tag@sha256:…) must resolve to
+        # the scan taken under the bare name:tag — the digest only hardens
+        # the reference, the scanned artifact is keyed on the tag.
+        bare = img.split("@", 1)[0]
+        scans.setdefault(bare, scan)
+        scans.setdefault(bare.lower(), scan)
     return scans
 
 def image_hash(img):
@@ -147,6 +153,16 @@ def main() -> int:
                 allowlist.append(line.rstrip("\n"))
 
     images = inventory_images(inventory_path)
+    # Digest coverage: rows whose reference (or digest column) carries a
+    # sha256 pin are counted as digest-pinned.
+    digest_rows = 0
+    with open(inventory_path) as f:
+        for line in f:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 3 or parts[0] == "service":
+                continue
+            if "@sha256:" in parts[1] or (parts[2] and parts[2] != "-"):
+                digest_rows += 1
     scans = {}
     if not args.skip_scan and scan_dir.exists():
         scans = load_scans(scan_dir)
@@ -157,7 +173,7 @@ def main() -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "inventory_digest": hashlib.sha256("\n".join(images).encode()).hexdigest(),
         "summary": {"total_images": len(images), "scanned": 0, "unscanned": 0},
-        "pinning": {"digest_pinned": 0, "tagged": 0, "allowlisted": 0, "fail": 0},
+        "pinning": {"digest_pinned": digest_rows, "tagged": 0, "allowlisted": 0, "fail": 0},
         "cve_totals": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "UNKNOWN": 0},
         "images": {},
         "recommendations": [],
@@ -173,9 +189,16 @@ def main() -> int:
                 f"{img}: replace mutable/untagged reference with specific tag or digest"
             )
 
-        # Scan status - try exact match and lowercased
+        # Scan status - try exact match, lowercased, and the digest-stripped
+        # form (inventory refs may be digest-pinned: name:tag@sha256:…).
         img_lower = img.lower()
-        scan = scans.get(img) or scans.get(img_lower)
+        img_bare = img.split("@", 1)[0]
+        scan = (
+            scans.get(img)
+            or scans.get(img_lower)
+            or scans.get(img_bare)
+            or scans.get(img_bare.lower())
+        )
         if scan:
             report["summary"]["scanned"] += 1
             vulns = vulns_for(scan)

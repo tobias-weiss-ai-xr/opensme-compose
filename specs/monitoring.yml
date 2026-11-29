@@ -9,7 +9,7 @@
 
 services:
   dev-agent:
-    image: ${DEV_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0}
+    image: ${DEV_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc}
     compose_file: monitoring/dev-agent.yml
     required: false
     host_ports: []  # internal only (accessed via Docker network)
@@ -60,7 +60,7 @@ services:
       memory: 4G
 
   taskfleet:
-    image: ${TASKFLEET_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0}
+    image: ${TASKFLEET_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3}
     compose_file: monitoring/taskfleet.yml
     required: false
     profiles: [taskfleet]

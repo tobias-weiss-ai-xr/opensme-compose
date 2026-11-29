@@ -35,7 +35,7 @@ x-service-defaults: &service-defaults
 services:
   predictive-agent:
     <<: *service-defaults
-    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0}
+    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba}
     container_name: opensme-predictive-agent
     restart: unless-stopped
     volumes:

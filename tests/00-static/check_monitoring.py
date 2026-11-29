@@ -245,6 +245,9 @@ def main() -> bool:
             continue
         img = ref[len(owned_prefix):]
         name, _, tag = img.partition(":")
+        # digest-pinned refs (name:tag@sha256:…) compare the tag part only —
+        # the pin is verified by the pin gate (fleet-inventory digest column).
+        tag = tag.split("@", 1)[0]
         if name in expected and expected[name] != tag:
             result.fail(
                 f"{compose_file}:{var} tag {tag!r} != nix tag "
