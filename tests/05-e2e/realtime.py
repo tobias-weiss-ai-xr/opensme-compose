@@ -233,6 +233,15 @@ def run_journey(result, a, b, base):
     status = probe.status_code
     probe.close()
     if status == 204:
+        if os.environ.get("EVENTS_ENABLED") == "1":
+            # This journey was launched WITH events demanded (CI sets
+            # EVENTS_ENABLED=1 job-wide); a 204 means the running portal
+            # lost its enablement (e.g. recreated by an intermediate
+            # journey with a scrubbed shell) — a boot regression to fail,
+            # never a legitimate polling-fallback skip.
+            result.fail("SSE endpoint disabled (HTTP 204) despite EVENTS_ENABLED=1 "
+                        "— portal booted without event bus enablement")
+            return 1
         result.skip("SSE endpoint disabled (HTTP 204) — polling fallback, journey skipped")
         return 0
     if status != 200:

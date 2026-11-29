@@ -127,6 +127,11 @@ ZITADEL_DOMAIN=auth.opensme.local
 # PORTAL_ADMIN_EMAILS, and the demo must ship WITH its operator configured,
 # not with an empty admin set (the realtime e2e journey posts kind=info).
 PORTAL_ADMIN_EMAILS=admin@auth.opensme.local
+# SSE event stream (portal + events-gateway). Compose shell-env wins over
+# .env, so an explicit value here only guards recreates from processes
+# WITHOUT the var (journey scripts with scrubbed environments) — the
+# realtime e2e journey must never depend on ambient shell state.
+EVENTS_ENABLED=${EVENTS_ENABLED:-1}
 IDP_URL=https://auth.opensme.local
 PORTAL_DOMAIN=portal.opensme.local
 MAIL_DOMAIN=mail.opensme.local
