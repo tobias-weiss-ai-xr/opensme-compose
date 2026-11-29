@@ -38,7 +38,7 @@ services:
     # Host header back to zitadel (same pattern as paperless/camunda/
     # opencloud/calendar).
     extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     profiles: ["notes"]
     environment:
       # DO NOT set DJANGO_SETTINGS_MODULE — the lasuite/impress-backend image

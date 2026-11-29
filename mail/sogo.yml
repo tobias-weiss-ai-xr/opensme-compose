@@ -33,7 +33,7 @@ services:
       # FQDN with the zitadel container IP (where only plain :8080 listens
       # — connection refused on :443, exactly the notes SSO outage of
       # 2026-11-13). Same contract as paperless/notes/opencloud.
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     tmpfs:
       - /tmp
     depends_on:

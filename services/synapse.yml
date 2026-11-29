@@ -37,7 +37,7 @@ services:
       # container IP (plain :8080 only → connection refused on :443; the
       # notes SSO outage pattern of 2026-11-13). Same contract as
       # paperless/notes/opencloud/sogo.
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     environment:
       DOMAIN: ${OPENSME_DOMAIN:-opensme.graphwiz.ai}
       SYNAPSE_SERVER_NAME: "matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"

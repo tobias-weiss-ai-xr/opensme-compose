@@ -55,7 +55,10 @@ services:
     # "backchannel works" tests must use wget -Y off (busybox --no-proxy is
     # not supported and silently false-fails).
     extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
+      # IDP_HOST_GATEWAY: see .env.example — set to docker0's address on hosts
+      # where docker0 is DOWN (Docker 29 then writes "invalid IP" for host-gateway
+      # and this pin silently stops working).
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     depends_on:
       postgres:
         condition: service_healthy
