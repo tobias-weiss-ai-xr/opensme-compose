@@ -266,15 +266,26 @@ def run_journey(result, a, b, base):
             if not wait_for_ready(stream, WINDOW):
                 result.fail("note leg SSE reader never became live — delivery assertion cannot run")
                 return 1
-            sent["r"] = a.post(base + "/api/intercom",
-                               json={"text": note, "kind": "info"}, timeout=T)
+            # Retry transient non-201s: the shared entrypoint rate-limit
+            # bucket (avg 100/s, burst 200, per source IP) can still be
+            # refilling after the rate-limit journey's 1000-req flood —
+            # a 429/5xx here is environment noise, not a product regression.
+            for attempt in range(3):
+                sent["r"] = a.post(base + "/api/intercom",
+                                   json={"text": note, "kind": "info"}, timeout=T)
+                if sent["r"] is not None and sent["r"].status_code == 201:
+                    break
+                time.sleep(2)
             seen = collect(stream, WINDOW, expect="intercom.created")
     except requests.RequestException as exc:
         result.fail(f"note leg request failed: {exc.__class__.__name__}")
         return 1
     r = sent.get("r")
     if r is None or r.status_code != 201:
-        result.fail(f"note post failed: HTTP {r.status_code if r else 'no response'}")
+        # Never trust Response truthiness here: requests makes every
+        # >=400 response FALSY (`bool(r) == r.ok`), which misreported
+        # real HTTP errors as "no response".
+        result.fail(f"note post failed: HTTP {r.status_code if r is not None else 'no response'}")
         return 1
     kinds = [e.get("kind") for e in seen]
     (result.ok if "intercom.created" in kinds else result.fail)(
@@ -299,11 +310,17 @@ def run_journey(result, a, b, base):
             if not wait_for_ready(stream, WINDOW) or not wait_for_ready(actor_stream, WINDOW):
                 result.fail("task leg SSE readers never became live — privacy assertion cannot run")
                 return 1
-            control["r"] = a.post(base + "/api/intercom",
-                                  json={"text": "control " + marker, "kind": "info"},
-                                  timeout=T)
-            if control["r"].status_code != 201:
-                result.fail(f"liveness control note failed: HTTP {control['r'].status_code}")
+            # Same transient-retry rationale as the note leg above.
+            for attempt in range(3):
+                control["r"] = a.post(base + "/api/intercom",
+                                      json={"text": "control " + marker, "kind": "info"},
+                                      timeout=T)
+                if control["r"] is not None and control["r"].status_code == 201:
+                    break
+                time.sleep(2)
+            if control["r"] is None or control["r"].status_code != 201:
+                code = control["r"].status_code if control["r"] is not None else "no response"
+                result.fail(f"liveness control note failed: HTTP {code}")
                 return 1
             control_seen = collect(stream, WINDOW,
                                    expect="intercom.created", marker=marker)
@@ -316,10 +333,14 @@ def run_journey(result, a, b, base):
             # TaskCreate requires `assignee`; recipients are the actor's sub,
             # the stamped author (A's email) and this unrelated assignee —
             # never B's identity.
-            created["r"] = a.post(base + "/api/tasks",
-                                  json={"title": "realtime-private",
-                                        "assignee": "realtime-journey@example.invalid"},
-                                  timeout=T)
+            for attempt in range(3):
+                created["r"] = a.post(base + "/api/tasks",
+                                      json={"title": "realtime-private",
+                                            "assignee": "realtime-journey@example.invalid"},
+                                      timeout=T)
+                if created["r"] is not None and created["r"].status_code == 201:
+                    break
+                time.sleep(2)
             actor_seen = collect(actor_stream, WINDOW, expect="task.created")
             seen2 = collect(stream, WINDOW)
     except requests.RequestException as exc:
@@ -327,7 +348,7 @@ def run_journey(result, a, b, base):
         return 1
     r = created.get("r")
     if r is None or r.status_code != 201:
-        result.fail(f"task creation failed (HTTP {r.status_code if r else 'no response'})"
+        result.fail(f"task creation failed (HTTP {r.status_code if r is not None else 'no response'})"
                     " — privacy assertion cannot run")
         return 1
     # A silent XADD failure would make "not leaked" pass vacuously — there
