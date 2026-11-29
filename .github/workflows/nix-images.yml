@@ -23,8 +23,8 @@ name: Nix images (x86_64 + aarch64 → ghcr.io)
 # Versions are NOT hardcoded in this workflow: each image is retagged from
 # the name:tag its flake expression produced (parsed from `docker load`
 # output), e.g. the flake's opencloud:9.1.0-nix-flake lands as
-# ghcr.io/<owner>/opencloud:9.1.0-nix-flake (+ -arm64 twin). Version bumps
-# stay in the flake, never drift into CI.
+# ghcr.io/<owner>/opensme-compose/opencloud:9.1.0-nix-flake (+ -arm64
+# twin). Version bumps stay in the flake, never drift into CI.
 #
 # Heavy job (nixpkgs eval + image pushes + an arm runner): like the other
 # paid-for jobs in this repo (mailcow.yml), it runs on main pushes and
@@ -47,7 +47,13 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_OWNER: tobias-weiss-ai-xr
+  IMAGE_OWNER: tobias-weiss-ai-xr/opensme-compose
+  # Namespace owns itself: pushing to ghcr.io/<owner>/opensme-compose/<name>
+  # auto-creates the package on first push, linked to THIS repo — the
+  # workflow's GITHUB_TOKEN has write access. (Pushing to the pre-existing
+  # manually-created ghcr.io/tobias-weiss-ai-xr/<name> packages fails with
+  # permission_denied: write_package because GITHUB_TOKEN is not granted
+  # access to them.)
 
 jobs:
   build-x86:
