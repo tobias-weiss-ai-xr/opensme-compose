@@ -5,6 +5,9 @@ import { feedMetaLabel } from "@/lib/format";
 import { fetchFeeds } from "@/lib/api";
 import { useSlot } from "@/lib/bridge";
 import type { FeedColumnPayload } from "@/lib/types";
+import { COPY } from "@/lib/ui-copy";
+import EmptyState from "./EmptyState";
+import LoadingState from "./LoadingState";
 
 interface FeedColumnProps {
   placeholder: { id: string; title: string };
@@ -19,11 +22,13 @@ const REFRESH_MS = 10 * 60 * 1000; // 10 min, matching legacy app.js
  */
 export default function FeedColumn({ placeholder }: FeedColumnProps) {
   const [column, setColumn] = useState<FeedColumnPayload | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let alive = true;
     async function load() {
+      setLoading(true);
       try {
         const data = await fetchFeeds();
         if (!alive) return;
@@ -32,6 +37,8 @@ export default function FeedColumn({ placeholder }: FeedColumnProps) {
         setError(false);
       } catch {
         if (alive) setError(true);
+      } finally {
+        if (alive) setLoading(false);
       }
     }
     load();
@@ -55,11 +62,12 @@ export default function FeedColumn({ placeholder }: FeedColumnProps) {
   return (
     <div className="feed-card" data-feed-column={placeholder.id}>
       <h2>{placeholder.title}</h2>
-      {error && <ul><li className="error">Feed derzeit nicht verfügbar</li></ul>}
-      {!error && entries.length === 0 && (
-        <ul><li className="loading">Lade Meldungen…</li></ul>
+      {error && <ul><li className="error">{COPY.feedError}</li></ul>}
+      {!error && loading && <LoadingState label={COPY.feedLoading} />}
+      {!error && !loading && entries.length === 0 && (
+        <EmptyState title={COPY.feedEmpty} />
       )}
-      {!error && entries.length > 0 && (
+      {!error && !loading && entries.length > 0 && (
         <ul aria-live="polite">
           {entries.map((e, i) => (
             <li key={`${e.url}-${i}`} className="feed-item">

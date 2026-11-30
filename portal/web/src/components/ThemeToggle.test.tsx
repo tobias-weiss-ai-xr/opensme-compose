@@ -19,6 +19,14 @@ describe("ThemeToggle", () => {
     ).toBeInTheDocument();
   });
 
+  it("never renders the unlabeled ellipsis placeholder", () => {
+    render(<ThemeToggle />);
+    const btn = screen.getByRole("button", {
+      name: /Farbschema wechseln|Zu .* Modus wechseln/,
+    });
+    expect(btn).not.toHaveTextContent("…");
+  });
+
   it("toggles the dark class on the document element", async () => {
     render(<ThemeToggle />);
     const btn = await screen.findByRole("button", { name: /Zu .* Modus wechseln/ });

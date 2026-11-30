@@ -6,6 +6,7 @@ export const COPY = {
   aiEmpty: "Keine Antwort erhalten. Bitte Frage präzisieren.",
   aiError: "KI derzeit nicht verfügbar. Bitte später erneut versuchen.",
   paletteSearch: "Dienst suchen…",
+  paletteLabel: "Dienst suchen",
   paletteNoMatch: "Keine Treffer",
   paletteHelp: "↑↓ auswählen · Enter öffnen · Esc schließen",
   fileUpload: "Hochladen",

@@ -56,7 +56,7 @@ export default function ThemeToggle() {
         className="btn-ghost"
         disabled
       >
-        …
+        Darstellung
       </button>
     );
   }

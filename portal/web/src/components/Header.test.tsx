@@ -60,6 +60,12 @@ describe("Header", () => {
     expect(screen.queryByRole("button", { name: "Abmelden" })).not.toBeInTheDocument();
   });
 
+  it("renders the auth action from the SSR flag before the probe settles", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    render(<Header authenticated />);
+    expect(screen.getByRole("button", { name: "Abmelden" })).toBeInTheDocument();
+  });
+
   it("renders one tab button per tab with data-tab and aria-selected", async () => {
     mockSession(false);
     render(<Header activeTab="dienste" tabs={tabs} />);

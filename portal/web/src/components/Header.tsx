@@ -14,6 +14,7 @@ interface HeaderProps {
   activeTab?: string;
   onTabChange?: (tab: string) => void;
   tabs?: Tab[];
+  authenticated?: boolean;
 }
 
 /**
@@ -24,8 +25,8 @@ interface HeaderProps {
  * slot is rendered empty so anonymous visitors are never offered a fake
  * logout (and signed-in users a fake login).
  */
-export default function Header({ activeTab, onTabChange, tabs = [] }: HeaderProps) {
-  const [authed, setAuthed] = useState<boolean | null>(null);
+export default function Header({ activeTab, onTabChange, tabs = [], authenticated }: HeaderProps) {
+  const [authed, setAuthed] = useState<boolean | null>(authenticated ?? null);
 
   useEffect(() => {
     let live = true;
@@ -35,12 +36,13 @@ export default function Header({ activeTab, onTabChange, tabs = [] }: HeaderProp
         if (live) setAuthed(Boolean(data?.authenticated));
       })
       .catch(() => {
-        if (live) setAuthed(false); // probe must never break the header
+        // probe must never break the header; SSR value is the safe default
+        if (live) setAuthed(authenticated ?? false);
       });
     return () => {
       live = false;
     };
-  }, []);
+  }, [authenticated]);
 
   return (
     <header className="bg-accent text-white shadow-md">

@@ -12,19 +12,19 @@ describe("QuickSwitchPalette", () => {
   it("filters services as the user types", () => {
     render(<QuickSwitchPalette services={services} />);
     fireEvent.click(screen.getByLabelText("Quick switch (Ctrl+K)"));
-    const input = screen.getByLabelText("Jump to");
+    const input = screen.getByLabelText("Dienst suchen");
     fireEvent.change(input, { target: { value: "mail" } });
     expect(screen.getByText("WebMail")).toBeInTheDocument();
     expect(screen.queryByText("OpenCloud")).not.toBeInTheDocument();
   });
 
-  it("shows 'no match' for an unmatched query", () => {
+  it("shows 'Keine Treffer' for an unmatched query", () => {
     render(<QuickSwitchPalette services={services} />);
     fireEvent.click(screen.getByLabelText("Quick switch (Ctrl+K)"));
-    fireEvent.change(screen.getByLabelText("Jump to"), {
+    fireEvent.change(screen.getByLabelText("Dienst suchen"), {
       target: { value: "zzz" },
     });
-    expect(screen.getByText("no match")).toBeInTheDocument();
+    expect(screen.getByText("Keine Treffer")).toBeInTheDocument();
   });
 
   it("opens the selected service in a new tab", () => {
@@ -51,10 +51,10 @@ describe("ServiceTile", () => {
 describe("QuickSwitchPalette ctrl+k shortcut", () => {
   it("toggles the dialog on Ctrl+K", () => {
     render(<QuickSwitchPalette services={services} />);
-    expect(screen.queryByLabelText("Jump to")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Dienst suchen")).not.toBeInTheDocument();
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
-    expect(screen.getByLabelText("Jump to")).toBeInTheDocument();
+    expect(screen.getByLabelText("Dienst suchen")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
-    expect(screen.queryByLabelText("Jump to")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Dienst suchen")).not.toBeInTheDocument();
   });
 });

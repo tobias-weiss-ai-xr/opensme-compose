@@ -97,7 +97,7 @@ export default function PortalShell({
           imports, absent provider hides their triggers. */}
       <CloudPickerProvider />
       <AnnouncementBar announcements={announcements} />
-      <Header activeTab={tab} onTabChange={setTab} tabs={tabs} />
+      <Header activeTab={tab} onTabChange={setTab} tabs={tabs} authenticated={authenticated} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-6" data-events-connected={streamConnected ? "1" : "0"}>
         <section className="tab-panel" hidden={tab !== "dienste"} aria-label="Dienste">
           <h2 className="mb-4 text-xl font-bold">Dienste</h2>

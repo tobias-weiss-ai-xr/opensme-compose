@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { chatWithAi } from "@/lib/api";
+import { COPY } from "@/lib/ui-copy";
 
 /**
  * AI assistant card — only server-rendered when the operator configured
@@ -19,9 +20,9 @@ export default function AiCard() {
     setAnswer("…");
     try {
       const d = await chatWithAi({ question: q });
-      setAnswer(d.answer || "(empty answer)");
+      setAnswer(d.answer || COPY.aiEmpty);
     } catch (err) {
-      setAnswer(`AI unavailable: ${err instanceof Error ? err.message : String(err)}`);
+      setAnswer(`${COPY.aiError} (${err instanceof Error ? err.message : String(err)})`);
     } finally {
       setBusy(false);
     }

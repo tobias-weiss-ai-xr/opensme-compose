@@ -45,7 +45,7 @@ describe("AiCard", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("falls back to '(empty answer)' when the backend returns nothing", async () => {
+  it("falls back to German copy when the backend returns nothing", async () => {
     mocked.mockResolvedValue({ answer: "" });
     render(<AiCard />);
     fireEvent.change(screen.getByLabelText("Frage"), {
@@ -53,7 +53,9 @@ describe("AiCard", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Stellen" }));
     await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent("(empty answer)"),
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Keine Antwort erhalten. Bitte Frage präzisieren.",
+      ),
     );
   });
 
@@ -66,7 +68,7 @@ describe("AiCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Stellen" }));
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent(
-        "AI unavailable: HTTP 503",
+        "KI derzeit nicht verfügbar. Bitte später erneut versuchen. (HTTP 503)",
       ),
     );
   });

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { filterServices } from "@/lib/format";
 import type { Service } from "@/lib/types";
+import { COPY } from "@/lib/ui-copy";
 
 interface QuickSwitchPaletteProps {
   services: Service[];
@@ -100,13 +101,13 @@ export default function QuickSwitchPalette({ services }: QuickSwitchPaletteProps
                 setSelected(0);
               }}
               onKeyDown={(e) => e.stopPropagation()}
-              placeholder="Jump to…"
-              aria-label="Jump to"
+              placeholder={COPY.paletteSearch}
+              aria-label={COPY.paletteLabel}
               className="w-full border-b border-border bg-transparent px-4 py-3 text-sm outline-none"
             />
             <ul className="max-h-72 overflow-auto py-1">
               {hits.length === 0 && (
-                <li className="px-4 py-2 text-sm text-dim">no match</li>
+                <li className="px-4 py-2 text-sm text-dim">{COPY.paletteNoMatch}</li>
               )}
               {hits.map((s, i) => (
                 <li key={s.id}>
@@ -125,7 +126,7 @@ export default function QuickSwitchPalette({ services }: QuickSwitchPaletteProps
               ))}
             </ul>
             <p className="border-t border-border px-4 py-2 text-xs text-dim">
-              ↑↓ navigate · Enter open · Esc close
+              {COPY.paletteHelp}
             </p>
           </div>
         </div>

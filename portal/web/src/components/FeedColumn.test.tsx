@@ -83,7 +83,7 @@ describe("FeedColumn", () => {
     await act(async () => {}); // let the effect settle
     expect(screen.getByRole("heading", { level: 2, name: "Legal" })).toBeInTheDocument();
     expect(columnCard()).toHaveAttribute("data-feed-column", "legal");
-    expect(screen.getByText("Lade Meldungen…")).toBeInTheDocument();
+    expect(screen.getByText("Noch keine Meldungen vorhanden.")).toBeInTheDocument();
     expect(screen.queryByText("Feed derzeit nicht verfügbar")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
