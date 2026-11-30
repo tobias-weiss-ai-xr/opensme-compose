@@ -139,9 +139,11 @@ this prose explains the hardening choices.
   to the digest-pinned owned ref). Healthcheck gate satisfied via
   `nc -z 127.0.0.1 2375`; `DISABLE_IPV6=1` required on this host's kernel
   (haproxy `[::]:2375` bind otherwise fails at startup).
-- **Follow-up (next pass)**: traefik still mounts the socket `:ro` in the
-  root compose (docker provider) — route it through its own proxy; mailcow
-  is upstream-managed (submodule) and out of scope.
+- **Completed in the same pass**: traefik (root compose) now also reaches
+  the daemon via its RO `traefik-docker-proxy` sidecar (profile standalone;
+  grants containers/networks/system — POST denied, verified live), and M12
+  covers `docker-compose.yml`. Mailcow stays upstream-managed (submodule,
+  out of scope).
 
 ## Hardening pass 2026-11-30 (owned-namespace saturation, round 2)
 

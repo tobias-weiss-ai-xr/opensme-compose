@@ -54,6 +54,19 @@ ROOT = Path(__file__).resolve().parents[2]
 # ─────────────────────────────────────────────────────────────────────────────
 MUTATIONS = [
     {
+        "name": "traefik-raw-docker-socket",
+        "file": "docker-compose.yml",
+        "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"
+              "      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro",
+        "new": "      - /var/run/docker.sock:/var/run/docker.sock:ro\n"
+              "      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro",
+        "check": "tests/00-static/check_monitoring.py",
+        "why": "M12 root-compose completion — a raw socket mount on the "
+              "edge proxy is root-equivalent on the host (:ro does not "
+              "stop POSTs on the daemon API); reverting to the bind "
+              "mount must fail Layer 0",
+    },
+    {
         "name": "sbom-baseline-flipped-early",
         "file": ".github/workflows/sbom.yml",
         "old": "  SBOM_BASELINE: \"1\"",

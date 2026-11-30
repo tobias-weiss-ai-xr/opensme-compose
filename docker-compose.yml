@@ -48,6 +48,11 @@ services:
       - NET_BIND_SERVICE
     command:
       - "--providers.docker=true"
+      # M12: the Docker API is reached through the least-privilege RO proxy
+      # sidecar (traefik-docker-proxy) — the raw socket is mounted ONLY by
+      # that sidecar. The provider is read-only discovery (containers,
+      # networks, events); POST stays denied.
+      - "--providers.docker.endpoint=tcp://traefik-docker-proxy:2375"
       - "--providers.docker.exposedByDefault=false"
       - "--providers.docker.network=opensme-net"
       - "--entryPoints.web.address=:80"
@@ -113,7 +118,7 @@ services:
       retries: 3
       start_period: 10s
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # M12: socket access via traefik-docker-proxy (see provider endpoint)
       - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
       # Lab wildcard (*.opensme.local, self-signed, committed fixture) served
       # as the default cert for vhosts without an ACME resolver — see
@@ -129,6 +134,7 @@ services:
         aliases:
           - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}"
           - "${OPENCLOUD_DOMAIN:-cloud.opensme.graphwiz.ai}"
+      docker-traefik:
     labels:
       - "traefik.enable=true"
       - "com.centurylinklabs.watchtower.enable=false"
@@ -153,6 +159,43 @@ services:
         reservations:
           cpus: "0.25"
           memory: 128M
+
+  # ── traefik-docker-proxy — least-privilege Docker API gateway (M12) ──
+  # The ONLY container in the root compose allowed to mount the raw docker
+  # socket. Traefik's provider is read-only discovery: containers + networks
+  # GETs, events watch (EVENTS/PING/VERSION allowed by default), POST stays
+  # denied — the edge cannot mutate the daemon even if compromised.
+  traefik-docker-proxy:
+    <<: *service-defaults
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: opensme-traefik-docker-proxy
+    restart: unless-stopped
+    profiles: ["standalone"]
+    volumes:
+      # Raw socket, proxied. The :ro bind flag is cosmetic — the grant
+      # allowlist below is the actual isolation boundary.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      CONTAINERS: "1" # provider discovery (GET /containers + /networks)
+      NETWORKS: "1"
+      SYSTEM: "1"     # /version /info /_ping for client health checks
+      # kernel on some hosts lacks IPv6 in the container netns — haproxy's
+      # [::]:2375 bind would otherwise fail at startup
+      DISABLE_IPV6: "1"
+      LOG_LEVEL: notice
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "2375"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - docker-traefik
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64M
 
   # ── Database ─────────────────────────────────
   postgres:
@@ -967,6 +1010,10 @@ networks:
     ipam:
       config:
         - subnet: 172.19.0.0/16
+  # M12: internal-only — the Docker API proxy is addressable solely by
+  # traefik, never from opensme-net peers.
+  docker-traefik:
+    internal: true
 
 volumes:
   traefik-data:

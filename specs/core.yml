@@ -12,14 +12,30 @@ services:
     profiles: [standalone]
     host_ports: [80, 443]
     healthcheck: false
-    networks: [opensme-net]
+    networks: [opensme-net, docker-traefik]
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik-data:/etc/traefik
     env: []
     traefik_labels: true
     resource_limits:
       memory: 256M
+
+  # M12: raw docker.sock is mounted ONLY by socket-proxy sidecars; traefik's
+  # provider uses --providers.docker.endpoint=tcp://traefik-docker-proxy:2375
+  traefik-docker-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    compose_file: docker-compose.yml
+    required: false
+    profiles: [standalone]
+    host_ports: []
+    healthcheck: true
+    networks: [docker-traefik]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    env: []
+    traefik_labels: false
+    resource_limits:
+      memory: 64M
 
   postgres:
     image: postgres:17

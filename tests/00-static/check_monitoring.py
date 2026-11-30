@@ -349,11 +349,14 @@ def main() -> bool:
     # still accepts POST (container create/exec) from the mounter.
     proxy_marker = "docker-socket-proxy"
     m12_failures = 0
-    for compose_file in ("monitoring/taskfleet.yml", "monitoring/dev-agent.yml",
+    for compose_file in ("docker-compose.yml",
+                         "monitoring/taskfleet.yml", "monitoring/dev-agent.yml",
                          "monitoring/predictive-agent.yml"):
         text = (ROOT / compose_file).read_text()
-        # split into top-level service blocks (two-space indented keys)
-        blocks = re.split(r"\n(?=[_a-z][-\w]*:)", text)
+        # split into service blocks: 2-space-indented `name:` keys (the
+        # previous 0-indent split produced ONE mega-block per file, which
+        # made the marker check vacuous once any proxy existed in the file)
+        blocks = re.split(r"\n(?=  [_a-z][-\w]*:)", text)
         saw_mount = False
         for block in blocks:
             if "/var/run/docker.sock" not in block:
@@ -374,6 +377,16 @@ def main() -> bool:
                 result.fail(
                     "monitoring/taskfleet.yml: no DOCKER_HOST (M12) — the "
                     "fleet must talk to the daemon via the socket proxy"
+                )
+        if compose_file == "docker-compose.yml":
+            # traefik's docker provider reaches the daemon through the
+            # RO proxy; the raw mount must live only on the proxy sidecar
+            if "providers.docker.endpoint=tcp://traefik-docker-proxy:2375" not in text:
+                m12_failures += 1
+                result.fail(
+                    "docker-compose.yml: traefik has no socket-proxy endpoint "
+                    "(M12) — add --providers.docker.endpoint=tcp://"
+                    "traefik-docker-proxy:2375"
                 )
     for compose_file, svc in (
         ("monitoring/dev-agent.yml", "dev-agent"),
