@@ -100,6 +100,29 @@ nix/script changes. Committed evidence is validated by
 `tests/00-static/check_sbom.py`; freshness is enforced in CI with
 `SBOM_STRICT_FRESH=1`.
 
+## VEX delta gate and gate-trip reaction
+
+Two automatic guards make the daily 03:17 run visible even though nobody
+watches it:
+
+1. **Delta gate** (`tests/00-static/check_sbom_vex_delta.py`) — compares the
+   committed `docs/sbom/vex-report.json` against the newest snapshot in
+   `docs/sbom/vex-report-history/` and FAILS when any image gains a NEW
+   untriaged CRITICAL vulnerability that neither the previous snapshot nor a
+   `not_affected` triage exception explains — even while `SBOM_BASELINE="1"`
+   keeps the absolute gate warn-only (a silent regression cannot hide behind
+   the baseline). The ledger must be valid and date-ordered; a report older
+   than the newest snapshot also fails. The check is part of the static suite
+   (`tests/run.py --static`) and carries the mutation tooth
+   `sbom-vex-delta-regression` in `check_mutations.py`.
+2. **Gate-trip issue reaction** (`.github/workflows/sbom.yml`) — on ANY step
+   failure the workflow files (or comments on) a single idempotent
+   `SBOM/VEX gate` issue so the trip is visible on the repo dashboard; the
+   next green run closes it. Requires the `issues: write` permission (granted).
+
+Both together mean: baseline mode silences the absolute counters, but neither
+a regression nor a failing scheduled run can go unnoticed.
+
 ## Image security audit
 
 `scripts/image_security_audit.py` produces a consolidated `docs/sbom/image-security-audit.json`
