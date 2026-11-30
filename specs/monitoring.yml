@@ -14,9 +14,8 @@ services:
     required: false
     host_ports: []  # internal only (accessed via Docker network)
     healthcheck: true
-    networks: [opensme-net]
+    networks: [opensme-net, docker-daemon-ro]
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - dev-agent-state:/state
     env:
       - OLLAMA_URL
@@ -26,15 +25,32 @@ services:
     resource_limits:
       memory: 512M
 
+  # M12 socket isolation: the ONLY services allowed to mount the raw
+  # docker.sock are the tecnativa docker-socket-proxy sidecars. Agents and
+  # the fleet reach the daemon via DOCKER_HOST=tcp://…:2375 over internal
+  # networks (docker-daemon-ro is GET-only; taskfleet has build grants).
+  docker-proxy-ro:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    compose_file: monitoring/dev-agent.yml
+    required: false
+    host_ports: []
+    healthcheck: true
+    networks: [docker-daemon-ro]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    env: []
+    traefik_labels: false
+    resource_limits:
+      memory: 64M
+
   predictive-agent:
-    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest}
+    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba}
     compose_file: monitoring/predictive-agent.yml
     required: false
     host_ports: []  # internal only (accessed via Docker network)
     healthcheck: true
-    networks: [opensme-net]
+    networks: [opensme-net, docker-daemon-ro]
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - predictive-agent-state:/state
     env:
       - OLLAMA_URL
@@ -66,9 +82,8 @@ services:
     profiles: [taskfleet]
     host_ports: []
     healthcheck: false  # on-demand, not a daemon
-    networks: [opensme-net]
+    networks: [opensme-net, docker-daemon-rw]
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - taskfleet-state:/state
     env:
       - TF_REPO_DIR
@@ -76,3 +91,18 @@ services:
     traefik_labels: false
     resource_limits:
       memory: 1G
+
+  taskfleet-docker-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    compose_file: monitoring/taskfleet.yml
+    required: false
+    profiles: [taskfleet]
+    host_ports: []
+    healthcheck: true
+    networks: [docker-daemon-rw]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    env: []
+    traefik_labels: false
+    resource_limits:
+      memory: 64M

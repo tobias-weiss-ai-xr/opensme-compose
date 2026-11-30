@@ -117,6 +117,32 @@ this prose explains the hardening choices.
    defense in depth.
 
 
+## Hardening pass 2026-11-30b (docker socket isolation, M12)
+
+- **Raw docker.sock mounts are proxy-only now.** `monitoring/taskfleet.yml`
+  lost its read-write socket mount (root-equivalent on the host); the fleet
+  reaches the daemon via `DOCKER_HOST=tcp://taskfleet-docker-proxy:2375`
+  (tecnativa/docker-socket-proxy:0.3.0, grants: containers/images/build/
+  session/networks/volumes/exec/system + POST — no swarm/node/secrets).
+  dev-agent, dev-maintenance-bot and predictive-agent dropped their `:ro`
+  socket mounts (which never stopped POSTs — the bind flag is cosmetic on a
+  socket) and use the shared GET-only `docker-proxy-ro` (CONTAINERS+SYSTEM,
+  POST denied). Both proxies live on internal-only networks unreachable
+  from opensme-net peers; grants verified live (GET ok / POST 403 /
+  `compose up --build` over the RW proxy works end-to-end).
+- **New check M12** in `check_monitoring.py` (proxy-only socket mounts +
+  DOCKER_HOST=tcp:// consumers), enforced across the monitoring chain;
+  `check_agent.py`'s "docker-readonly" semantics migrated from `:ro` mount
+  (meaningless) to the RO-proxy wiring; `contracts/agents.yml` and
+  `specs/monitoring.yml` updated (taskfleet tool renamed docker-build-api,
+  proxy services spec'd, stale `predictive-agent:latest` spec default fixed
+  to the digest-pinned owned ref). Healthcheck gate satisfied via
+  `nc -z 127.0.0.1 2375`; `DISABLE_IPV6=1` required on this host's kernel
+  (haproxy `[::]:2375` bind otherwise fails at startup).
+- **Follow-up (next pass)**: traefik still mounts the socket `:ro` in the
+  root compose (docker provider) — route it through its own proxy; mailcow
+  is upstream-managed (submodule) and out of scope.
+
 ## Hardening pass 2026-11-30 (owned-namespace saturation, round 2)
 
 - **All repo-built images now live in the owned ghcr namespace (M11).**

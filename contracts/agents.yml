@@ -29,7 +29,7 @@ agents:
     budgets:
       max_analyses_per_cycle_env: MAX_PODS_PER_CYCLE
     invariants:
-      - docker socket read-only
+      - docker API via read-only socket proxy (DOCKER_HOST=tcp://docker-proxy-ro:2375, GET-only grants; M12 — raw socket mounts are proxy-only)
       - llm backend explicit opt-in (LLM_BACKEND)
 
   - name: dev-maintenance-bot
@@ -50,7 +50,7 @@ agents:
       on_budget_exceeded: pause-cycle + budget evidence entry
       audit: persisted-evidence-log
     invariants:
-      - docker socket read-only
+      - docker API via read-only socket proxy (DOCKER_HOST=tcp://docker-proxy-ro:2375, GET-only grants; M12 — raw socket mounts are proxy-only)
       - llm backend off by default (DEV_MAINTENANCE_BOT_LLM_BACKEND=none)
       - llm budget default unlimited (0) but wired; operator sets a cap
       - one-shot (restart "no")
@@ -68,7 +68,7 @@ agents:
     privacy:
       strip: [secrets, private_ips, internal_hostnames, user_paths]
     invariants:
-      - docker socket read-only
+      - docker API via read-only socket proxy (DOCKER_HOST=tcp://docker-proxy-ro:2375, GET-only grants; M12 — raw socket mounts are proxy-only)
       - predictions are advisory output only
 
   - name: taskfleet
@@ -76,7 +76,7 @@ agents:
     compose_file: monitoring/taskfleet.yml
     role: parallel LLM development workers in isolated git worktrees
     write_mode: approved
-    tools: [git-worktrees, docker-socket, llm, repo-rw]
+    tools: [git-worktrees, docker-build-api, llm, repo-rw] # docker-build-api: least-privilege grants via taskfleet-docker-proxy (M12) — no swarm/node/secrets
     consent_env: null
     approval: ci-gates             # merge only after the full test pyramid
     kill_switch_env: null          # one-shot on demand (compose run --rm)

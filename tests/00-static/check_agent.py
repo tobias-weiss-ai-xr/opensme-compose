@@ -4,7 +4,11 @@ check_agent.py — Layer 0 static lint for the dev-maintenance-bot.
 
 Validates (dev-agent + dev-agent-compose + dev-agent-knowledge specs):
   1. monitoring/dev-agent.yml wires the bot safely:
-     - /var/run/docker.sock mounted READ-ONLY
+     - Docker daemon reachable only via DOCKER_HOST=tcp:// (RO socket proxy,
+       M12 — a raw socket mount on the agent itself is root-equivalent: the
+       :ro bind flag does not stop POSTs on the daemon API)
+     - the raw /var/run/docker.sock is mounted ONLY inside
+       docker-socket-proxy services
      - no published host ports
      - restart: "no" (one-shot)
   2. opensme-knowledge/*.json runbooks parse, schema == 1, and every
@@ -37,6 +41,33 @@ SERVICE = "dev-maintenance-bot"
 WRITE_MODES = {"none", "draft", "consent", "approved"}
 
 
+def has_docker_host_tcp(env) -> bool:
+    """M12 matcher: DOCKER_HOST env wired to a tcp:// endpoint (mapping or
+    list form; env_str JSON never matches literal 'DOCKER_HOST: tcp://')."""
+    if isinstance(env, dict):
+        v = str(env.get("DOCKER_HOST", ""))
+        return v.startswith("tcp://")
+    return any(
+        str(e).strip().startswith("DOCKER_HOST=")
+        and str(e).strip().split("=", 1)[1].startswith("tcp://")
+        for e in (env or [])
+    )
+
+
+def socket_isolation_errors(doc, overlay_name: str) -> list[str]:
+    """M12: raw socket mounts are proxy-only; consumers use DOCKER_HOST."""
+    errs = []
+    services = doc.get("services") or {}
+    for svc_name, svc in services.items():
+        if any("/var/run/docker.sock" in str(v) for v in (svc.get("volumes") or [])):
+            if "docker-socket-proxy" not in str(svc.get("image", "")):
+                errs.append(
+                    f"{overlay_name}: {svc_name} mounts the raw docker socket "
+                    "but is not a docker-socket-proxy (M12)"
+                )
+    return errs
+
+
 def check_compose() -> list[str]:
     errors = []
     doc = yaml.safe_load(OVERLAY.read_text())
@@ -44,12 +75,10 @@ def check_compose() -> list[str]:
     if svc is None:
         return [f"{OVERLAY.name}: service '{SERVICE}' missing"]
 
-    ro_sock = any(
-        "/var/run/docker.sock" in str(v) and str(v).rstrip().endswith(":ro")
-        for v in (svc.get("volumes") or [])
-    )
-    if not ro_sock:
-        errors.append("docker.sock must be mounted :ro")
+    env = svc.get("environment") or {}
+    if not has_docker_host_tcp(env):
+        errors.append("docker daemon must be reached via DOCKER_HOST=tcp://docker-proxy-ro:2375 (M12)")
+    errors.extend(socket_isolation_errors(doc, OVERLAY.name))
 
     if svc.get("ports"):
         errors.append("no host ports may be published for the agent API")
@@ -211,12 +240,11 @@ def check_agents_contract() -> list[str]:
             errors.append(f"{name}: agent services must not publish host ports")
 
         if "docker-readonly" in tools:
-            ro_sock = any(
-                "/var/run/docker.sock" in str(v) and str(v).rstrip().endswith(":ro")
-                for v in (svc.get("volumes") or [])
-            )
-            if not ro_sock:
-                errors.append(f"{name}: declares docker-readonly but socket is not mounted :ro")
+            # M12: "read-only" means the GET-only socket proxy, not a :ro
+            # bind (which does not stop POSTs on the daemon API).
+            if not has_docker_host_tcp(env):
+                errors.append(f"{name}: declares docker-readonly but has no DOCKER_HOST=tcp:// (RO proxy)")
+            errors.extend(socket_isolation_errors(overlay, overlay_rel))
 
         if consent:
             if consent not in env_str:
@@ -292,7 +320,7 @@ def main() -> int:
             print(f"  ❌ {e}")
         print("❌ dev-maintenance-bot static check: FAILED")
         return 1
-    print("  ✅ compose wiring (ro socket, no ports, one-shot)")
+    print(f"  ✅ compose wiring (M12 socket proxy, no ports, one-shot)")
     print(f"  ✅ knowledge base: {len(list(KB.glob('*.json')))} services incl. all {len(CORE_SERVICES)} core services (versioned, source duty, PII-free)")
     n_agents = len((yaml.safe_load(AGENTS_CONTRACT.read_text()) or {}).get("agents") or [])
     print(f"  ✅ agents contract: {n_agents} agents under guardrails (write modes, consent, privacy, invariants)")

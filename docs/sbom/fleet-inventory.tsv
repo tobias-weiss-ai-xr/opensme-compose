@@ -12,6 +12,7 @@ collabora	collabora/code:latest	-	upstream
 cryptpad	cryptpad/cryptpad:latest	-	upstream
 dev-agent	ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc	9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc	local-build
 dev-maintenance-bot	ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0@sha256:ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9	ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9	local-build
+docker-proxy-ro	tecnativa/docker-socket-proxy:0.3.0	-	upstream
 dockerapi-mailcow	ghcr.io/mailcow/dockerapi:2.16	-	upstream
 dovecot-mailcow	ghcr.io/mailcow/dovecot:2.3.21.1-5	-	upstream
 element-web	vectorim/element-web:latest	-	upstream
@@ -62,6 +63,7 @@ stalwart	stalwartlabs/stalwart:v0.15	-	upstream
 store	raisfast:0.4.2	-	local-build
 synapse	matrixdotorg/synapse:latest	-	upstream
 taskfleet	ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3	266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3	owned
+taskfleet-docker-proxy	tecnativa/docker-socket-proxy:0.3.0	-	upstream
 traefik	traefik:v3.7.13	-	upstream
 unbound-mailcow	ghcr.io/mailcow/unbound:1.26.2-1	-	upstream
 vc-livekit	livekit/livekit-server:v1.13.11	-	upstream

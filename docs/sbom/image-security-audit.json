@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T04:41:12.822194+00:00",
-  "inventory_digest": "277bb3f711e98161ef9be4d3cc257ad6d3dacf12acc3c681f0580c386a533278",
+  "generated_at": "2026-11-30T05:22:56.959971+00:00",
+  "inventory_digest": "ce9acc8995431475c685b4d47158912d440c1a27c79f92157e6e47f023a93815",
   "summary": {
-    "total_images": 64,
-    "scanned": 64,
+    "total_images": 65,
+    "scanned": 65,
     "unscanned": 0
   },
   "pinning": {
     "digest_pinned": 4,
-    "tagged": 46,
+    "tagged": 47,
     "allowlisted": 18,
     "fail": 0
   },
   "cve_totals": {
     "CRITICAL": 99,
-    "HIGH": 3492,
-    "MEDIUM": 8683,
+    "HIGH": 3494,
+    "MEDIUM": 8685,
     "LOW": 6620,
     "UNKNOWN": 839
   },
@@ -710,6 +710,16 @@
         "MEDIUM": 214,
         "UNKNOWN": 18,
         "CRITICAL": 6
+      }
+    },
+    "tecnativa/docker-socket-proxy:0.3.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "MEDIUM": 2,
+        "HIGH": 2
       }
     },
     "tomsquest/docker-radicale:3.9.2.0": {

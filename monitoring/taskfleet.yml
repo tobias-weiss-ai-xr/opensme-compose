@@ -61,15 +61,16 @@ services:
       - ./monitoring/taskfleet-config:/config:ro
       # Persistent state (worktrees, cache, history)
       - taskfleet-state:/var/lib/taskfleet
-      # Docker socket (for building/testing inside worktrees)
-      # Read-write Docker socket is a high-privilege host surface. Only run
-      # taskfleet on a dedicated build host; remove this mount if the fleet
-      # does not build containers.
-      - /var/run/docker.sock:/var/run/docker.sock
+      # Docker daemon access goes through the least-privilege socket proxy
+      # (M12): the raw socket is mounted ONLY by taskfleet-docker-proxy.
+      # Grants cover what workers need in worktrees (compose up/down, build,
+      # exec); swarm/node/secrets admin stay denied.
       # Git config for worktree operations
       - ~/.gitconfig:/root/.gitconfig:ro
     working_dir: /repo
     environment:
+      # Docker CLI/subprocess workers hit the proxy, never the raw socket
+      DOCKER_HOST: tcp://taskfleet-docker-proxy:2375
       TF_REPO_DIR: /repo
       TF_MAX_PARALLEL: ${TF_MAX_PARALLEL:-2}
       TF_MAX_ROUNDS: ${TF_MAX_ROUNDS:-0}
@@ -82,6 +83,7 @@ services:
       TZ: ${TZ:-Europe/Berlin}
     networks:
       - opensme-net
+      - docker-daemon-rw
     deploy:
       resources:
         limits:
@@ -90,6 +92,57 @@ services:
         reservations:
           cpus: "0.25"
           memory: 256M
+
+  # ── taskfleet-docker-proxy — least-privilege Docker API gateway (M12) ──
+  # The ONLY container allowed to mount the raw docker socket in this
+  # overlay. The tecnativa allowlist is the real boundary: write methods
+  # are granted per-path-prefix; swarm/node/secrets admin stay denied.
+  taskfleet-docker-proxy:
+    <<: *service-defaults
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: opensme-taskfleet-docker-proxy
+    restart: unless-stopped
+    volumes:
+      # Raw socket, proxied. The :ro bind flag is cosmetic — the proxy's
+      # grant allowlist below is the actual isolation boundary.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      # compose up/down in worktrees (create/start/stop/rm containers)
+      CONTAINERS: "1"
+      # build/pull/tag/rm images (worker builds inside worktrees)
+      IMAGES: "1"
+      BUILD: "1"
+      SESSION: "1" # buildkit session over the proxy
+      # compose networks/volumes + exec into build containers
+      NETWORKS: "1"
+      VOLUMES: "1"
+      EXEC: "1"
+      # /version /info /_ping for CLI health checks
+      SYSTEM: "1"
+      POST: "1" # the above grants need write methods
+      # kernel on some hosts lacks IPv6 in the container netns — haproxy's
+      # [::]:2375 bind would otherwise fail at startup
+      DISABLE_IPV6: "1"
+      LOG_LEVEL: notice
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "2375"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - docker-daemon-rw
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64M
+
+networks:
+  # Internal-only: no egress, reachable solely by taskfleet + the proxy —
+  # the Docker API must never be addressable from opensme-net peers.
+  docker-daemon-rw:
+    internal: true
 
 volumes:
   taskfleet-state:

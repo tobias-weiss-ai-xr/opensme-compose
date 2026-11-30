@@ -39,11 +39,14 @@ services:
     container_name: opensme-predictive-agent
     restart: unless-stopped
     volumes:
-      # Read-only Docker socket — agent collects metrics but cannot mutate
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Docker daemon via the RO proxy (M12) — docker-proxy-ro is defined
+      # in monitoring/dev-agent.yml (loaded together in the monitoring
+      # chain); raw socket mounts are proxy-only in this repo.
       # Persistent state (Kalman filters, Markov chain, predictions) across restarts
       - predictive-agent-state:/var/lib/opensme
     environment:
+      # docker CLI metrics collection via the RO proxy
+      DOCKER_HOST: tcp://docker-proxy-ro:2375
       OPERATOR_NAME: opensme-predictive-agent
       OPERATOR_NAMESPACE: opensme
       OPERATOR_WATCH_NAMESPACES: ${PREDICTIVE_AGENT_WATCH_NAMESPACES:-opensme,default}
@@ -90,6 +93,7 @@ services:
       start_period: 60s
     networks:
       - opensme-net
+      - docker-daemon-ro
     deploy:
       resources:
         limits:

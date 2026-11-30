@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:c28e747a-1a56-4def-a669-9c070e91dc97",
+  "serialNumber": "urn:uuid:aa3d7f89-fb1a-41d5-ae93-3d4fcf4d4609",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T04:41:07.126739+00:00",
+    "timestamp": "2026-11-30T05:22:55.075288+00:00",
     "tools": [
       {
         "type": "application",
@@ -1167,6 +1167,25 @@
         {
           "name": "openSME:image",
           "value": "stalwartlabs/stalwart:v0.15"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        },
+        {
+          "name": "openSME:sbom",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "tecnativa/docker-socket-proxy:0.3.0",
+      "bom-ref": "tecnativa/docker-socket-proxy:0.3.0",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "tecnativa/docker-socket-proxy:0.3.0"
         },
         {
           "name": "openSME:digest",

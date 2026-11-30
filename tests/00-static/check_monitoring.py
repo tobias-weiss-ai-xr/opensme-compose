@@ -341,6 +341,58 @@ def main() -> bool:
     if m11_checks == 0:
         result.fail("M11: no local-build image defaults found to verify")
 
+    # M12 — Docker socket isolation: only socket-proxy containers may mount
+    # /var/run/docker.sock; every other consumer reaches the daemon through
+    # DOCKER_HOST=tcp://…:2375 with a least-privilege grant set. A raw
+    # (especially read-write) socket mount is root-equivalent on the host:
+    # bind-mount :ro does NOT protect — the socket is the daemon's API and
+    # still accepts POST (container create/exec) from the mounter.
+    proxy_marker = "docker-socket-proxy"
+    m12_failures = 0
+    for compose_file in ("monitoring/taskfleet.yml", "monitoring/dev-agent.yml",
+                         "monitoring/predictive-agent.yml"):
+        text = (ROOT / compose_file).read_text()
+        # split into top-level service blocks (two-space indented keys)
+        blocks = re.split(r"\n(?=[_a-z][-\w]*:)", text)
+        saw_mount = False
+        for block in blocks:
+            if "/var/run/docker.sock" not in block:
+                continue
+            saw_mount = True
+            if proxy_marker not in block:
+                m12_failures += 1
+                result.fail(
+                    f"{compose_file}: a non-proxy service mounts the raw "
+                    "docker socket (M12) — route the consumer through a "
+                    "docker-socket-proxy sidecar with DOCKER_HOST=tcp://"
+                )
+        if compose_file.endswith("taskfleet.yml"):
+            if saw_mount and proxy_marker not in text:
+                pass  # already failed above
+            if "DOCKER_HOST" not in text:
+                m12_failures += 1
+                result.fail(
+                    "monitoring/taskfleet.yml: no DOCKER_HOST (M12) — the "
+                    "fleet must talk to the daemon via the socket proxy"
+                )
+    for compose_file, svc in (
+        ("monitoring/dev-agent.yml", "dev-agent"),
+        ("monitoring/predictive-agent.yml", "predictive-agent"),
+        ("monitoring/taskfleet.yml", "taskfleet"),
+    ):
+        text = (ROOT / compose_file).read_text()
+        m = re.search(r"\n\s+" + svc + r":\n(.*?)(?=\n[_a-z][-\w]*:|\Z)", text, re.S)
+        body = m.group(1) if m else ""
+        if "DOCKER_HOST=tcp://" not in body and "DOCKER_HOST: tcp://" not in body:
+            m12_failures += 1
+            result.fail(
+                f"{compose_file}: {svc} has no DOCKER_HOST=tcp:// default "
+                "(M12) — socket access must go through the proxy"
+            )
+    if m12_failures == 0:
+        result.ok("M12: docker socket only mounted by socket-proxy sidecars; "
+                  "consumers use DOCKER_HOST=tcp://")
+
     return result.failed == 0
 
 
