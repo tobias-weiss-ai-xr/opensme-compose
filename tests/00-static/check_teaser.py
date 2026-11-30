@@ -16,6 +16,7 @@ WEB = "portal/web/src"
 COMPONENT = read(f"{WEB}/components/TeaserVideo.tsx")
 COPY = read(f"{WEB}/lib/ui-copy.ts")
 SHELL = read(f"{WEB}/components/PortalShell.tsx")
+DOCMAKER = read(f"{WEB}/components/DocmakerSection.tsx")
 TEST = read(f"{WEB}/components/TeaserVideo.test.tsx")
 RIG_PACKAGE = read("scripts/teaser/package.json")
 RIG_RECORD = read("scripts/teaser/record.mjs")
@@ -68,9 +69,10 @@ def main() -> int:
         "T5 repeatable Playwright + mock-backend rig is pinned and documented",
     )
     check(
-        "import TeaserVideo from \"./TeaserVideo\"" in SHELL
-        and "{!authenticated && <TeaserVideo />}" in SHELL,
-        "T6 shell wires the teaser for anonymous visitors only",
+        "import DocmakerSection from \"./DocmakerSection\"" in SHELL
+        and "{!authenticated && <DocmakerSection />}" in SHELL
+        and "<TeaserVideo />" in DOCMAKER,
+        "T6 shell wires the teaser anonymously via the docmakerAI section",
     )
     check("TeaserVideo" in TEST and "poster.jpg" in TEST,
           "T7 teaser component test pins poster and source")
