@@ -28,6 +28,7 @@ import re
 import socket
 import subprocess
 import sys
+import time
 import urllib3
 from pathlib import Path
 
@@ -152,7 +153,17 @@ def main() -> int:
             print()
             return 0
 
-        before = count_e2e_apps(session, idp, pat_before, pid)
+        # Zitadel projections are eventually consistent: the app search
+        # milliseconds after bootstrap can legitimately return 0 (CI
+        # 2026-11-30: "pre-boot count wrong: 0 e2e-sso apps"). Wait for
+        # the projection to converge — bounded, then assert EXACTLY 1
+        # (duplicates from a leaked earlier run still fail the journey).
+        before = 0
+        for _ in range(10):
+            before = count_e2e_apps(session, idp, pat_before, pid)
+            if before >= 1:
+                break
+            time.sleep(1)
         (result.ok if before == 1 else result.fail)(
             "exactly one tracking app before the second boot"
             if before == 1 else f"pre-boot count wrong: {before} e2e-sso apps"
