@@ -668,7 +668,7 @@ portal-web-image: ## Build the portal-web container image (for docker save | doc
 
 # ── Paperless-ngx (OIDC-enabled image, images/paperless-oidc) ───
 paperless-oidc-image: ## Build the allauth/OIDC-enabled paperless image
-	docker build -t opensme/paperless-ngx:3.3.4-oidc \
+	docker build -t ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc \
 	  --build-context lab-ca=traefik/certs \
 	  -f images/paperless-oidc/Dockerfile images/paperless-oidc
 

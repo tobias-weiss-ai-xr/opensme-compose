@@ -683,7 +683,7 @@ services:
     # images/calrs/README.md). Keeping it out of the default profile is what
     # lets `docker compose up --build` work on a fresh clone and in CI.
     profiles: ["calendar"]
-    image: calrs:${CALRS_IMAGE_TAG:-1.6.0}
+    image: ${CALRS_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME}
     container_name: opensme-calendar
     restart: unless-stopped
     environment:
@@ -903,7 +903,7 @@ services:
   vc-room:
     <<: *service-defaults
     # local build — our minimal token-mint + room UI (no registry image)
-    image: vc-room:${VC_ROOM_IMAGE_TAG:-1.0.0}
+    image: ${VC_ROOM_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0}
     build:
       context: ./images/vc-room
     container_name: opensme-vc-room

@@ -81,9 +81,10 @@ this prose explains the hardening choices.
 
 ## Remaining risks / follow-ups
 
-1. **Supply-chain gate is still warning-only.** `SBOM_BASELINE=1`, 5156
-   CRITICAL/HIGH findings untriaged, 9 images unscanned, and zero digest-pinned
-   images in the audit. Triage and set `SBOM_BASELINE=0` for blocking CI.
+1. **Supply-chain gate is still warning-only for upstream images.**
+   `SBOM_BASELINE=1`; owned images are gate-blocked (VEX-justified CRITICALs
+   pass). Per-CVE triage continues; set `SBOM_BASELINE=0` when the upstream
+   pool is triaged or at a defensible cut.
 2. **Cloud bridge still uses one shared WebDAV service account.** Any signed-in
    portal user can access that account's tree. This is a single-tenant boundary,
    not per-user isolation.
@@ -115,6 +116,35 @@ this prose explains the hardening choices.
    (B12) and covered by the broker e2e journey. The origin guard stays as
    defense in depth.
 
+
+## Hardening pass 2026-11-30 (owned-namespace saturation, round 2)
+
+- **All repo-built images now live in the owned ghcr namespace (M11).**
+  calrs (`…/calrs:1.6.0-openSME`), vc-room (`…/vc-room:1.0.0`),
+  paperless-ngx (`…/paperless-ngx:3.5.1-oidc`, rebased from 3.3.4 — anchor
+  patch verified on the 3.5.1 base) and intercom-broker
+  (`…/intercom-broker:0.1.0`) default to exactly the versioned refs CI
+  builds and pushes (`nix-images.yml` gained Dockerfile-image build/push in
+  both the x86 and the arm64 job, tags derived from the Dockerfile FROM
+  line / `intercom-broker/VERSION`). Compose defaults, spec mirrors and
+  `.env.example` are pinned by new check M11 in `check_monitoring.py`
+  (mutation tooth `owned-local-build-namespace` proves it flips). The old
+  local tags (`calrs:1.6.0`, `opensme/paperless-ngx:3.3.4-oidc`,
+  `opensme/intercom-broker:0.1.0`) are gone from the inventory.
+- **VEX-justified exceptions unblock the owned gate.**
+  `image_security_audit.py` now subtracts `not_affected` statements from
+  `docs/sbom/openvex.json` (per finding) from the owned-CRITICAL tally;
+  justified images surface in `vex_justified_review`, unjustified CRITICALs
+  still block. First triage entries in `sbom-triage.json` (all verified):
+  calrs CVE-2026-46428 (lettre boring-tls — calrs compiles rustls only,
+  vulnerable module not linked), paperless CVE-2026-135736 (libavfilter
+  deband via sendcmd/zmq — no ffmpeg binary, no filter graph in the image),
+  CVE-2026-44172/49261 (mariadb client family — stack is PostgreSQL-only),
+  CVE-2026-6653 (system libxml2 — lxml wheel bundles fixed 2.14.6).
+  nltk CRITICAL CVE-2026-128138 was FIXED in-image (pip bump 3.10.3→3.10.4).
+- **Evidence chain regenerated**: 64/64 scans, audit rc=0 with zero
+  recommendations, freshness PASS, fleet CRITICAL 137→113. Untriaged
+  CRIT/HIGH pool 3801→3620.
 
 ## Hardening pass 2026-11-29 (image security saturation)
 

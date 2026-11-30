@@ -149,7 +149,7 @@ services:
       memory: 256M
 
   calendar:
-    image: calrs:${CALRS_IMAGE_TAG:-1.6.0}
+    image: ${CALRS_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME}
     compose_file: docker-compose.yml
     required: false
     host_ports: []
@@ -213,7 +213,7 @@ services:
       memory: 1024M
 
   vc-room:
-    image: vc-room:${VC_ROOM_IMAGE_TAG:-1.0.0}
+    image: ${VC_ROOM_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0}
     compose_file: docker-compose.yml
     required: false
     profiles: ["vc"]

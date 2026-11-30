@@ -37,6 +37,8 @@ on:
       - nix/**
       - monitoring/nix/**
       - opensme-dev-agent/**
+      - images/paperless-oidc/**
+      - intercom-broker/**
       - go.mod
       - go.sum
       - internal/**
@@ -112,6 +114,28 @@ jobs:
             -t "$REGISTRY/$IMAGE_OWNER/dev-maintenance-bot:1.0.0" .
           echo "$REGISTRY/$IMAGE_OWNER/dev-maintenance-bot:1.0.0" >> "$RUNNER_TEMP/maintenance-tag"
 
+      - name: Build repo Dockerfile images (paperless-oidc, intercom-broker)
+        # Same owned-namespace discipline as the nix images (M11 in
+        # check_monitoring.py): tags derive from the source of truth —
+        # the Dockerfile FROM line (paperless) and intercom-broker/VERSION —
+        # so a version bump can never drift between source, CI and the
+        # compose defaults. paperless needs the lab-ca named context
+        # (committed traefik/certs fixture, see images/paperless-oidc).
+        # Both bases are multi-arch; the arm64 twin is built in build-arm64.
+        run: |
+          set -euo pipefail
+          paperless_tag="$(sed -n 's/^FROM ghcr.io\/paperless-ngx\/paperless-ngx://p' images/paperless-oidc/Dockerfile | head -1)-oidc"
+          intercom_tag="$(tr -d '[:space:]' < intercom-broker/VERSION)"
+          docker build -f images/paperless-oidc/Dockerfile \
+            --build-context lab-ca=traefik/certs \
+            -t "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag" images/paperless-oidc
+          docker build -f intercom-broker/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag" intercom-broker
+          {
+            echo "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag"
+            echo "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag"
+          } >> "$RUNNER_TEMP/maintenance-tag"
+
       - name: Load, tag and push each image to ghcr.io
         # nix names out-links `result` (single installable) or
         # `result-<attr>` (multiple installables) — handle both. The
@@ -172,12 +196,16 @@ jobs:
             echo "$target" >> "$RUNNER_TEMP/pushed-tags"
           done
 
-      - name: Push dev-maintenance-bot
+      - name: Push dev-maintenance-bot + repo Dockerfile images
+        # maintenance-tag accumulates one ref per line: maintenance-bot
+        # plus paperless-oidc and intercom-broker from the build step.
         run: |
           set -euo pipefail
-          tag=$(cat "$RUNNER_TEMP/maintenance-tag")
-          docker push "$tag"
-          echo "$tag" >> "$RUNNER_TEMP/pushed-tags"
+          while read -r tag; do
+            [ -n "$tag" ] || continue
+            docker push "$tag"
+            echo "$tag" >> "$RUNNER_TEMP/pushed-tags"
+          done < "$RUNNER_TEMP/maintenance-tag"
 
       - name: Verify pushed tags (best effort)
         # docker manifest inspect immediately after push can hit a short
@@ -249,6 +277,22 @@ jobs:
             echo "::error::nothing was built/loaded — check the flake exposes .#opencloud for aarch64"
             exit 1
           }
+
+      - name: Build + push Dockerfile images (arm64 twins)
+        # paperless-ngx upstream and python:slim (intercom-broker) are
+        # multi-arch; built natively on the arm runner, pushed with the
+        # documented -arm64 suffix tag.
+        run: |
+          set -euo pipefail
+          paperless_tag="$(sed -n 's/^FROM ghcr.io\/paperless-ngx\/paperless-ngx://p' images/paperless-oidc/Dockerfile | head -1)-oidc"
+          intercom_tag="$(tr -d '[:space:]' < intercom-broker/VERSION)"
+          docker build -f images/paperless-oidc/Dockerfile \
+            --build-context lab-ca=traefik/certs \
+            -t "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag-arm64" images/paperless-oidc
+          docker build -f intercom-broker/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag-arm64" intercom-broker
+          docker push "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag-arm64"
+          docker push "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag-arm64"
 
       - name: Verify pushed tags (best effort)
         env:

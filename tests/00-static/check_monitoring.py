@@ -263,6 +263,84 @@ def main() -> bool:
     if m10_checks == 0:
         result.fail("M10: no monitoring image defaults found to verify")
 
+    # M11 — repo-built local images must default to owned versioned refs.
+    # The same discipline as M10, for the non-monitoring local builds:
+    #   calrs        nix/calrs.nix      (root flake, tag <version>-openSME,
+    #                                 built+pushed by nix-images.yml)
+    #   vc-room      nix/vc-room.nix    (root flake, tag <version>)
+    #   paperless-ngx images/paperless-oidc/Dockerfile
+    #                                   (FROM upstream:<X> → tag <X>-oidc)
+    #   intercom-broker intercom-broker/VERSION
+    # The compose defaults (and spec mirrors) MUST point at exactly
+    # ghcr.io/<owner>/opensme-compose/<name>:<tag> — a local tag (calrs:1.6.0,
+    # opensme/paperless-ngx:…) is a reference no deploy can pull and keeps
+    # the audit's owned-CRITICAL gate blind to an image this repo builds.
+    m11_expected = {}
+    for nix_file, suffix in (("nix/calrs.nix", "-openSME"), ("nix/vc-room.nix", "")):
+        src = (ROOT / nix_file).read_text()
+        m_name = re.search(r'^\s*name\s*=\s*"([^"]+)"', src, re.M)
+        m_ver = re.search(r'version\s*=\s*"([^"]+)"', src)
+        if m_name and m_ver:
+            m11_expected[m_name.group(1)] = m_ver.group(1) + suffix
+    m = re.search(
+        r"FROM\s+ghcr\.io/paperless-ngx/paperless-ngx:([\w.-]+)",
+        (ROOT / "images/paperless-oidc/Dockerfile").read_text(),
+    )
+    if m:
+        m11_expected["paperless-ngx"] = m.group(1) + "-oidc"
+    ver_file = ROOT / "intercom-broker" / "VERSION"
+    if ver_file.exists():
+        m11_expected["intercom-broker"] = ver_file.read_text().strip()
+    m11_checks = 0
+    for compose_file, var in (
+        ("docker-compose.yml", "CALRS_IMAGE"),
+        ("docker-compose.yml", "VC_ROOM_IMAGE"),
+        ("specs/core.yml", "CALRS_IMAGE"),
+        ("specs/core.yml", "VC_ROOM_IMAGE"),
+        ("services/paperless.yml", "PAPERLESS_NGX_IMAGE"),
+        ("specs/services.yml", "PAPERLESS_NGX_IMAGE"),
+        ("services/intercom-broker.yml", "INTERCOM_BROKER_IMAGE"),
+        (".env.example", "CALRS_IMAGE"),
+        (".env.example", "VC_ROOM_IMAGE"),
+        (".env.example", "INTERCOM_BROKER_IMAGE"),
+    ):
+        text = (ROOT / compose_file).read_text()
+        chars = r"[-\w./:@]+"
+        m = re.search(r"\$\{" + re.escape(var) + r":-(" + chars + r")", text)
+        if not m:
+            m = re.search(r"^" + re.escape(var) + r"=(" + chars + r")$", text, re.M)
+        if not m:
+            result.fail(
+                f"{compose_file} lacks a {var} default (M11) — the owned "
+                "namespace versioned ref must be the default"
+            )
+            continue
+        m11_checks += 1
+        ref = m.group(1)
+        if not ref.startswith(owned_prefix):
+            result.fail(
+                f"{compose_file}:{var} default {ref!r} is outside the "
+                f"owned namespace {owned_prefix} (M11)"
+            )
+            continue
+        img = ref[len(owned_prefix):]
+        name, _, tag = img.partition(":")
+        tag = tag.split("@", 1)[0]
+        if name not in m11_expected:
+            result.fail(
+                f"{compose_file}:{var} references {name!r} which has no "
+                "repo build definition (M11)"
+            )
+        elif m11_expected[name] != tag:
+            result.fail(
+                f"{compose_file}:{var} tag {tag!r} != built tag "
+                f"{m11_expected[name]!r} for {name} (M11)"
+            )
+        else:
+            result.ok(f"M11: {compose_file}:{var} → {ref}")
+    if m11_checks == 0:
+        result.fail("M11: no local-build image defaults found to verify")
+
     return result.failed == 0
 
 

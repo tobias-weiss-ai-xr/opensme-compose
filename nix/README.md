@@ -159,8 +159,9 @@ credentials on this host).
 ## Not yet nixified (deliberate TODOs)
 
 - **paperless-oidc** — its Dockerfile is `FROM
-  ghcr.io/paperless-ngx/paperless-ngx:3.3.4` plus overlay files from a
-  BuildKit context (`traefik/certs` fixture). Sketch:
+  ghcr.io/paperless-ngx/paperless-ngx:3.5.1` (rebased from 3.3.4 on
+  2026-11-30; CI builds+pushes it natively per arch, see nix-images.yml)
+  plus overlay files from a BuildKit context (`traefik/certs` fixture). Sketch:
   `dockerTools.pullImage` for the base + `dockerTools.buildImage` with
   `fromImage`, or a fakechroot copy layer; needs the cert fixture as a
   build input.

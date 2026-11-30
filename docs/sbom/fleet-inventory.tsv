@@ -2,7 +2,7 @@ service	image	digest	source
 acme-mailcow	ghcr.io/mailcow/acme:1.99	-	upstream
 ai	ghcr.io/ggml-org/llama.cpp:server-b11223	-	upstream
 ai-bot	python:3.12-alpine	-	upstream
-calendar	calrs:1.6.0	-	upstream
+calendar	ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME	-	owned
 calendar-radicale	tomsquest/docker-radicale:3.9.0.0	-	upstream
 camunda	operaton/operaton:2.1.5	-	upstream
 casdoor	casbin/casdoor:latest	-	upstream
@@ -15,7 +15,7 @@ dev-maintenance-bot	ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-b
 dockerapi-mailcow	ghcr.io/mailcow/dockerapi:2.16	-	upstream
 dovecot-mailcow	ghcr.io/mailcow/dovecot:2.3.21.1-5	-	upstream
 element-web	vectorim/element-web:latest	-	upstream
-intercom-broker	opensme/intercom-broker:0.1.0	-	local-build
+intercom-broker	ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0	-	local-build
 invoiceninja	invoiceninja-pg:5	-	local-build
 invoiceninja-cloud-sync	rclone/rclone:latest	-	upstream
 invoiceninja-db	mariadb:11	-	upstream
@@ -40,7 +40,7 @@ opencloud	registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix	-	owned
 openwebui	ghcr.io/open-webui/open-webui:v0.13.5	-	upstream
 paperless-cloud-sync	rclone/rclone:latest	-	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	-	upstream
-paperless-ngx	opensme/paperless-ngx:3.3.4-oidc	-	upstream
+paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc	-	owned
 paperless-tika	apache/tika:latest	-	upstream
 pgbouncer	edoburu/pgbouncer:v1.26.1-p0	-	upstream
 php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.36-1	-	upstream
@@ -65,7 +65,7 @@ taskfleet	ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a
 traefik	traefik:v3.7.13	-	upstream
 unbound-mailcow	ghcr.io/mailcow/unbound:1.26.2-1	-	upstream
 vc-livekit	livekit/livekit-server:v1.13.11	-	upstream
-vc-room	vc-room:1.0.0	-	local-build
+vc-room	ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0	-	local-build
 watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	-	upstream
 zitadel	ghcr.io/zitadel/zitadel:v4.19.4	-	upstream
 zitadel-login	ghcr.io/zitadel/zitadel-login:v4.19.3	-	upstream

@@ -52,7 +52,7 @@ services:
     # Forked image (images/paperless-oidc): stock paperless-ngx 3.3.4 never loads
     # allauth's openid_connect provider app — see commit addbef5. Overridable via
     # PAPERLESS_NGX_IMAGE for upstream/own builds.
-    image: opensme/paperless-ngx:3.3.4-oidc
+    image: ${PAPERLESS_NGX_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc}
     compose_file: services/paperless.yml
     required: false
     profiles: [paperless]

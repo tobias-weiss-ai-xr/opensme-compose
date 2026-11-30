@@ -57,9 +57,13 @@ docker-compose.yml (Kern: Traefik, PostgreSQL, Redis, Memcached, Portal,
 ```
 
 Zwei selbstgebaute Images ergänzen Upstream-Lücken (je mit `images/`-Ordner,
-Patch und README): `opensme/paperless-ngx:3.3.4-oidc` (allauth-OIDC-Provider
-in INSTALLED_APPS — Stock-Image lädt ihn nie) und `calrs:1.6.0` (OIDC-SSO
-in der SQLite-`auth_config`, per Admin-API aktiviert).
+Patch und README): `ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc`
+(allauth-OIDC-Provider in INSTALLED_APPS — Stock-Image lädt ihn nie; 2026-11
+auf 3.5.1 rebased) und `…/calrs:1.6.0-openSME` (OIDC-SSO in der
+SQLite-`auth_config`, per Admin-API aktiviert). Seit 2026-11-30 baut CI alle
+repo-eigenen Images und pushed sie in den owned-ghcr-Namespace
+(`opensme-compose/*`), die Compose-Defaults referenzieren exakt diese
+versionierten Refs (M11).
 
 ## 5. Laufzeitsicht
 

@@ -164,6 +164,7 @@ def main() -> int:
             if "@sha256:" in parts[1] or (parts[2] and parts[2] != "-"):
                 digest_rows += 1
     scans = {}
+    scan_docs = {}
     if not args.skip_scan and scan_dir.exists():
         scans = load_scans(scan_dir)
 
@@ -201,6 +202,7 @@ def main() -> int:
         )
         if scan:
             report["summary"]["scanned"] += 1
+            scan_docs[img] = scan
             vulns = vulns_for(scan)
             tally = severity_tally(vulns)
             for sev, cnt in tally.items():
@@ -223,15 +225,60 @@ def main() -> int:
             "cve_tally": severity_tally(vulns_for(scan)) if scan else {},
         }
 
+    # ── VEX-justified findings ───────────────────────────────────────
+    # A not_affected statement in docs/sbom/openvex.json (built from
+    # sbom-triage.json by build_vex.py, justification REQUIRED) marks a
+    # (image, CVE) pair as triaged. The owned gate below counts only
+    # UNJUSTIFIED CRITICALs — a justified exception unblocks the image
+    # without hiding the raw counts, mirroring the VEX gate semantics.
+    justified = set()
+    openvex_path = ROOT / "docs/sbom/openvex.json"
+    if openvex_path.exists():
+        try:
+            openvex = load_json(openvex_path)
+            for st in openvex.get("statements", []):
+                if st.get("status") != "not_affected":
+                    continue
+                vid = (st.get("vulnerability") or {}).get("name")
+                for prod in st.get("products", []) or []:
+                    pid = prod.get("@id", "").split("@", 1)[0]
+                    if vid:
+                        justified.add((pid, vid))
+        except (json.JSONDecodeError, KeyError):
+            pass  # malformed VEX: gate on raw counts, the VEX gate also fails
+
     # ── Owned-image CRITICAL gate ────────────────────────────────────
     # Images under the repo-owned ghcr namespace are ours to fix: a
     # CRITICAL there blocks. CRITICALs in upstream images stay warning-
     # only until the SBOM_BASELINE triage lands (tracked, not excused).
-    owned_crit = [
-        f"{img}: {t.get('cve_tally', {}).get('CRITICAL', 0)} CRITICAL"
-        for img, t in sorted(report["images"].items())
-        if t.get("owned") and t.get("cve_tally", {}).get("CRITICAL", 0) > 0
-    ]
+    # CRITICALs carrying a VEX not_affected statement (justified,
+    # reviewed in sbom-triage.json) do not block — the raw tally keeps
+    # counting them so the exception stays visible.
+    owned_crit = []
+    for img, t in sorted(report["images"].items()):
+        if not t.get("owned"):
+            continue
+        raw = t.get("cve_tally", {}).get("CRITICAL", 0)
+        if raw <= 0:
+            continue
+        doc = scan_docs.get(img)
+        scan_vulns = vulns_for(doc) if doc else []
+        just = sum(
+            1
+            for v in scan_vulns
+            if (v.get("Severity") or "").upper() == "CRITICAL"
+            and (img.split("@", 1)[0], v.get("VulnerabilityID")) in justified
+        )
+        unj = raw - just
+        if unj > 0:
+            owned_crit.append(
+                f"{img}: {unj} CRITICAL"
+                + (f" ({just} justified via VEX)" if just else "")
+            )
+        elif just:
+            report.setdefault("vex_justified_review", []).append(
+                f"{img}: {raw} CRITICAL justified via VEX — keep exceptions reviewed"
+            )
     report["owned_critical_gate"] = {
         "fail": bool(owned_crit),
         "findings": owned_crit,
@@ -239,6 +286,7 @@ def main() -> int:
 
     # Sort recommendations for determinism
     report["recommendations"] = sorted(set(report["recommendations"]))
+    report["vex_justified_review"] = sorted(set(report.get("vex_justified_review", [])))
 
     # Upgrade critical recommendations
     ml = report["pinning"].get("mutable_latest", 0)

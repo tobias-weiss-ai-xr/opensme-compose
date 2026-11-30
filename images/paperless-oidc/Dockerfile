@@ -1,7 +1,8 @@
 # opensme/paperless-ngx — upstream paperless-ngx image with the django-allauth
 # generic OIDC provider app enabled.
 #
-# WHY THIS EXISTS (2026-11-01): paperless-ngx 3.3.4 ships allauth (account,
+# WHY THIS EXISTS (2026-11-01): paperless-ngx (3.3.4 at discovery,
+# rebased onto 3.5.1 2026-11-30) ships allauth (account,
 # socialaccount, mfa, headless) and reads PAPERLESS_SOCIALACCOUNT_PROVIDERS,
 # but its INSTALLED_APPS does NOT include allauth.socialaccount.providers.openid_connect.
 # In allauth ≥65 the provider registry is populated only from INSTALLED_APPS
@@ -15,9 +16,10 @@
 # specific paperless release; :latest moves under us.
 #
 # Build:  make paperless-oidc-image
-#         (docker build -t opensme/paperless-ngx:3.3.4-oidc -f images/paperless-oidc/Dockerfile images/paperless-oidc)
+#         (CI builds+pushes this as
+#          ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc)
 
-FROM ghcr.io/paperless-ngx/paperless-ngx:3.3.4
+FROM ghcr.io/paperless-ngx/paperless-ngx:3.5.1
 
 # Trust anchor for the OIDC backchannel: allauth fetches discovery/token/
 # userinfo against https://auth.<domain> (extra_hosts -> host-gateway ->
@@ -44,3 +46,7 @@ ENV REQUESTS_CA_BUNDLE=/usr/local/share/ca-certificates/opensme-combined.pem \
 # Enable the generic OIDC provider app (allauth >=65 loads providers INSTALLED_APPS).
 # chr(10) avoids literal-newline escaping problems in the build shell.
 RUN python3 -c "p='/usr/src/paperless/src/paperless/settings/__init__.py'; s=open(p).read(); old='    \"allauth.socialaccount\",'; new=old+chr(10)+'    \"allauth.socialaccount.providers.openid_connect\",'; assert old in s, 'anchor missing'; open(p,'w').write(s.replace(old,new,1))" && grep -n "allauth.socialaccount.providers.openid_connect" /usr/src/paperless/src/paperless/settings/__init__.py
+
+# CVE-2026-128138 (nltk < 3.10.4, CRITICAL): bump past the upstream base
+# until paperless ships 3.10.4; --no-deps keeps the pinned env untouched.
+RUN pip install --no-deps --quiet nltk==3.10.4 && pip show nltk | grep -qx "Version: 3.10.4"

@@ -136,7 +136,7 @@ Environment (from the env file or the environment):
   CHAT_ROOM_URL                       text-chat booking link (default:
                                       https://chat.home.opensme.graphwiz.ai/#/room/support
                                       — a STATIC element-web room)
-  CALENDAR_DOMAIN / CALRS_IMAGE_TAG   calendar host / image tag (compose)
+  CALENDAR_DOMAIN / CALRS_IMAGE       calendar host / image ref (compose)
 
 Requires: docker, jq, python3 (CONTRIBUTING baseline) — python3 feeds
 the calrs password prompts through a pty.
@@ -336,7 +336,7 @@ sys.exit(os.waitstatus_to_exitcode(status))
 # ── configuration ───────────────────────────────────────────────────────────
 CALENDAR_DOMAIN="${CALENDAR_DOMAIN:-calendar.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}"
 CALENDAR_DOMAIN="${CALENDAR_DOMAIN%$'\r'}"
-CALRS_IMAGE_TAG="${CALRS_IMAGE_TAG:-1.6.0}"
+CALRS_IMAGE="${CALRS_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME}"
 CALRS_ADMIN_EMAIL="${CALRS_ADMIN_EMAIL%$'\r'}"
 
 if [[ -z "${RADICALE_USER:-}" || -z "${RADICALE_PASSWORD:-}" ]]; then
@@ -444,11 +444,11 @@ fi
 
 # ── Step 3/10: bring the calendar services up ────────────────────────────────
 info "Step 3/10 — docker compose up -d --wait calendar (chain: ${COMPOSE_FILE})"
-if ! docker image inspect "calrs:${CALRS_IMAGE_TAG}" >/dev/null 2>&1; then
-  err "image calrs:${CALRS_IMAGE_TAG} not found — compose would try to BUILD images/calrs,"
+if ! docker image inspect "${CALRS_IMAGE}" >/dev/null 2>&1; then
+  err "image ${CALRS_IMAGE} not found — compose would try to BUILD images/calrs,"
   err "which is a pinned reference, not a self-building subtree. Build the image from the"
-  err "upstream tag first (images/calrs/README.md): clone, checkout v${CALRS_IMAGE_TAG},"
-  err "docker buildx build -t calrs:${CALRS_IMAGE_TAG} ."
+  err "upstream tag first (images/calrs/README.md): clone, checkout v1.6.0, then"
+  err "docker buildx build -t ${CALRS_IMAGE} .  (or set CALRS_IMAGE to your local tag)"
   exit 1
 fi
 # bring up BOTH services: calendar-radicale is a netns passenger
