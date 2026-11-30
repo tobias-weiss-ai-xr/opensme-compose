@@ -108,6 +108,9 @@ CI step or on its documented allowlist.
 - [x] `check_teaser.py` — German teaser copy, native video with poster/source,
       committed WebM + poster, pinned repeatable Playwright/mock-backend rig,
       anonymous-only shell wiring and component test.
+- [x] `check_docmaker_section.py` — German docmakerAI copy, section heading,
+      reused teaser video, working /api/auth/login CTA, anonymous-only shell
+      wiring and component test.
 - [x] `check_events_gateway.py` — opt-in read-only gateway: crate name, shared
       `portal/src/events.rs` path module, verified cookie before SSE, portal
       HMAC cookie format, compose profile/read-only route, linked runbook.

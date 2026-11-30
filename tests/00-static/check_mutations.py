@@ -680,6 +680,14 @@ MUTATIONS = [
         "why": "teaser — pointing the video at a missing poster must fail Layer 0",
     },
     {
+        "name": "docmaker-cta-href-removed",
+        "file": "portal/web/src/components/DocmakerSection.tsx",
+        "old": 'href="/api/auth/login"',
+        "new": 'href="/api/auth/login-broken"',
+        "check": "tests/00-static/check_docmaker_section.py",
+        "why": "docmakerAI — a broken CTA href must fail Layer 0",
+    },
+    {
         "name": "website-feed-empty-state-removed",
         "file": "portal/web/src/components/FeedColumn.tsx",
         "old": "title={COPY.feedEmpty}",

@@ -71,6 +71,7 @@ LAYERS = {
             ("Event state sync", "tests/00-static/check_event_sync.py"),
             ("Website polish and consistency", "tests/00-static/check_website_polish.py"),
             ("Feature teaser (repeatable rig)", "tests/00-static/check_teaser.py"),
+            ("DocmakerAI landing section", "tests/00-static/check_docmaker_section.py"),
             ("Events gateway", "tests/00-static/check_events_gateway.py"),
             ("Portal event producers (cloud + session)", "tests/00-static/check_event_producers.py"),
             ("Broadcast event consumer", "tests/00-static/check_broadcast_consumer.py"),
