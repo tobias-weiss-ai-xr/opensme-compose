@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T04:37:18.610079+00:00",
-  "inventory_digest": "87cb202a85d2132bee302060cad062531487ecab8cf476704006773cdba75f1c",
+  "generated_at": "2026-11-30T04:41:12.822194+00:00",
+  "inventory_digest": "277bb3f711e98161ef9be4d3cc257ad6d3dacf12acc3c681f0580c386a533278",
   "summary": {
     "total_images": 64,
     "scanned": 64,
@@ -14,10 +14,10 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 112,
-    "HIGH": 3562,
-    "MEDIUM": 8755,
-    "LOW": 6667,
+    "CRITICAL": 99,
+    "HIGH": 3492,
+    "MEDIUM": 8683,
+    "LOW": 6620,
     "UNKNOWN": 839
   },
   "images": {
@@ -496,13 +496,13 @@
         "HIGH": 25
       }
     },
-    "martialblog/limesurvey:6-apache": {
+    "martialblog/limesurvey:6.17.18-261119-apache": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 984,
+        "LOW": 988,
         "HIGH": 233,
         "MEDIUM": 1047,
         "UNKNOWN": 43,
@@ -567,16 +567,15 @@
         "HIGH": 1
       }
     },
-    "operaton/operaton:2.1.5": {
+    "operaton/operaton:2.2.2": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "CRITICAL": 5,
-        "HIGH": 66,
-        "MEDIUM": 70,
-        "LOW": 60
+        "MEDIUM": 16,
+        "LOW": 9,
+        "HIGH": 10
       }
     },
     "postgres:17": {
@@ -713,16 +712,15 @@
         "CRITICAL": 6
       }
     },
-    "tomsquest/docker-radicale:3.9.0.0": {
+    "tomsquest/docker-radicale:3.9.2.0": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 19,
-        "MEDIUM": 32,
+        "MEDIUM": 14,
         "LOW": 5,
-        "CRITICAL": 8
+        "HIGH": 5
       }
     },
     "traefik:v3.7.13": {

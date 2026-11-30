@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:83d4741b-ba60-461d-ac5a-47757cd096d6",
+  "serialNumber": "urn:uuid:c28e747a-1a56-4def-a669-9c070e91dc97",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T04:25:19.312547+00:00",
+    "timestamp": "2026-11-30T04:41:07.126739+00:00",
     "tools": [
       {
         "type": "application",
@@ -819,12 +819,12 @@
     },
     {
       "type": "container",
-      "name": "martialblog/limesurvey:6-apache",
-      "bom-ref": "martialblog/limesurvey:6-apache",
+      "name": "martialblog/limesurvey:6.17.18-261119-apache",
+      "bom-ref": "martialblog/limesurvey:6.17.18-261119-apache",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "martialblog/limesurvey:6-apache"
+          "value": "martialblog/limesurvey:6.17.18-261119-apache"
         },
         {
           "name": "openSME:digest",
@@ -933,12 +933,12 @@
     },
     {
       "type": "container",
-      "name": "operaton/operaton:2.1.5",
-      "bom-ref": "operaton/operaton:2.1.5",
+      "name": "operaton/operaton:2.2.2",
+      "bom-ref": "operaton/operaton:2.2.2",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "operaton/operaton:2.1.5"
+          "value": "operaton/operaton:2.2.2"
         },
         {
           "name": "openSME:digest",
@@ -1180,12 +1180,12 @@
     },
     {
       "type": "container",
-      "name": "tomsquest/docker-radicale:3.9.0.0",
-      "bom-ref": "tomsquest/docker-radicale:3.9.0.0",
+      "name": "tomsquest/docker-radicale:3.9.2.0",
+      "bom-ref": "tomsquest/docker-radicale:3.9.2.0",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "tomsquest/docker-radicale:3.9.0.0"
+          "value": "tomsquest/docker-radicale:3.9.2.0"
         },
         {
           "name": "openSME:digest",

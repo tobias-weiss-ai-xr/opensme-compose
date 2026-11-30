@@ -172,7 +172,7 @@ services:
       memory: 512M
 
   calendar-radicale:
-    image: tomsquest/docker-radicale:${RADICALE_IMAGE_TAG:-3.9.0.0}
+    image: tomsquest/docker-radicale:${RADICALE_IMAGE_TAG:-3.9.2.0}
     compose_file: docker-compose.yml
     required: false
     host_ports: []

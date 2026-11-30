@@ -47,7 +47,7 @@ services:
     # Community image, checksum-pinned builds, tracks stable releases.
     # Pin minor via LIMESURVEY_TAG in .env (e.g. 6.17-apache) to hold a
     # known-good release across redeploys.
-    image: martialblog/limesurvey:${LIMESURVEY_TAG:-6-apache}
+    image: martialblog/limesurvey:${LIMESURVEY_TAG:-6.17.18-261119-apache}
     container_name: opensme-limesurvey
     restart: unless-stopped
     profiles: ["surveys"]

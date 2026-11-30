@@ -786,7 +786,7 @@ services:
     # Same opt-in profile as `calendar` — the internal CalDAV store is only
     # useful together with calrs (scripts/calendar-setup.sh brings both up).
     profiles: ["calendar"]
-    image: tomsquest/docker-radicale:${RADICALE_IMAGE_TAG:-3.9.0.0}
+    image: tomsquest/docker-radicale:${RADICALE_IMAGE_TAG:-3.9.2.0}
     container_name: opensme-calendar-radicale
     restart: unless-stopped
     environment:
