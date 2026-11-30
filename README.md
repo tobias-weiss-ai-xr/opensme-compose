@@ -156,7 +156,7 @@ on public hosts add the edge file-router from `edge/invoices-standin.yml`.
 | **Database** | PostgreSQL 17 + PgBouncer connection pooling |
 | **Cache** | Redis 7 + Memcached 1.6 |
 | **Proxy** | Traefik v3 — automatic HTTPS via Let's Encrypt |
-| **Portal** | Custom Rust/Axum landing page — service directory |
+| **Portal** | Next.js/React frontend (`portal/web`) in front of the Rust/Axum backend (`portal/`), with server-rendered landing content and a session-walled workplace shell |
 
 ## Architecture
 

@@ -40,7 +40,7 @@ def main() -> int:
     check("export default function EmptyState" in EMPTY
           and "export default function LoadingState" in LOAD,
           "W2 reusable empty/loading primitives exist")
-    check("COPY.feedEmpty" in FEED and "COPY.feedLoading" in FEED,
+    check("title={COPY.feedEmpty}" in FEED and "label={COPY.feedLoading}" in FEED,
           "W3 feed uses shared loading and empty copy")
     check("COPY.aiEmpty" in AI and "COPY.aiError" in AI
           and "AI unavailable" not in AI and "(empty answer)" not in AI,

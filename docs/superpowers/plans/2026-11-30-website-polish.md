@@ -1,6 +1,6 @@
 # Website Polish and Consistency Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make the whole openSME website consistently German, give every data surface honest loading/empty/error states, and add sortable, paginated cloud file browsing.
 
@@ -16,7 +16,7 @@
 - Create: `tests/00-static/check_website_polish.py`
 - Modify: `tests/run.py`, `tests/00-static/check_mutations.py`, `docs/VALIDATION.md`
 
-- [ ] **Step 1: Create the guard**
+- [x] **Step 1: Create the guard**
 
 ```python
 #!/usr/bin/env python3
@@ -80,13 +80,13 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-- [ ] **Step 2: Register the guard** in `tests/run.py` after `("Portal event producers (cloud + session)", ...)`:
+- [x] **Step 2: Register the guard** in `tests/run.py` after `("Portal event producers (cloud + session)", ...)`:
 
 ```python
     ("Website polish and consistency", "tests/00-static/check_website_polish.py"),
 ```
 
-- [ ] **Step 3: Add mutation teeth** in `tests/00-static/check_mutations.py` before `events-sse-compression-exclusion`:
+- [x] **Step 3: Add mutation teeth** in `tests/00-static/check_mutations.py` before `events-sse-compression-exclusion`:
 
 ```python
     {
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     },
 ```
 
-- [ ] **Step 4: Add inventory line** in `docs/VALIDATION.md` after the `check_event_sync.py` block:
+- [x] **Step 4: Add inventory line** in `docs/VALIDATION.md` after the `check_event_sync.py` block:
 
 ```markdown
 - `tests/00-static/check_website_polish.py` — German shared copy, state
@@ -107,12 +107,12 @@ if __name__ == "__main__":
   SSR header auth flag and current README wording.
 ```
 
-- [ ] **Step 5: Verify RED**
+- [x] **Step 5: Verify RED**
 
 Run: `python3 tests/00-static/check_website_polish.py`
 Expected: FAIL with W1–W9 missing.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add tests/00-static/check_website_polish.py tests/run.py tests/00-static/check_mutations.py docs/VALIDATION.md
@@ -127,7 +127,7 @@ git commit -m "test(layer0): pin website polish contract (RED)"
 - Create: `portal/web/src/components/LoadingState.tsx`
 - Test: `portal/web/src/components/StatePrimitives.test.tsx`
 
-- [ ] **Step 1: Create the copy module**
+- [x] **Step 1: Create the copy module**
 
 ```typescript
 /** Shared German UI copy for stateful surfaces. */
@@ -158,7 +158,7 @@ export const COPY = {
 } as const;
 ```
 
-- [ ] **Step 2: Create the state primitives**
+- [x] **Step 2: Create the state primitives**
 
 ```tsx
 interface EmptyStateProps {
@@ -192,7 +192,7 @@ export default function LoadingState({ label }: LoadingStateProps) {
 }
 ```
 
-- [ ] **Step 3: Add tests**
+- [x] **Step 3: Add tests**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -213,12 +213,12 @@ describe("state primitives", () => {
 });
 ```
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 Run: `cd portal/web && bun run test --src/components/StatePrimitives.test.tsx`
 Expected: PASS. Run `bun run typecheck` — clean.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add portal/web/src/lib/ui-copy.ts portal/web/src/components/EmptyState.tsx portal/web/src/components/LoadingState.tsx portal/web/src/components/StatePrimitives.test.tsx
@@ -231,7 +231,7 @@ git commit -m "feat(portal-web): add shared German copy and state primitives"
 - Modify: `portal/web/src/components/FeedColumn.tsx`, `AiCard.tsx`, `QuickSwitchPalette.tsx`, `Header.tsx`, `ThemeToggle.tsx`, `PortalShell.tsx`
 - Test: the matching `*.test.tsx` files
 
-- [ ] **Step 1: FeedColumn honest states**
+- [x] **Step 1: FeedColumn honest states**
 
 Replace the single `column` state with explicit loading:
 
@@ -298,7 +298,7 @@ Render:
 
 Update `FeedColumn.test.tsx`: keep the loading assertion on `Lade Meldungen…`; change the unknown-id test to expect `Noch keine Meldungen vorhanden.` after the effect settles.
 
-- [ ] **Step 2: AI card German fallbacks**
+- [x] **Step 2: AI card German fallbacks**
 
 ```tsx
 import { COPY } from "@/lib/ui-copy";
@@ -309,7 +309,7 @@ setAnswer(`${COPY.aiError} (${err instanceof Error ? err.message : String(err)})
 
 Update `AiCard.test.tsx` expectations from `(empty answer)` / `AI unavailable: HTTP 503` to `Keine Antwort erhalten...` / `KI derzeit nicht verfügbar...`.
 
-- [ ] **Step 3: Palette German copy**
+- [x] **Step 3: Palette German copy**
 
 ```tsx
 import { COPY } from "@/lib/ui-copy";
@@ -324,7 +324,7 @@ aria-label={COPY.paletteSearch}
 
 Replace `Jump to` / `no match` / `↑↓ navigate…` in `QuickSwitchPalette.test.tsx` with `Dienst suchen` / `Keine Treffer` / `↑↓ auswählen…`.
 
-- [ ] **Step 4: Header SSR auth flag**
+- [x] **Step 4: Header SSR auth flag**
 
 ```tsx
 interface HeaderProps {
@@ -364,7 +364,7 @@ it("renders the auth action from the SSR flag before the probe settles", () => {
 });
 ```
 
-- [ ] **Step 5: Theme placeholder label**
+- [x] **Step 5: Theme placeholder label**
 
 In `ThemeToggle.tsx`, change the pre-mount placeholder body from `…` to `Darstellung` (keep `disabled` and `aria-label="Farbschema wechseln"`). Add to `ThemeToggle.test.tsx`:
 
@@ -375,11 +375,11 @@ it("shows a labeled placeholder before mount", () => {
 });
 ```
 
-- [ ] **Step 6: Verify**
+- [x] **Step 6: Verify**
 
 Run: `cd portal/web && bun run test` and `bun run typecheck`. Expected: all tests pass, typecheck clean. Run `python3 tests/00-static/check_website_polish.py` — W1–W5 may still fail until Task 4.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add portal/web/src/components portal/web/src/components/*.test.tsx
@@ -391,7 +391,7 @@ git commit -m "feat(portal-web): polish feed, AI, palette, header and theme copy
 **Files:**
 - Modify: `portal/web/src/components/CloudFileBrowser.tsx`, `CloudFileBrowser.test.tsx`
 
-- [ ] **Step 1: Add sort and pagination state**
+- [x] **Step 1: Add sort and pagination state**
 
 ```tsx
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -435,7 +435,7 @@ function toggleSort(key: SortKey) {
 }
 ```
 
-- [ ] **Step 2: German action bar and accessible headers**
+- [x] **Step 2: German action bar and accessible headers**
 
 Replace action-bar labels with `COPY.fileUpload`, `COPY.fileNewFolder`, `COPY.fileDelete(selected.size)`, `COPY.fileSelectAll`/`COPY.fileDeselectAll`, and `title={COPY.fileRefresh}`. Add an accessible name to the select-all checkbox:
 
@@ -466,7 +466,7 @@ Header cells:
 </th>
 ```
 
-- [ ] **Step 3: Loading/empty rows and pagination footer**
+- [x] **Step 3: Loading/empty rows and pagination footer**
 
 ```tsx
 {loading ? (
@@ -525,7 +525,7 @@ After the table:
 
 Dialog labels: `Neuer Ordner`, `Ordnername`, `Ordnernamen eingeben`, `Abbrechen`, `Anlegen`.
 
-- [ ] **Step 4: Update and extend tests**
+- [x] **Step 4: Update and extend tests**
 
 Change existing button/placeholder queries to the German labels (`/neuer ordner/i`, `/ordnername/i`, `/^anlegen$/i`, `/^löschen/i`). Add tests:
 
@@ -559,11 +559,11 @@ it("shows the German empty state for an empty directory", async () => {
 });
 ```
 
-- [ ] **Step 5: Verify**
+- [x] **Step 5: Verify**
 
 Run: `cd portal/web && bun run test` and `bun run typecheck`. Expected: all tests pass. Run `python3 tests/00-static/check_website_polish.py` — all W1–W9 pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add portal/web/src/components/CloudFileBrowser.tsx portal/web/src/components/CloudFileBrowser.test.tsx
@@ -575,7 +575,7 @@ git commit -m "feat(portal-web): sortable paginated German cloud browser"
 **Files:**
 - Modify: `README.md`, `docs/superpowers/plans/2026-11-30-website-polish.md`
 
-- [ ] **Step 1: Fix README portal description**
+- [x] **Step 1: Fix README portal description**
 
 Replace the sentence calling the portal a `Rust/Axum landing page` with:
 
@@ -585,11 +585,11 @@ Rust/Axum backend (`portal/`), with server-rendered landing content and a
 session-walled workplace shell.
 ```
 
-- [ ] **Step 2: Close plan boxes**
+- [x] **Step 2: Close plan boxes**
 
-Set every real `- [ ]` step in `docs/superpowers/plans/2026-11-30-website-polish.md` to `- [x]`; keep the line-3 syntax example unchanged.
+Set every real `- [x]` step in `docs/superpowers/plans/2026-11-30-website-polish.md` to `- [x]`; keep the line-3 syntax example unchanged.
 
-- [ ] **Step 3: Full verification**
+- [x] **Step 3: Full verification**
 
 ```bash
 python3 tests/run.py --static
@@ -599,7 +599,7 @@ cd portal/web && bun run test && bun run typecheck
 
 Expected: static gate green, mutation suite green, all Vitest tests pass, typecheck clean.
 
-- [ ] **Step 4: Commit and push**
+- [x] **Step 4: Commit and push**
 
 ```bash
 git add README.md docs/superpowers/plans/2026-11-30-website-polish.md
