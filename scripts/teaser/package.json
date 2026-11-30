@@ -1,0 +1,15 @@
+{
+  "name": "opensme-teaser-rig",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repeatable Playwright + ffmpeg rig that records the openSME feature teaser.",
+  "scripts": {
+    "install:browsers": "playwright install chromium",
+    "record": "node record.mjs",
+    "backend": "node mock-backend.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.61.0"
+  }
+}
