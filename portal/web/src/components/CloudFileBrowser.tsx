@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import EmptyState from "./EmptyState";
+import LoadingState from "./LoadingState";
+import { COPY } from "@/lib/ui-copy";
+
+type SortKey = "name" | "modified_at";
+type SortDir = "asc" | "desc";
+const PAGE_SIZE = 50;
 
 /**
  * File entry from the OpenCloud API
@@ -91,7 +98,7 @@ async function delete_files(items: CloudFile[]): Promise<void> {
  * React component for browsing OpenCloud files via portal API.
  * Features:
  * - List files from /api/cloud/files?path={path}
- * - Display as table with columns: Name, Size, Last Modified, Type
+ * - Display as table with columns: Name, Type, Size, Geändert
  * - Multi-select with checkboxes
  * - Breadcrumb navigation for path
  * - Upload button that triggers onUpload
@@ -114,6 +121,13 @@ export default function CloudFileBrowser({
   const [showNewFolder, setShowNewFolder] = useState<boolean>(false);
   const [newFolderName, setNewFolderName] = useState<string>("");
   const [fileInputKey, setFileInputKey] = useState<number>(0);
+  const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({
+    key: "name",
+    dir: "asc",
+  });
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+
+  useEffect(() => setVisibleCount(PAGE_SIZE), [currentPath]);
 
   // Derive parent path for breadcrumb navigation
   const getParentPath = useCallback((p: string): string | null => {
@@ -289,6 +303,27 @@ export default function CloudFileBrowser({
     }
   }, []);
 
+  const sortedFiles = useMemo(() => {
+    const cmp = (a: CloudFile, b: CloudFile): number => {
+      if (a.is_dir !== b.is_dir) return a.is_dir ? -1 : 1;
+      if (sort.key === "modified_at") {
+        return (a.modified_at ?? "").localeCompare(b.modified_at ?? "");
+      }
+      return a.name.localeCompare(b.name);
+    };
+    const sorted = [...files].sort(cmp);
+    return sort.dir === "asc" ? sorted : sorted.reverse();
+  }, [files, sort]);
+
+  const visibleFiles = sortedFiles.slice(0, visibleCount);
+
+  function toggleSort(key: SortKey) {
+    setSort((prev) => ({
+      key,
+      dir: prev.key === key && prev.dir === "asc" ? "desc" : "asc",
+    }));
+  }
+
   // Reserve space for routing; hidden file input for upload
   return (
     <div className="cloud-file-browser" data-path={currentPath}>
@@ -302,16 +337,16 @@ export default function CloudFileBrowser({
       />
 
       {/* Breadcrumb navigation */}
-      <nav className="breadcrumb flex items-center gap-2 mb-4 text-sm" aria-label="Breadcrumb">
+      <nav className="breadcrumb flex items-center gap-2 mb-4 text-sm" aria-label="Pfadnavigation">
         <button
           className="breadcrumb-item flex items-center gap-1 text-color-dim hover:text-color-foreground disabled:opacity-50"
           onClick={navigateUp}
           disabled={getParentPath(currentPath) === null}
-          aria-label="Parent directory"
-          title="Parent directory"
+          aria-label="Übergeordnetes Verzeichnis"
+          title="Übergeordnetes Verzeichnis"
         >
           <span aria-hidden="true">↑</span>
-          <span>Up</span>
+          <span>Höher</span>
         </button>
         {breadcrumbs.map((crumb, idx) => (
           <span key={crumb.path} className="flex items-center gap-1">
@@ -339,33 +374,35 @@ export default function CloudFileBrowser({
           onClick={handleUploadClick}
           disabled={!onUpload}
         >
-          Upload
+          {COPY.fileUpload}
         </button>
         <button
           className="btn btn-secondary text-sm px-3 py-1"
           onClick={() => setShowNewFolder(true)}
         >
-          New Folder
+          {COPY.fileNewFolder}
         </button>
         <button
           className="btn btn-danger text-sm px-3 py-1"
           onClick={handleDelete}
           disabled={selected.size === 0}
         >
-          Delete ({selected.size})
+          {COPY.fileDelete} ({selected.size})
         </button>
         <button
           className="btn btn-secondary text-sm px-3 py-1"
           onClick={selectAll}
+          aria-label={selected.size === files.length && files.length > 0 ? COPY.fileDeselectAll : COPY.fileSelectAll}
         >
-          {selected.size === files.length && files.length > 0 ? "Deselect All" : "Select All"}
+          {selected.size === files.length && files.length > 0 ? COPY.fileDeselectAll : COPY.fileSelectAll}
         </button>
         <div className="spacer flex-1" />
         <button
           className="btn btn-icon text-sm px-3 py-1"
           onClick={() => void loadFiles(currentPath)}
           disabled={loading}
-          title="Refresh"
+          title={COPY.fileRefresh}
+          aria-label={COPY.fileRefresh}
         >
           <span aria-hidden="true">↻</span>
         </button>
@@ -383,28 +420,50 @@ export default function CloudFileBrowser({
         <table className="file-table w-full text-sm">
           <thead>
             <tr className="border-b border-color-border">
-              <th className="w-10 px-2 py-2 text-left">{/* Checkbox */}</th>
-              <th className="px-4 py-2 text-left">Name</th>
-              <th className="w-20 px-4 py-2 text-left">Type</th>
-              <th className="w-24 px-4 py-2 text-right">Size</th>
-              <th className="w-40 px-4 py-2 text-left">Last Modified</th>
+              <th className="w-10 px-2 py-2 text-left">
+                <input
+                  type="checkbox"
+                  aria-label={COPY.fileSelectAll}
+                  checked={files.length > 0 && selected.size === files.length}
+                  onChange={selectAll}
+                  className="w-4 h-4"
+                />
+              </th>
+              <th
+                className="px-4 py-2 text-left"
+                aria-sort={sort.key === "name" ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+              >
+                <button type="button" onClick={() => toggleSort("name")} className="hover:text-color-accent">
+                  {COPY.fileName}
+                </button>
+              </th>
+              <th className="w-20 px-4 py-2 text-left">{COPY.fileType}</th>
+              <th className="w-24 px-4 py-2 text-right">{COPY.fileSize}</th>
+              <th
+                className="w-40 px-4 py-2 text-left"
+                aria-sort={sort.key === "modified_at" ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+              >
+                <button type="button" onClick={() => toggleSort("modified_at")} className="hover:text-color-accent">
+                  {COPY.fileModified}
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-color-dim">
-                  Loading…
+                <td colSpan={5}>
+                  <LoadingState label={COPY.fileLoading} />
                 </td>
               </tr>
             ) : files.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-color-dim">
-                  No files
+                <td colSpan={5}>
+                  <EmptyState title={COPY.fileEmpty} />
                 </td>
               </tr>
             ) : (
-              files.map((file) => (
+              visibleFiles.map((file) => (
                 <tr
                   key={file.path}
                   className={`border-b border-color-border hover:bg-color-accent-light hover:bg-opacity-50 ${selected.has(file.path) ? "bg-color-accent-light bg-opacity-20" : ""}`}
@@ -420,6 +479,7 @@ export default function CloudFileBrowser({
                   <td className="px-2 py-2">
                     <input
                       type="checkbox"
+                      aria-label={`${file.name} auswählen`}
                       checked={selected.has(file.path)}
                       onChange={(e) => {
                         e.stopPropagation();
@@ -437,7 +497,7 @@ export default function CloudFileBrowser({
                     </span>
                   </td>
                   <td className="px-4 py-2 text-color-dim">
-                    {file.is_dir ? "Directory" : file.type || "File"}
+                    {file.is_dir ? "Ordner" : file.type === "symlink" ? "Verknüpfung" : "Datei"}
                   </td>
                   <td className="px-4 py-2 text-right text-color-dim">
                     {file.is_dir ? "-" : formatSize(file.size)}
@@ -452,20 +512,35 @@ export default function CloudFileBrowser({
         </table>
       </div>
 
+      {files.length > 0 && (
+        <div className="flex items-center justify-between gap-3 py-3 text-sm text-color-dim">
+          <span>{COPY.fileCount(visibleFiles.length, sortedFiles.length)}</span>
+          {visibleCount < sortedFiles.length && (
+            <button
+              type="button"
+              className="btn btn-secondary text-sm px-3 py-1"
+              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+            >
+              {COPY.fileMore}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* New folder dialog */}
       {showNewFolder && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setShowNewFolder(false)}>
           <div className="bg-color-card rounded-lg p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold mb-4">Create New Folder</h3>
+            <h3 className="text-lg font-semibold mb-4">{COPY.fileNewFolder}</h3>
             <label className="block mb-2 text-sm font-medium">
-              Folder name
+              Ordnername
             </label>
             <input
               type="text"
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
               className="w-full px-3 py-2 border border-color-border rounded-lg focus:outline-none focus:ring-2 focus:ring-color-accent"
-              placeholder="Enter folder name"
+              placeholder="Ordnernamen eingeben"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -481,14 +556,14 @@ export default function CloudFileBrowser({
                   setShowNewFolder(false);
                 }}
               >
-                Cancel
+                Abbrechen
               </button>
               <button
                 className="btn btn-primary px-4 py-2"
                 onClick={() => void handleCreateFolder()}
                 disabled={!newFolderName.trim()}
               >
-                Create
+                Anlegen
               </button>
             </div>
           </div>

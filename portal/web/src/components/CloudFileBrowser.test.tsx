@@ -43,11 +43,11 @@ describe("CloudFileBrowser built-in actions", () => {
 
     render(<CloudFileBrowser />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole("button", { name: /new folder/i }));
-    fireEvent.change(screen.getByPlaceholderText(/enter folder name/i), {
+    fireEvent.click(screen.getByRole("button", { name: /neuer ordner/i }));
+    fireEvent.change(screen.getByPlaceholderText(/ordnernamen eingeben/i), {
       target: { value: "notes" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /^create$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^anlegen$/i }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
   });
 
@@ -65,8 +65,8 @@ describe("CloudFileBrowser built-in actions", () => {
 
     render(<CloudFileBrowser />);
     await waitFor(() => expect(screen.getByText("report.pdf")).toBeTruthy());
-    fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: /^delete/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "report.pdf auswählen" }));
+    fireEvent.click(screen.getByRole("button", { name: /^löschen/i }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
   });
 
@@ -89,13 +89,63 @@ describe("CloudFileBrowser built-in actions", () => {
 
     render(<CloudFileBrowser />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole("button", { name: /new folder/i }));
-    fireEvent.change(screen.getByPlaceholderText(/enter folder name/i), {
+    fireEvent.click(screen.getByRole("button", { name: /neuer ordner/i }));
+    fireEvent.change(screen.getByPlaceholderText(/ordnernamen eingeben/i), {
       target: { value: "notes" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /^create$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^anlegen$/i }));
     await waitFor(() =>
       expect(screen.getByText(/directory already exists/i)).toBeTruthy(),
     );
+  });
+
+  it("sorts by name and paginates large directories", async () => {
+    const many = Array.from({ length: 51 }, (_, i) => {
+      const name = `file-${String(51 - i).padStart(2, "0")}.pdf`;
+      return {
+        name,
+        path: name,
+        size: 1,
+        is_dir: false,
+        modified_at: null,
+        type: "file" as const,
+      };
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ files: many, path: "" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      ),
+    );
+
+    render(<CloudFileBrowser />);
+    await waitFor(() =>
+      expect(screen.getByText("50 von 51 Einträgen")).toBeTruthy(),
+    );
+    expect(screen.getByRole("button", { name: "Mehr anzeigen" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(screen.getByText("file-51.pdf")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mehr anzeigen" }));
+    expect(screen.getByText("51 von 51 Einträgen")).toBeTruthy();
+  });
+
+  it("shows the German empty state for an empty directory", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ files: [], path: "" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      ),
+    );
+
+    render(<CloudFileBrowser />);
+    expect(
+      await screen.findByText("Keine Dateien in diesem Ordner"),
+    ).toBeTruthy();
   });
 });
