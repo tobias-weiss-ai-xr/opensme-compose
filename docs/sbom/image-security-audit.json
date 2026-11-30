@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-29T21:44:53.887625+00:00",
-  "inventory_digest": "5bf5c13a90cf50a8a31d329cd6af90452ebe55c76988fdd03394587481647b83",
+  "generated_at": "2026-11-30T04:02:40.199088+00:00",
+  "inventory_digest": "e7b81bfbcbabe2a998828a423720fd60e87b33273ec550e00f32803a53aeca51",
   "summary": {
     "total_images": 64,
     "scanned": 64,
@@ -9,16 +9,16 @@
   },
   "pinning": {
     "digest_pinned": 4,
-    "tagged": 45,
-    "allowlisted": 19,
+    "tagged": 46,
+    "allowlisted": 18,
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 137,
-    "HIGH": 3956,
-    "MEDIUM": 9513,
-    "LOW": 7347,
-    "UNKNOWN": 1170
+    "CRITICAL": 115,
+    "HIGH": 3793,
+    "MEDIUM": 9155,
+    "LOW": 7094,
+    "UNKNOWN": 1115
   },
   "images": {
     "apache/tika:latest": {
@@ -30,19 +30,6 @@
         "HIGH": 2,
         "MEDIUM": 76,
         "LOW": 6
-      }
-    },
-    "bitnamilegacy/pgbouncer:latest": {
-      "pin": "allowlisted",
-      "pin_ok": true,
-      "has_scan": true,
-      "owned": false,
-      "cve_tally": {
-        "HIGH": 242,
-        "LOW": 261,
-        "MEDIUM": 389,
-        "UNKNOWN": 55,
-        "CRITICAL": 22
       }
     },
     "calrs:1.6.0": {
@@ -89,6 +76,17 @@
         "HIGH": 141,
         "MEDIUM": 208,
         "UNKNOWN": 24
+      }
+    },
+    "edoburu/pgbouncer:v1.26.1-p0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "MEDIUM": 31,
+        "LOW": 8,
+        "HIGH": 79
       }
     },
     "ghcr.io/berriai/litellm:v1.108.21": {

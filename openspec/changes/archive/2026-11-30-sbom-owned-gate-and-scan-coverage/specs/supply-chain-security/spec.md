@@ -65,6 +65,16 @@ audit MUST carry zero open recommendations.
 - **THEN** the scan script falls back to syft SBOM + `trivy sbom`, records the
   fallback provenance, and the coverage gate passes
 
+#### Scenario: Critical finding without VEX
+
+- **WHEN** the scan finds a CRITICAL vulnerability and no VEX statement excuses it
+- **THEN** the CI gate fails and lists the affected image and finding
+
+#### Scenario: Justified exception
+
+- **WHEN** a HIGH finding is marked `not_affected` in a valid VEX statement
+- **THEN** the gate passes and records the VEX justification in the report
+
 #### Scenario: Upstream finding in baseline mode
 
 - **WHEN** an upstream image reports CRITICAL/HIGH findings without VEX and the

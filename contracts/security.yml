@@ -133,16 +133,9 @@ severity: warning
 rules:
   - type: image-has-tag
     allow_latest:
-      - ghcr.io/tobias-weiss-ai-xr/dev-agent:latest
-      - ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest
-      - ghcr.io/tobias-weiss-ai-xr/taskfleet:latest
       - ollama/ollama:latest
       - casbin/casdoor:latest
-      - ghcr.io/zitadel/zitadel:latest
-      - minio/minio:latest
-      - ghcr.io/paperless-ngx/paperless-ngx:latest
       - salvoxia/sogo:latest
-      - bitnamilegacy/pgbouncer:latest
       - collabora/code:latest
       - gotenberg/gotenberg:latest
       - apache/tika:latest
@@ -154,7 +147,6 @@ rules:
       - rclone/rclone:latest              # evidence mirror sidecar (RCLONE_TAG)
       - lasuite/impress-backend:latest
       - lasuite/impress-frontend:latest
-      - opensme-dev-maintenance-bot:latest
 
 ---
 

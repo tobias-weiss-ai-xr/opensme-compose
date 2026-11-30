@@ -34,7 +34,7 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 | paperless-gotenberg | `gotenberg/gotenberg:8` | 0.10c/96M | 0.05c/16M |
 | paperless-ngx | `ghcr.io/paperless-ngx/paperless-ngx:latest` | 0.50c/384M | 0.25c/64M |
 | paperless-tika | `apache/tika:latest` | 0.50c/512M | 0.25c/128M |
-| pgbouncer | `bitnamilegacy/pgbouncer:1.23.0` | 0.5c/256M | 0.1c/64M |
+| pgbouncer | `bitnamilegacy/pgbouncer:1.23.0` (measured 2026-10; migrated to `edoburu/pgbouncer:v1.26.1-p0` 2026-11, same resource envelope) | 0.5c/256M | 0.1c/64M |
 | portal | `(build)` | 0.5c/128M | 0.1c/32M |
 | postgres | `${POSTGRES_IMAGE:-postgres:17-alpine}` | 2c/1G | 1c/512M |
 | redis | `${REDIS_IMAGE:-redis:7-alpine}` | 1c/1.5G | 0.5c/768M |
@@ -57,7 +57,7 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 | paperless-gotenberg | `gotenberg/gotenberg:8` | 0.10c/96M | 0.05c/16M |
 | paperless-ngx | `ghcr.io/paperless-ngx/paperless-ngx:latest` | 0.50c/384M | 0.25c/64M |
 | paperless-tika | `apache/tika:latest` | 0.50c/512M | 0.25c/128M |
-| pgbouncer | `bitnamilegacy/pgbouncer:1.23.0` | 1c/512M | 0.25c/128M |
+| pgbouncer | `bitnamilegacy/pgbouncer:1.23.0` (measured 2026-10; migrated to `edoburu/pgbouncer:v1.26.1-p0` 2026-11, same resource envelope) | 1c/512M | 0.25c/128M |
 | portal | `(build)` | 1c/256M | 0.25c/64M |
 | postgres | `${POSTGRES_IMAGE:-postgres:17-alpine}` | 4c/4G | 1c/2G |
 | redis | `${REDIS_IMAGE:-redis:7-alpine}` | 2c/3G | 0.5c/1G |

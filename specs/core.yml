@@ -37,7 +37,7 @@ services:
       memory: 4G
 
   pgbouncer:
-    image: ${PGBOUNCER_IMAGE:-bitnamilegacy/pgbouncer:latest}
+    image: ${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.26.1-p0}
     compose_file: docker-compose.yml
     required: true
     host_ports: []
@@ -45,11 +45,20 @@ services:
     networks: [opensme-net]
     depends_on: [postgres]
     env:
-      - POSTGRESQL_HOST
-      - POSTGRESQL_PORT
-      - POSTGRESQL_USERNAME
-      - POSTGRESQL_PASSWORD
-      - POSTGRESQL_DATABASE
+      - DB_HOST
+      - DB_PORT
+      - DB_USER
+      - DB_PASSWORD
+      - DB_NAME
+      - LISTEN_PORT
+      - AUTH_TYPE
+      - POOL_MODE
+      - DEFAULT_POOL_SIZE
+      - MAX_CLIENT_CONN
+      - MAX_DB_CONNECTIONS
+      - MAX_USER_CONNECTIONS
+      - MAX_PREPARED_STATEMENTS
+      - PGPASSWORD
     traefik_labels: false
     resource_limits:
       memory: 256M

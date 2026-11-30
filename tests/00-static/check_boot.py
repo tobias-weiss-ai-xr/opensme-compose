@@ -75,11 +75,9 @@ MUTABLE_IMAGES = {
     "notes-y-provider",  # lasuite/impress-y-provider:latest — upstream :latest only
     "notes-backend",     # lasuite/impress-backend:latest — upstream :latest only
     "notes-frontend",    # lasuite/impress-frontend:latest — upstream :latest only
-    "pgbouncer",        # bitnamilegacy/pgbouncer:latest — legacy bitnami image
-    "dev-maintenance-bot",  # built from repo source, :latest is the local tag
-    "dev-agent",        # built from repo source (role uses a local version tag)
-    "predictive-agent",
-    "taskfleet",
+    # pgbouncer/dev-agent/predictive-agent/taskfleet/dev-maintenance-bot
+    # migrated off mutable refs (edoburu:v1.26.1-p0 / owned ghcr
+    # versioned+digest-pinned) — no longer mutable.
     "ollama",
     "seaweedfs",        # cached image from registry.hrz.uni-marburg.de; tracks latest
 }

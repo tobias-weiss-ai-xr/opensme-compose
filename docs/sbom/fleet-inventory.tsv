@@ -42,7 +42,7 @@ paperless-cloud-sync	rclone/rclone:latest	-	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	-	upstream
 paperless-ngx	opensme/paperless-ngx:3.3.4-oidc	-	upstream
 paperless-tika	apache/tika:latest	-	upstream
-pgbouncer	bitnamilegacy/pgbouncer:latest	-	upstream
+pgbouncer	edoburu/pgbouncer:v1.26.1-p0	-	upstream
 php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.36-1	-	upstream
 postfix-mailcow	ghcr.io/mailcow/postfix:3.10.13-1	-	upstream
 postfix-tlspol-mailcow	ghcr.io/mailcow/postfix-tlspol:1.14.5	-	upstream

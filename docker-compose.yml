@@ -248,25 +248,35 @@ services:
   # ── Connection Pool (PgBouncer) ─────────────
   pgbouncer:
     <<: *service-defaults
-    image: ${PGBOUNCER_IMAGE:-bitnamilegacy/pgbouncer:latest}
+    image: ${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.26.1-p0}
     container_name: opensme-pgbouncer
     restart: unless-stopped
     environment:
-      POSTGRESQL_HOST: postgres
-      POSTGRESQL_PORT: 5432
-      POSTGRESQL_USERNAME: opensme
-      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
-      POSTGRESQL_DATABASE: opensme
-      # bitnami uses PGBOUNCER_DATABASE as the client-facing [databases]
-      # alias; unset it defaults to "postgres" and every -d opensme
-      # connection (incl. the healthcheck) fails with "no such database".
-      PGBOUNCER_DATABASE: opensme
+      # edoburu/pgbouncer env surface (replaces the EOL bitnamilegacy image,
+      # frozen at 1.24.1). Verified live against postgres:17: scram-sha-256
+      # end-to-end + prepared statements through transaction pooling.
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: opensme
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      DB_NAME: opensme
+      # Listens inside the shared postgres netns — port contract
+      # postgres:5432 / pgbouncer:6432 (see the postgres aliases comment).
+      LISTEN_PORT: 6432
+      # md5 secrets cannot answer a scram backend challenge (pg 15+ default
+      # auth is scram-sha-256) — the entrypoint stores the plaintext secret
+      # in the userlist when AUTH_TYPE is scram-sha-256.
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: 25
+      MAX_CLIENT_CONN: 200
+      MAX_DB_CONNECTIONS: 50
+      MAX_USER_CONNECTIONS: 50
+      # transaction pooling discards prepared statements unless the server
+      # tracks them (pgbouncer >= 1.21 feature)
+      MAX_PREPARED_STATEMENTS: 200
+      # client-side credential for the healthcheck psql below
       PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
-      PGBOUNCER_POOL_MODE: transaction
-      PGBOUNCER_DEFAULT_POOL_SIZE: 25
-      PGBOUNCER_MAX_CLIENT_CONN: 200
-      PGBOUNCER_MAX_DB_CONNECTIONS: 50
-      PGBOUNCER_MAX_USER_CONNECTIONS: 50
     depends_on:
       postgres:
         condition: service_healthy

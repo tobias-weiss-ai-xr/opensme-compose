@@ -3,7 +3,6 @@
 # A bare :latest (or untagged) image is accepted only if it appears here.
 # These are upstream/local tags that have no reliable semver/digest pin yet.
 #
-bitnamilegacy/pgbouncer:latest | upstream legacy image; digest-pin via manifests/pinned-images.env
 casbin/casdoor:latest | upstream project publishes rolling tags
 salvoxia/sogo:latest | upstream legacy SOGo5 image (SOGo6 path uses local build)
 sogo6-server:latest | locally built fork image; digest is the local image ID
