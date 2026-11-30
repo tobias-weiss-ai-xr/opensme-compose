@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T05:22:56.959971+00:00",
-  "inventory_digest": "ce9acc8995431475c685b4d47158912d440c1a27c79f92157e6e47f023a93815",
+  "generated_at": "2026-11-30T06:11:02.253772+00:00",
+  "inventory_digest": "9c286b10604d88415853bbd49b973dd122c0be7402615fcec66e93cf58e1541c",
   "summary": {
     "total_images": 65,
     "scanned": 65,
@@ -9,16 +9,16 @@
   },
   "pinning": {
     "digest_pinned": 4,
-    "tagged": 47,
-    "allowlisted": 18,
+    "tagged": 48,
+    "allowlisted": 17,
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 99,
-    "HIGH": 3494,
-    "MEDIUM": 8685,
-    "LOW": 6620,
-    "UNKNOWN": 839
+    "CRITICAL": 120,
+    "HIGH": 3750,
+    "MEDIUM": 8933,
+    "LOW": 6721,
+    "UNKNOWN": 845
   },
   "images": {
     "apache/tika:latest": {
@@ -509,17 +509,17 @@
         "CRITICAL": 5
       }
     },
-    "matrixdotorg/synapse:latest": {
-      "pin": "allowlisted",
+    "matrixdotorg/synapse:v1.136.0": {
+      "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 170,
-        "HIGH": 97,
-        "MEDIUM": 148,
-        "UNKNOWN": 26,
-        "CRITICAL": 2
+        "HIGH": 353,
+        "LOW": 271,
+        "MEDIUM": 396,
+        "UNKNOWN": 32,
+        "CRITICAL": 23
       }
     },
     "mcuadros/ofelia:latest": {

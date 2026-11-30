@@ -12,6 +12,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · BPMN compensation | `tests/00-static/check_bpmn_compensation.py` — every AI ServiceTask has a boundary event + compensation handler | ✅ |
 | 0 · Backup coverage | `tests/00-static/check_backup.py` — every stateful volume the fragments ship is in backup.sh (drift guard) | ✅ |
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
+| 0 · SBOM baseline flip invariant | `tests/00-static/check_sbom_baseline_flip.py` — `SBOM_BASELINE` must equal "0" iff the VEX gate is clean (0 un-triaged CRITICAL/HIGH); forbids deadline-free warn-only drift | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
 | 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
 | 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
@@ -69,6 +70,7 @@ CI step or on its documented allowlist.
 <!-- CHECK-INVENTORY-BEGIN -->
 - [x] `check_agent.py` — dev-maintenance-bot static lint (Layer 0)
 - [x] `check_realtime_gate.py` — synthetic gate-window proof (offline, no stack)
+- [x] `check_sbom_baseline_flip.py` — baseline/strict switch tracks the evidence
 - [x] `check_agentic.py` — AS6 self-maintenance gate (OPT-IN, not default)
 - [x] `check_artifacts.py` — committed-artifact hygiene
 - [x] `check_backup.py` — every stateful volume is in backup.sh (drift guard)

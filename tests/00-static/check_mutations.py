@@ -54,6 +54,16 @@ ROOT = Path(__file__).resolve().parents[2]
 # ─────────────────────────────────────────────────────────────────────────────
 MUTATIONS = [
     {
+        "name": "sbom-baseline-flipped-early",
+        "file": ".github/workflows/sbom.yml",
+        "old": "  SBOM_BASELINE: \"1\"",
+        "new": "  SBOM_BASELINE: \"0\"",
+        "check": "tests/00-static/check_sbom_baseline_flip.py",
+        "why": "flipping to strict mode while the VEX evidence still has "
+              "un-triaged CRITICAL/HIGH findings would break CI at the next "
+              "workflow run — the flip must track the evidence, not hope",
+    },
+    {
         "name": "realtime-gate-window-ungated",
         "file": "tests/05-e2e/realtime.py",
         "old": "            seen, ready = stream_frames(stream, collect_gate=collect_gate, **kwargs)",

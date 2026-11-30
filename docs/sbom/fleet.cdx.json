@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:aa3d7f89-fb1a-41d5-ae93-3d4fcf4d4609",
+  "serialNumber": "urn:uuid:639f568a-6186-4624-b93d-4999db778da1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-30T05:22:55.075288+00:00",
+    "timestamp": "2026-11-30T06:11:00.921475+00:00",
     "tools": [
       {
         "type": "application",
@@ -838,12 +838,12 @@
     },
     {
       "type": "container",
-      "name": "matrixdotorg/synapse:latest",
-      "bom-ref": "matrixdotorg/synapse:latest",
+      "name": "matrixdotorg/synapse:v1.136.0",
+      "bom-ref": "matrixdotorg/synapse:v1.136.0",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "matrixdotorg/synapse:latest"
+          "value": "matrixdotorg/synapse:v1.136.0"
         },
         {
           "name": "openSME:digest",

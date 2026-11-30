@@ -114,7 +114,7 @@ services:
       memory: 256M
 
   synapse:
-    image: matrixdotorg/synapse:latest
+    image: matrixdotorg/synapse:v1.136.0
     compose_file: services/synapse.yml
     required: false
     profiles: [chat]
