@@ -38,6 +38,15 @@ services:
     container_name: opensme-traefik
     profiles: ["standalone"]
     restart: unless-stopped
+    # M12: the provider endpoint lives behind the proxy sidecar — traefik
+    # must not boot before it is healthy, or the docker provider has no
+    # backends (CI 2026-11-30: `up -d traefik zitadel` started traefik
+    # without the proxy, routes were absent during OIDC registration →
+    # "IdP management API not ready" → portal client never minted →
+    # authorize probe App.NotFound).
+    depends_on:
+      traefik-docker-proxy:
+        condition: service_healthy
     stop_grace_period: 30s
     read_only: true
     tmpfs:
