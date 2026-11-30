@@ -22,3 +22,4 @@ export { default as PollsPanel } from "./PollsPanel";
 export { default as PortalShell } from "./PortalShell";
 export { default as QuickSwitchPalette } from "./QuickSwitchPalette";
 export { default as ServiceTile } from "./ServiceTile";
+export { default as TeaserVideo } from "./TeaserVideo";

@@ -156,6 +156,22 @@ describe("PortalShell — Dienste tiles only for signed-in visitors", () => {
     expect(screen.queryByTestId("art-gallery")).not.toBeInTheDocument();
   });
 
+  it("shows the teaser video only for anonymous visitors", () => {
+    stubFetch(false);
+    render(<PortalShell {...base} authenticated={false} />);
+    expect(
+      screen.getByRole("heading", { name: "openSME im Überblick" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders no teaser video for signed-in visitors", () => {
+    stubFetch(true);
+    render(<PortalShell {...base} authenticated={true} />);
+    expect(
+      screen.queryByRole("heading", { name: "openSME im Überblick" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("registers the share.open provider that prefills the notes composer and switches to the Notizen tab", async () => {
     stubFetch(true);
     render(<PortalShell {...base} authenticated={true} />);

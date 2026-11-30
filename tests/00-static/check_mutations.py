@@ -672,6 +672,14 @@ MUTATIONS = [
                "the unauthenticated REST API on the public host",
     },
     {
+        "name": "teaser-poster-path-removed",
+        "file": "portal/web/src/components/TeaserVideo.tsx",
+        "old": 'poster="/teaser/poster.jpg"',
+        "new": 'poster="/teaser/poster-missing.jpg"',
+        "check": "tests/00-static/check_teaser.py",
+        "why": "teaser — pointing the video at a missing poster must fail Layer 0",
+    },
+    {
         "name": "website-feed-empty-state-removed",
         "file": "portal/web/src/components/FeedColumn.tsx",
         "old": "title={COPY.feedEmpty}",

@@ -24,4 +24,9 @@ export const COPY = {
   fileMore: "Mehr anzeigen",
   fileCount: (shown: number, total: number) =>
     `${shown} von ${total} Einträgen`,
+  teaserTitle: "openSME im Überblick",
+  teaserLabel: "openSME Funktionen im Überblick – Kurzvideo",
+  teaserDetail:
+    "Ein kurzer Rundgang durch Dienste, Cloud, Umfragen, Aufgaben und KI-Assistent.",
+  teaserDownload: "Video herunterladen",
 } as const;

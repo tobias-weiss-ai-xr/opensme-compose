@@ -70,6 +70,7 @@ LAYERS = {
             ("Portal real-time events (contract)", "tests/00-static/check_events.py"),
             ("Event state sync", "tests/00-static/check_event_sync.py"),
             ("Website polish and consistency", "tests/00-static/check_website_polish.py"),
+            ("Feature teaser (repeatable rig)", "tests/00-static/check_teaser.py"),
             ("Events gateway", "tests/00-static/check_events_gateway.py"),
             ("Portal event producers (cloud + session)", "tests/00-static/check_event_producers.py"),
             ("Broadcast event consumer", "tests/00-static/check_broadcast_consumer.py"),
