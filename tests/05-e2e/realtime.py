@@ -139,7 +139,8 @@ def has_kind(payloads, kind, marker=None):
 
 
 def stream_frames(stream, on_ready=None, expect=None, marker=None,
-                  wait_ready_s=None, window_s=None):
+                  wait_ready_s=None, window_s=None, collect_gate=None,
+                  gate_wait_s=None):
     """ONE single iter_lines pass per streaming HTTP response.
 
     requests/urllib3 do NOT survive a second `iter_lines()` on the same
@@ -166,6 +167,10 @@ def stream_frames(stream, on_ready=None, expect=None, marker=None,
         wait_ready_s = WINDOW
     if window_s is None:
         window_s = WINDOW
+    if gate_wait_s is None:
+        # generous: the caller may spend up to 3 POST retries × (T + 2s)
+        # before opening the collection gate
+        gate_wait_s = 3 * (T + 2) + 10
     payloads = []
     ready = False
     posted = on_ready is None
@@ -202,7 +207,20 @@ def stream_frames(stream, on_ready=None, expect=None, marker=None,
                 posted = True
                 if on_ready is not None:
                     on_ready()
-                end = time.time() + window_s
+                if collect_gate is None:
+                    end = time.time() + window_s
+                # else: window opens when the caller's gate opens (see
+                # collect_gate below) — CI 2026-11-30 flake: with two
+                # concurrent streams, B's window used to start at B-ready
+                # while the main thread was still waiting for A-ready /
+                # doing POST retries, so the window could be half-spent or
+                # closed before the event was even created.
+            if collect_gate is not None and ready:
+                if end is None:
+                    if collect_gate.is_set():
+                        end = time.time() + window_s
+                    elif time.time() > started + wait_ready_s + gate_wait_s:
+                        break  # gate never opened — fail via ready/seen
             if end is not None and time.time() > end:
                 break
             if expect and has_kind(payloads, expect, marker):
@@ -215,7 +233,7 @@ def stream_frames(stream, on_ready=None, expect=None, marker=None,
     return payloads, ready
 
 
-def pump(stream, sink, **kwargs):
+def pump(stream, sink, collect_gate=None, **kwargs):
     """Run stream_frames in its own thread — one pass, one owner per stream.
 
     Two SSE responses must be read CONCURRENTLY (task leg: B's stream and A's
@@ -228,7 +246,7 @@ def pump(stream, sink, **kwargs):
             # Signal readiness the MOMENT the `ready` frame lands, so the
             # main thread can POST before the collection window closes.
             kwargs.setdefault("on_ready", lambda: sink.__setitem__("ready", True))
-            seen, ready = stream_frames(stream, **kwargs)
+            seen, ready = stream_frames(stream, collect_gate=collect_gate, **kwargs)
             sink["seen"], sink["ready"] = seen, ready
         except Exception as exc:  # keep the join() bounded
             sink["seen"], sink["ready"] = [], False
@@ -406,12 +424,15 @@ def run_journey(result, a, b, base):
                 return 1
             # ONE pass per response, read CONCURRENTLY (a second iter_lines
             # on the same response reads nothing — abandoned-generator EOF).
+            # Collection windows are GATED: they open only after the main
+            # thread actually POSTed the events, so POST retries or a slow
+            # sibling ready cannot eat the window (CI 2026-11-30 flake).
             b_sink, a_sink = {}, {}
-            # Generous windows: the pumps must stay alive across the two
-            # POST retries below (rate-limit backoff) and still catch the
-            # events they land.
-            tb = pump(stream, b_sink, wait_ready_s=WINDOW * 3, window_s=WINDOW * 3)
-            ta = pump(actor_stream, a_sink, wait_ready_s=WINDOW * 3, window_s=WINDOW * 3)
+            gate_b, gate_a = threading.Event(), threading.Event()
+            tb = pump(stream, b_sink, collect_gate=gate_b,
+                      wait_ready_s=WINDOW * 3, window_s=WINDOW * 3)
+            ta = pump(actor_stream, a_sink, collect_gate=gate_a,
+                      wait_ready_s=WINDOW * 3, window_s=WINDOW * 3)
             deadline = time.time() + WINDOW * 2
             while time.time() < deadline:
                 if b_sink.get("ready") and a_sink.get("ready"):
@@ -435,6 +456,9 @@ def run_journey(result, a, b, base):
                 code = control["r"].status_code if control["r"] is not None else "no response"
                 result.fail(f"liveness control note failed: HTTP {code}")
                 return 1
+            # Open B's collection window only now — the control event is
+            # actually in flight.
+            gate_b.set()
             # TaskCreate requires `assignee`; recipients are the actor's sub,
             # the stamped author (A's email) and this unrelated assignee —
             # never B's identity.
@@ -446,15 +470,24 @@ def run_journey(result, a, b, base):
                 if created["r"] is not None and created["r"].status_code == 201:
                     break
                 time.sleep(2)
-            tb.join(timeout=WINDOW * 3)
-            ta.join(timeout=WINDOW * 3)
+            if created["r"] is None or created["r"].status_code != 201:
+                code = created["r"].status_code if created["r"] is not None else "no response"
+                result.fail(f"task creation failed: HTTP {code}")
+                return 1
+            # Open A's collection window after the task event exists.
+            gate_a.set()
+            tb.join(timeout=WINDOW * 3 + 5)
+            ta.join(timeout=WINDOW * 3 + 5)
             control_seen = b_sink.get("seen") or []
             actor_seen = a_sink.get("seen") or []
             seen2 = control_seen
             if not has_kind(control_seen, "intercom.created", marker):
                 kinds_seen = [e.get("kind") for e in control_seen]
                 result.fail(f"SSE liveness control not received on session B "
-                            f"(saw {kinds_seen}, raw_lines={getattr(stream_frames, 'raw_lines', '?')})")
+                            f"(saw {kinds_seen}, raw_lines={getattr(stream_frames, 'raw_lines', '?')}, "
+                            f"B thread_alive={tb.is_alive()}, A thread_alive={ta.is_alive()}, "
+                            f"gates set=(B={gate_b.is_set()}, A={gate_a.is_set()}), "
+                            f"B err={b_sink.get('error')})")
                 return 1
             result.ok("SSE liveness control delivered before privacy assertion")
     except requests.RequestException as exc:

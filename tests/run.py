@@ -82,6 +82,7 @@ LAYERS = {
             ("Intercom API broker contract", "tests/00-static/check_intercom_broker.py"),
             ("Suite-monitor guards (M1–M9)", "tests/00-static/check_monitoring.py"),
             ("Dev-maintenance-bot agent lint", "tests/00-static/check_agent.py"),
+            ("Realtime SSE gate windows (flake guard)", "tests/00-static/check_realtime_gate.py"),
             ("Predictive-agent privacy/parse gate", "tests/00-static/check_predictive_agent.py"),
             ("Portal AI outbound privacy gate", "tests/00-static/check_portal_ai_privacy.py"),
             ("Backup drift guard", "tests/00-static/check_backup.py"),

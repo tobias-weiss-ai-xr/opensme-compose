@@ -13,7 +13,8 @@ How the openSME Compose distribution is validated before release.
 | 0 · Backup coverage | `tests/00-static/check_backup.py` — every stateful volume the fragments ship is in backup.sh (drift guard) | ✅ |
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
-| 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity | ✅ |
+| 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
+| 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
 | 0 · Suite monitor guards | `tests/00-static/check_monitoring.py` — M1–M9 pin the cron suite monitor (health/edge probes/JWT/auth-errors/**edge-latency**); local Layer-0 sweep (`tests/00-static/run.sh`), deliberately not a `run.py` CI entry | — |
 | 0 · Suite coverage | `tests/00-static/check_suite_coverage.py` — no silently-dead checks (inventory below) | ✅ |
 | 0 · Mutation tests | `tests/00-static/check_mutations.py` — every wired check has teeth (mutation-flipped) or a documented shadow-incompat reason; full-coverage self-check | ✅ |
@@ -67,6 +68,7 @@ CI step or on its documented allowlist.
 
 <!-- CHECK-INVENTORY-BEGIN -->
 - [x] `check_agent.py` — dev-maintenance-bot static lint (Layer 0)
+- [x] `check_realtime_gate.py` — synthetic gate-window proof (offline, no stack)
 - [x] `check_agentic.py` — AS6 self-maintenance gate (OPT-IN, not default)
 - [x] `check_artifacts.py` — committed-artifact hygiene
 - [x] `check_backup.py` — every stateful volume is in backup.sh (drift guard)

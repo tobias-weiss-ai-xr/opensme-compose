@@ -54,6 +54,16 @@ ROOT = Path(__file__).resolve().parents[2]
 # ─────────────────────────────────────────────────────────────────────────────
 MUTATIONS = [
     {
+        "name": "realtime-gate-window-ungated",
+        "file": "tests/05-e2e/realtime.py",
+        "old": "            seen, ready = stream_frames(stream, collect_gate=collect_gate, **kwargs)",
+        "new": "            seen, ready = stream_frames(stream, **kwargs)",
+        "check": "tests/00-static/check_realtime_gate.py",
+        "why": "CI 2026-11-30 flake 'saw [], raw_lines=64' — ungating the "
+              "collection window reopens the race where B's window starts "
+              "at ready and closes before the control event exists",
+    },
+    {
         "name": "docs-index-sso-row-removed",
         "file": "docs/README.md",
         "old": "[SSO.md](SSO.md)",
