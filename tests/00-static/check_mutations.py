@@ -672,6 +672,14 @@ MUTATIONS = [
                "the unauthenticated REST API on the public host",
     },
     {
+        "name": "website-feed-empty-state-removed",
+        "file": "portal/web/src/components/FeedColumn.tsx",
+        "old": "title={COPY.feedEmpty}",
+        "new": "title={COPY.feedEmptyX}",
+        "check": "tests/00-static/check_website_polish.py",
+        "why": "website polish — removing the shared empty-state copy must fail Layer 0",
+    },
+    {
         "name": "events-sse-compression-exclusion",
         "file": "docker-compose.yml",
         "old": "traefik.http.middlewares.compress.compress.excludedContentTypes=text/event-stream",

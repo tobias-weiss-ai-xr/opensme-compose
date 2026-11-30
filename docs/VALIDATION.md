@@ -102,6 +102,9 @@ CI step or on its documented allowlist.
 - [x] `check_event_sync.py` — SSE resume cursor uses XREVRANGE, `?since=` fallback
       with header precedence, proxy query forwarding, bounded SSE-id dedupe,
       unconditional ready dispatch.
+- [x] `check_website_polish.py` — German shared copy, state primitives, honest
+      feed/AI/palette states, sortable+paginated cloud browser, SSR header auth
+      flag and current README wording.
 - [x] `check_events_gateway.py` — opt-in read-only gateway: crate name, shared
       `portal/src/events.rs` path module, verified cookie before SSE, portal
       HMAC cookie format, compose profile/read-only route, linked runbook.
