@@ -49,6 +49,28 @@ the digest is not yet known). Images that cannot be resolved are recorded as
 plus metadata. `scripts/build_vex.py` deduplicates Trivy findings, emits
 `docs/sbom/openvex.json`, and writes an actionable `docs/sbom/vex-report.json`.
 
+Evidence refresh order (local regen; the CI workflow mirrors it):
+
+```sh
+scripts/fleet-inventory.sh --live
+scripts/generate-sbom.sh && scripts/scan-sbom.sh
+python3 scripts/build_vex.py --scan-dir docs/sbom/artifacts/scan \
+    --inventory docs/sbom/fleet-inventory.tsv --triage sbom-triage.json \
+    --openvex docs/sbom/openvex.json --report docs/sbom/vex-report.json \
+    [--baseline]
+bash scripts/update-vex-history.sh   # cmp-guarded snapshot into vex-report-history/
+```
+
+`update-vex-history.sh` mirrors the fresh report into the diffable ledger
+(`docs/sbom/vex-report-history/vex-report-<date>.json`, cmp-guarded so an
+unchanged refresh does not churn the commit). The ledger is the baseline for
+`check_sbom_vex_delta.py` — while `SBOM_BASELINE="1"` keeps the absolute VEX
+gate warn-only, the delta gate still FAILS any image whose committed report
+introduces a NEW untriaged CRITICAL vulnerability that the previous snapshot
+and the triage file do not explain. A refresh that widens the un-triaged
+CRITICAL pool must therefore be accompanied by new `not_affected` triage
+entries (or an intentional ledger update), not silently committed.
+
 If `trivy image` cannot unpack an image (nix `streamLayeredImage` tar quirks —
 seen on `opencloud:9.1.0-nix`), the script falls back to syft SBOM generation
 followed by `trivy sbom`; the meta sidecar records
@@ -100,7 +122,8 @@ public and tracked, so they are not treated as leaks.
 ## Committed vs regenerated evidence
 
 The small authoritative reports are git-tracked: `fleet-inventory.tsv`, the
-aggregate `fleet.cdx.json`, `openvex.json` and `vex-report.json`. Heavy
+aggregate `fleet.cdx.json`, `openvex.json`, `vex-report.json` and the history
+ledger `vex-report-history/`. Heavy
 per-image CycloneDX/SPDX and Trivy scan JSON are gitignored
 (`docs/sbom/scan/`, `docs/sbom/*.cdx.json`, `*.spdx.json`) and regenerated +
 uploaded by the CI workflow; `check_sbom.py` enforces aggregate coverage of

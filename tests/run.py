@@ -92,6 +92,7 @@ LAYERS = {
             ("Env-quote hardening (brand/loader)", "tests/00-static/check_env_quote.py"),
             ("SBOM/VEX supply-chain gate", "tests/00-static/check_sbom.py"),
             ("SBOM baseline flip invariant", "tests/00-static/check_sbom_baseline_flip.py"),
+            ("SBOM VEX delta regression gate", "tests/00-static/check_sbom_vex_delta.py"),
             ("Test-suite coverage (no dead checks)", "tests/00-static/check_suite_coverage.py"),
             ("Mutation tests (checks have teeth)", "tests/00-static/check_mutations.py"),
         ],

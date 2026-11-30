@@ -46,6 +46,10 @@ concurrency:
 
 permissions:
   contents: read
+  # issues: write — the scheduled gate-trip reaction files/updates an issue
+  # so a failing daily SBOM/VEX run produces visible noise instead of a
+  # silent red check nobody is watching (parity with the upstream fleet).
+  issues: write
   # packages:read — the owned monitoring images (dev-agent, taskfleet,
   # predictive-agent, dev-maintenance-bot) live in the private repo-owned
   # ghcr namespace; anonymous trivy/syft pulls 404 and would leave them
@@ -133,6 +137,14 @@ jobs:
               --report docs/sbom/vex-report.json
           fi
 
+      - name: Snapshot VEX history ledger
+        # build_vex wrote docs/sbom/vex-report.json — mirror it into the
+        # diffable history ledger so check_sbom_vex_delta.py can measure the
+        # next regression against this state. In CI the tree is discarded, so
+        # this keeps the regen order honest and future-proof (cmp-guarded
+        # snapshot, parity with the upstream fleet's dated ledger).
+        run: bash scripts/update-vex-history.sh
+
       - name: Freshness / inventory-delta gate
         run: |
           if [ "${SBOM_BASELINE}" = "1" ]; then
@@ -148,6 +160,43 @@ jobs:
 
       - name: Image security audit
         run: python3 scripts/image_security_audit.py
+
+      - name: Gate-trip reaction (idempotent issue)
+        # A failing scheduled run is otherwise silent — nobody watches the
+        # 03:17 daily job. On ANY step failure file (or keep open) a single
+        # "SBOM/VEX gate" issue so the trip is visible on the repo dashboard;
+        # the next green run closes it.
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          EXISTING="$(gh issue list --state open --search 'SBOM/VEX gate' --limit 1 --json number -q '.[0].number' 2>/dev/null)"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "Gate-trip re-fired: $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" >/dev/null 2>&1 \
+              && echo "updated issue #$EXISTING"
+          else
+            gh issue create --title "SBOM/VEX gate: scheduled run failed" \
+              --body "The daily SBOM/VEX run failed at $(date -u +%Y-%m-%dT%H:%MZ) — see run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              >/dev/null 2>&1 && echo "filed issue"
+          fi
+          true
+
+      - name: Gate-trip reaction — close idle issue on green
+        # Companion to the failure reaction: a green run (any event) closes
+        # the "SBOM/VEX gate" issue if still open, so the dashboard reflects
+        # the current state.
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          EXISTING="$(gh issue list --state open --search 'SBOM/VEX gate' --limit 1 --json number -q '.[0].number' 2>/dev/null)"
+          if [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "Gate green again: $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" >/dev/null 2>&1 \
+              && echo "closed issue #$EXISTING"
+          fi
+          true
 
       - name: Upload SBOM/VEX evidence
         uses: actions/upload-artifact@v4

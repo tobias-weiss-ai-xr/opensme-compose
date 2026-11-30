@@ -927,6 +927,16 @@ MUTATIONS = [
                "the gate, or the public artifact silently leaks infrastructure",
     },
     {
+        "name": "sbom-vex-delta-regression",
+        "file": "docs/sbom/vex-report.json",
+        "old": "{\n      \"image\": \"ghcr.io/mailcow/postfix-tlspol:1.14.5\",\n      \"vulnerability\": \"CVE-2019-16224\",\n      \"package\": \"liblmdb0\",\n      \"installed\": \"0.9.31-1+b2\",\n      \"fixed\": \"\",\n      \"severity\": \"CRITICAL\"\n    }",
+        "new": "{\n      \"image\": \"ghcr.io/mailcow/postfix-tlspol:1.14.5\",\n      \"vulnerability\": \"CVE-2019-16224\",\n      \"package\": \"liblmdb0\",\n      \"installed\": \"0.9.31-1+b2\",\n      \"fixed\": \"\",\n      \"severity\": \"CRITICAL\"\n    },\n    {\n      \"image\": \"ghcr.io/mailcow/postfix-tlspol:1.14.5\",\n      \"vulnerability\": \"CVE-2099-REGRESSION-TRIAGE\",\n      \"package\": \"liblmdb0\",\n      \"installed\": \"0.9.31-1+b2\",\n      \"fixed\": \"\",\n      \"severity\": \"CRITICAL\"\n    }",
+        "check": "tests/00-static/check_sbom_vex_delta.py",
+        "why": "VEX delta gate — a synthetic new untriaged CRITICAL in the committed "
+               "report (not in the history ledger, not triaged) must fail the "
+               "gate; baseline mode must not be able to hide a regression",
+    },
+    {
         "name": "secrets-lab-key-allowlist-removed",
         "file": "tests/00-static/scan_secrets.py",
         "old": '    "traefik/certs/selfsigned.key",  # lab-only, *.lab SANs, no production use',

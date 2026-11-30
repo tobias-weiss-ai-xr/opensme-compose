@@ -83,6 +83,10 @@ The system SHALL maintain a machine-readable VEX report and a history of prior r
 - **WHEN** the report is older than the configured freshness limit
 - **THEN** the gate fails before deployment artifacts are published
 
+#### Scenario: New untriaged CRITICAL regression in baseline mode
+- **WHEN** a refreshed VEX report introduces a CRITICAL vulnerability id for an image that is absent from the newest committed history snapshot and has no `not_affected` triage exception
+- **THEN** the delta gate fails and names the image, the new vulnerability, and the snapshot it regressed against — even while `SBOM_BASELINE="1"` keeps the absolute gate warning-only
+
 ### Requirement: Image reference pinning
 Deploy-time Compose image references MUST use explicit version tags or digest pins. Bare `:latest` MUST be rejected unless the image is listed in a documented allowlist with a remediation note. Mutable rolling lines MUST be documented separately.
 
