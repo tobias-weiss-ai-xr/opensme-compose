@@ -29,4 +29,8 @@ export const COPY = {
   teaserDetail:
     "Ein kurzer Rundgang durch Dienste, Cloud, Umfragen, Aufgaben und KI-Assistent.",
   teaserDownload: "Video herunterladen",
+  docmakerTitle: "docmakerAI — KI-gestützte Dokumente",
+  docmakerCopy:
+    "docmakerAI ergänzt die openSME-Suite um KI-gestützte Dokumenterstellung. Der Kurzfilm zeigt die Arbeitsumgebung: Dienste, Cloud, Umfragen, Aufgaben und KI-Assistent.",
+  docmakerCta: "docmakerAI ausprobieren",
 } as const;
