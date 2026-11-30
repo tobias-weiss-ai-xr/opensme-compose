@@ -223,4 +223,29 @@ describe("PortalShell — Dienste tiles only for signed-in visitors", () => {
     render(<PortalShell {...base} authenticated={true} />);
     expect(screen.getByRole("tab", { name: "Aufgaben" })).toBeInTheDocument();
   });
+
+  it("shows the docmakerAI section with exactly one teaser for anonymous visitors", () => {
+    stubFetch(false);
+    const { container } = render(<PortalShell {...base} authenticated={false} />);
+    expect(
+      screen.getByRole("heading", {
+        name: "docmakerAI — KI-gestützte Dokumente",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "docmakerAI ausprobieren" }),
+    ).toHaveAttribute("href", "/api/auth/login");
+    expect(container.querySelectorAll("video")).toHaveLength(1);
+  });
+
+  it("hides the docmakerAI section and the teaser for signed-in visitors", () => {
+    stubFetch(true);
+    const { container } = render(<PortalShell {...base} authenticated={true} />);
+    expect(
+      screen.queryByRole("heading", {
+        name: "docmakerAI — KI-gestützte Dokumente",
+      }),
+    ).not.toBeInTheDocument();
+    expect(container.querySelectorAll("video")).toHaveLength(0);
+  });
 });

@@ -8,7 +8,7 @@ import AnnouncementBar from "./AnnouncementBar";
 import LoginRequired from "./LoginRequired";
 import AiCard from "./AiCard";
 import ArtGallery from "./ArtGallery";
-import TeaserVideo from "./TeaserVideo";
+import DocmakerSection from "./DocmakerSection";
 import FeedColumn from "./FeedColumn";
 import IntercomPanel from "./IntercomPanel";
 import PollsPanel from "./PollsPanel";
@@ -132,9 +132,10 @@ export default function PortalShell({
           <TasksPanel taskPrefill={taskPrefill} />
         </section>
 
-        {/* Teaser und Kunstgalerie: nur für anonyme Besucher — eine
-            angemeldete Sitzung sieht den Funktionskatalog, nie beide. */}
-        {!authenticated && <TeaserVideo />}
+        {/* docmakerAI section (inkl. Teaser) und Kunstgalerie: nur für
+            anonyme Besucher — eine angemeldete Sitzung sieht den
+            Funktionskatalog, nie beide. */}
+        {!authenticated && <DocmakerSection />}
         {!authenticated && <ArtGallery />}
 
         <section className="mt-10" aria-label="News">
