@@ -1,0 +1,26 @@
+/** Shared German UI copy for stateful surfaces. */
+export const COPY = {
+  feedLoading: "Lade Meldungen…",
+  feedEmpty: "Noch keine Meldungen vorhanden.",
+  feedError: "Feed derzeit nicht verfügbar",
+  aiEmpty: "Keine Antwort erhalten. Bitte Frage präzisieren.",
+  aiError: "KI derzeit nicht verfügbar. Bitte später erneut versuchen.",
+  paletteSearch: "Dienst suchen…",
+  paletteNoMatch: "Keine Treffer",
+  paletteHelp: "↑↓ auswählen · Enter öffnen · Esc schließen",
+  fileUpload: "Hochladen",
+  fileNewFolder: "Neuer Ordner",
+  fileDelete: "Löschen",
+  fileSelectAll: "Alle auswählen",
+  fileDeselectAll: "Auswahl aufheben",
+  fileRefresh: "Aktualisieren",
+  fileLoading: "Dateien werden geladen…",
+  fileEmpty: "Keine Dateien in diesem Ordner",
+  fileName: "Name",
+  fileType: "Typ",
+  fileSize: "Größe",
+  fileModified: "Geändert",
+  fileMore: "Mehr anzeigen",
+  fileCount: (shown: number, total: number) =>
+    `${shown} von ${total} Einträgen`,
+} as const;
