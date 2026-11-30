@@ -1,6 +1,6 @@
 # DocmakerAI Landing Section Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Show the existing feature teaser inside a new anonymous-only docmakerAI section on the openSME landing page, with German copy and a working CTA.
 
@@ -16,7 +16,7 @@
 - Create: `tests/00-static/check_docmaker_section.py`
 - Modify: `tests/run.py`, `tests/00-static/check_mutations.py`, `docs/VALIDATION.md`
 
-- [ ] **Step 1: Create the guard**
+- [x] **Step 1: Create the guard**
 
 ```python
 #!/usr/bin/env python3
@@ -79,13 +79,13 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-- [ ] **Step 2: Register the guard** in `tests/run.py`, directly after the `Website polish and consistency` entry:
+- [x] **Step 2: Register the guard** in `tests/run.py`, directly after the `Website polish and consistency` entry:
 
 ```python
             ("DocmakerAI landing section", "tests/00-static/check_docmaker_section.py"),
 ```
 
-- [ ] **Step 3: Add mutation teeth** in `tests/00-static/check_mutations.py` before `website-feed-empty-state-removed`:
+- [x] **Step 3: Add mutation teeth** in `tests/00-static/check_mutations.py` before `website-feed-empty-state-removed`:
 
 ```python
     {
@@ -98,19 +98,19 @@ if __name__ == "__main__":
     },
 ```
 
-- [ ] **Step 4: Add inventory line** in `docs/VALIDATION.md` after the `check_website_polish.py` block:
+- [x] **Step 4: Add inventory line** in `docs/VALIDATION.md` after the `check_website_polish.py` block:
 
 ```markdown
 - [x] `check_docmaker_section.py` — anonymous-only docmakerAI section: shared
       German copy, single reused teaser, working OIDC CTA and shell wiring.
 ```
 
-- [ ] **Step 5: Verify RED**
+- [x] **Step 5: Verify RED**
 
 Run: `python3 tests/00-static/check_docmaker_section.py`
 Expected: FAIL with D1–D5 missing.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add tests/00-static/check_docmaker_section.py tests/run.py tests/00-static/check_mutations.py docs/VALIDATION.md
@@ -125,7 +125,7 @@ git commit -m "test(layer0): pin docmakerAI section contract (RED)"
 - Modify: `portal/web/src/components/index.ts`
 - Test: `portal/web/src/components/DocmakerSection.test.tsx`
 
-- [ ] **Step 1: Add shared copy** to `portal/web/src/lib/ui-copy.ts`, after `teaserDownload`:
+- [x] **Step 1: Add shared copy** to `portal/web/src/lib/ui-copy.ts`, after `teaserDownload`:
 
 ```typescript
   docmakerTitle: "docmakerAI — KI-gestützte Dokumente",
@@ -134,7 +134,7 @@ git commit -m "test(layer0): pin docmakerAI section contract (RED)"
   docmakerCta: "docmakerAI ausprobieren",
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -161,12 +161,12 @@ describe("DocmakerSection", () => {
 });
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `cd portal/web && bun run test DocmakerSection.test.tsx`
 Expected: FAIL — module `./DocmakerSection` not found.
 
-- [ ] **Step 4: Create the component**
+- [x] **Step 4: Create the component**
 
 ```tsx
 import { COPY } from "@/lib/ui-copy";
@@ -192,18 +192,18 @@ export default function DocmakerSection() {
 }
 ```
 
-- [ ] **Step 5: Export it** in `portal/web/src/components/index.ts`, after `CloudPickerProvider`:
+- [x] **Step 5: Export it** in `portal/web/src/components/index.ts`, after `CloudPickerProvider`:
 
 ```typescript
 export { default as DocmakerSection } from "./DocmakerSection";
 ```
 
-- [ ] **Step 6: Run test to verify it passes**
+- [x] **Step 6: Run test to verify it passes**
 
 Run: `cd portal/web && bun run test DocmakerSection.test.tsx`
 Expected: PASS (1 test).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add portal/web/src/lib/ui-copy.ts portal/web/src/components/DocmakerSection.tsx portal/web/src/components/index.ts portal/web/src/components/DocmakerSection.test.tsx
@@ -216,7 +216,7 @@ git commit -m "feat(portal-web): add docmakerAI landing section component"
 - Modify: `portal/web/src/components/PortalShell.tsx`
 - Test: `portal/web/src/components/PortalShell.test.tsx`
 
-- [ ] **Step 1: Add failing shell tests** to `PortalShell.test.tsx` (inside its `describe`):
+- [x] **Step 1: Add failing shell tests** to `PortalShell.test.tsx` (inside its `describe`):
 
 ```tsx
   it("shows the docmakerAI section with exactly one teaser when anonymous", () => {
@@ -256,12 +256,12 @@ Ensure the file imports `COPY` if needed:
 import { COPY } from "@/lib/ui-copy";
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `cd portal/web && bun run test PortalShell.test.tsx`
 Expected: FAIL — docmaker title absent (standalone teaser still rendered).
 
-- [ ] **Step 3: Replace the teaser import**
+- [x] **Step 3: Replace the teaser import**
 
 ```typescript
 import DocmakerSection from "./DocmakerSection";
@@ -269,7 +269,7 @@ import DocmakerSection from "./DocmakerSection";
 
 Remove the existing `import TeaserVideo from "./TeaserVideo";` line.
 
-- [ ] **Step 4: Replace the render site**
+- [x] **Step 4: Replace the render site**
 
 Old:
 ```tsx
@@ -280,12 +280,12 @@ New:
         {!authenticated && <DocmakerSection />}
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 Run: `cd portal/web && bun run test PortalShell.test.tsx`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add portal/web/src/components/PortalShell.tsx portal/web/src/components/PortalShell.test.tsx
@@ -297,7 +297,7 @@ git commit -m "feat(portal-web): show docmakerAI section instead of bare teaser"
 **Files:**
 - Modify: `docs/superpowers/plans/2026-11-30-docmakerai-section.md`
 
-- [ ] **Step 1: Verify all gates**
+- [x] **Step 1: Verify all gates**
 
 ```bash
 python3 tests/run.py --static
@@ -307,11 +307,11 @@ cd portal/web && bun run test && bun run typecheck
 
 Expected: static gate green, mutation suite green (all wired guards targeted), all Vitest tests pass, typecheck clean.
 
-- [ ] **Step 2: Close plan boxes**
+- [x] **Step 2: Close plan boxes**
 
-Set every real `- [ ]` step in this plan to `- [x]`; keep the line-3 syntax example unchanged.
+Set every real `- [x]` step in this plan to `- [x]`; keep the line-3 syntax example unchanged.
 
-- [ ] **Step 3: Commit and push**
+- [x] **Step 3: Commit and push**
 
 ```bash
 git add docs/superpowers/plans/2026-11-30-docmakerai-section.md
