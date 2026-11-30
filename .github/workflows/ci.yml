@@ -235,7 +235,10 @@ jobs:
   e2e:
     name: E2E — SSO flows (demo stack)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # 40m was tight and got hit on a slow day (CI 2026-11-30: portability
+    # journey cancelled at ~40m with every completed journey green) — the
+    # job boots a full multi-service demo stack; give it headroom.
+    timeout-minutes: 60
     # Heavy job: builds the portal (rust) and boots the demo stack.
     # NOTE: This job launches containers from Docker Hub. Without repo
     # secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN set, it may hit
