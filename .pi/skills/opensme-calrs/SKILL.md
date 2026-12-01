@@ -40,7 +40,11 @@ ALWAYS use buildx + --network host. Plain `docker build` FAILS with runc EOF on 
 - Stalwart uses self-signed rcgen cert → UnknownIssuer without accept_invalid
 - Empty username = no SMTP AUTH (fixes spurious AUTH attempts)
 - Config in calrs.db: smtp_config (stalwart:25, use_starttls=1), booking_email=testuser@opensme.local
-- Verify: `docker exec opensme-stalwart jsk queue list --limit 5` → delivery.completed
+- Verify (Stalwart >= 1.x — `jsk` is gone): the queue drains (x:QueuedMessage/get
+  ids:null via the JMAP API returns empty) and /var/lib/stalwart/logs shows
+  `queue.message-queued` + delivery; unauthenticated local relays can land in
+  Junk (message-ingest.spam) — check before concluding non-delivery. On the
+  pre-1.x image the old probe was `docker exec opensme-stalwart jsk queue list --limit 5`.
 
 ## {uid} Room URL Resolution (patch 0003)
 - guest_reschedule_booking leaked literal {uid} in 4 sites (emails + CalDAV)
