@@ -92,6 +92,23 @@ listener() { # name proto port [implicit]
   upsert NetworkListener "\"name\":\"$1\"" "$1" "{\"@type\":\"NetworkListener\",\"name\":\"$1\",\"protocol\":\"$2\",\"bind\":{\"$BIND:$3\":true},\"implicitTls\":$impl}"
 }
 
+# x:Certificate has no name field and ids are server-assigned; the store
+# starts empty, so the FIRST create lands on the deterministic short id
+# 'a' (observed v1.2.1) and every later run goes through update. A second
+# certificate (fleet rotation with a different id) must be destroyed
+# first — keep the helper single-object.
+cert_put() { # $1=certificate-publictext-json $2=privatekey-secrettext-json
+  # Find by the SAN list (server-set; always carries the mail domain).
+  cid=$(objid Certificate "\"${DOMAIN}\"")
+  if [ -n "$cid" ]; then
+    jmap "[[\"x:Certificate/set\",{\"update\":{\"$cid\":{\"certificate\":$1,\"privateKey\":$2}}},\"u\"]]" >/dev/null
+    echo "[provision] updated x:Certificate/mail"
+  else
+    jmap "[[\"x:Certificate/set\",{\"create\":{\"#o\":{\"@type\":\"Certificate\",\"certificate\":$1,\"privateKey\":$2}}},\"c\"]]" >/dev/null
+    echo "[provision] created x:Certificate/mail"
+  fi
+}
+
 # 1. OIDC directory (Zitadel)
 # v1.x discovers endpoints from issuerUrl (GET /.well-known/openid-configuration).
 # The discovery document's `issuer` field is https://${IDP} (Zitadel's ExternalDomain),
@@ -157,8 +174,22 @@ TLS_DIR=/etc/stalwart/tls
 if [ -f "$TLS_DIR/fullchain.pem" ] && [ -f "$TLS_DIR/privkey.pem" ]; then
   CERT="$(awk '{printf "%s\\n", $0}' "$TLS_DIR/fullchain.pem" | sed 's/"/\\"/g')"
   KEY="$(awk '{printf "%s\\n", $0}' "$TLS_DIR/privkey.pem" | sed 's/"/\\"/g')"
-  upsert Certificate "\"name\":\"mail\"" mail "{\"@type\":\"Certificate\",\"name\":\"mail\",\"certificate\":\"${CERT}\",\"privateKey\":\"${KEY}\",\"default\":true}" \
+  cert_put "{\"@type\":\"Text\",\"value\":\"${CERT}\"}" "{\"@type\":\"Text\",\"secret\":\"${KEY}\"}" \
     || echo "[provision] WARN certificate import failed — staying self-signed"
+else
+  # No synced fleet cert (demo/CI): mint a year-long self-signed one.
+  # Without ANY certificate stalwart still accepts SMTP STARTTLS (it
+  # self-signs on the fly) but REFUSES XOAUTH2 on IMAP with
+  # PRIVACYREQUIRED, breaking the SOGo INBOX view — and community v1,
+  # unlike the old fork, requires TLS for XOAUTH2 on plain-text ports.
+  openssl req -x509 -newkey rsa:2048 -nodes \
+    -keyout /tmp/stalwart-selfsigned.key -out /tmp/stalwart-selfsigned.crt \
+    -days 365 -subj "/CN=${DOMAIN}" \
+    -addext "subjectAltName=DNS:${DOMAIN},DNS:localhost,DNS:stalwart,IP:127.0.0.1" 2>/dev/null
+  CERT="$(awk '{printf "%s\\n", $0}' /tmp/stalwart-selfsigned.crt | sed 's/"/\\"/g')"
+  KEY="$(awk '{printf "%s\\n", $0}' /tmp/stalwart-selfsigned.key | sed 's/"/\\"/g')"
+  cert_put "{\"@type\":\"Text\",\"value\":\"${CERT}\"}" "{\"@type\":\"Text\",\"secret\":\"${KEY}\"}" \
+    && echo "[provision] self-signed fallback certificate installed"
 fi
 
 echo "[provision] done."

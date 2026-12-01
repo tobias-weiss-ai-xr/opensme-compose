@@ -515,6 +515,16 @@ def inbox_round_trip(
             result.skip(f"{unreachable} — delivery not judged")
         return
     try:
+        # Community Stalwart >= 1.0 refuses XOAUTH2 on a bare connection
+        # (PRIVACYREQUIRED) — the old fork allowed it under
+        # allow-plain-text. The demo edge cert is self-signed per boot,
+        # so the context does not verify (same policy as the SMTP leg).
+        _prev_ctx = ssl._create_default_https_context
+        ssl._create_default_https_context = ssl._create_unverified_context
+        try:
+            box.starttls()
+        finally:
+            ssl._create_default_https_context = _prev_ctx
         sasl = oauth_sasl(token).encode()
         for attempt in range(3):
             try:

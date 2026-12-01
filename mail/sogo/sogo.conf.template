@@ -112,19 +112,21 @@
   SOGoTrashFolderName = "Deleted Items";
   SOGoJunkFolderName = "Junk Mail";
   SOGoMailDomain = "${OPENSME_DOMAIN}";
-  // Plain IMAP on 143, inside the compose network only. Stalwart's self-signed
-  // rcgen certificate carries SAN=DNS:localhost, and SOGo's IMAP client
-  // verifies the peer hostname, so the implicit-TLS listener (993) answers
-  // SOGoIMAPServer="stalwart" with "hostname mismatch".
-  // mail/stalwart/config.toml.template therefore enables
-  // [imap.auth] allow-plain-text and mail/stalwart.yml publishes neither 993
-  // nor any other TLS port for IMAP.
-  SOGoIMAPServer = "stalwart";
-  SOGoSMTPServer = "stalwart";
+  // XOAUTH2 over IMAP/SMTP requires a TLS session on Stalwart >= 1.0
+  // (the v0.x fork accepted the mechanism in clear text under
+  // [imap.auth] allow-plain-text; community v1 answers PRIVACYREQUIRED).
+  // NGImap4 URL semantics (sope NGImap4Client.m): scheme imaps: = TLS from
+  // socket connect on 993; ?tls=YES = STARTTLS on 143; tlsVerifyMode only
+  // accepts 'none' and 'allowInsecureLocalhost' — any other token silently
+  // keeps default verification. This hop is compose-internal; the demo cert
+  // (provision.sh self-signed fallback) carries SAN=DNS:stalwart, and
+  // 'none' keeps it working even if a fleet cert is mounted.
+  SOGoIMAPServer = "imaps://stalwart:993/?tlsVerifyMode=none";
+  SOGoSMTPServer = "smtp://stalwart:587/?tls=STARTTLS&tlsVerifyMode=none";
   // With the password owned by the IdP, SOGo never has a plaintext secret
   // for the mail hop — it presents the OIDC access token as an XOAUTH2
   // SASL credential, which Stalwart validates against Zitadel's userinfo
-  // endpoint (see mail/stalwart/config.toml.template [directory.oidc]).
+  // endpoint (see mail/stalwart/provision.sh's oidc Directory object).
   SOGoSMTPAuthenticationType = xoauth2;
   NGImap4AuthMechanism = xoauth2;
   SOGoForceExternalLoginWithEmail = NO;
