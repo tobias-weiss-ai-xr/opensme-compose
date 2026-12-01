@@ -285,9 +285,13 @@ case "$APP_KIND" in
     CLIENT_ID_KEY="SOGO_OIDC_CLIENT_ID"
     CLIENT_SECRET_KEY="SOGO_OIDC_CLIENT_SECRET"
     SECRET_ALIAS_KEY=""
-    TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_JWT}"
-    # Stalwart (mail backend) validates SOGo's access token via its oidc
-    # directory with claimUsername=email — map the claim into the JWT.
+    # Opaque (encrypted-JWE) access tokens: Stalwart's community oidc
+    # directory resolves claimUsername=email through the IdP's userinfo
+    # endpoint, which is the ONLY place Zitadel puts the email claim —
+    # accessTokenAssertions cannot be persisted via this API version. Plain
+    # JWTs validate offline, carry no email claim, and every mail login
+    # dies with reason=authenticate (CI mail-profile 2026-12-01).
+    TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_OPAQUE}"
     ASSERTIONS_JSON='[{"claim":"email","expression":"user.email"}]'
     app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
     CLIENT_ID_LABEL="$(env_get SOGO_OIDC_CLIENT_ID sogo-webmail)"
