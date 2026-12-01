@@ -445,6 +445,17 @@ MUTATIONS = [
               "endpoint (an internal directory refuses every SSO login)",
     },
     {
+        "name": "webmail-sso-issuer-downgraded-to-plain-http",
+        "file": "mail/stalwart/provision.sh",
+        "old": '\\"issuerUrl\\":\\"https://${IDP}\\"',
+        "new": '\\"issuerUrl\\":\\"http://${IDP}:8081\\"',
+        "check": "tests/00-static/check_webmail_sso.py",
+        "why": "W2 — Stalwart 1.x does OIDC discovery from issuerUrl and "
+              "rejects an issuer that differs from the discovery document; "
+              "the v0.x plain-HTTP :8081 direct hop breaks XOAUTH2 (401 "
+              "challenge body on every SSO submission, CI 2026-12-01)",
+    },
+    {
         "name": "webmail-sso-issuer-override-dropped",
         "file": "idm/zitadel.yml",
         "old": '      - "traefik.http.middlewares.zitadel-idp-host.headers.customrequestheaders.X-Forwarded-Proto=https"\n',

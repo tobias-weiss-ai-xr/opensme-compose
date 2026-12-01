@@ -21,8 +21,8 @@
 #   - reject-non-fqdn off (zitadel's go notifier EHLOes "localhost")
 #   - IMAP plain-text auth allowed (SOGo SOPE dials the compose network
 #     unencrypted; see the long comment in the old [imap.auth] block)
-#   - directory: OIDC against Zitadel, validated over the traefik 'idpplain'
-#     :8081 backchannel; tokens carry no mail scopes -> 'interoperable'
+#   - directory: OIDC against Zitadel, discovered from the canonical https
+#     issuer (v1.x); tokens carry no mail scopes -> 'interoperable'
 #     policy; edge cert is fleet-ACME/self-signed per deployment -> invalid
 #     certs accepted on this internal hop only
 #   - log tracer into /var/lib/stalwart/logs (dir created by the entrypoint)
@@ -93,7 +93,12 @@ listener() { # name proto port [implicit]
 }
 
 # 1. OIDC directory (Zitadel)
-upsert Directory "\"description\":\"Zitadel\"" oidc "{\"@type\":\"Oidc\",\"description\":\"Zitadel\",\"issuerUrl\":\"http://${IDP}:8081\",\"claimUsername\":\"email\",\"opaqueTokenValidation\":\"userInfo\",\"unscopedTokens\":\"interoperable\",\"allowInvalidCerts\":true}"
+# v1.x discovers endpoints from issuerUrl (GET /.well-known/openid-configuration).
+# The discovery document's `issuer` field is https://${IDP} (Zitadel's ExternalDomain),
+# so issuerUrl MUST be https://${IDP} — not http://${IDP}:8081 (that was the v0.x
+# direct-userinfo hop; in v1.x it causes an issuer mismatch and the directory
+# fails to initialise). allowInvalidCerts accepts the per-boot self-signed edge cert.
+upsert Directory "\"description\":\"Zitadel\"" oidc "{\"@type\":\"Oidc\",\"description\":\"Zitadel\",\"issuerUrl\":\"https://${IDP}\",\"claimUsername\":\"email\",\"opaqueTokenValidation\":\"userInfo\",\"unscopedTokens\":\"interoperable\",\"allowInvalidCerts\":true}"
 OIDC_ID=$(objid Directory "\"description\":\"Zitadel\"")
 [ -n "$OIDC_ID" ] || { echo "[provision] FATAL: directory 'oidc' missing after upsert" >&2; exit 1; }
 

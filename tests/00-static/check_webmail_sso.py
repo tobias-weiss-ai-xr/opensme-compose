@@ -14,12 +14,13 @@ contract statically on a fresh checkout:
        Directory object with "@type":"Oidc". Any other directory has
        nothing to validate OIDC access tokens against — XOAUTH2 logins are
        refused and plain-password logins only ever see app passwords.
-  W2 — Validation endpoint shape: issuerUrl must point at the traefik
-       internal-only 'idpplain' entrypoint (:8081) under the external IdP
-       hostname, plain HTTP (the edge cert is per-boot fleet-ACME/self-
-       signed per deployment), with opaqueTokenValidation = "userInfo"
-       (Zitadel tokens are opaque) and unscopedTokens relaxed (they carry
-       no mail scopes).
+  W2 — Validation endpoint shape: issuerUrl must be the canonical https
+       IdP issuer (https://${ZITADEL_DOMAIN}) — Stalwart 1.x does OIDC
+       discovery from issuerUrl and rejects an issuer that differs from
+       the discovery document; opaqueTokenValidation = "userInfo" (Zitadel
+       tokens are opaque) and unscopedTokens relaxed (they carry no mail
+       scopes). allowInvalidCerts accepts the per-boot self-signed edge
+       cert (demo/CI stacks have no CA-signed chain).
   W3 — IdP backchannel pin: the shared compose must NOT hardcode the IdP
        hostname to a container/private/link-local IP. Inside the compose
        network Docker's DNS resolves the external IdP hostname via the
@@ -106,16 +107,18 @@ def check_default_directory(result: Result) -> None:
         )
 
 def check_userinfo_endpoint(result: Result) -> None:
-    """W2 — the Oidc directory must validate opaque tokens via userinfo on
-    the idpplain hop.
+    """W2 — the Oidc directory must validate opaque tokens via userinfo,
+    discovered from the canonical https issuer.
 
-    Stalwart 1.x discovers endpoints from issuerUrl; the validation mode
-    must be userInfo (opaque Zitadel tokens), and the issuer must be the
-    external IdP hostname (${ZITADEL_DOMAIN}) on plain HTTP :8081 —
-    traefik's internal-only idpplain entrypoint (see W5 for why forwarded
-    proto/port must be rewritten, and mail/stalwart/provision.sh for the
-    history). unscopedTokens must NOT stay at the default "reject": SOGo's
-    Zitadel tokens carry no mail/contacts/calendar scopes and would bounce.
+    Stalwart 1.x performs OIDC discovery from issuerUrl: the discovery
+    document's `issuer` is Zitadel's ExternalDomain (https://${ZITADEL_
+    DOMAIN}) and stalwart refuses an issuerUrl that does not match it —
+    the v0.x direct-userinfo hop (http://host:8081, traefik's internal-
+    only idpplain entrypoint) therefore BREAKS the directory in 1.x (the
+    401 challenge body is the symptom seen in CI). The issuer must be
+    https://${IDP}; opaque tokens need userInfo validation and SOGo's
+    tokens carry no mail scopes, so unscopedTokens must NOT stay at the
+    default "reject".
     """
     if not PROVISION_SH.exists():
         result.fail(
@@ -126,14 +129,16 @@ def check_userinfo_endpoint(result: Result) -> None:
     m = re.search(r'upsert\s+Directory\s+[^\n]*', PROVISION_SH.read_text())
     line = m.group(0) if m else ""
     ok_opaque = r'\"opaqueTokenValidation\":\"userInfo' in line
-    ok_host = "${IDP}" in line or "${ZITADEL_DOMAIN}" in line
-    ok_port = ":8081" in line
+    ok_issuer = (r'\"issuerUrl\":\"https://${IDP}\"' in line
+                 or r'\"issuerUrl\":\"https://${ZITADEL_DOMAIN}\"' in line)
     ok_unscoped = (r'\"unscopedTokens\":\"interoperable' in line
                    or r'\"unscopedTokens\":\"full' in line)
-    if ok_opaque and ok_host and ok_port and ok_unscoped:
+    ok_certs = r'\"allowInvalidCerts\":true' in line
+    if ok_opaque and ok_issuer and ok_unscoped and ok_certs:
         result.ok(
-            "directory issuer: http://${ZITADEL_DOMAIN}:8081 (idpplain), "
-            "opaque-token validation=userinfo, unscoped tokens accepted"
+            "directory issuer: https://${ZITADEL_DOMAIN} (canonical issuer, "
+            "OIDC discovery), opaque-token validation=userinfo, unscoped "
+            "tokens accepted, self-signed edge cert tolerated"
         )
         return
     if not ok_opaque:
@@ -142,10 +147,12 @@ def check_userinfo_endpoint(result: Result) -> None:
             'opaqueTokenValidation=userinfo — Zitadel access tokens are '
             "opaque and would never validate"
         )
-    if not (ok_host and ok_port):
+    if not ok_issuer:
         result.fail(
-            "mail/stalwart/provision.sh (W2): issuerUrl must contain the "
-            "external IdP hostname and :8081 (idpplain entrypoint); "
+            "mail/stalwart/provision.sh (W2): issuerUrl must be the canonical "
+            "https issuer https://${IDP} — Stalwart 1.x discovers from it and "
+            "rejects an issuer that differs from the discovery document "
+            "(the v0.x :8081 plain-HTTP direct hop breaks XOAUTH2); "
             f"found line {line[:120]!r}"
         )
     if not ok_unscoped:
@@ -153,6 +160,12 @@ def check_userinfo_endpoint(result: Result) -> None:
             "mail/stalwart/provision.sh (W2): unscopedTokens must be "
             'relaxed ("interoperable"/"full") — Zitadel tokens carry no '
             "mail scopes and the default policy rejects them"
+        )
+    if not ok_certs:
+        result.fail(
+            "mail/stalwart/provision.sh (W2): allowInvalidCerts must be true "
+            "— the demo/CI edge serves a per-boot self-signed cert and "
+            "discovery/userinfo over https would fail chain validation"
         )
 
 def check_idp_backchannel_pin(result: Result) -> None:
@@ -233,14 +246,16 @@ def check_issuer_override(result: Result) -> None:
     """W5 — the idpplain router's Host-rewrite must also override the
     forwarded proto/port.
 
-    Stalwart dials the userinfo endpoint through the internal-only
-    'idpplain' entrypoint (http://host:8081). Traefik forwards
-    X-Forwarded-Proto:http + X-Forwarded-Port:8081; Zitadel derives the
-    expected access-token issuer from those and gets
+    The v0.x directory dialled userinfo through the internal-only
+    'idpplain' entrypoint (http://host:8081); Zitadel derives the expected
+    access-token issuer from X-Forwarded-Proto/Port and got
     'http://host:8081' instead of the token's real iss
     (https://<ZITADEL_DOMAIN>) → PermissionDenied at userinfo → SMTP 535
     on XOAUTH2 submission. The zitadel-idp-host middleware must therefore
     set Host + X-Forwarded-Proto=https + X-Forwarded-Port=443.
+    Stalwart 1.x discovers from the canonical https issuer and no longer
+    needs this hop, but the fleet overlay still routes :8081 for other
+    backchannels — the pins stay contractually required.
     (Verified live 2026-10-26 from CI zitadel logs.)
     """
     if not ZITADEL_YML.exists():
@@ -277,7 +292,7 @@ def main() -> bool:
     result = Result("sme-webmail-sso")
     result.header(
         "Layer 0: webmail (stalwart) SSO backchannel — oidc directory, "
-        "idpplain userinfo hop, forwarded issuer override"
+        "canonical-issuer discovery, forwarded issuer override"
     )
 
     check_default_directory(result)

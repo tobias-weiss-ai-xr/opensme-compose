@@ -32,13 +32,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    # Webmail-SSO backchannel: the composed stacks resolve the external IdP
-    # hostname via the traefik network alias to the internal-only 'idpplain'
-    # entrypoint (:8081, Host-rewrite middleware) — so the shared compose
-    # carries NO extra_hosts pin for it (breaking CI's alias path). Fleet
-    # deployments (VM: host-network traefik owns :8081 on the docker0
-    # bridge) inject an extra_hosts '<idp>:host-gateway' pin from their
-    # ansible overlay instead.
+    # Webmail-SSO backchannel: since Stalwart 1.x the directory performs
+    # OIDC discovery from the canonical https issuer (see provision.sh), so
+    # it dials ${ZITADEL_DOMAIN}:443 through Traefik — no extra_hosts pin in
+    # the shared compose (the composed stacks resolve the IdP hostname via
+    # the traefik network alias; a hardcoded IP would dead-end the hop).
+    # Fleet deployments (VM: host-network traefik) inject an extra_hosts
+    # '<idp>:host-gateway' pin from their ansible overlay instead. The
+    # internal-only 'idpplain' :8081 entrypoint + Host-rewrite middleware
+    # stay defined for v0.x-style direct userinfo hops.
     ports:
       - "25:25"
       - "143:143"
