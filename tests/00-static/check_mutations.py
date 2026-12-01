@@ -469,8 +469,8 @@ MUTATIONS = [
     {
         "name": "webmail-sso-directory-not-activated",
         "file": "mail/stalwart/provision.sh",
-        "old": 'upsert Authentication "\\"directoryId\\"" authentication',
-        "new": '# upsert Authentication "\\"directoryId\\"" authentication',
+        "old": 'update\\":{\\"singleton\\":{\\"directoryId\\"',
+        "new": 'create\\":{\\"singleton\\":{\\"directoryId\\"',
         "check": "tests/00-static/check_webmail_sso.py",
         "why": "W6 — without the x:Authentication singleton the community "
               "build authenticates against the internal directory and every "

@@ -124,7 +124,19 @@ OIDC_ID=$(objid Directory "\"description\":\"Zitadel\"")
 # the x:Authentication singleton (id 'singleton'). Without this, XOAUTH2/
 # OAUTHBEARER logins are routed to the internal directory and every SSO
 # submission 401s (CI mail-profile E2E 2026-12-01).
-upsert Authentication "\"directoryId\"" authentication "{\"directoryId\":\"${OIDC_ID}\"}"
+# NB: the Authentication singleton exists after bootstrap WITH default
+# role bindings (defaultUserRoleIds etc). A create-style SET replaces the
+# whole object and silently unbinds those defaults — then every OIDC/JIT
+# account has no roles and all token logins fail with reason=authenticate
+# (fleet outage 2026-12-01). Always go through the singleton's fixed id
+# 'singleton' with a partial update; only create (with defaults inline) if
+# the store truly has none.
+if jmap "[[\"x:Authentication/set\",{\"update\":{\"singleton\":{\"directoryId\":\"${OIDC_ID}\"}}},\"u\"]]" | grep -q '"updated"'; then
+  echo "[provision] updated x:Authentication/authentication"
+else
+  jmap "[[\"x:Authentication/set\",{\"create\":{\"#o\":{\"directoryId\":\"${OIDC_ID}\",\"defaultUserRoleIds\":{\"b\":true},\"defaultGroupRoleIds\":{\"c\":true},\"defaultTenantRoleIds\":{\"b\":true,\"d\":true},\"defaultAdminRoleIds\":{\"b\":true,\"e\":true}}}},\"c\"]]" >/dev/null
+  echo "[provision] created x:Authentication/authentication (with bootstrap role defaults)"
+fi
 
 # 2. Primary domain (the API has no fixed-id create; resolve by natural key)
 upsert Domain "\"name\":\"${DOMAIN}\"" "$DOMAIN" "{\"@type\":\"Domain\",\"name\":\"${DOMAIN}\",\"certificateManagement\":{\"@type\":\"Manual\"},\"dkimManagement\":{\"@type\":\"Automatic\"},\"dnsManagement\":{\"@type\":\"Manual\"},\"subAddressing\":{\"@type\":\"Enabled\"},\"directoryId\":\"${OIDC_ID}\"}"

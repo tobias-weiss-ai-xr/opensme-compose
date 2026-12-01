@@ -309,17 +309,24 @@ def check_directory_activated(result: Result) -> None:
         result.fail("mail/stalwart/provision.sh missing — cannot verify "
                     "directory activation (W6)")
         return
-    m = re.search(r'^upsert\s+Authentication\s+[^\n]*',
-                  PROVISION_SH.read_text(), re.M)
-    if m and '${OIDC_ID}' in m.group(0):
-        result.ok("x:Authentication singleton activated with the oidc "
-                  "directoryId (community build routes XOAUTH2 there)")
+    # Activation must be a PARTIAL update of the 'singleton' object: a
+    # create-style SET replaces it and silently unbinds the bootstrap
+    # defaultUserRoleIds — every OIDC/JIT account then lands roleless and
+    # all token logins fail with reason=authenticate (fleet outage 2026-12-01).
+    src = PROVISION_SH.read_text()
+    activated = ('x:Authentication/set' in src
+                 and 'update\\":{\\"singleton\\":{\\"directoryId\\":\\"${OIDC_ID}' in src)
+    if activated:
+        result.ok("x:Authentication singleton activated via partial update "
+                  "(bootstrap default role bindings preserved)")
     else:
         result.fail(
-            "mail/stalwart/provision.sh (W6): missing upsert of the "
-            "x:Authentication singleton with directoryId=${OIDC_ID} — "
-            "without it the community build keeps authenticating against "
-            "the internal directory and webmail XOAUTH2 logins 401"
+            "mail/stalwart/provision.sh (W6): missing partial update of the "
+            "x:Authentication singleton (update.singleton.directoryId = "
+            "${OIDC_ID}) — without it the community build authenticates "
+            "against the internal directory, and a create-style SET would "
+            "unbind the bootstrap default roles so every token login fails "
+            "with reason=authenticate"
         )
 
 
