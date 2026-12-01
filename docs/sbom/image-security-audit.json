@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-01T13:31:12.749629+00:00",
-  "inventory_digest": "7153564999955e6e8173bc9f2bd7e7cf128db80412287a976a34e1ddbc844fe4",
+  "generated_at": "2026-12-01T14:55:28.959662+00:00",
+  "inventory_digest": "ac3cf98f10d5e82e86031dae5bc978f20c82d47268268d66244366222534621c",
   "summary": {
     "total_images": 65,
     "scanned": 65,
@@ -14,11 +14,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 117,
-    "HIGH": 3574,
-    "MEDIUM": 9442,
-    "LOW": 7389,
-    "UNKNOWN": 2292
+    "CRITICAL": 111,
+    "HIGH": 3506,
+    "MEDIUM": 9340,
+    "LOW": 7398,
+    "UNKNOWN": 2289
   },
   "images": {
     "apache/tika:latest": {
@@ -698,17 +698,16 @@
         "LOW": 4
       }
     },
-    "stalwartlabs/stalwart:v0.15": {
+    "stalwartlabs/stalwart:v1.2.1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 125,
-        "LOW": 155,
-        "MEDIUM": 215,
-        "UNKNOWN": 14,
-        "CRITICAL": 6
+        "LOW": 164,
+        "HIGH": 57,
+        "MEDIUM": 113,
+        "UNKNOWN": 11
       }
     },
     "tecnativa/docker-socket-proxy:0.3.0": {

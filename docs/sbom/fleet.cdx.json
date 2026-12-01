@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:ba8502d4-5da5-44cc-b7db-21b5d2183973",
+  "serialNumber": "urn:uuid:28dc7658-1518-4c09-b09d-3a69d08ad6fb",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-01T13:31:11.047525+00:00",
+    "timestamp": "2026-12-01T14:55:27.477009+00:00",
     "tools": [
       {
         "type": "application",
@@ -937,12 +937,12 @@
     },
     {
       "type": "container",
-      "name": "stalwartlabs/stalwart:v0.15",
-      "bom-ref": "1c09522a6afcbc97",
+      "name": "stalwartlabs/stalwart:v1.2.1",
+      "bom-ref": "dc796838ef76fe9e",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "stalwartlabs/stalwart:v0.15"
+          "value": "stalwartlabs/stalwart:v1.2.1"
         },
         {
           "name": "openSME:digest",

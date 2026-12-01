@@ -14,14 +14,19 @@ x-service-defaults: &service-defaults
 # Include via: COMPOSE_FILE=docker-compose.yml:mail/stalwart.yml
 # Rust-based mail server: SMTP, IMAP, JMAP, CalDAV, CardDAV.
 #
-# Config is rendered from config.toml.template at startup.
+# Stalwart >= 1.0 keeps its configuration in the data store (config.json
+# is only the store pointer); first boot self-provisions via JMAP — see
+# mail/stalwart/provision.sh. The v0.x config.toml template is history.
 
 services:
   stalwart:
     <<: *service-defaults
-    image: ${STALWART_IMAGE:-stalwartlabs/stalwart:v0.15}
+    image: ${STALWART_IMAGE:-stalwartlabs/stalwart:v1.2.1}
     container_name: opensme-stalwart
     hostname: mail.${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+    # The v1 image declares USER stalwart (uid 2000); the stack has always
+    # run this service as root (volumes predate any unprivileged uid).
+    user: "0:0"
     restart: unless-stopped
     stop_grace_period: 120s
     depends_on:
@@ -49,19 +54,22 @@ services:
       STALWART_PUBLIC_URL: https://${MAIL_DOMAIN:-mail.opensme.graphwiz.ai}
       STALWART_ADMIN_PASSWORD: ${STALWART_ADMIN_PASSWORD:?STALWART_ADMIN_PASSWORD must be set in .env}
       # OIDC token validation target (webmail SSO): rendered into the
-      # userinfo endpoint URL, see config.toml.template [directory.oidc]
+      # issuerUrl of the Oidc directory object, see mail/stalwart/provision.sh
       ZITADEL_DOMAIN: ${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}
     volumes:
-      - stalwart-etc:/opt/stalwart/etc
+      # 1.x: /etc/stalwart holds ONLY config.json (the store pointer); the
+      # configuration itself lives on the data volume. Path moved from the
+      # v0.x /opt/stalwart/etc — the old volume content is inert garbage.
+      - stalwart-etc:/etc/stalwart
       - stalwart-data:/var/lib/stalwart
       # Let's Encrypt material synced by scripts/sync-mail-cert.py (0600,
-      # gitignored). Empty until the first sync — the entrypoint then keeps
-      # the self-signed fallback.
-      - ./certs:/opt/stalwart/etc/tls:ro
-      - ./mail/stalwart/config.toml.template:/etc/stalwart/config.toml.template:ro
+      # gitignored). Empty until the first sync — provisioning then keeps
+      # the self-signed fallback. Mounted under the config dir for the
+      # entrypoint's Certificate import step.
+      - ./certs:/etc/stalwart/tls:ro
       - ./mail/stalwart/stalwart-entrypoint.sh:/stalwart-entrypoint.sh:ro
+      - ./mail/stalwart/provision.sh:/provision.sh:ro
     entrypoint: ["/stalwart-entrypoint.sh"]
-    command: ["stalwart", "--config", "/opt/stalwart/etc/config.toml"]
     healthcheck:
       test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080'"]
       interval: 30s

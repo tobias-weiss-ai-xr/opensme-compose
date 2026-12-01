@@ -1682,7 +1682,7 @@ always reproduces a known-good stack:
 | Memcached | `memcached:alpine` | rolling (`alpine` tag) |
 | Zitadel | `ghcr.io/zitadel/zitadel:v4.20.7` | 4.20.x |
 | OpenCloud | `opencloudeu/opencloud-rolling:8.0.1` | 8.0.x |
-| Stalwart (mail) | `stalwartlabs/stalwart:v0.15` | v0.15 |
+| Stalwart (mail) | `stalwartlabs/stalwart:v1.2.1` | v1.2.x |
 | Collabora | `collabora/code:latest` | rolling (`latest`) |
 | SeaweedFS | `chrislusf/seaweedfs:3.99` | 3.99.x |
 | Operaton (BPMN) | `operaton/operaton:2.1.5` | 2.1.x |

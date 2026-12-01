@@ -436,11 +436,11 @@ MUTATIONS = [
     },
     {
         "name": "webmail-sso-directory-dropped",
-        "file": "mail/stalwart/config.toml.template",
-        "old": 'directory = "oidc"',
-        "new": 'directory = "internal"',
+        "file": "mail/stalwart/provision.sh",
+        "old": '\\"@type\\":\\"Oidc\\"',
+        "new": '\\"@type\\":\\"Ldap\\"',
         "check": "tests/00-static/check_webmail_sso.py",
-        "why": "W1 — stalwart's default directory must stay 'oidc' so "
+        "why": "W1 — stalwart's directory must stay Oidc so "
               "XOAUTH2 webmail logins validate against Zitadel's userinfo "
               "endpoint (an internal directory refuses every SSO login)",
     },

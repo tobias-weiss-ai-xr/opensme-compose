@@ -10,18 +10,16 @@ compose-internal, so a silent drift does not break any compose lint — the
 webmail just stays empty / refuses every SSO login. This check pins the
 contract statically on a fresh checkout:
 
-  W1 — Default directory: mail/stalwart/config.toml.template must select the
-       oidc directory (`directory = "oidc"`). Any other default directory
-       has nothing to validate OIDC access tokens against — XOAUTH2 logins
-       are refused and plain-password logins only ever see app passwords.
-  W2 — Userinfo endpoint shape: the [directory.oidc] block must use
-       endpoint.method = "userinfo" and an endpoint.url that points at the
-       traefik internal-only 'idpplain' entrypoint (:8081) under the
-       external IdP hostname (${ZITADEL_DOMAIN}) — plain HTTP because the
-       edge's per-boot self-signed certificate cannot be pinned (the
-       release build of stalwart verifies TLS unconditionally), external
-       Host header because Zitadel 404s requests whose Host differs from
-       its configured ExternalDomain.
+  W1 — Directory type: mail/stalwart/provision.sh must create the
+       Directory object with "@type":"Oidc". Any other directory has
+       nothing to validate OIDC access tokens against — XOAUTH2 logins are
+       refused and plain-password logins only ever see app passwords.
+  W2 — Validation endpoint shape: issuerUrl must point at the traefik
+       internal-only 'idpplain' entrypoint (:8081) under the external IdP
+       hostname, plain HTTP (the edge cert is per-boot fleet-ACME/self-
+       signed per deployment), with opaqueTokenValidation = "userInfo"
+       (Zitadel tokens are opaque) and unscopedTokens relaxed (they carry
+       no mail scopes).
   W3 — IdP backchannel pin: the shared compose must NOT hardcode the IdP
        hostname to a container/private/link-local IP. Inside the compose
        network Docker's DNS resolves the external IdP hostname via the
@@ -51,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
 STALWART_YML = ROOT / "mail" / "stalwart.yml"
-CONFIG_TEMPLATE = ROOT / "mail" / "stalwart" / "config.toml.template"
+PROVISION_SH = ROOT / "mail" / "stalwart" / "provision.sh"
 ZITADEL_YML = ROOT / "idm" / "zitadel.yml"
 
 
@@ -82,83 +80,80 @@ def toml_section(text: str, section: str) -> str:
 # ── Rules ───────────────────────────────────────────────────────
 
 def check_default_directory(result: Result) -> None:
-    """W1 — the rendered config must keep 'oidc' as the default directory.
+    """W1 — the provisioner must keep the Oidc directory type.
 
     Only an oidc-type directory validates Zitadel access tokens
     (XOAUTH2/OAUTHBEARER from SOGo) against the userinfo endpoint and
-    auto-provisions the principal on first login.
+    auto-provisions the principal on first login. Since Stalwart 1.x the
+    directory is a JMAP object created by mail/stalwart/provision.sh.
     """
-    if not CONFIG_TEMPLATE.exists():
+    if not PROVISION_SH.exists():
         result.fail(
-            "mail/stalwart/config.toml.template missing — cannot verify "
-            "the webmail SSO directory (W1)"
+            "mail/stalwart/provision.sh missing — cannot verify the "
+            "webmail SSO directory (W1)"
         )
         return
-    text = CONFIG_TEMPLATE.read_text()
-    if re.search(r'^directory = "oidc"\s*$', text, re.M):
-        result.ok(
-            'stalwart default directory is oidc (directory = "oidc")'
-        )
+    text = PROVISION_SH.read_text()
+    m = re.search(r'upsert\s+Directory\s+[^\n]*', text)
+    if m and r'\"@type\":\"Oidc' in m.group(0):
+        result.ok("stalwart directory object is provisioned as @type=Oidc")
     else:
         result.fail(
-            'mail/stalwart/config.toml.template (W1): no line '
-            '`directory = "oidc"` — without the oidc directory stalwart '
+            "mail/stalwart/provision.sh (W1): no upsert of a Directory "
+            'with "@type":"Oidc" — without the oidc directory stalwart '
             "cannot validate Zitadel access tokens (XOAUTH2) and every "
             "webmail SSO login is refused"
         )
 
-
 def check_userinfo_endpoint(result: Result) -> None:
-    """W2 — [directory.oidc] must call userinfo on the idpplain hop.
+    """W2 — the Oidc directory must validate opaque tokens via userinfo on
+    the idpplain hop.
 
-    endpoint.method must be "userinfo" and endpoint.url must carry the
-    external IdP hostname (${ZITADEL_DOMAIN} — Zitadel 404s other Host
-    headers) on plain HTTP port :8081 (traefik's internal-only 'idpplain'
-    entrypoint — TLS at the edge uses a per-boot self-signed certificate
-    that cannot be pinned).
+    Stalwart 1.x discovers endpoints from issuerUrl; the validation mode
+    must be userInfo (opaque Zitadel tokens), and the issuer must be the
+    external IdP hostname (${ZITADEL_DOMAIN}) on plain HTTP :8081 —
+    traefik's internal-only idpplain entrypoint (see W5 for why forwarded
+    proto/port must be rewritten, and mail/stalwart/provision.sh for the
+    history). unscopedTokens must NOT stay at the default "reject": SOGo's
+    Zitadel tokens carry no mail/contacts/calendar scopes and would bounce.
     """
-    if not CONFIG_TEMPLATE.exists():
+    if not PROVISION_SH.exists():
         result.fail(
-            "mail/stalwart/config.toml.template missing — cannot verify "
-            "the userinfo endpoint (W2)"
+            "mail/stalwart/provision.sh missing — cannot verify the "
+            "userinfo endpoint (W2)"
         )
         return
-    body = toml_section(CONFIG_TEMPLATE.read_text(), "directory.oidc")
-    if not body:
-        result.fail(
-            "mail/stalwart/config.toml.template (W2): no [directory.oidc] "
-            "block — there is no userinfo endpoint to validate webmail "
-            "SSO tokens against"
-        )
-        return
-
-    ok_method = re.search(r'^endpoint\.method = "userinfo"\s*$', body, re.M) is not None
-
-    m = re.search(r'^endpoint\.url = "([^"]+)"\s*$', body, re.M)
-    url = m.group(1) if m else ""
-    ok_host = "${ZITADEL_DOMAIN}" in url
-    ok_port = ":8081" in url
-
-    if ok_method and ok_host and ok_port:
+    m = re.search(r'upsert\s+Directory\s+[^\n]*', PROVISION_SH.read_text())
+    line = m.group(0) if m else ""
+    ok_opaque = r'\"opaqueTokenValidation\":\"userInfo' in line
+    ok_host = "${IDP}" in line or "${ZITADEL_DOMAIN}" in line
+    ok_port = ":8081" in line
+    ok_unscoped = (r'\"unscopedTokens\":\"interoperable' in line
+                   or r'\"unscopedTokens\":\"full' in line)
+    if ok_opaque and ok_host and ok_port and ok_unscoped:
         result.ok(
-            "[directory.oidc] endpoint: method=userinfo, "
-            "url=${ZITADEL_DOMAIN}:8081 (idpplain, external Host header)"
+            "directory issuer: http://${ZITADEL_DOMAIN}:8081 (idpplain), "
+            "opaque-token validation=userinfo, unscoped tokens accepted"
         )
         return
-    if not ok_method:
+    if not ok_opaque:
         result.fail(
-            'mail/stalwart/config.toml.template (W2): [directory.oidc] '
-            'endpoint.method must be "userinfo" — the webmail token '
-            "validation dead-ends without it"
+            "mail/stalwart/provision.sh (W2): directory must set "
+            'opaqueTokenValidation=userinfo — Zitadel access tokens are '
+            "opaque and would never validate"
         )
     if not (ok_host and ok_port):
         result.fail(
-            "mail/stalwart/config.toml.template (W2): [directory.oidc] "
-            "endpoint.url must contain ${ZITADEL_DOMAIN} (external Host "
-            "header — Zitadel 404s unknown Hosts) and :8081 (traefik's "
-            f"internal-only idpplain entrypoint); found {url!r}"
+            "mail/stalwart/provision.sh (W2): issuerUrl must contain the "
+            "external IdP hostname and :8081 (idpplain entrypoint); "
+            f"found line {line[:120]!r}"
         )
-
+    if not ok_unscoped:
+        result.fail(
+            "mail/stalwart/provision.sh (W2): unscopedTokens must be "
+            'relaxed ("interoperable"/"full") — Zitadel tokens carry no '
+            "mail scopes and the default policy rejects them"
+        )
 
 def check_idp_backchannel_pin(result: Result) -> None:
     """W3 — no hardcoded-IP IdP backchannel pin in the shared compose.
@@ -166,7 +161,7 @@ def check_idp_backchannel_pin(result: Result) -> None:
     Inside the compose network Docker's DNS resolves the external IdP
     hostname through the traefik network alias; the internal-only
     'idpplain' entrypoint (:8081) answers the userinfo call with a
-    Host-rewrite middleware (see config.toml.template [directory.oidc] for
+    Host-rewrite middleware (see provision.sh's Directory payload for
     why the TLS entrypoint cannot serve it). The demo/CI stacks rely on
     this alias path, so stalwart.yml must NOT pin the IdP hostname to a
     container/private/link-local IP — that dead-ends the hop there. Fleet

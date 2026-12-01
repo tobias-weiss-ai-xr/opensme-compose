@@ -1,0 +1,145 @@
+#!/bin/bash
+# ── Stalwart 1.x declarative provisioning ────────────────────────────
+# Stalwart >= 1.0 keeps its ENTIRE configuration as objects in its data
+# store (config.json is only the store pointer) — the v0.x config.toml is
+# gone. This script speaks the JMAP management API directly (the same one
+# the WebUI and stalwart-cli use), so the stack needs no extra binary.
+#
+# Idempotent via natural keys: the API assigns opaque ids and offers no
+# get-by-name, so objid() walks the get-all response. Re-running converges.
+#   docker exec -e STALWART_ADMIN_PASSWORD=*** opensme-stalwart \
+#     sh /provision.sh
+#
+# Env consumed: MAIL_DOMAIN, ZITADEL_DOMAIN, STALWART_BIND (resolved by
+# the entrypoint: [::] dual-stack, 0.0.0.0 without IPv6),
+# STALWART_ADMIN_PASSWORD (also the recovery-admin pin),
+# STALWART_PROVISION_URL (default http://127.0.0.1:8080/jmap/).
+#
+# Semantics inherited from the v0.15 template (mail/stalwart/ history):
+#   - listeners 25/587/465/143/993/8080 only (default pop3s/sieve/https/imaps
+#     are destroyed: Traefik owns 443, the deployment ships no POP3)
+#   - reject-non-fqdn off (zitadel's go notifier EHLOes "localhost")
+#   - IMAP plain-text auth allowed (SOGo SOPE dials the compose network
+#     unencrypted; see the long comment in the old [imap.auth] block)
+#   - directory: OIDC against Zitadel, validated over the traefik 'idpplain'
+#     :8081 backchannel; tokens carry no mail scopes -> 'interoperable'
+#     policy; edge cert is fleet-ACME/self-signed per deployment -> invalid
+#     certs accepted on this internal hop only
+#   - log tracer into /var/lib/stalwart/logs (dir created by the entrypoint)
+set -eu
+
+URL="${STALWART_PROVISION_URL:-http://127.0.0.1:8080/jmap/}"
+BIND="${STALWART_BIND:-[::]}"
+DOMAIN="${MAIL_DOMAIN:?MAIL_DOMAIN required}"
+IDP="${ZITADEL_DOMAIN:?ZITADEL_DOMAIN required}"
+ADMIN_PW="${STALWART_ADMIN_PASSWORD:?STALWART_ADMIN_PASSWORD required}"
+AUTH="$(printf 'admin:%s' "$ADMIN_PW" | base64 | tr -d '\n')"
+
+jmap() { # $1 = methodCalls array json
+  curl -sf -H "Content-Type: application/json" -H "Authorization: Basic $AUTH" \
+       -d "{\"using\":[\"urn:ietf:params:jmap:core\",\"urn:stalwart:jmap\"],\"methodCalls\":$1}" \
+       "$URL" || { echo "[provision] JMAP request failed: $1" >&2; return 1; }
+}
+
+# objid TYPE NEEDLE -> object id (empty when absent). Splits the get-all
+# "list" array into balanced {...} objects and returns the id of the one
+# containing NEEDLE (raw JSON fragment, e.g. '"name":"smtp"' — note that
+# Directory/Tracer objects have no name field and are matched on other
+# keys). Braced text inside string values (e.g. the DKIM selector
+# template) is balanced and thus depth-neutral.
+objid() {
+  jmap "[[\"x:$1/get\",{\"ids\":null},\"g\"]]" \
+  | awk -v want="$2" '
+      { s = s $0 }
+      END {
+        p = index(s, "\"list\":["); if (!p) exit
+        s = substr(s, p + 8)
+        depth = 0; buf = ""; n = length(s); instr = 0; esc = 0
+        for (i = 1; i <= n; i++) {
+          c = substr(s, i, 1)
+          if (esc) { esc = 0; if (depth>=1) buf = buf c; continue }
+          if (c == "\\") { esc = 1; if (depth>=1) buf = buf c; continue }
+          if (c == "\"") instr = !instr
+          if (!instr) {
+            if (c == "{") { depth++; if (depth == 1) buf = "" }
+            if (c == "}") { depth--
+              if (depth == 0) {
+                if (index(buf, want) > 0 && match(buf, /"id":"[^"]*"/))
+                  { print substr(buf, RSTART + 6, RLENGTH - 7); exit }
+                buf = ""
+              } }
+          }
+          if (depth >= 1) buf = buf c
+        }
+      }'
+}
+
+# upsert TYPE NEEDLE LABEL VALUE-JSON  (NEEDLE as in objid; LABEL for logs)
+upsert() {
+  local id; id=$(objid "$1" "$2")
+  if [ -n "$id" ]; then
+    jmap "[[\"x:$1/set\",{\"update\":{\"$id\":$4}},\"u\"]]" >/dev/null
+    echo "[provision] updated x:$1/$3"
+  else
+    jmap "[[\"x:$1/set\",{\"create\":{\"#o\":$4}},\"c\"]]" >/dev/null
+    echo "[provision] created x:$1/$3"
+  fi
+}
+
+listener() { # name proto port [implicit]
+  local impl=false
+  [ "${4:-}" = "implicit" ] && impl=true
+  upsert NetworkListener "\"name\":\"$1\"" "$1" "{\"@type\":\"NetworkListener\",\"name\":\"$1\",\"protocol\":\"$2\",\"bind\":{\"$BIND:$3\":true},\"implicitTls\":$impl}"
+}
+
+# 1. OIDC directory (Zitadel)
+upsert Directory "\"description\":\"Zitadel\"" oidc "{\"@type\":\"Oidc\",\"description\":\"Zitadel\",\"issuerUrl\":\"http://${IDP}:8081\",\"claimUsername\":\"email\",\"opaqueTokenValidation\":\"userInfo\",\"unscopedTokens\":\"interoperable\",\"allowInvalidCerts\":true}"
+OIDC_ID=$(objid Directory "\"description\":\"Zitadel\"")
+[ -n "$OIDC_ID" ] || { echo "[provision] FATAL: directory 'oidc' missing after upsert" >&2; exit 1; }
+
+# 2. Primary domain (the API has no fixed-id create; resolve by natural key)
+upsert Domain "\"name\":\"${DOMAIN}\"" "$DOMAIN" "{\"@type\":\"Domain\",\"name\":\"${DOMAIN}\",\"certificateManagement\":{\"@type\":\"Manual\"},\"dkimManagement\":{\"@type\":\"Automatic\"},\"dnsManagement\":{\"@type\":\"Manual\"},\"subAddressing\":{\"@type\":\"Enabled\"},\"directoryId\":\"${OIDC_ID}\"}"
+DOM_ID=$(objid Domain "\"name\":\"${DOMAIN}\"")
+jmap "[[\"x:Domain/set\",{\"update\":{\"$DOM_ID\":{\"directoryId\":\"${OIDC_ID}\"}}},\"f\"]]" >/dev/null
+
+# 3. Listeners (exact set) + destroy the default extras
+listener smtp        smtp  25
+listener submission  smtp  587
+listener submissions smtp  465 implicit
+listener imap        imap  143
+listener imaptls     imap  993 implicit
+listener http        http  8080
+for extra in imaps pop3s https sieve; do
+  extra_id=$(objid NetworkListener "\"name\":\"$extra\"")
+  if [ -n "$extra_id" ]; then
+    jmap "[[\"x:NetworkListener/set\",{\"destroy\":[\"$extra_id\"]},\"d\"]]" >/dev/null
+    echo "[provision] destroyed default listener $extra"
+  fi
+done
+
+# 4. Identity + behaviour singletons
+jmap "[[\"x:SystemSettings/set\",{\"update\":{\"singleton\":{\"defaultHostname\":\"${DOMAIN}\",\"defaultDomainId\":\"${DOM_ID}\"}}},\"s\"]]" >/dev/null
+echo "[provision] updated x:SystemSettings"
+# Full replacement (match:{} + @type): sending only "else" lets the server
+# merge its default policy (reject non-FQDN EHLO on port 25) back in at
+# next start — verified live. The expression wire form carries "@type".
+jmap "[[\"x:MtaStageEhlo/set\",{\"update\":{\"singleton\":{\"rejectNonFqdn\":{\"@type\":\"Expression\",\"match\":{},\"else\":\"false\"}}}},\"e\"]]" >/dev/null
+echo "[provision] updated x:MtaStageEhlo (reject-non-fqdn off)"
+jmap "[[\"x:Imap/set\",{\"update\":{\"singleton\":{\"allowPlainTextAuth\":true}}},\"i\"]]" >/dev/null
+echo "[provision] updated x:Imap (plain-text auth on)"
+
+# 5. File tracer (log sink; the entrypoint creates the directory)
+upsert Tracer "\"path\":\"/var/lib/stalwart/logs\"" log "{\"@type\":\"Log\",\"level\":\"info\",\"path\":\"/var/lib/stalwart/logs\",\"prefix\":\"stalwart.log\",\"rotate\":\"daily\",\"ansi\":false,\"enable\":true}"
+
+# 6. Synced fleet certificate (scripts/sync-mail-cert.py -> ./certs). Manual
+# management: update the 'mail' Certificate object in place when the files
+# change; until the first sync Stalwart keeps its self-signed fallback.
+TLS_DIR=/etc/stalwart/tls
+if [ -f "$TLS_DIR/fullchain.pem" ] && [ -f "$TLS_DIR/privkey.pem" ]; then
+  CERT="$(awk '{printf "%s\\n", $0}' "$TLS_DIR/fullchain.pem" | sed 's/"/\\"/g')"
+  KEY="$(awk '{printf "%s\\n", $0}' "$TLS_DIR/privkey.pem" | sed 's/"/\\"/g')"
+  upsert Certificate "\"name\":\"mail\"" mail "{\"@type\":\"Certificate\",\"name\":\"mail\",\"certificate\":\"${CERT}\",\"privateKey\":\"${KEY}\",\"default\":true}" \
+    || echo "[provision] WARN certificate import failed — staying self-signed"
+fi
+
+echo "[provision] done."

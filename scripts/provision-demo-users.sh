@@ -654,10 +654,10 @@ main_stalwart() {
 
     # ── Stalwart half: NO eager principal writes ──
     # Since the webmail SSO (Epic C3) the default directory is type "oidc"
-    # (mail/stalwart/config.toml.template [directory.oidc]): access tokens are
+    # (mail/stalwart/provision.sh (Oidc directory)): access tokens are
     # validated against Zitadel's userinfo endpoint and the principal is
     # AUTO-PROVISIONED on first login with the built-in role `user`
-    # (upstream v0.15: OpenIdResponse::build_principal pushes PrincipalData::
+    # (Stalwart: OpenIdResponse::build_principal pushes PrincipalData::
     # Role(ROLE_USER)). The management API refuses INSERT/UPDATE against an
     # oidc directory ("Only internal directories support inserts and update
     # operations") — but DELETE passes, so the only provisioning duty left is
