@@ -297,6 +297,32 @@ def check_issuer_override(result: Result) -> None:
     )
 
 
+def check_directory_activated(result: Result) -> None:
+    """W6 — the provisioner must activate the directory server-wide.
+
+    Per-domain Directory.directoryId is Enterprise-only; community builds
+    authenticate against the x:Authentication singleton. Without the
+    activation upsert, XOAUTH2 logins hit the internal directory and every
+    SSO submission 401s even though the directory object exists.
+    """
+    if not PROVISION_SH.exists():
+        result.fail("mail/stalwart/provision.sh missing — cannot verify "
+                    "directory activation (W6)")
+        return
+    m = re.search(r'^upsert\s+Authentication\s+[^\n]*',
+                  PROVISION_SH.read_text(), re.M)
+    if m and '${OIDC_ID}' in m.group(0):
+        result.ok("x:Authentication singleton activated with the oidc "
+                  "directoryId (community build routes XOAUTH2 there)")
+    else:
+        result.fail(
+            "mail/stalwart/provision.sh (W6): missing upsert of the "
+            "x:Authentication singleton with directoryId=${OIDC_ID} — "
+            "without it the community build keeps authenticating against "
+            "the internal directory and webmail XOAUTH2 logins 401"
+        )
+
+
 # ── Checks ─────────────────────────────────────────────────────
 
 def main() -> bool:
@@ -308,6 +334,7 @@ def main() -> bool:
 
     check_default_directory(result)
     check_userinfo_endpoint(result)
+    check_directory_activated(result)
     check_idp_backchannel_pin(result)
     check_container_identity(result)
     check_issuer_override(result)

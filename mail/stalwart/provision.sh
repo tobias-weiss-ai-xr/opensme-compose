@@ -102,6 +102,13 @@ upsert Directory "\"description\":\"Zitadel\"" oidc "{\"@type\":\"Oidc\",\"descr
 OIDC_ID=$(objid Directory "\"description\":\"Zitadel\"")
 [ -n "$OIDC_ID" ] || { echo "[provision] FATAL: directory 'oidc' missing after upsert" >&2; exit 1; }
 
+# 1b. Activate the directory server-wide. The per-domain Directory.directoryId
+# is an Enterprise feature; on community builds the ACTIVE auth directory is
+# the x:Authentication singleton (id 'singleton'). Without this, XOAUTH2/
+# OAUTHBEARER logins are routed to the internal directory and every SSO
+# submission 401s (CI mail-profile E2E 2026-12-01).
+upsert Authentication "\"directoryId\"" authentication "{\"directoryId\":\"${OIDC_ID}\"}"
+
 # 2. Primary domain (the API has no fixed-id create; resolve by natural key)
 upsert Domain "\"name\":\"${DOMAIN}\"" "$DOMAIN" "{\"@type\":\"Domain\",\"name\":\"${DOMAIN}\",\"certificateManagement\":{\"@type\":\"Manual\"},\"dkimManagement\":{\"@type\":\"Automatic\"},\"dnsManagement\":{\"@type\":\"Manual\"},\"subAddressing\":{\"@type\":\"Enabled\"},\"directoryId\":\"${OIDC_ID}\"}"
 DOM_ID=$(objid Domain "\"name\":\"${DOMAIN}\"")
