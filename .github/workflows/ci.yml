@@ -492,6 +492,10 @@ jobs:
       - name: Boot the mail profile (Stalwart + SOGo)
         env:
           MAIL_DOMAIN: mail.opensme.local
+          # The demo identities are <user>@opensme.local (bootstrap/demo-
+          # users.json) — that domain must be hosted for Stalwart 1.x OIDC
+          # just-in-time account creation, or every XOAUTH2 login 401s.
+          MAIL_EXTRA_DOMAINS: opensme.local
           SOGO_DOMAIN: webmail.opensme.local
         run: |
           # Rotate the Stalwart webadmin password — the compose default is a

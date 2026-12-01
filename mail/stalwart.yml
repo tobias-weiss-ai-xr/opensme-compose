@@ -58,6 +58,11 @@ services:
     environment:
       TZ: Europe/Berlin
       MAIL_DOMAIN: ${MAIL_DOMAIN:-mail.opensme.graphwiz.ai}
+      # Extra routing domains registered by the first-boot/idempotent
+      # provisioner (comma-separated). Demo/CI pass 'opensme.local' so the
+      # users' email identities (@opensme.local from bootstrap/demo-users.json)
+      # exist as hosted domains for OIDC just-in-time account creation.
+      MAIL_EXTRA_DOMAINS: ${MAIL_EXTRA_DOMAINS:-}
       STALWART_PUBLIC_URL: https://${MAIL_DOMAIN:-mail.opensme.graphwiz.ai}
       STALWART_ADMIN_PASSWORD: ${STALWART_ADMIN_PASSWORD:?STALWART_ADMIN_PASSWORD must be set in .env}
       # OIDC token validation target (webmail SSO): rendered into the
