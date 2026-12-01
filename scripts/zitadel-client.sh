@@ -184,6 +184,12 @@ fi
 IDP_HOST="$(printf '%s' "$IDP_URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
 
 # ── per-app configuration ────────────────────────────────────────────────
+# accessTokenAssertions for the app's JWT access token (Zitadel assertion
+# expressions). Stalwart's oidc directory resolves XOAUTH2 logins through
+# claimUsername=email — Zitadel puts email only in the ID token, so apps
+# feeding a mail backend need the claim mapped into the access token:
+#   ASSERTIONS_JSON='[{"claim":"email","expression":"user.email"}]'
+ASSERTIONS_JSON='null' 
 # Each app: Zitadel project + app name, the .env keys the issued pair is
 # persisted under, the callback paths it expects, and its access-token
 # type (all JWT — see ACCESS TOKENS above; ZITADEL_APP_TOKEN_TYPE
@@ -280,6 +286,9 @@ case "$APP_KIND" in
     CLIENT_SECRET_KEY="SOGO_OIDC_CLIENT_SECRET"
     SECRET_ALIAS_KEY=""
     TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_JWT}"
+    # Stalwart (mail backend) validates SOGo's access token via its oidc
+    # directory with claimUsername=email — map the claim into the JWT.
+    ASSERTIONS_JSON='[{"claim":"email","expression":"user.email"}]'
     app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
     CLIENT_ID_LABEL="$(env_get SOGO_OIDC_CLIENT_ID sogo-webmail)"
     # SOGo 5.12's OpenID flow sends the browser back to the SOGo app root
@@ -599,11 +608,13 @@ enforce_oidc_config() {
     --argjson grants "$(printf '%s\n' "${GRANT_TYPES[@]}" | jq -R . | jq -s -c .)" \
     --argjson pub "$( [[ "${USE_PUBLIC_AUTH:-0}" == 1 ]] && echo true || echo false )" \
     --argjson post "$( [[ "${USE_POST_AUTH:-0}" == 1 ]] && echo true || echo false )" \
+    --argjson asserts "$ASSERTIONS_JSON" \
     '{ accessTokenType: $tokentype,
        redirectUris: $r,
        postLogoutRedirectUris: $l,
        grantTypes: $grants,
        responseTypes: ["OIDC_RESPONSE_TYPE_CODE"],
+       accessTokenAssertions: $asserts,
        authMethodType: (if $pub then "OIDC_AUTH_METHOD_TYPE_NONE"
                       elif $post then "OIDC_AUTH_METHOD_TYPE_POST"
                       else "OIDC_AUTH_METHOD_TYPE_BASIC" end) }')"
