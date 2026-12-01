@@ -21,16 +21,17 @@ contract statically on a fresh checkout:
        tokens are opaque) and unscopedTokens relaxed (they carry no mail
        scopes). allowInvalidCerts accepts the per-boot self-signed edge
        cert (demo/CI stacks have no CA-signed chain).
-  W3 — IdP backchannel pin: the shared compose must NOT hardcode the IdP
-       hostname to a container/private/link-local IP. Inside the compose
-       network Docker's DNS resolves the external IdP hostname via the
-       traefik network alias, whose internal-only `idpplain` entrypoint
-       (:8081) answers the userinfo call (Host-rewrite middleware keeps
-       Zitadel's ExternalDomain check happy) — the demo/CI stacks rely on
-       this. Fleet deployments (VM: host-network traefik owns :8081 on the
-       docker0 bridge) inject an extra_hosts '<idp>:host-gateway' pin from
-       their ansible overlay, which is also accepted here. A hardcoded
-       test/private IP dead-ends the hop (W1/W3 regression guard).
+  W3 — IdP backchannel pin: the shared compose MUST carry an extra_hosts
+       '<idp>:host-gateway' pin for the IdP hostname. Since Stalwart 1.x
+       the directory does OIDC discovery against the canonical https issuer
+       (${ZITADEL_DOMAIN}:443); inside the compose network that name is
+       ALSO aliased on the zitadel container (direct :8080 mode), so an
+       unpinned dial can land on a container without any 443 listener —
+       discovery dies and every XOAUTH2 login 401s (the notes-SSO outage
+       class, 2026-11-13). host-gateway reaches the published :443 edge
+       (demo/CI: traefik self-signed; fleet: host-network traefik). A
+       hardcoded test/private IP dead-ends the hop just as badly and must
+       not appear (W3 regression guard).
   W4 — Container identity: container_name must stay opensme-stalwart —
        traefik routing, healthchecks and operator runbooks refer to the
        container by this exact name.
@@ -169,18 +170,18 @@ def check_userinfo_endpoint(result: Result) -> None:
         )
 
 def check_idp_backchannel_pin(result: Result) -> None:
-    """W3 — no hardcoded-IP IdP backchannel pin in the shared compose.
+    """W3 — the shared compose must pin the IdP hostname to host-gateway,
+    and must not pin it to a fixed IP.
 
-    Inside the compose network Docker's DNS resolves the external IdP
-    hostname through the traefik network alias; the internal-only
-    'idpplain' entrypoint (:8081) answers the userinfo call with a
-    Host-rewrite middleware (see provision.sh's Directory payload for
-    why the TLS entrypoint cannot serve it). The demo/CI stacks rely on
-    this alias path, so stalwart.yml must NOT pin the IdP hostname to a
-    container/private/link-local IP — that dead-ends the hop there. Fleet
-    deployments (VM: host-network fleet traefik owns :8081 on the docker0
-    bridge) inject an extra_hosts '<idp>:host-gateway' pin from their
-    ansible overlay; host-gateway is accepted (and harmless) here too.
+    Stalwart 1.x discovers from the canonical https issuer and dials
+    ${ZITADEL_DOMAIN}:443; inside the compose network that name is also
+    aliased on the zitadel container (which serves plain :8080 only), so
+    an unpinned dial can hit a container with no 443 listener — discovery
+    dies and every XOAUTH2 login 401s (the notes-SSO outage class,
+    2026-11-13). The host-gateway pin reaches the published :443 edge in
+    every topology (demo/CI: traefik self-signed; fleet: host-network
+    traefik with the real cert). A hardcoded test/private IP dead-ends the
+    hop instead.
     """
     svc = load_service(STALWART_YML, "stalwart")
     if not svc:
@@ -192,11 +193,13 @@ def check_idp_backchannel_pin(result: Result) -> None:
     hosts = svc.get("extra_hosts") or []
     entries = hosts.values() if isinstance(hosts, dict) else hosts
     hard = []
+    pinned = False
     for e in entries:
         if not isinstance(e, str):
             continue
         if e.endswith(":host-gateway"):
-            continue  # fleet overlay pattern; harmless in shared compose
+            pinned = True
+            continue
         # any non-host-gateway pin for the IdP host, or any literal
         # TEST-NET / RFC1918 / link-local target
         if "ZITADEL_DOMAIN" in e or re.search(
@@ -206,15 +209,23 @@ def check_idp_backchannel_pin(result: Result) -> None:
     if hard:
         result.fail(
             "mail/stalwart.yml (W3): IdP backchannel must not be pinned to "
-            "a hardcoded IP (got %r) — the composed stacks resolve the IdP "
-            "hostname via the traefik network alias / idpplain; the fleet "
-            "overlay's host-gateway pin is injected outside this repo"
-            % hard[0]
+            "a hardcoded IP (got %r) — only the host-gateway pin is allowed; "
+            "a fixed IP dead-ends the OIDC-discovery hop" % hard[0]
         )
         return
+    if not pinned:
+        result.fail(
+            "mail/stalwart.yml (W3): missing '<${ZITADEL_DOMAIN}:"
+            "host-gateway>' extra_hosts pin — without it, Docker DNS can "
+            "resolve the IdP hostname to the zitadel container (no 443 "
+            "listener), Stalwart 1.x OIDC discovery fails and every "
+            "webmail XOAUTH2 login 401s"
+        )
+        return
+        return
     result.ok(
-        "stalwart IdP backchannel pin-free in shared compose (fleet "
-        "overlay injects host-gateway; alias path covers demo/CI)"
+        "stalwart IdP backchannel pinned to host-gateway (OIDC discovery "
+        "over the published :443 edge in every topology)"
     )
 
 

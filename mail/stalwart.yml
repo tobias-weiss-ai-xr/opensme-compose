@@ -34,13 +34,18 @@ services:
         condition: service_healthy
     # Webmail-SSO backchannel: since Stalwart 1.x the directory performs
     # OIDC discovery from the canonical https issuer (see provision.sh), so
-    # it dials ${ZITADEL_DOMAIN}:443 through Traefik — no extra_hosts pin in
-    # the shared compose (the composed stacks resolve the IdP hostname via
-    # the traefik network alias; a hardcoded IP would dead-end the hop).
-    # Fleet deployments (VM: host-network traefik) inject an extra_hosts
-    # '<idp>:host-gateway' pin from their ansible overlay instead. The
-    # internal-only 'idpplain' :8081 entrypoint + Host-rewrite middleware
-    # stay defined for v0.x-style direct userinfo hops.
+    # it dials ${ZITADEL_DOMAIN}:443. Pin the IdP hostname to host-gateway:
+    # inside the compose network the public IdP name is ALSO aliased on the
+    # zitadel container (idm/zitadel.yml, direct :8080 mode), so without a
+    # pin Docker DNS can answer with the zitadel container, where nothing
+    # listens on 443 — discovery dies and every XOAUTH2 login 401s (the
+    # notes-SSO outage class, 2026-11-13). Via host-gateway the call lands
+    # on the published :443 edge (demo/CI: traefik self-signed; fleet:
+    # host-network traefik with the real cert), matching the browser-facing
+    # issuer exactly. The internal-only 'idpplain' :8081 entrypoint +
+    # Host-rewrite middleware stay defined for v0.x-style direct hops.
+    extra_hosts:
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"
     ports:
       - "25:25"
       - "143:143"

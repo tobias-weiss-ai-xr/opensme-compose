@@ -427,12 +427,23 @@ MUTATIONS = [
     {
         "name": "webmail-sso-pin-broken",
         "file": "mail/stalwart.yml",
-        "old": "    container_name: opensme-stalwart",
-        "new": "    container_name: opensme-stalwart\n    extra_hosts:\n      - \"${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:203.0.113.10\"",
+        "old": '      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"',
+        "new": '      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:203.0.113.10"',
         "check": "tests/00-static/check_webmail_sso.py",
-        "why": "W3 — a hardcoded test-IP IdP pin dead-ends the :8081 idpplain "
-              "userinfo hop (and breaks CI's alias path); only the fleet "
-              "overlay's host-gateway pin is allowed",
+        "why": "W3 — a hardcoded test-IP IdP pin dead-ends the https :443 "
+              "OIDC-discovery hop (only the host-gateway pin reaches the "
+              "published edge in every topology)",
+    },
+    {
+        "name": "webmail-sso-pin-dropped",
+        "file": "mail/stalwart.yml",
+        "old": '    extra_hosts:\n      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:host-gateway"\n',
+        "new": "",
+        "check": "tests/00-static/check_webmail_sso.py",
+        "why": "W3 — without the host-gateway pin Docker DNS can resolve "
+              "the IdP name to the zitadel container (no 443 listener): "
+              "Stalwart 1.x discovery dies, every XOAUTH2 login 401s "
+              "(CI mail-profile 2026-12-01)",
     },
     {
         "name": "webmail-sso-directory-dropped",

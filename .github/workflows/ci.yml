@@ -591,6 +591,10 @@ jobs:
           echo "── opensme-stalwart log tail (auth/oidc/directory) ──"
           docker logs --tail 200 opensme-stalwart 2>&1 \
             | grep -iE 'auth|oidc|directory|error|warn' | tail -40 || true
+          echo "── stalwart tracer file log (events land here since 1.x) ──"
+          docker exec opensme-stalwart sh -c \
+            'tail -c 40000 /var/lib/stalwart/logs/stalwart.log.*' 2>/dev/null \
+            | grep -iE 'auth|oidc|directory|http.outbound|error|warn' | tail -40 || true
           echo "── idpplain chain probe (inside the compose network) ──"
           net=$(docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}' opensme-stalwart)
           echo "stalwart networks: $net"
