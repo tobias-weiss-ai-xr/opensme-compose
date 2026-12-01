@@ -599,6 +599,9 @@ jobs:
           docker exec opensme-stalwart sh -c \
             'tail -c 40000 /var/lib/stalwart/logs/stalwart.log.*' 2>/dev/null \
             | grep -iE 'auth|oidc|directory|http.outbound|error|warn' | tail -40 || true
+          echo "── opensme-sogo IMAP errors ──"
+          docker logs --tail 60 opensme-sogo 2>&1 \
+            | grep -iE 'imap|login|auth' | tail -20 || true
           echo "── stalwart tracer raw tail (why did auth fail?) ──"
           docker exec opensme-stalwart sh -c \
             'tail -30 /var/lib/stalwart/logs/stalwart.log.*' 2>/dev/null \
