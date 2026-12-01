@@ -102,6 +102,13 @@ upsert Domain "\"name\":\"${DOMAIN}\"" "$DOMAIN" "{\"@type\":\"Domain\",\"name\"
 DOM_ID=$(objid Domain "\"name\":\"${DOMAIN}\"")
 jmap "[[\"x:Domain/set\",{\"update\":{\"$DOM_ID\":{\"directoryId\":\"${OIDC_ID}\"}}},\"f\"]]" >/dev/null
 
+# 2b. Additional routing domains (comma-separated). The demo suite receives
+# mail at the portal domain and a legacy .local domain, not only MAIL_DOMAIN:
+#   MAIL_EXTRA_DOMAINS="home.opensme.graphwiz.ai,opensme.local"
+for xd in $(printf '%s' "${MAIL_EXTRA_DOMAINS:-}" | tr ',' ' '); do
+  upsert Domain "\"name\":\"${xd}\"" "$xd" "{\"@type\":\"Domain\",\"name\":\"${xd}\",\"certificateManagement\":{\"@type\":\"Manual\"},\"dkimManagement\":{\"@type\":\"Automatic\"},\"dnsManagement\":{\"@type\":\"Manual\"},\"subAddressing\":{\"@type\":\"Enabled\"},\"directoryId\":\"${OIDC_ID}\"}"
+done
+
 # 3. Listeners (exact set) + destroy the default extras
 listener smtp        smtp  25
 listener submission  smtp  587
