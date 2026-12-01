@@ -22,7 +22,7 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 | redis | `${REDIS_IMAGE:-redis:7-alpine}` | 0.25c/192M | 0.1c/96M |
 | traefik | `${TRAEFIK_IMAGE:-traefik:v3.3}` | 1c/256M | 0.25c/128M |
 | zitadel | `ghcr.io/zitadel/zitadel:latest` | 1c/512M | 0.5c/256M |
-| zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.19.3` | 0.5c/384M | 0.1c/128M |
+| zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.20.7` | 0.5c/384M | 0.1c/128M |
 
 ### small
 
@@ -40,7 +40,7 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 | redis | `${REDIS_IMAGE:-redis:7-alpine}` | 1c/1.5G | 0.5c/768M |
 | traefik | `${TRAEFIK_IMAGE:-traefik:v3.3}` | 1c/256M | 0.25c/128M |
 | zitadel | `ghcr.io/zitadel/zitadel:latest` | 1c/1G | 0.5c/512M |
-| zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.19.3` | 0.5c/384M | 0.1c/128M |
+| zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.20.7` | 0.5c/384M | 0.1c/128M |
 
 ### medium
 
@@ -66,4 +66,4 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 | synapse | `element-hq/synapse:v1.144.0` | 0.50c/384M | 0.25c/64M |
 | traefik | `${TRAEFIK_IMAGE:-traefik:v3.3}` | 1c/256M | 0.25c/128M |
 | zitadel | `ghcr.io/zitadel/zitadel:latest` | 2c/1G | 1c/512M |
-| zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.19.3` | 0.5c/384M | 0.1c/128M |
+| zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.20.7` | 0.5c/384M | 0.1c/128M |

@@ -69,5 +69,5 @@ unbound-mailcow	ghcr.io/mailcow/unbound:1.26.2-1	-	upstream
 vc-livekit	livekit/livekit-server:v1.13.11	-	upstream
 vc-room	ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0	-	local-build
 watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	-	upstream
-zitadel	ghcr.io/zitadel/zitadel:v4.19.4	-	upstream
-zitadel-login	ghcr.io/zitadel/zitadel-login:v4.19.3	-	upstream
+zitadel	ghcr.io/zitadel/zitadel:v4.20.7	-	upstream
+zitadel-login	ghcr.io/zitadel/zitadel-login:v4.20.7	-	upstream

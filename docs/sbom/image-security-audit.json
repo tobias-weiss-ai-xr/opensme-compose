@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T08:39:33.573221+00:00",
-  "inventory_digest": "9c286b10604d88415853bbd49b973dd122c0be7402615fcec66e93cf58e1541c",
+  "generated_at": "2026-12-01T13:31:12.749629+00:00",
+  "inventory_digest": "7153564999955e6e8173bc9f2bd7e7cf128db80412287a976a34e1ddbc844fe4",
   "summary": {
     "total_images": 65,
     "scanned": 65,
@@ -14,11 +14,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 120,
-    "HIGH": 3750,
-    "MEDIUM": 8933,
-    "LOW": 6721,
-    "UNKNOWN": 845
+    "CRITICAL": 117,
+    "HIGH": 3574,
+    "MEDIUM": 9442,
+    "LOW": 7389,
+    "UNKNOWN": 2292
   },
   "images": {
     "apache/tika:latest": {
@@ -28,7 +28,7 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 2,
-        "MEDIUM": 76,
+        "MEDIUM": 123,
         "LOW": 6
       }
     },
@@ -60,10 +60,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 199,
-        "HIGH": 141,
-        "MEDIUM": 208,
-        "UNKNOWN": 24
+        "LOW": 204,
+        "HIGH": 84,
+        "MEDIUM": 170,
+        "UNKNOWN": 17
       }
     },
     "edoburu/pgbouncer:v1.26.1-p0": {
@@ -103,7 +103,7 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 5,
-        "MEDIUM": 941,
+        "MEDIUM": 1016,
         "LOW": 75
       }
     },
@@ -147,7 +147,7 @@
       "owned": false,
       "cve_tally": {
         "CRITICAL": 11,
-        "HIGH": 164,
+        "HIGH": 167,
         "MEDIUM": 302,
         "LOW": 47,
         "UNKNOWN": 1
@@ -203,10 +203,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 155,
-        "HIGH": 162,
-        "MEDIUM": 229,
-        "UNKNOWN": 54,
+        "LOW": 158,
+        "HIGH": 161,
+        "MEDIUM": 235,
+        "UNKNOWN": 45,
         "CRITICAL": 4
       }
     },
@@ -216,10 +216,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 235,
-        "HIGH": 223,
-        "MEDIUM": 317,
-        "UNKNOWN": 56,
+        "LOW": 238,
+        "HIGH": 222,
+        "MEDIUM": 323,
+        "UNKNOWN": 47,
         "CRITICAL": 12
       }
     },
@@ -229,10 +229,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 360,
-        "HIGH": 131,
-        "MEDIUM": 162,
-        "UNKNOWN": 28,
+        "LOW": 363,
+        "HIGH": 130,
+        "MEDIUM": 167,
+        "UNKNOWN": 19,
         "CRITICAL": 4
       }
     },
@@ -244,8 +244,8 @@
       "cve_tally": {
         "LOW": 239,
         "HIGH": 190,
-        "MEDIUM": 355,
-        "UNKNOWN": 65,
+        "MEDIUM": 365,
+        "UNKNOWN": 56,
         "CRITICAL": 5
       }
     },
@@ -255,7 +255,7 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 23,
+        "HIGH": 24,
         "MEDIUM": 21,
         "LOW": 9
       }
@@ -279,9 +279,9 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 163,
-        "LOW": 175,
-        "MEDIUM": 190,
-        "UNKNOWN": 22,
+        "LOW": 179,
+        "MEDIUM": 197,
+        "UNKNOWN": 15,
         "CRITICAL": 5
       }
     },
@@ -291,10 +291,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 1365,
-        "HIGH": 405,
-        "MEDIUM": 1660,
-        "UNKNOWN": 213,
+        "LOW": 1378,
+        "HIGH": 452,
+        "MEDIUM": 1672,
+        "UNKNOWN": 720,
         "CRITICAL": 16
       }
     },
@@ -349,10 +349,10 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "HIGH": 406,
-        "LOW": 504,
-        "MEDIUM": 863,
-        "UNKNOWN": 122,
+        "HIGH": 425,
+        "LOW": 507,
+        "MEDIUM": 867,
+        "UNKNOWN": 99,
         "CRITICAL": 13
       }
     },
@@ -376,6 +376,7 @@
       "cve_tally": {
         "MEDIUM": 68,
         "HIGH": 38,
+        "CRITICAL": 1,
         "LOW": 5,
         "UNKNOWN": 7
       }
@@ -387,28 +388,26 @@
       "owned": true,
       "cve_tally": {}
     },
-    "ghcr.io/zitadel/zitadel-login:v4.19.3": {
+    "ghcr.io/zitadel/zitadel-login:v4.20.7": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 41,
-        "LOW": 7,
-        "HIGH": 18,
-        "CRITICAL": 5
+        "MEDIUM": 20,
+        "LOW": 5,
+        "HIGH": 6
       }
     },
-    "ghcr.io/zitadel/zitadel:v4.19.4": {
+    "ghcr.io/zitadel/zitadel:v4.20.7": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 29,
-        "HIGH": 16,
-        "LOW": 5,
-        "UNKNOWN": 1
+        "MEDIUM": 4,
+        "UNKNOWN": 1,
+        "HIGH": 1
       }
     },
     "gotenberg/gotenberg:latest": {
@@ -417,10 +416,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 607,
-        "HIGH": 319,
-        "MEDIUM": 587,
-        "UNKNOWN": 38,
+        "LOW": 406,
+        "HIGH": 100,
+        "MEDIUM": 285,
+        "UNKNOWN": 29,
         "CRITICAL": 1
       }
     },
@@ -476,7 +475,7 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 136,
+        "MEDIUM": 195,
         "LOW": 24,
         "UNKNOWN": 1,
         "CRITICAL": 1,
@@ -489,7 +488,7 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 79,
+        "MEDIUM": 134,
         "LOW": 11,
         "UNKNOWN": 1,
         "CRITICAL": 1,
@@ -502,10 +501,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 988,
-        "HIGH": 233,
-        "MEDIUM": 1047,
-        "UNKNOWN": 43,
+        "LOW": 1034,
+        "HIGH": 250,
+        "MEDIUM": 1212,
+        "UNKNOWN": 562,
         "CRITICAL": 5
       }
     },
@@ -517,8 +516,8 @@
       "cve_tally": {
         "HIGH": 353,
         "LOW": 271,
-        "MEDIUM": 396,
-        "UNKNOWN": 32,
+        "MEDIUM": 402,
+        "UNKNOWN": 26,
         "CRITICAL": 23
       }
     },
@@ -561,7 +560,7 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 33,
+        "MEDIUM": 52,
         "LOW": 6,
         "UNKNOWN": 1,
         "HIGH": 1
@@ -584,10 +583,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 164,
-        "HIGH": 99,
-        "MEDIUM": 146,
-        "UNKNOWN": 34,
+        "LOW": 171,
+        "HIGH": 98,
+        "MEDIUM": 155,
+        "UNKNOWN": 21,
         "CRITICAL": 2
       }
     },
@@ -669,10 +668,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 773,
-        "HIGH": 73,
-        "MEDIUM": 168,
-        "UNKNOWN": 44,
+        "LOW": 780,
+        "HIGH": 72,
+        "MEDIUM": 180,
+        "UNKNOWN": 29,
         "CRITICAL": 1
       }
     },
@@ -682,11 +681,11 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 167,
-        "HIGH": 67,
-        "MEDIUM": 119,
-        "UNKNOWN": 24,
-        "CRITICAL": 1
+        "LOW": 942,
+        "HIGH": 111,
+        "MEDIUM": 516,
+        "UNKNOWN": 565,
+        "CRITICAL": 2
       }
     },
     "sogo6-ui:latest": {
@@ -706,9 +705,9 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 125,
-        "LOW": 148,
-        "MEDIUM": 214,
-        "UNKNOWN": 18,
+        "LOW": 155,
+        "MEDIUM": 215,
+        "UNKNOWN": 14,
         "CRITICAL": 6
       }
     },
@@ -741,7 +740,7 @@
       "cve_tally": {
         "MEDIUM": 30,
         "LOW": 9,
-        "HIGH": 10,
+        "HIGH": 11,
         "UNKNOWN": 1
       }
     },
@@ -759,7 +758,8 @@
   "recommendations": [],
   "vex_justified_review": [
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc: 13 CRITICAL justified via VEX \u2014 keep exceptions reviewed"
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc: 13 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed"
   ],
   "owned_critical_gate": {
     "fail": false,

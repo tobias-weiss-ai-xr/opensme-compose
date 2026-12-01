@@ -20,7 +20,7 @@ x-service-defaults: &service-defaults
 services:
   zitadel:
     <<: *service-defaults
-    image: ${ZITADEL_IMAGE:-ghcr.io/zitadel/zitadel:v4.19.4}
+    image: ${ZITADEL_IMAGE:-ghcr.io/zitadel/zitadel:v4.20.7}
     container_name: opensme-zitadel
     # FQDN hostname: zitadel's SMTP client EHLOs with os.Hostname(); the
     # container-ID default gets rejected by strict relays (stalwart 550).
@@ -190,7 +190,7 @@ services:
 # provisioning step, idempotent across re-boots.
   zitadel-login:
     <<: *service-defaults
-    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/zitadel/zitadel-login:v4.19.3}
+    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/zitadel/zitadel-login:v4.20.7}
     container_name: opensme-zitadel-login
     profiles: ["donotstart"]
     restart: unless-stopped

@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # SSO
 
 Single Sign-On im openSME-Stack: **ein** zentraler Identity Provider —
-[Zitadel](https://zitadel.com/) v4.19.4, Container `opensme-zitadel`,
+[Zitadel](https://zitadel.com/) v4.20.7, Container `opensme-zitadel`,
 live erreichbar unter `https://auth.home.opensme.graphwiz.ai` (management
 API; `ZITADEL_EXTERNALSECURE=false`, `ZITADEL_EXTERNALPORT=443`, Hostname
 `auth.home.opensme.graphwiz.ai`, TLS endet am Edge-Traefik) — und jede
@@ -100,7 +100,7 @@ OIDC-Login → `/api/documents/` 200.
 Zitadel v4 trennt die Login-UI vom Core: Die Seite, auf die `authorize`
 menschen schickt, ist eine **eigene Next.js-Applikation** (`/ui/v2/login`),
 geliefert vom Container **`opensme-zitadel-login`**
-(`ghcr.io/zitadel/zitadel-login:v4.19.3`), nicht vom `opensme-zitadel`-Core.
+(`ghcr.io/zitadel/zitadel-login:v4.20.7`), nicht vom `opensme-zitadel`-Core.
 In [`idm/zitadel.yml`](../idm/zitadel.yml) ist der Service hinter dem
 `donotstart`-Profil deklariert — ein normales `up -d` startet ihn nie
 halbfalsch; `scripts/demo.sh` startet ihn explizit, **nachdem**

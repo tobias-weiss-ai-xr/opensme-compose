@@ -495,7 +495,7 @@ per tag):
 
 | Image | arm64 |
 |---|---|
-| Zitadel `v4.19.4` + login v2 UI, OpenCloud `8.0.1`, Traefik, Postgres, Redis, Memcached, pgbouncer | ✅ |
+| Zitadel `v4.20.7` + login v2 UI, OpenCloud `8.0.1`, Traefik, Postgres, Redis, Memcached, pgbouncer | ✅ |
 | Operaton `2.1.5`, Casdoor, Stalwart, SOGo (`salvoxia` and mailcow), Synapse, Element, Gotenberg, Tika, CryptPad, SeaweedFS, LimeSurvey, Collabora, ofelia, Prometheus, rclone | ✅ |
 | Ollama, `llama.cpp` server, `lasuite/impress*`, mailcow (dovecot / sogo / rspamd / phpfpm / …) | ✅ |
 | Paperless upstream `3.3.4` (base of `images/paperless-oidc/Dockerfile`), Invoice Ninja `5` (base of `invoiceninja-pg`), portal build stages (`rust:slim` → `distroless/cc`) | ✅ |
@@ -1680,7 +1680,7 @@ always reproduces a known-good stack:
 | PostgreSQL | `postgres:17` | 17.x |
 | Redis | `redis:alpine` | rolling (`alpine` tag) |
 | Memcached | `memcached:alpine` | rolling (`alpine` tag) |
-| Zitadel | `ghcr.io/zitadel/zitadel:v4.19.4` | 4.19.x |
+| Zitadel | `ghcr.io/zitadel/zitadel:v4.20.7` | 4.20.x |
 | OpenCloud | `opencloudeu/opencloud-rolling:8.0.1` | 8.0.x |
 | Stalwart (mail) | `stalwartlabs/stalwart:v0.15` | v0.15 |
 | Collabora | `collabora/code:latest` | rolling (`latest`) |

@@ -37,6 +37,13 @@
    "status": "not_affected",
    "justification": "vulnerable_code_not_in_execute_path",
    "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh."
+  },
+  {
+   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
+   "vulnerability": "CVE-2026-137199",
+   "status": "not_affected",
+   "justification": "vulnerable_code_not_in_execute_path",
+   "notes": "cross-spawn 7.0.6 command injection triggers only when spawning Windows batch files (.bat/.cmd): the affected parsing lives in the win32 branch. taskfleet is a Linux container (node/npm toolchain); no path spawns batch files on win32. Keyed to the digest pin on purpose - on the next taskfleet rebuild (digest re-pin) the entry re-surfaces for review; clear it then via the rebuilt image carrying cross-spawn >= 7.1.0."
   }
  ]
 }
