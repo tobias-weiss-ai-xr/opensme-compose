@@ -79,7 +79,7 @@ jobs:
         # Recent major of cachix/install-nix-action. sandbox=false mirrors
         # the local build config (nix/README.md): hosted runners and the
         # flake's runCommand steps don't get along with the default sandbox.
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             sandbox = false
@@ -231,7 +231,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             sandbox = false
