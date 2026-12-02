@@ -47,6 +47,9 @@ services:
       - ALL
     environment:
       PORT: "8080"
+      # Fail at boot, not at first login, on a half-configured deployment.
+      # (validate_config names the variables, never echoes their values.)
+      INTERCOM_BROKER_STRICT: "1"
       ISSUER_BASE_URL: https://${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}
       INTERCOM_BROKER_AUTHORIZE_URL: https://${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}/oauth/v2/authorize
       INTERCOM_BROKER_TOKEN_URL: https://${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}/oauth/v2/token

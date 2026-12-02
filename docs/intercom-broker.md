@@ -147,6 +147,28 @@ with `scripts/zitadel-client.sh --app openwebui-mcp`), connection ID
 The broker is not an MCP server for arbitrary tools; `broker_request` is the
 single adapter tool.
 
+## Hardening baseline (2026-12-02, ported from the openEduSuite intercom campaigns)
+
+- **Fail-fast config** (`INTERCOM_BROKER_STRICT=1`, set by the compose
+  overlay): a half-configured deployment exits 2 at boot naming the missing
+  variables — secret values are never echoed. Off by default so tests and
+  gradual rollouts can boot permissively.
+- **Security headers** on every response: `nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: no-referrer`, HSTS when the session cookie is secure or
+  the edge signalled TLS.
+- **Fixed-window rate limit** (default 30 req/60s/IP, env-tunable) on the
+  unauthenticated entry points `/login`, `/callback`, `/mcp`; 429 carries
+  `Retry-After`. In-process per replica — same documented caveat as the
+  logout jti cache (single internal instance today).
+- **`/metrics`** (stdlib, no new dependencies): request counter by path-class/
+  method/status-class plus a latency histogram; cardinality capped at two
+  path segments. Internal-only service; scrape freely inside the network.
+- **Graceful shutdown**: SIGTERM/SIGINT close the redis pool and exit 0; a
+  second signal exits 1 immediately.
+
+Contract: B9 in `tests/00-static/check_intercom_broker.py`; journey coverage
+IB12–IB15 in `tests/05-e2e/intercom_broker.py`.
+
 ## Verification
 
 Static contract:

@@ -410,6 +410,29 @@ def main() -> int:
                     "token-exchange grant"
                 )
 
+    # B9 — hardening baseline (patterns imported from the openEduSuite
+    # intercom campaigns; every item is load-bearing for the fleet overlay,
+    # so the contract pins them instead of trusting a refactor to remember).
+    app_src = (ROOT / "intercom-broker" / "app.py").read_text()
+    compose_src = (ROOT / "services" / "intercom-broker.yml").read_text()
+    e2e_src = (ROOT / "tests" / "05-e2e" / "intercom_broker.py").read_text()
+    for needle, why in (
+        ("def validate_config", "B9: startup config validation missing"),
+        ("INTERCOM_BROKER_STRICT", "B9: strict-mode fail-fast gate missing"),
+        ('"X-Content-Type-Options", "nosniff"', "B9: nosniff header missing"),
+        ('"/login", "/callback"', "B9: rate-limited path set missing"),
+        ('intercom_broker_request_duration_seconds histogram',
+         "B9: latency histogram missing"),
+        ("signal.SIGTERM", "B9: graceful-shutdown handler missing"),
+    ):
+        if needle not in app_src:
+            failures.append(why)
+    if "INTERCOM_BROKER_STRICT" not in compose_src:
+        failures.append("B9: compose overlay must set INTERCOM_BROKER_STRICT=1")
+    for tid in ("IB12", "IB13", "IB14", "IB15"):
+        if tid not in e2e_src:
+            failures.append(f"B9: journey coverage {tid} missing")
+
     if failures:
         for f in failures:
             result.fail(f)

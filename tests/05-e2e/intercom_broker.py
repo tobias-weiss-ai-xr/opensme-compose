@@ -35,6 +35,7 @@ import importlib.util
 import json
 import os
 import socket
+import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -509,8 +510,55 @@ def main() -> bool:
             len(exchange_requests) > 0,
         )
 
+        # IB12 security headers on every response (campaign r1 pattern)
+        h = requests.get(base + "/health", timeout=10)
+        check(
+            "IB12 security headers",
+            h.headers.get("X-Content-Type-Options") == "nosniff"
+            and h.headers.get("X-Frame-Options") == "DENY"
+            and h.headers.get("Referrer-Policy") == "no-referrer",
+        )
+
+        # IB13 /metrics exposes counter + histogram families after traffic
+        m = requests.get(base + "/metrics", timeout=10).text
+        check(
+            "IB13 metrics surface",
+            "# TYPE intercom_broker_requests_total counter" in m
+            and "# TYPE intercom_broker_request_duration_seconds histogram" in m
+            and 'path="health"' in m,
+        )
+
+        # IB14 fixed-window rate limit trips on /login with Retry-After
+        codes = []
+        retry_after = None
+        for _ in range(45):
+            r = requests.get(base + "/login", timeout=10, allow_redirects=False)
+            codes.append(r.status_code)
+            if r.status_code == 429:
+                retry_after = r.headers.get("Retry-After")
+                break
+        check(
+            "IB14 login rate limit (429 + Retry-After)",
+            429 in codes and bool(retry_after),
+            f"codes tail {codes[-3:]}",
+        )
+
+        # IB15 strict config: refusing to start is exit code 2 naming vars, no values
+        strict_env = {k: v for k, v in os.environ.items() if k != "PATH"}
+        strict_env.update({"INTERCOM_BROKER_STRICT": "1",
+                           "INTERCOM_BROKER_OIDC_CLIENT_SECRET": ""})
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "intercom-broker" / "app.py")],
+            capture_output=True, text=True, timeout=30, env=strict_env,
+        )
+        leaked = "broker-secret" in proc.stderr or "test-session-secret" in proc.stderr
+        check(
+            "IB15 strict-mode fail-fast (exit 2, no secret echo)",
+            proc.returncode == 2 and "OIDC_CLIENT_SECRET" in proc.stderr and not leaked,
+            proc.stderr[:120],
+        )
+
     finally:
-        broker_server.shutdown()
         app_server.shutdown()
         oidc_server.shutdown()
 

@@ -19,6 +19,7 @@ import json
 import os
 import hmac
 import secrets
+import signal
 import sys
 import time
 import uuid
@@ -537,6 +538,150 @@ def proxy(app_key: str, rest: str) -> Response:
 # ── CSRF / origin guard for browser mutations ─────────────────────
 
 MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE", "MKCOL", "COPY", "MOVE"}
+
+
+# ── Hardening (patterns proven in the openEduSuite intercom campaigns) ──
+# Startup validation, security headers, fixed-window rate limit, /metrics
+# and graceful shutdown. Validation is STRICT opt-in (INTERCOM_BROKER_STRICT)
+# so the self-contained e2e journey can boot with a mock issuer; compose
+# ships the flag on — a half-configured deployment must fail at boot, loudly,
+# naming variables but NEVER echoing secret values.
+
+def validate_config() -> list[str]:
+    """Human-readable startup problems; names of missing vars only."""
+    problems: list[str] = []
+    for name, value in (("INTERCOM_BROKER_OIDC_CLIENT_ID", CLIENT_ID),
+                        ("INTERCOM_BROKER_OIDC_CLIENT_SECRET", CLIENT_SECRET)):
+        if not value:
+            problems.append(f"{name} is empty")
+    if ISSUER_BASE_URL.endswith("auth.example"):
+        problems.append("ISSUER_BASE_URL still points at the example placeholder")
+    if REDIRECT_URI.startswith("https://broker.example"):
+        problems.append("INTERCOM_BROKER_REDIRECT_URI still points at the example placeholder")
+    if not ALLOWED_ORIGINS:
+        problems.append("INTERCOM_BROKER_ALLOWED_ORIGINS is empty — every /broker/* mutation would 403")
+    if not env("INTERCOM_BROKER_SESSION_SECRET"):
+        problems.append("INTERCOM_BROKER_SESSION_SECRET unset (ephemeral key: sessions die on every restart)")
+    return problems
+
+
+if bool_env("INTERCOM_BROKER_STRICT", False):
+    for _p in validate_config():
+        print(f"[intercom-broker] config: {_p}", file=sys.stderr)
+    if validate_config():
+        print("[intercom-broker] refusing to start (INTERCOM_BROKER_STRICT=1)", file=sys.stderr)
+        sys.exit(2)
+
+
+@app.after_request
+def security_headers(response: Response) -> Response:
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    if COOKIE_SECURE or request.headers.get("X-Forwarded-Proto") == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
+
+
+# Fixed-window limiter for the unauthenticated OIDC entry points (login
+# spam / token-endpoint burn). In-process by design, same documented caveat
+# as the backchannel-logout jti cache: per-replica on purpose today (the
+# broker is internal-only, single instance). Key = client IP.
+_RATE_LIMIT = int(env("INTERCOM_BROKER_LOGIN_RATE_LIMIT", "30"))
+_RATE_WINDOW = int(env("INTERCOM_BROKER_LOGIN_RATE_WINDOW", "60"))
+_RATE_PATHS = {"/login", "/callback", "/mcp"}
+_rate_state: dict[str, tuple[int, int]] = {}
+
+
+@app.before_request
+def rate_limit_public_endpoints():
+    if request.path not in _RATE_PATHS:
+        return None
+    now = int(time.time())
+    key = request.remote_addr or "?"
+    window, count = _rate_state.get(key, (now, 0))
+    if now - window >= _RATE_WINDOW:
+        window, count = now, 0
+    count += 1
+    _rate_state[key] = (window, count)
+    if count > _RATE_LIMIT:
+        resp = jsonify({"error": "rate limit exceeded"})
+        resp.status_code = 429
+        resp.headers["Retry-After"] = str(max(1, _RATE_WINDOW - (now - window)))
+        return resp
+    return None
+
+
+# Minimal stdlib Prometheus surface (the dependency set stays flask+requests
+# +optional-redis). Cardinality guard: buckets on the first path segment only.
+_METRICS_START: dict[int, float] = {}
+_HIST_BUCKETS = (0.01, 0.05, 0.1, 0.5, 1.0, 2.5, 10.0)
+_metrics_counts: dict[tuple, int] = {}
+_metrics_hist: dict[float, int] = {}
+_metrics_sum = 0.0
+
+
+def _path_class(path: str) -> str:
+    seg = [p for p in path.split("/") if p]
+    return "/".join(seg[:2]).lower() or "root"
+
+
+@app.before_request
+def metrics_start():
+    _METRICS_START[id(request)] = time.perf_counter()
+
+
+@app.after_request
+def metrics_observe(response: Response) -> Response:
+    t0 = _METRICS_START.pop(id(request), None)
+    if t0 is not None:
+        cls = f"{response.status_code // 100}xx"
+        k = (_path_class(request.path), request.method, cls)
+        _metrics_counts[k] = _metrics_counts.get(k, 0) + 1
+        dur = time.perf_counter() - t0
+        globals()["_metrics_sum"] = _metrics_sum + dur
+        for b in _HIST_BUCKETS:
+            if dur <= b:
+                _metrics_hist[b] = _metrics_hist.get(b, 0) + 1
+    return response
+
+
+@app.get("/metrics")
+def metrics():
+    lines = [
+        "# HELP intercom_broker_requests_total Proxied/served requests by class.",
+        "# TYPE intercom_broker_requests_total counter",
+    ]
+    for (path, method, cls), n in sorted(_metrics_counts.items()):
+        lines.append(f'intercom_broker_requests_total{{path="{path}",method="{method}",status="{cls}"}} {n}')
+    lines += ["# HELP intercom_broker_request_duration_seconds Request latency.",
+              "# TYPE intercom_broker_request_duration_seconds histogram"]
+    cum = 0
+    for b in _HIST_BUCKETS:
+        cum += _metrics_hist.get(b, 0)
+        lines.append(f"intercom_broker_request_duration_seconds_bucket{{le=\"{b}\"}} {cum}")
+    lines.append(f"intercom_broker_request_duration_seconds_bucket{{le=\"+Inf\"}} {sum(_metrics_counts.values())}")
+    lines.append(f"intercom_broker_request_duration_seconds_sum {_metrics_sum:.6f}")
+    lines.append(f"intercom_broker_request_duration_seconds_count {sum(_metrics_counts.values())}")
+    return Response("\n".join(lines) + "\n", mimetype="text/plain; version=0.0.4")
+
+
+def _graceful_shutdown(signum, _frame):
+    """Compose/k8s SIGTERM: close the redis pool and go; a second signal is
+    an operator saying NOW."""
+    if redis_client is not None:
+        try:
+            redis_client.close()
+        except Exception:  # noqa: BLE001 - shutdown must not raise
+            pass
+    if getattr(_graceful_shutdown, "seen", False):
+        sys.exit(1)
+    _graceful_shutdown.seen = True
+    sys.exit(0)
+
+
+signal.signal(signal.SIGTERM, _graceful_shutdown)
+signal.signal(signal.SIGINT, _graceful_shutdown)
 
 
 @app.before_request
