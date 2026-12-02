@@ -35,7 +35,15 @@ ROOT = Path(__file__).resolve().parent.parent
 REMOTE = r"""
 set -u
 if docker ps -q >/dev/null 2>&1; then D=docker; else D="sudo -n docker"; fi
-for id in $($D ps -q); do $D inspect --format '{{json .}}' "$id"; done
+# Container objects carry no RepoDigests (image field) — resolve them via the
+# deduplicated image IDs so registry digests reach the ledger.
+$D ps -q | xargs -r $D inspect --format '{{.Config.Image}} {{.Image}}' \
+  | sort -u > /tmp/fa_pairs.$$
+while read -r cfg img; do
+  rd="$($D image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' "$img" 2>/dev/null || true)"
+  printf '%s\t%s\t%s\n' "$cfg" "$img" "${rd%% }"
+done < /tmp/fa_pairs.$$
+rm -f /tmp/fa_pairs.$$
 """
 
 
@@ -51,19 +59,18 @@ def observed(host: str, key: str | None) -> list[tuple[str, str, str]]:
     r = sh(ssh + [host, REMOTE])
     if r.returncode != 0:
         sys.exit(f"fleet-attest: ssh {host} failed: {r.stderr.strip()[:300]}")
-    import json
     rows = []
     for line in r.stdout.splitlines():
-        try:
-            obj = json.loads(line)
-        except json.JSONDecodeError:
+        parts = line.split("\t")
+        if len(parts) != 3:
             continue
-        cfg = obj.get("Config", {}).get("Image", "?")
-        digests = obj.get("RepoDigests") or []
-        digest = digests[0] if digests else obj.get("Id", "")
-        if digest and not digests and digest.startswith("sha256:"):
-            digest = f"{cfg}@{digest}"  # local build: image ID is identity
-        rows.append((cfg, digest, " ".join(digests)))
+        cfg, img_id, rd_first = parts
+        rd_first = rd_first.split()[0] if rd_first.strip() else ""
+        # canonical form: bare sha256 value — registry-independent, comparable
+        # against both scan-time RepoDigests and ImageID.
+        digest = (rd_first.split("@", 1)[1] if "@sha256:" in rd_first
+                  else img_id)
+        rows.append((cfg, digest))
     return rows
 
 
@@ -97,7 +104,7 @@ def main() -> int:
         if Path(a.allowlist).exists() else []
 
     seen, offenders = {}, []
-    for cfg_image, digest, _ in observed(a.host, a.key):
+    for cfg_image, digest in observed(a.host, a.key):
         n = norm(cfg_image) if "@sha256:" in cfg_image else norm(cfg_image)
         # a tag-configured container may pull a floating tag: identity is the
         # digest we observed; canonicality is judged on the tag reference.

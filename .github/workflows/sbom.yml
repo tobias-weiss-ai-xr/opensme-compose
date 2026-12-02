@@ -134,9 +134,19 @@ jobs:
             python3 scripts/fleet-attest.py --host "$FLEET_HOST" \
               --key /tmp/fleet_key
             rm -f /tmp/fleet_key
+          elif [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # Fail CLOSED outside PRs: an unattested daily run silently turns
+            # the live-block tier back into the warn-only backlog it replaced.
+            echo "::error:: live attestation required on scheduled runs — FLEET_SSH_KEY/FLEET_HOST missing" >&2
+            exit 1
           else
             echo "::warning:: no fleet credentials — live-block tier runs on the last committed attestation ledger"
           fi
+
+      - name: Attested-digest coherence gate
+        # Closes the lie-window: fleet runs sha256:X under a floating tag but
+        # the committed vulnerability evidence was captured against sha256:Y.
+        run: python3 scripts/check_attested_digests.py
 
       - name: OpenVEX / triage gate
         # The live-block flag makes CRITICALs on ATTESTED-LIVE images fail

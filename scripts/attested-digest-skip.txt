@@ -1,0 +1,19 @@
+# attested-digest skip list — refs whose fleet-vs-evidence digests cannot be
+# compared meaningfully (mutable tags resolve differently per machine/pull
+# time; host-rebuilt images exist only as local builds). Entries need a
+# reason, same discipline as no-latest-allowlist.txt. Pinned minor refs are
+# NEVER allowed here — that is the whole point of the gate.
+collabora/code:latest                                  # floating tag; upstream retags frequently
+gotenberg/gotenberg:latest                             # floating tag
+invoiceninja-pg:5                                      # control-node build (local-builds repo); re-run scan after rebuild, tag is NOT registry-backed
+lasuite/impress-backend:latest                         # floating tag (notes suite)
+lasuite/impress-frontend:latest                        # floating tag
+lasuite/impress-y-provider:latest                      # floating tag
+memcached:alpine                                       # OS-flavor alias floats
+nginx:alpine                                           # OS-flavor alias floats
+ollama/ollama:latest                                   # floating tag
+rclone/rclone:latest                                   # floating tag (also via RCLONE_TAG)
+redis:alpine                                           # OS-flavor alias floats
+sogo6-server:latest                                    # host/CI-local build of the SOGo6 fork — rebuilt independently on both sides
+sogo6-ui:latest                                        # host/CI-local build, same
+vectorim/element-web:latest                            # floating tag

@@ -46,6 +46,8 @@ REQUIRED_SCRIPTS = [
     "scripts/scan-sbom.sh",
     "scripts/build_vex.py",
     "scripts/check_sbom_freshness.py",
+    "scripts/check_attested_digests.py",
+    "scripts/attested-digest-skip.txt",
     "sbom-triage.json",
     "docs/sbom/image-security-audit.json",
 ]
@@ -195,6 +197,8 @@ def main() -> int:
         "scripts/build_vex.py",
         "scripts/check_sbom_freshness.py",
         "scripts/fleet-attest.py",
+        "scripts/check_attested_digests.py",
+        "live attestation required on scheduled runs",
         "--block-critical-from",
         "tests/00-static/check_sbom.py",
     ]

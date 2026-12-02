@@ -110,6 +110,11 @@ meta_doc = {
     "trivy_version": trivy_version,
     "via": via,
     "source": doc.get("Metadata", {}).get("RepoTags") or [],
+    # digest of what was ACTUALLY unpacked — check_attested_digests.py fails
+    # when the fleet runs another digest under the same floating tag.
+    "digest": next((d.split("@", 1)[1] for d in doc.get("Metadata", {}).get("RepoDigests") or []
+                    if "@sha256:" in d), ""),
+    "image_id": doc.get("Metadata", {}).get("ImageID", ""),
 }
 json.dump(meta_doc, open(meta, "w"), indent=2)
 PY

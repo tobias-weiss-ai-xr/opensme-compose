@@ -87,6 +87,27 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "attested-digest-gate-dropped",
+        "file": ".github/workflows/sbom.yml",
+        "old": "run: python3 scripts/check_attested_digests.py",
+        "new": "run: true # digest coherence dropped",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "without the coherence gate the evidence can describe a "
+               "digest the fleet no longer runs (floating minor tags move "
+               "upstream between scans) — the CRITICAL/HIGH counts become "
+               "stale while every other gate stays green",
+    },
+    {
+        "name": "schedule-attestation-softened",
+        "file": ".github/workflows/sbom.yml",
+        "old": "live attestation required on scheduled runs",
+        "new": "no attestation on this run",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "a silent skip on schedule turns the live-block tier back "
+               "into the whole-fleet warn-only backlog, on exactly the run "
+               "whose ledger is supposed to keep the tier honest",
+    },
+    {
         "name": "live-block-flag-dropped",
         "file": ".github/workflows/sbom.yml",
         "old": "ARGS+=(--block-critical-from docs/sbom/fleet-attestations.tsv)",
