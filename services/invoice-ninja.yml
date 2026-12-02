@@ -26,7 +26,7 @@ services:
   # officially supported MariaDB instead of the shared postgres.
   invoiceninja-db:
     <<: *service-defaults
-    image: ${MARIADB_IMAGE:-mariadb:11}
+    image: ${MARIADB_IMAGE:-mariadb:11.8.10}
     container_name: opensme-invoiceninja-db
     restart: unless-stopped
     profiles: ["invoice"]

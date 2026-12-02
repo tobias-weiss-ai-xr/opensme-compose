@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-01T14:55:28.959662+00:00",
-  "inventory_digest": "ac3cf98f10d5e82e86031dae5bc978f20c82d47268268d66244366222534621c",
+  "generated_at": "2026-12-02T10:04:24.918692+00:00",
+  "inventory_digest": "23128645b4803142897bd03b71cfa7bbf6920c2e90b4345674c2b9d8d920592b",
   "summary": {
     "total_images": 65,
     "scanned": 65,
@@ -14,11 +14,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 111,
-    "HIGH": 3506,
-    "MEDIUM": 9340,
-    "LOW": 7398,
-    "UNKNOWN": 2289
+    "CRITICAL": 117,
+    "HIGH": 3940,
+    "MEDIUM": 10744,
+    "LOW": 7800,
+    "UNKNOWN": 769
   },
   "images": {
     "apache/tika:latest": {
@@ -28,7 +28,7 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 2,
-        "MEDIUM": 123,
+        "MEDIUM": 125,
         "LOW": 6
       }
     },
@@ -38,11 +38,11 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 23,
-        "LOW": 7,
-        "CRITICAL": 1,
-        "HIGH": 5,
-        "UNKNOWN": 1
+        "HIGH": 12,
+        "MEDIUM": 27,
+        "LOW": 11,
+        "UNKNOWN": 3,
+        "CRITICAL": 1
       }
     },
     "collabora/code:latest": {
@@ -60,10 +60,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 204,
-        "HIGH": 84,
-        "MEDIUM": 170,
-        "UNKNOWN": 17
+        "LOW": 206,
+        "HIGH": 103,
+        "MEDIUM": 174,
+        "UNKNOWN": 18
       }
     },
     "edoburu/pgbouncer:v1.26.1-p0": {
@@ -72,9 +72,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 31,
-        "LOW": 8,
-        "HIGH": 79
+        "HIGH": 86,
+        "MEDIUM": 35,
+        "LOW": 12,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/berriai/litellm:v1.108.21": {
@@ -103,8 +104,8 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 5,
-        "MEDIUM": 1016,
-        "LOW": 75
+        "MEDIUM": 1043,
+        "LOW": 76
       }
     },
     "ghcr.io/mailcow/acme:1.99": {
@@ -113,9 +114,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 39,
-        "MEDIUM": 47,
-        "LOW": 9
+        "HIGH": 48,
+        "MEDIUM": 53,
+        "LOW": 15,
+        "UNKNOWN": 3
       }
     },
     "ghcr.io/mailcow/clamd:1.4.7-1": {
@@ -124,9 +126,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 9,
-        "LOW": 7,
-        "HIGH": 7
+        "HIGH": 14,
+        "MEDIUM": 13,
+        "LOW": 11,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/mailcow/dockerapi:2.16": {
@@ -135,9 +138,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 16,
-        "LOW": 7,
-        "HIGH": 1
+        "HIGH": 10,
+        "MEDIUM": 22,
+        "LOW": 13,
+        "UNKNOWN": 3
       }
     },
     "ghcr.io/mailcow/dovecot:2.3.21.1-5": {
@@ -146,11 +150,11 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
+        "HIGH": 178,
         "CRITICAL": 11,
-        "HIGH": 167,
-        "MEDIUM": 302,
-        "LOW": 47,
-        "UNKNOWN": 1
+        "MEDIUM": 310,
+        "LOW": 55,
+        "UNKNOWN": 5
       }
     },
     "ghcr.io/mailcow/netfilter:1.67": {
@@ -159,9 +163,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 14,
-        "LOW": 5,
-        "HIGH": 10
+        "HIGH": 17,
+        "MEDIUM": 18,
+        "LOW": 9,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/mailcow/nginx:1.30.7-1": {
@@ -170,9 +175,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 16,
-        "LOW": 8,
-        "HIGH": 8
+        "HIGH": 15,
+        "MEDIUM": 20,
+        "LOW": 12,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/mailcow/olefy:1.16": {
@@ -181,9 +187,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 17,
-        "LOW": 7,
-        "HIGH": 9
+        "HIGH": 18,
+        "MEDIUM": 23,
+        "LOW": 13,
+        "UNKNOWN": 3
       }
     },
     "ghcr.io/mailcow/phpfpm:8.2.36-1": {
@@ -192,9 +199,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 36,
-        "HIGH": 16,
-        "LOW": 3
+        "HIGH": 25,
+        "MEDIUM": 42,
+        "LOW": 9,
+        "UNKNOWN": 3
       }
     },
     "ghcr.io/mailcow/postfix-tlspol:1.14.5": {
@@ -203,10 +211,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 158,
+        "LOW": 160,
         "HIGH": 161,
-        "MEDIUM": 235,
-        "UNKNOWN": 45,
+        "MEDIUM": 240,
+        "UNKNOWN": 43,
         "CRITICAL": 4
       }
     },
@@ -216,10 +224,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 238,
+        "LOW": 240,
         "HIGH": 222,
-        "MEDIUM": 323,
-        "UNKNOWN": 47,
+        "MEDIUM": 328,
+        "UNKNOWN": 45,
         "CRITICAL": 12
       }
     },
@@ -229,10 +237,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 363,
+        "LOW": 365,
         "HIGH": 130,
-        "MEDIUM": 167,
-        "UNKNOWN": 19,
+        "MEDIUM": 174,
+        "UNKNOWN": 17,
         "CRITICAL": 4
       }
     },
@@ -242,10 +250,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 239,
+        "LOW": 241,
         "HIGH": 190,
-        "MEDIUM": 365,
-        "UNKNOWN": 56,
+        "MEDIUM": 370,
+        "UNKNOWN": 53,
         "CRITICAL": 5
       }
     },
@@ -255,9 +263,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 24,
-        "MEDIUM": 21,
-        "LOW": 9
+        "HIGH": 33,
+        "MEDIUM": 27,
+        "LOW": 15,
+        "UNKNOWN": 3
       }
     },
     "ghcr.io/mailcow/watchdog:2.13": {
@@ -266,9 +275,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 37,
-        "MEDIUM": 54,
-        "LOW": 9,
+        "HIGH": 46,
+        "MEDIUM": 60,
+        "LOW": 15,
+        "UNKNOWN": 3,
         "CRITICAL": 2
       }
     },
@@ -279,7 +289,7 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 163,
-        "LOW": 179,
+        "LOW": 181,
         "MEDIUM": 197,
         "UNKNOWN": 15,
         "CRITICAL": 5
@@ -291,11 +301,11 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 1378,
-        "HIGH": 452,
-        "MEDIUM": 1672,
-        "UNKNOWN": 720,
-        "CRITICAL": 16
+        "LOW": 1454,
+        "HIGH": 498,
+        "MEDIUM": 2080,
+        "UNKNOWN": 194,
+        "CRITICAL": 18
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME": {
@@ -304,10 +314,10 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
+        "MEDIUM": 7,
         "CRITICAL": 1,
         "HIGH": 4,
-        "LOW": 11,
-        "MEDIUM": 6
+        "LOW": 11
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc": {
@@ -327,9 +337,10 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "HIGH": 6,
-        "MEDIUM": 17,
-        "LOW": 7
+        "HIGH": 11,
+        "MEDIUM": 21,
+        "LOW": 9,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0": {
@@ -338,9 +349,10 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "HIGH": 16,
-        "MEDIUM": 17,
-        "LOW": 7
+        "HIGH": 23,
+        "MEDIUM": 21,
+        "LOW": 11,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc": {
@@ -349,10 +361,10 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "HIGH": 425,
-        "LOW": 507,
-        "MEDIUM": 867,
-        "UNKNOWN": 99,
+        "HIGH": 424,
+        "LOW": 509,
+        "MEDIUM": 873,
+        "UNKNOWN": 97,
         "CRITICAL": 13
       }
     },
@@ -374,8 +386,8 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "MEDIUM": 68,
-        "HIGH": 38,
+        "MEDIUM": 70,
+        "HIGH": 55,
         "CRITICAL": 1,
         "LOW": 5,
         "UNKNOWN": 7
@@ -394,9 +406,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 20,
-        "LOW": 5,
-        "HIGH": 6
+        "HIGH": 30,
+        "MEDIUM": 26,
+        "LOW": 9,
+        "UNKNOWN": 2
       }
     },
     "ghcr.io/zitadel/zitadel:v4.20.7": {
@@ -417,8 +430,8 @@
       "owned": false,
       "cve_tally": {
         "LOW": 406,
-        "HIGH": 100,
-        "MEDIUM": 285,
+        "HIGH": 99,
+        "MEDIUM": 291,
         "UNKNOWN": 29,
         "CRITICAL": 1
       }
@@ -429,9 +442,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 9,
-        "MEDIUM": 3,
-        "LOW": 3
+        "HIGH": 18,
+        "MEDIUM": 9,
+        "LOW": 9,
+        "UNKNOWN": 3
       }
     },
     "lasuite/impress-backend:latest": {
@@ -440,7 +454,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 1
+        "HIGH": 7,
+        "MEDIUM": 5,
+        "LOW": 4,
+        "UNKNOWN": 2
       }
     },
     "lasuite/impress-frontend:latest": {
@@ -448,14 +465,24 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
-      "cve_tally": {}
+      "cve_tally": {
+        "HIGH": 7,
+        "MEDIUM": 4,
+        "LOW": 4,
+        "UNKNOWN": 2
+      }
     },
     "lasuite/impress-y-provider:latest": {
       "pin": "allowlisted",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
-      "cve_tally": {}
+      "cve_tally": {
+        "HIGH": 7,
+        "MEDIUM": 4,
+        "LOW": 4,
+        "UNKNOWN": 2
+      }
     },
     "livekit/livekit-server:v1.13.11": {
       "pin": "tagged",
@@ -463,10 +490,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 14,
-        "LOW": 4,
-        "UNKNOWN": 1,
-        "HIGH": 2
+        "HIGH": 9,
+        "MEDIUM": 18,
+        "LOW": 8,
+        "UNKNOWN": 3
       }
     },
     "mariadb:10.11": {
@@ -475,20 +502,20 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 195,
+        "MEDIUM": 197,
         "LOW": 24,
         "UNKNOWN": 1,
         "CRITICAL": 1,
         "HIGH": 25
       }
     },
-    "mariadb:11": {
+    "mariadb:11.8.10": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 134,
+        "MEDIUM": 86,
         "LOW": 11,
         "UNKNOWN": 1,
         "CRITICAL": 1,
@@ -501,11 +528,11 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 1034,
-        "HIGH": 250,
-        "MEDIUM": 1212,
-        "UNKNOWN": 562,
-        "CRITICAL": 5
+        "LOW": 1115,
+        "HIGH": 295,
+        "MEDIUM": 1609,
+        "UNKNOWN": 37,
+        "CRITICAL": 7
       }
     },
     "matrixdotorg/synapse:v1.136.0": {
@@ -515,9 +542,9 @@
       "owned": false,
       "cve_tally": {
         "HIGH": 353,
-        "LOW": 271,
-        "MEDIUM": 402,
-        "UNKNOWN": 26,
+        "LOW": 273,
+        "MEDIUM": 405,
+        "UNKNOWN": 24,
         "CRITICAL": 23
       }
     },
@@ -527,10 +554,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 10,
-        "LOW": 4,
-        "HIGH": 4,
-        "UNKNOWN": 1
+        "HIGH": 11,
+        "MEDIUM": 14,
+        "LOW": 8,
+        "UNKNOWN": 3
       }
     },
     "memcached:alpine": {
@@ -539,8 +566,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 7,
-        "LOW": 4
+        "HIGH": 7,
+        "MEDIUM": 11,
+        "LOW": 8,
+        "UNKNOWN": 2
       }
     },
     "nginx:alpine": {
@@ -549,9 +578,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 7,
-        "HIGH": 6,
-        "LOW": 3
+        "HIGH": 13,
+        "MEDIUM": 11,
+        "LOW": 7,
+        "UNKNOWN": 2
       }
     },
     "ollama/ollama:latest": {
@@ -560,7 +590,7 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 52,
+        "MEDIUM": 56,
         "LOW": 6,
         "UNKNOWN": 1,
         "HIGH": 1
@@ -572,21 +602,22 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 16,
-        "LOW": 9,
-        "HIGH": 10
+        "HIGH": 17,
+        "MEDIUM": 20,
+        "LOW": 13,
+        "UNKNOWN": 2
       }
     },
-    "postgres:17": {
+    "postgres:17.12": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 171,
+        "LOW": 173,
         "HIGH": 98,
-        "MEDIUM": 155,
-        "UNKNOWN": 21,
+        "MEDIUM": 158,
+        "UNKNOWN": 19,
         "CRITICAL": 2
       }
     },
@@ -596,9 +627,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 16,
-        "MEDIUM": 17,
-        "LOW": 5
+        "HIGH": 23,
+        "MEDIUM": 21,
+        "LOW": 9,
+        "UNKNOWN": 2
       }
     },
     "raisfast:0.4.2": {
@@ -616,9 +648,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 9,
-        "LOW": 4,
-        "UNKNOWN": 1
+        "HIGH": 7,
+        "MEDIUM": 13,
+        "LOW": 8,
+        "UNKNOWN": 3
       }
     },
     "redis:7.4.12-alpine": {
@@ -627,9 +660,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "HIGH": 2,
-        "MEDIUM": 7,
-        "LOW": 6
+        "HIGH": 7,
+        "MEDIUM": 11,
+        "LOW": 8,
+        "UNKNOWN": 2
       }
     },
     "redis:alpine": {
@@ -638,8 +672,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 6,
-        "LOW": 4
+        "HIGH": 7,
+        "MEDIUM": 10,
+        "LOW": 8,
+        "UNKNOWN": 2
       }
     },
     "registry.hrz.uni-marburg.de/dockerio-cache/chrislusf/seaweedfs:latest": {
@@ -648,7 +684,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "UNKNOWN": 1
+        "HIGH": 7,
+        "MEDIUM": 4,
+        "LOW": 4,
+        "UNKNOWN": 3
       }
     },
     "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix": {
@@ -668,10 +707,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 780,
+        "LOW": 782,
         "HIGH": 72,
-        "MEDIUM": 180,
-        "UNKNOWN": 29,
+        "MEDIUM": 185,
+        "UNKNOWN": 27,
         "CRITICAL": 1
       }
     },
@@ -681,11 +720,11 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 942,
-        "HIGH": 111,
-        "MEDIUM": 516,
-        "UNKNOWN": 565,
-        "CRITICAL": 2
+        "LOW": 1018,
+        "HIGH": 158,
+        "MEDIUM": 924,
+        "UNKNOWN": 36,
+        "CRITICAL": 4
       }
     },
     "sogo6-ui:latest": {
@@ -694,8 +733,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 14,
-        "LOW": 4
+        "HIGH": 7,
+        "MEDIUM": 18,
+        "LOW": 8,
+        "UNKNOWN": 2
       }
     },
     "stalwartlabs/stalwart:v1.2.1": {
@@ -704,10 +745,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "LOW": 164,
+        "LOW": 166,
         "HIGH": 57,
         "MEDIUM": 113,
-        "UNKNOWN": 11
+        "UNKNOWN": 12
       }
     },
     "tecnativa/docker-socket-proxy:0.3.0": {
@@ -726,9 +767,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 14,
-        "LOW": 5,
-        "HIGH": 5
+        "HIGH": 12,
+        "MEDIUM": 18,
+        "LOW": 9,
+        "UNKNOWN": 2
       }
     },
     "traefik:v3.7.13": {
@@ -737,10 +779,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 30,
-        "LOW": 9,
-        "HIGH": 11,
-        "UNKNOWN": 1
+        "HIGH": 18,
+        "MEDIUM": 34,
+        "LOW": 13,
+        "UNKNOWN": 3
       }
     },
     "vectorim/element-web:latest": {
@@ -749,8 +791,10 @@
       "has_scan": true,
       "owned": false,
       "cve_tally": {
-        "MEDIUM": 7,
-        "LOW": 4
+        "HIGH": 7,
+        "MEDIUM": 11,
+        "LOW": 8,
+        "UNKNOWN": 2
       }
     }
   },

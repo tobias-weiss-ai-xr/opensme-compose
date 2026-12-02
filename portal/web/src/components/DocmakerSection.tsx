@@ -14,6 +14,11 @@ export default function DocmakerSection() {
       </h2>
       <p className="mb-4 text-sm text-dim">{COPY.docmakerCopy}</p>
       <TeaserVideo />
+      {/* Real navigation on purpose: /api/auth/login is a route handler that
+          answers with a 302 to the IdP and sets cookies on the way back —
+          client-side routing would swallow both. no-html-link-for-pages only
+          guards app PAGES, which this is not. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/api/auth/login" className="btn btn-primary mt-4 inline-block">
         {COPY.docmakerCta}
       </a>

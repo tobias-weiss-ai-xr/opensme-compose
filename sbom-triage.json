@@ -1,49 +1,70 @@
 {
- "schema": 1,
- "generated_at": "2026-11-30T00:00:00Z",
- "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate.",
- "exceptions": [
-  {
-   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
-   "vulnerability": "CVE-2026-46428",
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_present",
-   "notes": "lettre CVE affects only the boring-tls backend (inverted hostname-verify boolean, GHSA-4pj9-g833-qx53). calrs builds lettre with default-features=false + tokio1-rustls-tls (Cargo.toml v1.6.0): the boring-tls module is not compiled into the binary. Upgrade to calrs >= 2.0 when the patch series (0001-0005) is rebased; tracked in docs/calendar.md."
-  },
-  {
-   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
-   "vulnerability": "CVE-2026-135736",
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_in_execute_path",
-   "notes": "Heap OOB lives in libavfilter/vf_deband.c and triggers only via a runtime 'deband coupling' command through sendcmd/zmq filter-graph control. Trivy flags libavcodec/avformat/avutil/swresample by source-package version window; libavfilter itself is not on any execute path: the image contains no ffmpeg/ffprobe binary and no paperless pipeline constructs an ffmpeg filter graph. Revisit when Debian trixie ships the fixed libav build (upstream fixed in 9.1) or on the next paperless base refresh."
-  },
-  {
-   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
-   "vulnerability": "CVE-2026-44172",
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_in_execute_path",
-   "notes": "mariadb-client family 11.8.6 in the upstream base image; fix 11.8.8 pending Debian point release. The stack uses PostgreSQL (postgres:17 service); no mariadb server exists and no code path invokes the mariadb client. Inherited from ghcr.io/paperless-ngx/paperless-ngx:3.5.1 base - drops out on the next upstream base refresh."
-  },
-  {
-   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
-   "vulnerability": "CVE-2026-49261",
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_in_execute_path",
-   "notes": "Same mariadb-client family rationale as CVE-2026-44172."
-  },
-  {
-   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
-   "vulnerability": "CVE-2026-6653",
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_in_execute_path",
-   "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh."
-  },
-  {
-   "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
-   "vulnerability": "CVE-2026-137199",
-   "status": "not_affected",
-   "justification": "vulnerable_code_not_in_execute_path",
-   "notes": "cross-spawn 7.0.6 command injection triggers only when spawning Windows batch files (.bat/.cmd): the affected parsing lives in the win32 branch. taskfleet is a Linux container (node/npm toolchain); no path spawns batch files on win32. Keyed to the digest pin on purpose - on the next taskfleet rebuild (digest re-pin) the entry re-surfaces for review; clear it then via the rebuilt image carrying cross-spawn >= 7.1.0."
-  }
- ]
+  "schema": 1,
+  "generated_at": "2026-11-30T00:00:00Z",
+  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate.",
+  "exceptions": [
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
+      "vulnerability": "CVE-2026-46428",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "lettre CVE affects only the boring-tls backend (inverted hostname-verify boolean, GHSA-4pj9-g833-qx53). calrs builds lettre with default-features=false + tokio1-rustls-tls (Cargo.toml v1.6.0): the boring-tls module is not compiled into the binary. Upgrade to calrs >= 2.0 when the patch series (0001-0005) is rebased; tracked in docs/calendar.md."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135736",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Heap OOB lives in libavfilter/vf_deband.c and triggers only via a runtime 'deband coupling' command through sendcmd/zmq filter-graph control. Trivy flags libavcodec/avformat/avutil/swresample by source-package version window; libavfilter itself is not on any execute path: the image contains no ffmpeg/ffprobe binary and no paperless pipeline constructs an ffmpeg filter graph. Revisit when Debian trixie ships the fixed libav build (upstream fixed in 9.1) or on the next paperless base refresh."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-44172",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "mariadb-client family 11.8.6 in the upstream base image; fix 11.8.8 pending Debian point release. The stack uses PostgreSQL (postgres:17 service); no mariadb server exists and no code path invokes the mariadb client. Inherited from ghcr.io/paperless-ngx/paperless-ngx:3.5.1 base - drops out on the next upstream base refresh."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-49261",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Same mariadb-client family rationale as CVE-2026-44172."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-6653",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
+      "vulnerability": "CVE-2026-137199",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "cross-spawn 7.0.6 command injection triggers only when spawning Windows batch files (.bat/.cmd): the affected parsing lives in the win32 branch. taskfleet is a Linux container (node/npm toolchain); no path spawns batch files on win32. Keyed to the digest pin on purpose - on the next taskfleet rebuild (digest re-pin) the entry re-surfaces for review; clear it then via the rebuilt image carrying cross-spawn >= 7.1.0."
+    },
+    {
+      "image": "postgres:17.12",
+      "vulnerability": "CVE-2025-68121",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_present. The CRITICAL CVE-2025-68121 is a crypto/tls CLIENT session-resumption flaw in Go stdlib >=1.24 <1.24.13; the stdlib v1.24.6 finding is the buildinfo of the gosu binary shipped by the upstream image. gosu is a setuid exec shim (open source: tianon/gosu): it parses no TLS, opens no sockets and never reaches crypto/tls, so the vulnerable code is not present in any execute path of this image. Re-evaluate when the base image ships a gosu rebuilt against go>=1.24.13 (finding disappears from the scan on its own)."
+    },
+    {
+      "image": "mariadb:11.8.10",
+      "vulnerability": "CVE-2025-68121",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_present. The CRITICAL CVE-2025-68121 is a crypto/tls CLIENT session-resumption flaw in Go stdlib >=1.24 <1.24.13; the stdlib v1.24.6 finding is the buildinfo of the gosu binary shipped by the upstream image. gosu is a setuid exec shim (open source: tianon/gosu): it parses no TLS, opens no sockets and never reaches crypto/tls, so the vulnerable code is not present in any execute path of this image. Re-evaluate when the base image ships a gosu rebuilt against go>=1.24.13 (finding disappears from the scan on its own)."
+    },
+    {
+      "image": "postgres:17.12",
+      "vulnerability": "CVE-2026-6653",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. CVE-2026-6653 (libxml2, no upstream fix yet) is reported against libxml2 pulled in by postgresql-17's xml2 extension. The opensme databases (sogo, zitadel, opencloud, portal) never invoke xml2_* SQL functions, so libxml2 is never dlopened at runtime and cannot receive adversarial XML. Parity with the existing paperless-ngx CVE-2026-6653 exception."
+    }
+  ]
 }

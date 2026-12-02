@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:28dc7658-1518-4c09-b09d-3a69d08ad6fb",
+  "serialNumber": "urn:uuid:cd63cadb-ae0b-42f0-a2c0-738a6f95dd75",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-01T14:55:27.477009+00:00",
+    "timestamp": "2026-12-02T10:03:27.772623+00:00",
     "tools": [
       {
         "type": "application",
@@ -652,12 +652,12 @@
     },
     {
       "type": "container",
-      "name": "mariadb:11",
-      "bom-ref": "e8c7b94c789fc8c9",
+      "name": "mariadb:11.8.10",
+      "bom-ref": "79fd6961d9eb5200",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "mariadb:11"
+          "value": "mariadb:11.8.10"
         },
         {
           "name": "openSME:digest",
@@ -772,12 +772,12 @@
     },
     {
       "type": "container",
-      "name": "postgres:17",
+      "name": "postgres:17.12",
       "bom-ref": "c5c60e340c914857",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "postgres:17"
+          "value": "postgres:17.12"
         },
         {
           "name": "openSME:digest",

@@ -209,7 +209,7 @@ services:
   # ── Database ─────────────────────────────────
   postgres:
     <<: *service-defaults
-    image: ${POSTGRES_IMAGE:-postgres:17}
+    image: ${POSTGRES_IMAGE:-postgres:17.12}
     container_name: opensme-postgres
     restart: unless-stopped
     stop_grace_period: 120s
