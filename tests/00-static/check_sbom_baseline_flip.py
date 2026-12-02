@@ -77,7 +77,9 @@ def main() -> int:
         pattern = re.compile(
             r"if \[ \"\$\{SBOM_BASELINE\}\" = \"1\" \]; then\s*\n\s*"
             + re.escape(step).replace("/", "/"))
-        if not pattern.search(wf):
+        alt_ok = ('"${SBOM_BASELINE}" = "1" ] && ARGS+=(--baseline)'
+                  in wf)
+        if not (pattern.search(wf) or alt_ok):
             errors.append(f"sbom.yml: no SBOM_BASELINE conditional guards {step}")
 
     if errors:

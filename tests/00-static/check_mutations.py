@@ -77,6 +77,25 @@ MUTATIONS = [
               "workflow run — the flip must track the evidence, not hope",
     },
     {
+        "name": "fleet-attest-step-dropped",
+        "file": ".github/workflows/sbom.yml",
+        "old": 'python3 scripts/fleet-attest.py --host "$FLEET_HOST"',
+        "new": "python3 /dev/null # attest skipped",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "without attestation the live-block tier silently degrades to "
+               "the whole-fleet warn-only backlog — exactly the drift class "
+               "(7 services on undeclared tags) it exists to catch",
+    },
+    {
+        "name": "live-block-flag-dropped",
+        "file": ".github/workflows/sbom.yml",
+        "old": "ARGS+=(--block-critical-from docs/sbom/fleet-attestations.tsv)",
+        "new": "ARGS+=()",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "build_vex would accept the ledger but never enforce it: "
+               "un-triaged CRITICALs on running images go back to silent",
+    },
+    {
         "name": "realtime-gate-window-ungated",
         "file": "tests/05-e2e/realtime.py",
         "old": "            seen, ready = stream_frames(stream, collect_gate=collect_gate, **kwargs)",

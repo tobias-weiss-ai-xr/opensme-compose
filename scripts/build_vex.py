@@ -101,6 +101,11 @@ def main() -> int:
     parser.add_argument("--report", default=str(ROOT / "docs/sbom/vex-report.json"))
     parser.add_argument("--baseline", action="store_true",
                         help="warn-only: CRITICAL/HIGH without VEX does not fail")
+    parser.add_argument("--block-critical-from", metavar="TSV",
+                        help="fleet attestation ledger (fleet-attest.py): "
+                             "CRITICALs on these LIVE images are blocking even "
+                             "in baseline mode unless any triage statement "
+                             "(incl. under_investigation) exists")
     args = parser.parse_args()
 
     scan_dir = Path(args.scan_dir)
@@ -169,6 +174,44 @@ def main() -> int:
     }
     Path(args.openvex).write_text(json.dumps(openvex, indent=2) + "\n")
 
+    # Live-fleet tier: a CRITICAL on an image the fleet ACTUALLY RUNS is
+    # blocking even in baseline mode — once it carries a reviewed triage
+    # statement (any status) the debt is scheduled, not silent. Without an
+    # attest ledger the tier is dormant (print, not fail: push runs on forks
+    # have no fleet access; schedule runs must ship the secret).
+    live_blocked = []
+    if args.block_critical_from and Path(args.block_critical_from).exists():
+        def _norm(r):
+            r = r.split("@", 1)[0]
+            for p in ("docker.io/", "index.docker.io/"):
+                r = r[len(p):] if r.startswith(p) else r
+            if r.startswith("library/") and "/" not in r[9:]:
+                r = r[9:]
+            return r
+        live = {ln.split("\t")[0].strip()
+                for ln in Path(args.block_critical_from).read_text().splitlines()
+                if ln and not ln.startswith("#") and "\t" in ln} - {"image"}
+        live = {_norm(x) for x in live}
+        triaged_any = {k for k, e in exceptions.items() if e.get("status")}
+        live_blocked = [
+            f for f in findings
+            if f["severity"] == "CRITICAL" and _norm(f["image"]) in live
+            and (f["image"], f["vulnerability"]) not in triaged_any
+        ]
+        if live_blocked:
+            print(f"VEX gate: LIVE-BLOCK — {len(live_blocked)} un-triaged "
+                  f"CRITICAL(s) on attested-live fleet images:", file=sys.stderr)
+            seen = set()
+            for f in sorted(live_blocked, key=lambda f: f["image"]):
+                k = (f["image"], f["vulnerability"])
+                if k not in seen:
+                    seen.add(k)
+                    print(f"  ✗ {f['image']} {f['vulnerability']} ({f['pkg']})",
+                          file=sys.stderr)
+        else:
+            print("VEX gate: live-block tier satisfied "
+                  f"({len(live)} attested images, 0 un-triaged CRITICAL)")
+
     severity = Counter(f["severity"] for f in findings)
     per_image = {}
     for f in findings:
@@ -185,6 +228,7 @@ def main() -> int:
             image: dict(sorted(counts.items()))
             for image, counts in sorted(per_image.items())
         },
+        "live_blocked_critical": len({(f["image"], f["vulnerability"]) for f in live_blocked}),
         "statements": statements,
         "gate_findings_detail": [
             {
@@ -203,7 +247,7 @@ def main() -> int:
     Path(args.report).write_text(json.dumps(report, indent=2) + "\n")
 
     if affected_gate:
-        if args.baseline:
+        if args.baseline and not live_blocked:
             print(
                 f"VEX gate: WARN — {len(affected_gate)} CRITICAL/HIGH finding(s) "
                 f"without VEX; baseline mode is warning-only",

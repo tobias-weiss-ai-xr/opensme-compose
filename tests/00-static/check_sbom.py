@@ -194,6 +194,8 @@ def main() -> int:
         "scripts/scan-sbom.sh",
         "scripts/build_vex.py",
         "scripts/check_sbom_freshness.py",
+        "scripts/fleet-attest.py",
+        "--block-critical-from",
         "tests/00-static/check_sbom.py",
     ]
     for needle in required_wiring:

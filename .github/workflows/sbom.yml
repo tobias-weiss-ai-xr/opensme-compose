@@ -118,24 +118,40 @@ jobs:
             scripts/scan-sbom.sh
           fi
 
-      - name: OpenVEX / triage gate
+      - name: Fleet digest attestation (live host)
+        # fleet-attest.py proves which image DIGESTS the live fleet actually
+        # ran and fails on references the canonical inventory never declared
+        # (it found 7 drifted services + a distributor swap on first run).
+        # Runs wherever FLEET_SSH_KEY is present (always on this repo's
+        # schedule/dispatch); forks fall back to the last committed ledger.
+        env:
+          FLEET_SSH_KEY: ${{ secrets.FLEET_SSH_KEY }}
+          FLEET_HOST: ${{ secrets.FLEET_HOST }}
         run: |
-          if [ "${SBOM_BASELINE}" = "1" ]; then
-            python3 scripts/build_vex.py \
-              --scan-dir docs/sbom/artifacts/scan \
-              --inventory docs/sbom/fleet-inventory.tsv \
-              --triage sbom-triage.json \
-              --openvex docs/sbom/openvex.json \
-              --report docs/sbom/vex-report.json \
-              --baseline
+          if [ -n "$FLEET_SSH_KEY" ] && [ -n "$FLEET_HOST" ]; then
+            printf '%s\n' "$FLEET_SSH_KEY" > /tmp/fleet_key
+            chmod 600 /tmp/fleet_key
+            python3 scripts/fleet-attest.py --host "$FLEET_HOST" \
+              --key /tmp/fleet_key
+            rm -f /tmp/fleet_key
           else
-            python3 scripts/build_vex.py \
-              --scan-dir docs/sbom/artifacts/scan \
-              --inventory docs/sbom/fleet-inventory.tsv \
-              --triage sbom-triage.json \
-              --openvex docs/sbom/openvex.json \
-              --report docs/sbom/vex-report.json
+            echo "::warning:: no fleet credentials — live-block tier runs on the last committed attestation ledger"
           fi
+
+      - name: OpenVEX / triage gate
+        # The live-block flag makes CRITICALs on ATTESTED-LIVE images fail
+        # even in baseline mode once they carry no triage statement at all;
+        # the warn-only backlog applies only to images the fleet does not run.
+        run: |
+          ARGS=(--scan-dir docs/sbom/artifacts/scan
+                --inventory docs/sbom/fleet-inventory.tsv
+                --triage sbom-triage.json
+                --openvex docs/sbom/openvex.json
+                --report docs/sbom/vex-report.json)
+          [ "${SBOM_BASELINE}" = "1" ] && ARGS+=(--baseline)
+          [ -f docs/sbom/fleet-attestations.tsv ] &&
+            ARGS+=(--block-critical-from docs/sbom/fleet-attestations.tsv)
+          python3 scripts/build_vex.py "${ARGS[@]}"
 
       - name: Snapshot VEX history ledger
         # build_vex wrote docs/sbom/vex-report.json — mirror it into the

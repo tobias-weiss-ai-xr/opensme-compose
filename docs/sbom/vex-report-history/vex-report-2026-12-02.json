@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T10:04:13.907474+00:00",
+  "generated_at": "2026-12-02T11:43:18.063276+00:00",
   "inventory_digest": "bb4c265434404a39525194f0e8a90b8ef9ccd79f945b72b0f86312cf3361f4b5",
   "inventory_scan_count": 68,
   "finding_count": 24421,
@@ -420,6 +420,7 @@
       "UNKNOWN": 2
     }
   },
+  "live_blocked_critical": 0,
   "statements": [
     {
       "vulnerability": {
@@ -8495,7 +8496,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -10115,7 +10116,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -11615,7 +11616,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -11627,7 +11628,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -12839,7 +12840,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -23328,7 +23329,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -25093,7 +25094,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -25105,7 +25106,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -28285,7 +28286,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -34525,7 +34526,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -36625,7 +36626,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -36685,7 +36686,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -36745,7 +36746,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -36889,7 +36890,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -54613,7 +54614,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -55981,7 +55982,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -62319,7 +62320,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -62331,7 +62332,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -62343,7 +62344,7 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -65943,7 +65944,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -65955,7 +65956,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -65967,7 +65968,7 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -85887,7 +85888,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -86511,7 +86512,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -87831,7 +87832,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -90927,7 +90928,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -91395,7 +91396,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -92644,7 +92645,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -92680,7 +92681,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -102282,7 +102283,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -102307,7 +102308,7 @@
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -102319,7 +102320,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -102331,7 +102332,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -102380,7 +102381,7 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -103220,7 +103221,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -104456,7 +104457,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -109352,7 +109353,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -125264,7 +125265,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -125444,7 +125445,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -125456,7 +125457,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -132656,7 +132657,7 @@
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -139376,7 +139377,7 @@
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {

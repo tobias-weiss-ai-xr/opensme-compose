@@ -30,3 +30,10 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "chore(deps)"
+
+  - package-ecosystem: "npm"
+    directory: "/portal/web"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(portal)"

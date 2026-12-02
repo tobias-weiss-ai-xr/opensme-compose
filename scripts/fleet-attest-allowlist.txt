@@ -1,0 +1,29 @@
+# fleet-attest allowlist — images the LIVE fleet may run that are NOT part of
+# the canonical compose inventory (host infrastructure + locally-built artifacts).
+# Every entry needs a reason; the attest gate fails on anything matching nothing.
+# Globs per line. Reviewed alongside docs/sbom/fleet-attestations.tsv.
+
+# ── host infrastructure (opensme-host-services, not suite services) ─────────
+traefik:v2.11                              # host edge proxy (profiles/system-traefik.yml is host-only)
+ghcr.io/project-zot/zot-*                  # fleet OCI registry mirror; scanned independently on its own host
+grafana/promtail:*                         # log shipper agent
+prom/node-exporter:*                       # metrics exporter agent
+python:3.*-alpine                          # ai-bot job runner (pinned via repo too; host jobs use plain tag)
+nginx:alpine                               # promo/static sidecar on host httpd
+redis:alpine                               # shared cache for host services (suite redis is the compose one)
+memcached:alpine                           # collaborative-backend cache (host-run twin)
+rclone/rclone:latest                       # cloud-sync sidecar (compose pins via RCLONE_TAG; host drifted twin allowed until converge)
+
+# ── host-only suite components ────────────────────────────────────────────────
+tomsquest/docker-radicale:*                # CalDAV backend behind calrs (see .pi/skills/opensme-calrs)
+livekit/livekit-server:*                   # SFU for calendar video rooms (host-managed until profile lands)
+
+# ── locally built / hotpatched artifacts (rebuilt on the host by design) ─────
+compose-*                                  # portal + portal-web built in place from source on the host
+openedu*                                          # promo/landing builder
+ landscape render service
+vc-room:*                                  # tiny-webRTC room image built on host
+calrs:*                                    # host hotpatch builds carrying the 0001-0005 patch series (livekit {uid} rooms); upstream canonical ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:* stays the inventory reference until >=2.0 ships the series
+
+# ── standalone fleet bot (legacy image path, pending re-pin) ─────────────────
+ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest   # TODO: retag to opensme-compose/predictive-agent digest-pin at next bot release
