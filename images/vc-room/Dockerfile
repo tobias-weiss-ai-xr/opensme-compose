@@ -7,7 +7,7 @@
 # The livekit-client SDK is vendored at BUILD time from the pinned
 # version below (browsers get it from this app's /static, no CDN —
 # consistent with the stack's no-runtime-egress posture).
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # strip setuid/setgid bits: the app runs unprivileged with cap_drop: ALL
 # (static suite flags setuid binaries in an image that drops ALL caps)
