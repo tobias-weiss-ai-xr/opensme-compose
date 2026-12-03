@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T04:22:08.807089+00:00",
-  "inventory_digest": "ed15ed9c3fa8a46b3f6ee1d225e2661f04403567d75dec781005ec6d0c32fd2e",
+  "generated_at": "2026-12-03T07:34:15.626497+00:00",
+  "inventory_digest": "5de04dba3650809818c2b70c168d0797722b65f3ccd5b40a33eb5bbb6521545d",
   "summary": {
-    "total_images": 70,
-    "scanned": 70,
+    "total_images": 71,
+    "scanned": 71,
     "unscanned": 0
   },
   "pinning": {
     "digest_pinned": 4,
-    "tagged": 51,
+    "tagged": 52,
     "allowlisted": 19,
     "fail": 0
   },
   "cve_totals": {
     "CRITICAL": 140,
-    "HIGH": 4211,
-    "MEDIUM": 11114,
-    "LOW": 8025,
-    "UNKNOWN": 802
+    "HIGH": 4271,
+    "MEDIUM": 11196,
+    "LOW": 8115,
+    "UNKNOWN": 811
   },
   "images": {
     "apache/tika:latest": {
@@ -378,6 +378,18 @@
         "MEDIUM": 873,
         "UNKNOWN": 97,
         "CRITICAL": 13
+      }
+    },
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": true,
+      "cve_tally": {
+        "LOW": 90,
+        "HIGH": 60,
+        "MEDIUM": 82,
+        "UNKNOWN": 9
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba": {

@@ -88,6 +88,17 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "live-gate-allowlist-ignored",
+        "file": "scripts/compose_images.py",
+        "old": "    if path.exists():\n        for line in path.read_text().splitlines():",
+        "new": "    if False:\n        for line in path.read_text().splitlines():",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "without the allowlist the gate aborts fleet-inventory before\n"
+               "appending docs/sbom/host-images.tsv — the host-infra rows vanish\n"
+               "from the canonical inventory and the whole host blast radius\n"
+               "silently leaves the supply-chain gate",
+    },
+    {
         "name": "pipeline-rubric-tolerance-loosened",
         "file": "pipeline/validate.py",
         "old": "abs(float(declared) - recomputed) > 1e-6:",

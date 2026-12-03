@@ -161,13 +161,34 @@ def strip_digest(image: str) -> str:
     return image.split("@sha256:", 1)[0]
 
 
+def _live_allowlist() -> dict[str, str]:
+    """scripts/live-gate-allowlist.txt — `image | reason` lines (same format
+    as fleet-attest-allowlist.txt). Images here are running on the host but
+    deliberately NOT suite supply-chain: build tooling, or legacy containers
+    kept alive while their services are decommissioned. Reason mandatory."""
+    path = Path(__file__).resolve().parent / "live-gate-allowlist.txt"
+    out: dict[str, str] = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.startswith("#") or "|" not in line:
+                continue
+            img, _, why = line.partition("|")
+            out[img.strip()] = why.strip()
+    return out
+
+
 def live_gate(rows: list[dict]) -> int:
     canonical = {strip_digest(r["image"]) for r in rows}
     live = live_images()
     if not live:
         print("live gate: no running containers; canonical inventory only")
         return 0
+    allow = _live_allowlist()
     missing = sorted({strip_digest(i) for i in live if strip_digest(i) not in canonical})
+    allowed = [m for m in missing if m in allow]
+    missing = [m for m in missing if m not in allow]
+    for a in allowed:
+        print(f"live gate: allowed non-suite image {a} — {allow[a]}", file=sys.stderr)
     if missing:
         print("live gate: running images not in canonical inventory:", file=sys.stderr)
         for image in missing:

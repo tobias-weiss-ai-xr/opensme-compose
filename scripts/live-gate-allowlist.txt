@@ -1,0 +1,6 @@
+# live-gate allowlist — running images exempt from the canonical-inventory gate
+# format: image | reason   (reason mandatory; see scripts/fleet-attest-allowlist.txt)
+moby/buildkit:buildx-stable-1 | buildx helper on the build host, not a suite runtime
+nextcloud:31-apache | legacy container kept running during decommissioning; not suite-reachable
+ncauthz-idp:local | local-built experiment IdP, archived; no public route
+sogo-poc-shib:local | SOGo Shibboleth PoC leftover, archived experiment

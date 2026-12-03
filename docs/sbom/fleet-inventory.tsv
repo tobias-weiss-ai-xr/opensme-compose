@@ -45,6 +45,7 @@ paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oid
 paperless-tika	apache/tika:latest	-	upstream
 pgbouncer	edoburu/pgbouncer:v1.26.1-p0	-	upstream
 php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.36-1	-	upstream
+pipeline	ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0	-	owned
 postfix-mailcow	ghcr.io/mailcow/postfix:3.10.13-1	-	upstream
 postfix-tlspol-mailcow	ghcr.io/mailcow/postfix-tlspol:1.14.5	-	upstream
 postgres	postgres:17.12	-	upstream
@@ -72,6 +73,7 @@ vc-room	ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0	-	local-build
 watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	-	upstream
 zitadel	ghcr.io/zitadel/zitadel:v4.20.7	-	upstream
 zitadel-login	ghcr.io/zitadel/zitadel-login:v4.20.7	-	upstream
+live gate: 4 running container image(s) all canonical
 edge-traefik	traefik:v2.11	-	host-infra
 log-shipper	grafana/promtail:3.0.0	-	host-infra
 metrics-exporter	prom/node-exporter:latest	-	host-infra

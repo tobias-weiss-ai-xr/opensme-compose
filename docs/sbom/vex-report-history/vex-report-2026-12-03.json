@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T04:37:44.985679+00:00",
-  "inventory_digest": "1d7b0422a4cc9ed03d40e691b72f6c5d4b2862ff1c4743bd89e92a175008d3ac",
-  "inventory_scan_count": 73,
-  "finding_count": 25343,
-  "gate_findings": 4574,
+  "generated_at": "2026-12-03T07:34:14.308996+00:00",
+  "inventory_digest": "b78fcb36f5ac3416d24ecfc0e503163f120bf24386decae75321cf2899acd6f2",
+  "inventory_scan_count": 74,
+  "finding_count": 25584,
+  "gate_findings": 4634,
   "severity_counts": {
     "CRITICAL": 149,
-    "HIGH": 4443,
-    "LOW": 8356,
-    "MEDIUM": 11564,
-    "UNKNOWN": 831
+    "HIGH": 4503,
+    "LOW": 8446,
+    "MEDIUM": 11646,
+    "UNKNOWN": 840
   },
   "per_image": {
     "apache/tika:latest": {
@@ -191,6 +191,12 @@
       "LOW": 509,
       "MEDIUM": 873,
       "UNKNOWN": 97
+    },
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0": {
+      "HIGH": 60,
+      "LOW": 90,
+      "MEDIUM": 82,
+      "UNKNOWN": 9
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba": {
       "HIGH": 22,
@@ -710,6 +716,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2005-2541",
+        "description": "tar: does not properly warn the user when extracting setuid or setgid files"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -1059,6 +1077,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2007-5686",
+        "description": "initscripts in rPath Linux 1 sets insecure permissions for the /var/lo ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -1502,6 +1532,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2010-4756",
+        "description": "glibc: glob implementation can cause excessive CPU and memory consumption due to crafted glob expressions"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -1754,6 +1796,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-3374",
+        "description": "It was found that apt-key in apt, all versions, do not correctly valid ..."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -2163,6 +2217,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-4116",
+        "description": "perl: File:: Temp insecure temporary file handling"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -2643,6 +2709,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2013-4392",
+        "description": "systemd: TOCTOU race condition when updating file permissions and SELinux security contexts"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -4562,6 +4640,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2017-18018",
+        "description": "coreutils: race condition vulnerability in chown and chgrp"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -5486,6 +5576,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2018-20796",
+        "description": "glibc: uncontrolled recursion in function check_dst_limits_calc_pos_1 in posix/regexec.c"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -6254,6 +6356,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-1010022",
+        "description": "glibc: stack guard protection bypass"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -6482,6 +6596,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-1010023",
+        "description": "glibc: running ldd on malicious ELF leads to code execution because of wrong size computation"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -6710,6 +6836,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-1010024",
+        "description": "glibc: ASLR bypass using cache of thread stack and heap"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -6927,6 +7065,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-1010025",
+        "description": "glibc: information disclosure of heap addresses of pthread_created thread"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -8210,6 +8360,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-9192",
+        "description": "glibc: uncontrolled recursion in function check_dst_limits_calc_pos_1 in posix/regexec.c"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -9314,6 +9476,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2021-45346",
+        "description": "sqlite: crafted SQL query allows a malicious user to obtain sensitive information"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -9543,6 +9717,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563",
+        "description": "util-linux: partial disclosure of arbitrary files in chfn and chsh when compiled with libreadline"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -11090,6 +11276,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31437",
+        "description": "An issue was discovered in systemd 253. An attacker can modify a seale ..."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -11306,6 +11504,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31438",
+        "description": "An issue was discovered in systemd 253. An attacker can truncate a sea ..."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -11511,6 +11721,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31439",
+        "description": "An issue was discovered in systemd 253. An attacker can modify the con ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -16011,6 +16233,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-56433",
+        "description": "shadow-utils: Default subordinate ID configuration in /etc/login.defs could lead to compromise"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -21314,6 +21548,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47273",
+        "description": "setuptools: Path Traversal Vulnerability in setuptools PackageIndex"
+      },
+      "products": [
+        {
           "@id": "sogo6-server:latest"
         }
       ],
@@ -22047,6 +22293,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-5278",
+        "description": "coreutils: Heap Buffer Under-Read in GNU Coreutils sort via Key Specification"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -23313,6 +23571,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61385",
+        "description": "pg8000 SQL injection vulnerability via a specially crafted Python list input"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-6141",
         "description": "gnu-ncurses: ncurses Stack Buffer Overflow"
       },
@@ -23403,6 +23673,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-6141",
+        "description": "gnu-ncurses: ncurses Stack Buffer Overflow"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -26488,6 +26770,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-69720",
+        "description": "ncurses: ncurses: Buffer overflow vulnerability may lead to arbitrary code execution."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -26681,6 +26975,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-70873",
+        "description": "sqlite: SQLite: Information Disclosure via Crafted ZIP File"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -29164,6 +29470,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-100290",
+        "description": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -30220,6 +30538,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102010",
+        "description": "gcc-toolset-15-gcc: gcc: gcc-toolset-16: gcc: Denial of Service via use-after-free in binary heap erase_if"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -30700,6 +31030,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102473",
+        "description": "dash: dash: Super-polynomial backtracking in pmatch when libc fnmatch is disabled"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -30977,6 +31319,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102474",
+        "description": "dash: dash: Heap out-of-bounds write in conv_escape via undersized Unicode escape reservation"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -32968,6 +33322,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493",
+        "description": "openssl: openssl: Denial of Service via malformed PEM data in PEM_X509_INFO_read_bio_ex"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -33640,6 +34006,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494",
+        "description": "openssl: OpenSSL: Denial of Service via unbounded QUIC frame queueing"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -34241,6 +34619,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496",
+        "description": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -40120,6 +40510,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-114613",
+        "description": "msgpack: msgpack: Denial of Service via memory leak during map deserialization"
+      },
+      "products": [
+        {
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
@@ -40456,6 +40858,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-114690",
+        "description": "gcc: Confirmed out-of-bounds read/write in libstdc++ parallel `std"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -40649,6 +41063,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-114691",
+        "description": "gcc: Integer wrap in `std"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -40864,6 +41290,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115455",
+        "description": "gcc: Stack overflow in std::bitset on libstdc++"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -41033,6 +41471,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115456",
+        "description": "gcc: Out-of-bounds read in std::from_chars"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -41657,6 +42107,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115819",
+        "description": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -45052,6 +45514,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119371",
+        "description": "sqlite: sqlite: Denial of Service via stack exhaustion from deeply nested Common Table Expressions"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -45304,6 +45778,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119372",
+        "description": "sqlite: sqlite: Denial of Service via use-after-free in full-text search"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -45556,6 +46042,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119373",
+        "description": "sqlite: sqlite: Denial of service via heap-based buffer overflow in FTS5"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -45808,6 +46306,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119374",
+        "description": "sqlite: sqlite: Arbitrary code execution via corrupted FTS5 index"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -46037,6 +46547,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119375",
+        "description": "sqlite: sqlite: Information disclosure via undersized WAL page size"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -46300,6 +46822,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119376",
+        "description": "sqlite: sqlite: Denial of Service via stack exhaustion from chained COLLATE operators"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -46552,6 +47086,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119377",
+        "description": "sqlite: sqlite: Authorization bypass via USING clause in JOIN queries"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -46781,6 +47327,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119378",
+        "description": "sqlite: sqlite: Denial of Service via use-after-free in R-Tree extension"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -47033,6 +47591,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119379",
+        "description": "sqlite: sqlite: Arbitrary code execution via crafted session changesets"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "affected"
@@ -47309,6 +47879,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119591",
+        "description": "sqlite: sqlite: Denial of Service via stack exhaustion in countOfViewOptimization()"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -49056,6 +49638,18 @@
     {
       "vulnerability": {
         "name": "CVE-2026-120666",
+        "description": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666",
         "description": "[AES-SIV Silently Ignores Additional Authenticated Data Supplied After Plaintext]"
       },
       "products": [
@@ -49792,6 +50386,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121481",
+        "description": "openssl: openssl: Out-of-bounds write via integer overflow in EVP_EncodeBlock()"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -50153,6 +50759,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482",
+        "description": "openssl: openssl: Denial of Service via crafted CMS or PKCS#7 SignedData message"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -50644,6 +51262,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121757",
+        "description": "glibc: glibc: Denial of Service via out-of-bounds read in CP949 character conversion"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -50933,6 +51563,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121758",
+        "description": "glibc: glibc: Denial of Service via out-of-bounds read in ISO-2022-CN-EXT decoder"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -51388,6 +52030,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124024",
+        "description": "Converting crafted input from UCS-4 to IBM1390 or IBM1399 character en ..."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -52096,6 +52750,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709",
+        "description": "openssl: openssl: Denial of Service via memory leak in QUIC stream handling"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -52541,6 +53207,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124851",
+        "description": "zstd: Zstandard Information Disclosure via Uninitialized Buffer"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "affected"
@@ -55588,6 +56266,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125709",
+        "description": "libstdc++: overflow leaves streambuf in inconsistent state on I/O error."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -55877,6 +56567,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-126765",
+        "description": "glibc: glibc: Denial of Service via double free in glob functions"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -59513,6 +60215,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135901",
+        "description": "shadow-utils: shadow-utils: newgidmap and newuidmap improperly validate file descriptor location, allowing local file corruption via bind mount"
+      },
+      "products": [
+        {
           "@id": "grafana/promtail:3.0.0"
         }
       ],
@@ -61591,6 +62305,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137898",
+        "description": "pam: Linux-PAM pam_econf local privilege escalation via relative \"(null)\" config directory from empty vendor directory handling"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -83994,6 +84720,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-15059",
+        "description": "systemd: systemd-oomd: Unprivileged users can terminate arbitrary processes via IPC API"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -84319,6 +85057,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-15534",
+        "description": "perl: Perl: Arbitrary code execution via out-of-bounds memory access in regular expression engine."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -84859,6 +85609,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-16742",
+        "description": "systemd: systemd-homed: Local privilege escalation via missing home-record signature verification"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "affected"
@@ -85818,6 +86580,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18477",
+        "description": "tar: tar: TOCTOU in incremental dumpdir 'X' rename handling allows restore path escape"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -86155,6 +86929,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18508",
+        "description": "tar: tar: --one-top-level hardlink targets not confined to top-level directory enabling arbitrary file overwrite"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -90234,6 +91020,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184",
+        "description": "util-linux: util-linux: Access control bypass due to improper hostname canonicalization"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -92311,6 +93109,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-35190",
+        "description": "openssl: openssl: Denial of Service via out-of-bounds read during TLS key-share processing"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -94482,6 +95292,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40558",
+        "description": "Net::FTP versions before 3.17 for Perl connect the passive data channe ..."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -95347,6 +96169,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42250",
+        "description": "bzip2: bzip2: Denial of Service in bzip2recover via a specially crafted file"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -98937,6 +99771,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-50812",
+        "description": "sqlite: SQLite: Denial of Service via malformed changeset in Session Extension"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -99118,6 +99964,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-50813",
+        "description": "sqlite: SQLite: Information disclosure via Session Extension changeset merge path"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -100761,6 +101619,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-53910",
+        "description": "diffutils: heap\u2011based buffer overflow due to multiple signed integer overflows in line\u2011mapping calculations"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -101157,6 +102027,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54369",
+        "description": "acl: Symlink traversal privilege escalation via libacl functions"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -101373,6 +102255,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54370",
+        "description": "acl: TOCTOU Symlink Traversal via getfacl/setfacl"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -101589,6 +102483,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54371",
+        "description": "attr: attr: Symlink Traversal Privilege Escalation via getfattr and setfattr"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -101794,6 +102700,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54411",
+        "description": "linux-pam: Plaintext password recovery via timing discrepancy in pam_userdb module"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -102609,6 +103527,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56391",
+        "description": "coreutils: GNU coreutils uniq: Denial of Service and information disclosure via out-of-bounds read with multibyte input"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -102814,6 +103744,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56392",
+        "description": "coreutils: GNU coreutils unexpand: Denial of Service via crafted tab stop values"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -103953,6 +104895,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-5704",
+        "description": "tar: tar: Hidden file injection via crafted archives"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -105022,6 +105976,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59890",
+        "description": "setuptools: setuptools: MANIFEST.in exclusion bypass in sdist via Unicode normalization collision (NFC/NFD)"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -111059,6 +112025,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642",
+        "description": "util-linux: util-linux: failed external mount helper still runs privileged X-mount post-hooks"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -111647,6 +112625,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408",
+        "description": "util-linux: util-linux: nsenter --join-cgroup leaks root cgroup migration authority"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -111804,6 +112794,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409",
+        "description": "util-linux: util-linux: X-mount.subdir detached-tree resolution can escape via intermediate symlinks"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "affected"
@@ -112008,6 +113010,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410",
+        "description": "util-linux: util-linux: restricted bind mounts do not pin the source, allowing X-mount.owner/group/mode redirection"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "affected"
@@ -114503,6 +115517,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-82560",
+        "description": "Pod::Text versions before 6.1.1 for Perl allow CPU and memory exhausti ..."
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -114936,6 +115962,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84243",
+        "description": "glibc: glibc: Arbitrary code execution via directory traversal in LANGUAGE environment variable"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -115607,6 +116645,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785",
+        "description": "openssl: OpenSSL: Denial of Service via unbounded out-of-order QUIC stream fragment buffering"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -116220,6 +117270,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786",
+        "description": "openssl: OpenSSL: Denial of Service via NULL pointer dereference during DANE TLSA record processing"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -122207,6 +123269,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822",
+        "description": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -122712,6 +123786,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823",
+        "description": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -125616,6 +126702,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-91094",
+        "description": "A directory traversal bug was discovered when unpacking 3.0 (quilt) so ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -129203,6 +130301,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9538",
+        "description": "perl-Archive-Tar: perl-Archive-Tar: Denial of Service via crafted tar header with large entry size"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -129707,6 +130817,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619",
+        "description": "gcc: libstdc++ integer overflow in `new` operator"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -129912,6 +131034,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95690",
+        "description": "openssl: openssl: Denial of service via crafted out-of-sequence DTLS handshake fragments"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -130272,6 +131406,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691",
+        "description": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -130776,6 +131922,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692",
+        "description": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -132839,6 +133997,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97687",
+        "description": "urllib3: urllib3: Traffic interception via HTTPS proxy TLS configuration override"
+      },
+      "products": [
+        {
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
@@ -132911,6 +134081,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97688",
+        "description": "urllib3: urllib3: Denial of Service via infinite loop during chunked Deflate decoding"
+      },
+      "products": [
+        {
           "@id": "tomsquest/docker-radicale:3.9.0.0"
         }
       ],
@@ -132960,6 +134142,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97689",
+        "description": "urllib3: urllib3: Denial of Service via unbounded memory allocation in chunk parser"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "affected"
@@ -145751,6 +146945,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-6v7p-g79w-8964",
+        "description": "MessagePack for Python: Out-of-bounds read / crash on Unpacker reuse after a caught error"
+      },
+      "products": [
+        {
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
@@ -146195,6 +147401,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-xmj3-9gf7-h52w",
+        "description": "setuptools: Windows path escape via namespace_packages.txt during legacy wheel installation  Description"
+      },
+      "products": [
+        {
           "@id": "matrixdotorg/synapse:v1.136.0"
         }
       ],
@@ -146567,6 +147785,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-402D17",
+        "description": "[GHSA-4q85-33p6-j5g6: Incorrect 64-bit comparison merge in libseccomp can weaken seccomp filters]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -146783,6 +148013,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-414660",
+        "description": "[GHSA-35x7-vh54-jvqf: Incorrect accumulator reloads when comparing arguments can lead to erroneous actions]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -146988,6 +148230,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-43231F",
+        "description": "[GHSA-2hqh-5c36-grrm: Oversized seccomp filters can trigger libseccomp heap corruption]"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -147263,6 +148517,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-AE2C66",
+        "description": "[GHSA-84vx-jqqr-h4f2: Unmatched seccomp transaction rejections can result in a segmentation fault]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -147503,6 +148769,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-ED49F3",
+        "description": "[GHSA-q75f-27j4-2h7j: Missing syscall-number load in BPF filter can bypass seccomp restrictions]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -147755,6 +149033,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-F88C7E",
+        "description": "[GHSA-qxh5-4cq9-6mjx: Crafted seccomp rules can trigger an infinite loop in libseccomp]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -147971,6 +149261,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-FCA4C0",
+        "description": "[GHSA-46fr-jh49-xvhx: Oversized seccomp filters can trigger libseccomp double free]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -148187,6 +149489,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0290435-0B57B5",
+        "description": "[tar's rmt command may have undesired side effects]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -148403,6 +149717,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0517018-A83CE6",
+        "description": "[sysvinit: no-root option in expert installer exposes locally exploitable security flaw]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -148619,6 +149945,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0628843-DBAD28",
+        "description": "[more related to CVE-2005-4890]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -148824,6 +150162,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0841856-B18BAF",
+        "description": "[Privilege escalation possible to other user than root]"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -151103,6 +152453,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2025-47273",
+      "package": "setuptools",
+      "installed": "70.3.0",
+      "fixed": "78.1.1",
+      "severity": "HIGH"
+    },
+    {
       "image": "sogo6-server:latest",
       "vulnerability": "CVE-2025-47273",
       "package": "setuptools",
@@ -151404,6 +152762,14 @@
       "package": "libpam0g",
       "installed": "1.5.2-6+deb12u1",
       "fixed": "1.5.2-6+deb12u3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2025-61385",
+      "package": "pg8000",
+      "installed": "1.31.2",
+      "fixed": "1.31.5",
       "severity": "HIGH"
     },
     {
@@ -151920,6 +153286,38 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2025-69720",
+      "package": "ncurses-bin",
+      "installed": "6.5+20250216-2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2025-69720",
+      "package": "libncursesw6",
+      "installed": "6.5+20250216-2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2025-69720",
+      "package": "libtinfo6",
+      "installed": "6.5+20250216-2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2025-69720",
+      "package": "ncurses-base",
+      "installed": "6.5+20250216-2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2025-69720",
       "package": "ncurses-bin",
       "installed": "6.5+20250216-2",
@@ -153739,6 +155137,30 @@
       "vulnerability": "CVE-2026-107494",
       "package": "openssl-provider-legacy",
       "installed": "3.5.7-1~deb13u3",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-107494",
+      "package": "libssl3t64",
+      "installed": "3.5.9-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-107494",
+      "package": "openssl",
+      "installed": "3.5.9-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-107494",
+      "package": "openssl-provider-legacy",
+      "installed": "3.5.9-1~deb13u1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -158287,6 +159709,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-114613",
+      "package": "msgpack",
+      "installed": "1.1.2",
+      "fixed": "1.2.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-114613",
       "package": "msgpack",
@@ -160631,6 +162061,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-119373",
+      "package": "libsqlite3-0",
+      "installed": "3.46.1-7+deb13u2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-119373",
       "package": "libsqlite3-0",
@@ -160759,6 +162197,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-119374",
+      "package": "libsqlite3-0",
+      "installed": "3.46.1-7+deb13u2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-119374",
       "package": "libsqlite3-0",
@@ -160880,6 +162326,14 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-119379",
+      "package": "libsqlite3-0",
+      "installed": "3.46.1-7+deb13u2",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2026-119379",
       "package": "libsqlite3-0",
       "installed": "3.46.1-7+deb13u2",
@@ -162303,6 +163757,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-124709",
+      "package": "libssl3t64",
+      "installed": "3.5.9-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-124709",
+      "package": "openssl",
+      "installed": "3.5.9-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-124709",
+      "package": "openssl-provider-legacy",
+      "installed": "3.5.9-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/zitadel/zitadel-login:v4.20.7",
       "vulnerability": "CVE-2026-124709",
       "package": "libcrypto3",
@@ -162896,6 +164374,14 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-124851",
+      "package": "libzstd1",
+      "installed": "1.5.7+dfsg-1",
+      "fixed": "1.5.7+dfsg-1+deb13u1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2026-124851",
       "package": "libzstd1",
       "installed": "1.5.7+dfsg-1",
@@ -167592,6 +169078,22 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-16742",
+      "package": "libudev1",
+      "installed": "257.13-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-16742",
+      "package": "libsystemd0",
+      "installed": "257.13-1~deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2026-16742",
       "package": "libudev1",
       "installed": "257.13-1~deb13u1",
@@ -173295,6 +174797,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-54369",
+      "package": "libacl1",
+      "installed": "2.3.2-2+b1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-54369",
       "package": "libacl1",
@@ -177663,6 +179173,78 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "bsdutils",
+      "installed": "1:2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "libblkid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "liblastlog2-2",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "libmount1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "libsmartcols1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "libuuid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "login",
+      "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "mount",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-76642",
+      "package": "util-linux",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-76642",
       "package": "bsdutils",
@@ -178655,6 +180237,78 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "bsdutils",
+      "installed": "1:2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "libblkid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "liblastlog2-2",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "libmount1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "libsmartcols1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "libuuid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "login",
+      "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "mount",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78408",
+      "package": "util-linux",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-78408",
       "package": "bsdutils",
@@ -179640,6 +181294,78 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-78409",
+      "package": "util-linux",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "bsdutils",
+      "installed": "1:2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "libblkid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "liblastlog2-2",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "libmount1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "libsmartcols1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "libuuid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "login",
+      "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78409",
+      "package": "mount",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2026-78409",
       "package": "util-linux",
       "installed": "2.41.5-0+deb13u1",
@@ -180760,6 +182486,78 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-78410",
+      "package": "util-linux",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "bsdutils",
+      "installed": "1:2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "libblkid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "liblastlog2-2",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "libmount1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "libsmartcols1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "libuuid1",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "login",
+      "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-78410",
+      "package": "mount",
+      "installed": "2.41.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2026-78410",
       "package": "util-linux",
       "installed": "2.41.5-0+deb13u1",
@@ -184415,6 +186213,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-9538",
+      "package": "perl-base",
+      "installed": "5.40.1-6+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-9538",
       "package": "perl-base",
@@ -184887,6 +186693,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "vulnerability": "CVE-2026-97687",
+      "package": "urllib3",
+      "installed": "2.7.0",
+      "fixed": "2.8.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-97687",
       "package": "urllib3",
@@ -184928,6 +186742,14 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-97689",
+      "package": "urllib3",
+      "installed": "2.7.0",
+      "fixed": "2.8.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "CVE-2026-97689",
       "package": "urllib3",
       "installed": "2.7.0",
@@ -185616,6 +187438,14 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "GHSA-6v7p-g79w-8964",
+      "package": "msgpack",
+      "installed": "1.1.2",
+      "fixed": "1.2.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
       "vulnerability": "GHSA-6v7p-g79w-8964",
       "package": "msgpack",
       "installed": "1.1.2",
