@@ -161,6 +161,19 @@ def main() -> int:
         if r.get("audience_env") != audience_env:
             failures.append(f"B3: {path} audience_env must be {audience_env!r}")
 
+    # B3b: every routed service must have a registered Flask endpoint — the
+    # contract+TARGETS maps once grew a `pipeline` entry whose /broker/pipeline
+    # route had no handler (deployed broker answered 404 while the uvicorn-only
+    # journey stayed green: the gate never dialed the broker).
+    app_src_b3 = (ROOT / "intercom-broker" / "app.py").read_text()
+    for path in EXPECTED_ROUTES:
+        needle = f'@app.route("{path}"'
+        if needle not in app_src_b3:
+            failures.append(
+                f"B3b: {path} is declared in the contract and TARGETS but has "
+                f"no endpoint registration ({needle!r} absent from app.py)"
+            )
+
     webdav = by_path.get("/broker/cloud/webdav") or {}
     if webdav.get("backend_env") != "CLOUD_BACKEND":
         failures.append(

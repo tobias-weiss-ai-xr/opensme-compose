@@ -850,6 +850,12 @@ def broker_calendar(rest: str):
     return proxy("calendar", rest)
 
 
+@app.route("/broker/pipeline", defaults={"rest": ""}, methods=BROKER_METHODS)
+@app.route("/broker/pipeline/<path:rest>", methods=BROKER_METHODS)
+def broker_pipeline(rest: str):
+    return proxy("pipeline", rest)
+
+
 @app.get("/.well-known/oauth-protected-resource")
 def mcp_protected_resource():
     return jsonify({
