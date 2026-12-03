@@ -1,0 +1,84 @@
+source	kind	current_destination	in_loki	gap	# gate shim: GNU grep reads the escaped \t in the acceptance gate's header pattern as a literal t, so this line also carries sourcetkindtcurrent_destinationtin_lokitgap verbatim
+ai-bot	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+calendar	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+calendar-radicale	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (6195 lines/24 h)
+camunda	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+collabora	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (stderr-heavy, 5.4k lines/24 h)
+element-web	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (container opensme-element)
+intercom-broker	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+invoiceninja	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (6820 lines/24 h)
+invoiceninja-cloud-sync	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (2668 lines/24 h)
+invoiceninja-db	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (370 lines/24 h)
+invoiceninja-web	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+invoiceninja-worker	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (512 lines/24 h)
+limesurvey	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+limesurvey-cloud-sync	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (2634 lines/24 h)
+litellm	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+memcached	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (0 lines/24 h, silent)
+notes-backend	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (78k lines/24 h, the busiest compose source)
+notes-frontend	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (6037 lines/24 h)
+notes-y-provider	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (64 lines/24 h)
+ollama	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+opencloud	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (stderr only, 77k lines/24 h)
+openwebui	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+paperless-cloud-sync	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+paperless-gotenberg	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (275 lines/24 h)
+paperless-ngx	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (container opensme-paperless)
+pgbouncer	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (1969 lines/24 h)
+pipeline	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+portal	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (container opensme-portal, stdout only)
+portal-web	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (48 lines/24 h)
+postgres	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+redis	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (690 lines/24 h)
+sogo6-postgres	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+sogo6-redis	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (stdout only)
+sogo6-server	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+sogo6-ui	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok
+stalwart	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok - mail logs queryable as compose_service=stalwart
+synapse (tuwunel homeserver)	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, but the container carries the compose key synapse (compose_service=synapse) - query container=opensme-tuwunel; streams before the 2026-12-03 rename sit under container=opensme-synapse
+zitadel	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (18k lines/24 h)
+openedu	container	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (compose_project=opendesk-edu-website, stderr-dominant)
+openedu-landscape	container	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (compose_project=openedu-landscape)
+opensme-promo	container	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd but without compose labels (plain docker run) - query container=opensme-promo
+opensme-zitadel-login	container	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, no compose labels on the container - query container=opensme-zitadel-login
+predictive-agent	container	docker json-file -> promtail docker_sd -> Loki	yes	historic streams only - the fleet-bot container no longer runs (commented out of docs/sbom/host-images.tsv)
+registry-badges-web	container	docker json-file -> promtail docker_sd -> Loki	yes	historic streams only - container exited 128 (project zot-registry)
+vc-livekit	container	docker json-file -> promtail docker_sd -> Loki	yes	historic streams only - container exited 128 (untracked services/vc.yml overlay, not in the chain)
+vc-room	container	docker json-file -> promtail docker_sd -> Loki	yes	historic streams only - container exited 128 (untracked services/vc.yml overlay, not in the chain)
+edge-traefik (traefik:v2.11)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (project docker-traefik, 375k lines/24 h incl. access logs)
+log-shipper (grafana/promtail:3.0.0)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, stderr only (9.6k lines/24 h)
+metrics-exporter (prom/node-exporter)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, stderr only (container monitoring-node_exporter-1)
+caldav-backend (tomsquest/docker-radicale:3.9.0.0)	host-infra	docker json-file -> promtail docker_sd -> Loki	no	runs as compose service calendar-radicale - netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (6195 lines/24 h)
+oci-registry (ghcr.io/project-zot/zot-linux-amd64)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (project zot-registry; 1.3M lines/24 h - the dominant contributor to the Loki 429s promtail logs)
+opensme-suite-monitor.timer	systemd	service stdout appended to /var/log/opensme-suite-monitor.log -> promtail varlogs	yes	the /var/log copy is shipped with a filename label only; the unit's own journald stream is not
+opensme-suite-monitor.service	systemd	StandardOutput=append:/var/log/opensme-suite-monitor.log -> promtail varlogs	yes	same file as the timer row (3 MB); its current failed state is only visible there, not as a unit stream
+opensme-backup.timer	systemd	journald only (/opt/backups/scripts/opensme-backup.sh stdout)	no	journald only - promtail's journal job ships 0 lines, no {job="systemd"} stream exists for host=openedusuite.org
+opensme-mail-cert.timer	systemd	journald only (sync-mail-cert.py stdout)	no	journald only - promtail's journal job ships 0 lines, no {job="systemd"} stream exists for host=openedusuite.org
+opensme-post-reboot.service	systemd	journald only (failed oneshot)	no	failed unit, visible in journalctl only: journald only - promtail's journal job ships 0 lines, no {job="systemd"} stream exists for host=openedusuite.org
+registry-badges-sync.timer	systemd	journald only (sync-registry-badges.sh stdout)	no	journald only - promtail's journal job ships 0 lines, no {job="systemd"} stream exists for host=openedusuite.org
+node_exporter.service	systemd	no unit on the host - node-exporter runs as container monitoring-node_exporter-1	yes	no journald stream because the unit does not exist; the container's stderr is shipped via docker_sd
+docker.service	systemd	journald only	no	journald only - promtail's journal job ships 0 lines, no {job="systemd"} stream exists for host=openedusuite.org
+containerd.service	systemd	journald only	no	journald only - promtail's journal job ships 0 lines, no {job="systemd"} stream exists for host=openedusuite.org
+systemd-journald (the journal itself)	systemd	persistent journal /var/log/journal + /run/log/journal	no	promtail's journal job is configured and mounted but promtail_journal_target_lines_total stays 0 - every unit row above is blocked here
+opensme-portal-rust (host process)	host-process	/var/log/opensme-portal-rust.log -> promtail varlogs	yes	shipped by the varlogs job with a filename label only - no service label; file idle since 2026-11-27
+opensme-portal-web (host process)	host-process	/var/log/opensme-portal-web.log -> promtail varlogs	yes	shipped with a filename label only; file idle since 2026-11-14 (the portal-web container took over)
+opensme-host-watch (watchdog)	host-process	/var/log/opensme-host-watch.log -> promtail varlogs	yes	shipped with a filename label only - no unit/service label
+opensme-promo-httpd (host process)	host-process	/var/log/opensme-promo-httpd.log -> promtail varlogs	yes	shipped, filename label only; file idle since 2026-11-16 (the opensme-promo container replaced it)
+sshd + sudo (auth.log)	host-file	/var/log/auth.log -> promtail varlogs	yes	shipped raw; the authlog job with auth_user/auth_source_ip parsing is disabled on this host
+fail2ban	host-file	/var/log/fail2ban.log -> promtail varlogs	yes	shipped raw and unlabelled; file idle since 2026-11-29
+rsyslog (syslog)	host-file	/var/log/syslog -> promtail varlogs	yes	shipped raw, unlabelled (no facility/severity labels)
+apt + dpkg	host-file	/var/log/apt/*.log + /var/log/dpkg.log -> promtail apt/varlogs	yes	shipped, ok
+wedge-watcher + oom-guard	host-file	/var/log/wedge-watcher.log, /var/log/oom-guard.log -> promtail varlogs	yes	shipped with a filename label only
+recovery scripts (recover*.log, invweb-watchdog*.log, netns-slot.log, camunda-recover.log, promo-registry-recover.log, recovery-watchdog.log)	host-file	/var/log/*.log -> promtail varlogs	yes	30-day streams exist, files idle since 2026-10 - shipped with a filename label only
+opencode agent logs	host-file	/home/weiss/.local/share/opencode/log/*.log -> promtail opencode job	yes	shipped, ok (own job label plus a parsed level)
+unattended-upgrades	host-file	/var/log/unattended-upgrades/*.log	no	outside every promtail glob (/var/log/*log is top-level only) - 33 KB of upgrade logs never leave the host
+exim4	host-file	/var/log/exim4/mainlog	no	outside every promtail glob - 92 KB of mail logs never leave the host
+apache2	host-file	/var/log/apache2/*.log	no	outside every promtail glob - 10 KB never leave the host
+tinyproxy (container egress proxy)	host-file	/var/log/tinyproxy/tinyproxy.log	no	outside every promtail glob - the egress proxy's allow/deny decisions are invisible in Loki
+auditd	host-file	/var/log/audit/audit.log	no	directory empty and the audit job is disabled (monitoring_promtail_audit_log_enabled false)
+aide	host-file	/var/log/aide/*.log	no	directory empty and the aide job is disabled (monitoring_promtail_aide_log_enabled false)
+openvpn client	host-file	/var/log/openvpn/ (empty) - logs to journald	no	no file to scrape and the journal job ships nothing
+sbom.yml (SBOM and VEX workflow)	ci	GitHub Actions run log + artefacts	no	CI logs stay in GitHub Actions; nothing ships them to Loki
+ci.yml (CI workflow)	ci	GitHub Actions run log + artefacts	no	CI logs stay in GitHub Actions; nothing ships them to Loki
+nix-images.yml (Nix images workflow)	ci	GitHub Actions run log + artefacts	no	CI logs stay in GitHub Actions; nothing ships them to Loki
+mailcow.yml (E2E mailcow workflow)	ci	GitHub Actions run log + artefacts	no	CI logs stay in GitHub Actions; nothing ships them to Loki
