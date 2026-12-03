@@ -64,9 +64,9 @@ opensme-portal-rust (host process)	host-process	/var/log/opensme-portal-rust.log
 opensme-portal-web (host process)	host-process	/var/log/opensme-portal-web.log -> promtail varlogs	yes	shipped with a filename label only; file idle since 2026-11-14 (the portal-web container took over)	yes	-
 opensme-host-watch (watchdog)	host-process	/var/log/opensme-host-watch.log -> promtail varlogs	yes	shipped with a filename label only - no unit/service label	yes	-
 opensme-promo-httpd (host process)	host-process	/var/log/opensme-promo-httpd.log -> promtail varlogs	yes	shipped, filename label only; file idle since 2026-11-16 (the opensme-promo container replaced it)	yes	-
-sshd + sudo (auth.log)	host-file	/var/log/auth.log -> promtail varlogs	yes	shipped raw; the authlog job with auth_user/auth_source_ip parsing is disabled on this host	no	auth
+sshd + sudo (auth.log)	host-file	/var/log/auth.log -> promtail varlogs	yes	shipped raw; the authlog job with auth_user/auth_source_ip parsing is disabled on this host	no	*log
 fail2ban	host-file	/var/log/fail2ban.log -> promtail varlogs	yes	shipped raw and unlabelled; file idle since 2026-11-29	yes	-
-rsyslog (syslog)	host-file	/var/log/syslog -> promtail varlogs	yes	unit inactive on journald-native host — journald+varlogs jobs carry equivalent streams	1	syslog
+rsyslog (syslog)	host-file	/var/log/syslog -> promtail varlogs	yes	unit inactive on journald-native host — journald+varlogs jobs carry equivalent streams	yes	syslog
 apt + dpkg	host-file	/var/log/apt/*.log + /var/log/dpkg.log -> promtail apt/varlogs	yes	shipped, ok	yes	apt|dpkg
 wedge-watcher + oom-guard	host-file	/var/log/wedge-watcher.log, /var/log/oom-guard.log -> promtail varlogs	yes	shipped with a filename label only	yes	wedge-watcher|oom-guard
 recovery scripts (recover*.log, invweb-watchdog*.log, netns-slot.log, camunda-recover.log, promo-registry-recover.log, recovery-watchdog.log)	host-file	/var/log/*.log -> promtail varlogs	yes	30-day streams exist, files idle since 2026-10 - shipped with a filename label only	yes	recover.*|camunda-recover|promo-registry-recover|invweb-watchdog.*|netns-slot
