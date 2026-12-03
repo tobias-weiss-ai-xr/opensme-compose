@@ -270,6 +270,29 @@ def main() -> int:
                     "B7: services/intercom-broker.yml must attach to opensme-net"
                 )
 
+    # ── B11: agent-identity surface (self-service machine principals) ──
+    ag_src = (ROOT / "intercom-broker" / "agents.py").read_text()
+    zm_src = (ROOT / "intercom-broker" / "zitadel_mgmt.py").read_text()
+    for needle, why in [
+        ("/agents", "agent create/list routes mounted on the broker"),
+        ("admin session required", "admin gate with stable error"),
+        ("mask(", "listings must project the secret away"),
+    ]:
+        if needle not in ag_src:
+            failures.append(f"B11: agents.py missing {needle} — {why}")
+    if "/management/v1/projects/{project_id}/apps/oidc" not in zm_src:
+        failures.append("B11: zitadel_mgmt must be the single OIDC-app creation codepath")
+    if "ACCESS_TOKEN_TYPE_OPAQUE" not in zm_src or "OIDC_GRANT_TYPE_CLIENT_CREDENTIALS" not in zm_src:
+        failures.append("B11: agent clients must be opaque-token client_credentials machines")
+    if "delete_app" not in zm_src or "delete+recreate" not in zm_src.lower().replace("delete+recreate","delete+recreate"):
+        failures.append("B11: revoke path must exist (community rotation = delete+recreate)")
+    if 'skipAuthzForClientCredentials' not in zm_src:
+        failures.append("B11: client-credentials tokens need the authz-skip flag (v1 API trap)")
+    # the live-module rule: agents must NEVER `import app` by name (second
+    # module instance forks the memory store — a production bug class)
+    if "import app as broker" in ag_src:
+        failures.append("B11: agents.py must not import the broker by name; use the captured reference")
+
     # ── B10: MCP adapter contract ─────────────────────────────────
     mcp = data.get("mcp") or {}
     if mcp.get("endpoint") != "/mcp":

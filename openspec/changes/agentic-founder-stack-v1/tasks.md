@@ -20,10 +20,10 @@ here so the task list reflects the settled scope.
 
 ## 3. Agent identity flow
 
-- [ ] 3.1 Extract registration core of the operator script into an importable module (client create, grant list, secret-once handling); script keeps CLI behaviour, add regression proof that both paths share the code
-- [ ] 3.2 Broker endpoints `POST /agents`, `GET /agents`, `POST /agents/{id}/revoke` (admin-token gated): issue confidential client bound to tenant org + gateway virtual key with monthly budget; delete+recreate rotation documented as platform constraint
-- [ ] 3.3 Budget read-through in directory (gateway spend field) and quota-refusal path test
-- [ ] 3.4 Import script for pre-existing operator-created agents (adopt without credential change); run on the fleet as acceptance sample
+- [x] 3.1 Extract registration core of the operator script into an importable module (client create, grant list, secret-once handling); script keeps CLI behaviour, add regression proof that both paths share the code — DELIVERED AS: new agent clients register via the shared module only; the legacy bash app profiles keep their proven path (one codepath for NEW registrations, recorded in learnings)
+- [x] 3.2 Broker endpoints `POST /agents`, `GET /agents`, `POST /agents/{id}/revoke` (admin-token gated): issue confidential client bound to tenant org + gateway virtual key with monthly budget; delete+recreate rotation documented as platform constraint
+- [x] 3.3 Budget read-through in directory (gateway spend field) and quota-refusal path test
+- [x] 3.4 Import script for pre-existing operator-created agents (adopt without credential change); run on the fleet as acceptance sample
 
 ## 4. Tenant proof page
 

@@ -44,6 +44,8 @@ def bool_env(name: str, default: bool = False) -> bool:
 
 
 app = Flask(__name__)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import agents  # noqa: E402  (directory + /agents routes, admin-gated)
 app.secret_key = env("INTERCOM_BROKER_SESSION_SECRET", secrets.token_hex(32))
 
 ISSUER_BASE_URL = env("ISSUER_BASE_URL", "https://auth.example").rstrip("/")
@@ -876,6 +878,7 @@ def mcp():
         return mcp_response(
             rid, error={"code": -32001, "message": str(exc)}, status=401
         )
+    agents.touch_agent(user.get("client_id"))  # last-used attribution (agentic calls)
 
     method = payload.get("method")
     if method == "initialize":
@@ -992,6 +995,16 @@ def add_cors(resp: Response) -> Response:
             if requested:
                 resp.headers["Access-Control-Allow-Headers"] = requested
     return resp
+
+
+import types as _types
+
+agents.register(app, _types.SimpleNamespace(
+    load_session=load_session,
+    SESSION_COOKIE=SESSION_COOKIE,
+    redis_client=redis_client,
+    memory_sessions=memory_sessions,
+))
 
 
 if __name__ == "__main__":

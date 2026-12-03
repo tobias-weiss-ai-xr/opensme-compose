@@ -52,6 +52,8 @@ EXPECTED_BASIC_AUTH = "Basic " + base64.b64encode(
     b"broker-client:broker-secret"
 ).decode()
 TOKEN_REQUESTS: list[dict] = []
+AGENT_PROJECT_NAME = "agents"
+DELETED_AGENT_CLIENTS: set[str] = set()
 
 # ── Mock OIDC issuer ────────────────────────────────────────────
 
@@ -81,6 +83,15 @@ class MockOIDCHandler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/oidc/v1/userinfo":
             auth = self.headers.get("Authorization", "")
+            if auth.startswith("Bearer agent-"):
+                # machine principal token: client_id claim drives the
+                # broker's last-used attribution on /mcp calls
+                cid = auth[len("Bearer agent-"):]
+                if cid in DELETED_AGENT_CLIENTS:
+                    self._json(401, {"error": "client revoked"})
+                    return
+                self._json(200, {"sub": "client-" + cid, "client_id": cid})
+                return
             if auth != "Bearer mock-access":
                 self._json(401, {"error": "invalid token"})
                 return
@@ -94,6 +105,16 @@ class MockOIDCHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/management/v1/projects/_search":
+            self._json(200, {"result": [{"id": "p-agents",
+                                         "projectName": AGENT_PROJECT_NAME}]})
+            return
+        if parsed.path.endswith("/apps/oidc"):
+            length = int(self.headers.get("Content-Length", "0"))
+            name = json.loads(self.rfile.read(length))["name"]
+            self._json(200, {"oidcConfig": {"clientId": "cid-" + name,
+                                            "clientSecret": f"once-{name}"}})
+            return
         if parsed.path != "/oauth/v2/token":
             self._json(404, {"error": "not found"})
             return
@@ -146,6 +167,16 @@ class MockOIDCHandler(BaseHTTPRequestHandler):
 
 
 # ── Mock internal app ───────────────────────────────────────────
+
+    def do_DELETE(self) -> None:
+        # rotation is delete+recreate: community Zitadel exposes no
+        # secret-rotate route, revoke MUST hit this DELETE
+        prefix = "/management/v1/projects/p-agents/apps/"
+        if self.path.startswith(prefix):
+            DELETED_AGENT_CLIENTS.add(self.path[len(prefix):])
+            self._json(200, {})
+            return
+        self._json(404, {"error": "not found"})
 
 class MockAppHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
@@ -205,6 +236,7 @@ def load_broker_app():
         "intercom_broker_app", ROOT / "intercom-broker" / "app.py"
     )
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module          # app.py reads sys.modules[__name__]
     spec.loader.exec_module(module)
     return module.app
 
@@ -248,6 +280,10 @@ def main() -> bool:
         "INTERCOM_BROKER_NOTES_PROJECT_ID": "proj-notes",
         "INTERCOM_BROKER_SYNAPSE_PROJECT_ID": "proj-synapse",
         "INTERCOM_BROKER_CALRS_PROJECT_ID": "proj-calrs",
+        "INTERCOM_BROKER_ZITADEL_API": f"http://127.0.0.1:{oidc_port}",
+        "INTERCOM_BROKER_ZITADEL_PAT": "pat-mock",
+        "INTERCOM_BROKER_AGENT_PROJECT": AGENT_PROJECT_NAME,
+        "INTERCOM_BROKER_ADMINS": "ada@example.test",
         "INTERCOM_BROKER_MATRIX_AS_SECRET": "mock-as",
         "INTERCOM_BROKER_MATRIX_USER": "ada",
         "CLOUD_BACKEND": "opencloud",
@@ -557,6 +593,72 @@ def main() -> bool:
             proc.returncode == 2 and "OIDC_CLIENT_SECRET" in proc.stderr and not leaked,
             proc.stderr[:120],
         )
+
+        # IB20 — agent identity: admin-gated create (secret once), masked
+        # listing, last-used attribution through /mcp, revoke = DELETE at
+        # the IdP (community rotation constraint).
+        # the IB14 rate-limit chapter spent the per-IP login budget; the
+        # agent chapter needs a real session, so reset the window (same
+        # module state the limiter guards)
+        sys.modules["intercom_broker_app"]._rate_state.clear()
+        session = requests.Session()  # fresh login for the admin chapter
+        session.get(base + "/login", timeout=10, allow_redirects=True)
+        csrf = session.cookies.get("INTERCOM_BROKER_CSRF", "")
+        r = session.post(base + "/agents", timeout=10,
+                         json={"name": "scout", "scopes": ["pipeline"],
+                               "monthly_budget": 5.0},
+                         headers={"Origin": "http://127.0.0.1:3000",
+                                  "X-CSRF-Token": csrf})
+        body = r.json() if r.status_code == 201 else {}
+        check(
+            "IB20a agent created, secret shown once",
+            r.status_code == 201
+            and body.get("client_secret") == "once-scout"
+            and not any("secret" in k for k in body.get("agent", {})),
+            str(body)[:160],
+        )
+        cid = body.get("agent", {}).get("client_id", "")
+        r = session.get(base + "/agents", timeout=10)
+        listed = (r.json().get("agents") or [{}])[0]
+        check(
+            "IB20b directory lists masked entry",
+            r.status_code == 200 and listed.get("client_id") == cid
+            and listed.get("revoked_at") is None
+            and "client_secret" not in listed,
+        )
+        r = requests.post(base + "/mcp", timeout=10,
+                          json={"jsonrpc": "2.0", "id": 9,
+                                "method": "initialize"},
+                          headers={"Authorization": f"Bearer agent-{cid}"})
+        r = session.get(base + "/agents", timeout=10)
+        listed = (r.json().get("agents") or [{}])[0]
+        check(
+            "IB20c mcp call attributed to agent (last_used_at)",
+            listed.get("last_used_at"), str(listed)[:160],
+        )
+        r = session.post(base + f"/agents/{cid}/revoke", timeout=10,
+                         headers={"Origin": "http://127.0.0.1:3000",
+                                  "X-CSRF-Token": csrf})
+        check(
+            "IB20d revoke recorded and DELETE reached the IdP",
+            r.status_code == 200
+            and r.json()["agent"]["revoked_at"]
+            and cid in DELETED_AGENT_CLIENTS,
+        )
+        r = requests.post(base + "/mcp", timeout=10,
+                          json={"jsonrpc": "2.0", "id": 10,
+                                "method": "initialize"},
+                          headers={"Authorization": f"Bearer agent-{cid}"})
+        err = r.json().get("error")
+        err_code = err.get("code") if isinstance(err, dict) else None
+        check(
+            "IB20e revoked credentials stop working (401-class)",
+            r.status_code == 401 and (err_code == -32001 or isinstance(err, str)),
+        )
+        r = requests.post(base + "/agents", timeout=10, json={"name": "sneak"},
+                          headers={"Origin": "http://127.0.0.1:3000"})
+        check("IB20f non-admin (no session) cannot create agents",
+              r.status_code == 403)
 
     finally:
         app_server.shutdown()
