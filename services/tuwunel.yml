@@ -55,10 +55,11 @@ services:
       TUWUNEL_LOG: "warn"
       # appservice registrations (the broker's _broker virtual user; the
       # rendered as_token := INTERCOM_BROKER_MATRIX_AS_SECRET — one broker
-      # secret, never a second source) are
-      # rendered per deployment into this mounted directory; empty = no
-      # appservices, everything else keeps working (opt-in by deploy)
-      TUWUNEL_APPSERVICE_CONFIG_LOCATION: "/etc/tuwunel/appservices"
+      # secret, no second source) are rendered per deployment into the mounted
+      # directory; empty = no appservices (opt-in by deploy). Key name learned
+      # live: v2 calls it appservice_dir (conduwuit's
+      # appservice_config_location only warns 'unknown parameter').
+      TUWUNEL_APPSERVICE_DIR: "/etc/tuwunel/appservices"
     volumes:
       - tuwunel-data:/var/lib/tuwunel
       - ./services/tuwunel.d:/etc/tuwunel/appservices:ro

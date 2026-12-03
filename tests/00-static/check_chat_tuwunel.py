@@ -47,7 +47,7 @@ def main() -> int:
     check("federation disabled (tenant-internal)", env["TUWUNEL_ALLOW_FEDERATION"] == "false")
     check("server_name is the single MATRIX_DOMAIN knob",
           env["TUWUNEL_SERVER_NAME"].startswith("${MATRIX_DOMAIN"))
-    check("appservice dir configured", "TUWUNEL_APPSERVICE_CONFIG_LOCATION" in env)
+    check("appservice dir configured", "TUWUNEL_APPSERVICE_DIR" in env)
     mounts = svc.get("volumes", [])
     check("appservice mount is read-only",
           any(":etc/tuwunel/appservices:ro" in m or m.endswith("/tuwunel.d:/etc/tuwunel/appservices:ro")

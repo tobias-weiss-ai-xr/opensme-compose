@@ -325,7 +325,7 @@ def main() -> int:
         failures.append("B9: missing services/tuwunel.yml")
     else:
         text = tuwunel.read_text()
-        if "TUWUNEL_APPSERVICE_CONFIG_LOCATION" not in text:
+        if "TUWUNEL_APPSERVICE_DIR" not in text:
             failures.append(
                 "B9: services/tuwunel.yml must configure the appservice directory")
         if "INTERCOM_BROKER_MATRIX_AS_SECRET" not in text:
