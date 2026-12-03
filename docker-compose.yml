@@ -230,7 +230,9 @@ services:
       # If these defaults diverge, postgres-init creates the user with one
       # password and the service tries to connect with another → auth failure.
       CASDOOR_DB_PASSWORD: ${CASDOOR_DB_PASSWORD:?CASDOOR_DB_PASSWORD must be set in .env}
-      SYNAPSE_DB_PASSWORD: ${SYNAPSE_DB_PASSWORD:?SYNAPSE_DB_PASSWORD must be set in .env}
+      # (Tuwunel cutover: synapse_user/synapse_db remain provisioned for the
+      # retired Python homeserver's data backup — the init script keeps its
+      # optional :-fallback; the chat stack itself no longer touches Postgres)
       PAPERLESS_DB_PASSWORD: ${PAPERLESS_DB_PASSWORD:?PAPERLESS_DB_PASSWORD must be set in .env}
       INVOICENINJA_DB_PASSWORD: ${INVOICENINJA_DB_PASSWORD:?INVOICENINJA_DB_PASSWORD must be set in .env}
       NOTES_DB_PASSWORD: ${NOTES_DB_PASSWORD:?NOTES_DB_PASSWORD must be set in .env}
