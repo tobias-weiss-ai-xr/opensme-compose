@@ -319,37 +319,27 @@ def main() -> int:
             "B10: mcp.default_allowed_methods must be GET/HEAD/PROPFIND"
         )
 
-    # ── B9: Matrix appservice wiring ───────────────────────────────
-    synapse = ROOT / "services" / "synapse.yml"
-    setup = ROOT / "services" / "synapse-setup.sh"
-    if not synapse.is_file():
-        failures.append("B9: missing services/synapse.yml")
+    # ── B9: Matrix appservice wiring (Tuwunel overlay) ─────────────
+    tuwunel = ROOT / "services" / "tuwunel.yml"
+    if not tuwunel.is_file():
+        failures.append("B9: missing services/tuwunel.yml")
     else:
-        text = synapse.read_text()
-        if "SYNAPSE_APPSERVICE_AS_TOKEN" not in text:
+        text = tuwunel.read_text()
+        if "TUWUNEL_APPSERVICE_CONFIG_LOCATION" not in text:
             failures.append(
-                "B9: services/synapse.yml must pass SYNAPSE_APPSERVICE_AS_TOKEN"
-            )
+                "B9: services/tuwunel.yml must configure the appservice directory")
         if "INTERCOM_BROKER_MATRIX_AS_SECRET" not in text:
             failures.append(
-                "B9: Synapse appservice AS token must use the broker Matrix secret"
-            )
-    if not setup.is_file():
-        failures.append("B9: missing services/synapse-setup.sh")
-    else:
-        text = setup.read_text()
-        if "appservice.yaml" not in text:
-            failures.append(
-                "B9: synapse-setup.sh must emit /data/appservice.yaml"
-            )
-        if "app_service_config_files" not in text:
-            failures.append(
-                "B9: synapse-setup.sh must set app_service_config_files"
-            )
-        if "url: null" not in text:
-            failures.append(
-                "B9: appservice config must use url: null (no push endpoint)"
-            )
+                "B9: the appservice registration in services/tuwunel.d/ takes its "
+                "as_token from INTERCOM_BROKER_MATRIX_AS_SECRET — the overlay must "
+                "document that lineage (one broker secret, no second source)")
+        if ":/etc/tuwunel/appservices:ro" not in text:
+            failures.append("B9: the appservice directory must mount read-only")
+        # no push endpoint in the broker pattern: the appservice file is
+        # url-less (broker only CALLS the client API), same posture as the
+        # retired `url: null` rule
+        if "url:" in text and "url: null" in text:
+            failures.append("B9: legacy url key should simply be absent now")
 
     # ── B11: browser mutation / body / session hardening ──────────
     if broker.get("allowed_origins_env") != "INTERCOM_BROKER_ALLOWED_ORIGINS":

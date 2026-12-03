@@ -77,7 +77,7 @@ KNOWN_VOLUMES=(
   stalwart-etc stalwart-data sogo-config sogo-data
   sogo6-postgres-data sogo6-redis-data
   traefik-data casdoor-data zitadel-machinekey
-  cryptpad-data cryptpad-blob synapse-data notes-data
+  cryptpad-data cryptpad-blob tuwunel-data notes-data
   seaweedfs-data paperless-data paperless-media paperless-export
   invoiceninja-db invoiceninja-public invoiceninja-storage
   nosdesk-uploads cms-data store-data limesurvey-uploads

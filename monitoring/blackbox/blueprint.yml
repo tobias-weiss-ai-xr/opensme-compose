@@ -87,14 +87,15 @@ targets:
     env: MATRIX_DOMAIN
     path: /_matrix/client/v3/login
     module: matrix_sso
-    enabled: true
+    enabled: false   # Tuwunel v1 ships registration-token auth; re-enable when
+                     # the Zitadel OIDC provider block lands (tracked follow-up)
     comment: "FUNCTIONAL: login API must advertise m.login.sso + a Zitadel idp (if the OIDC wiring is lost the SSO button disappears while 200-probes stay green)"
-  - name: matrix (SSO redirect chain)
+  - name: matrix (homeserver API alive)
     sub: matrix
     env: MATRIX_DOMAIN
-    path: /_matrix/client/v3/login/sso/redirect?redirectUrl=https%3A%2F%2F{{ OPENSME_DOMAIN }}%2F
-    module: sso_redirect_to_idp
-    comment: "FUNCTIONAL: synapse SSO redirect must land on the IdP login UI (marker 'Welcome back') — proves the whole chat-SSO hop"
+    path: /_matrix/client/versions
+    module: matrix_versions
+    comment: "FUNCTIONAL: the homeserver must answer the client API discovery (Tuwunel since 2026-12; the chat-SSO hop returns with the OIDC follow-up — registration-token auth meanwhile)"
   - name: paperless
     sub: paperless
     env: PAPERLESS_DOMAIN

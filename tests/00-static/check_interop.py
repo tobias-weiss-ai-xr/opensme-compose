@@ -145,34 +145,24 @@ def main():
     # then bounces to an unroutable name (seen 2026-10-16: synapse
     # public_baseurl=https://matrix.opensme.graphwiz.ai while the router
     # listens on matrix.home.opensme.graphwiz.ai).
-    synapse_sh = (ROOT / "services" / "synapse-setup.sh").read_text()
-    if re.search(r"matrix\.\$\{DOMAIN(?::|-)", synapse_sh):
+    tuwunel_yml = (ROOT / "services" / "tuwunel.yml").read_text()
+    # §7 (retargeted at the Tuwunel cutover): the homeserver's public identity
+    # must derive from the ONE domain knob (OPENSME_DOMAIN) and the edge router
+    # rule must use the IDENTICAL expression — server_name vs Host() desync is
+    # exactly the unroutable-name bounce seen 2026-10-16 with synapse's
+    # public_baseurl=https://matrix.opensme.graphwiz.ai vs the routed
+    # matrix.home.opensme.graphwiz.ai.
+    import re as _re
+    if _re.search(r"matrix\.\$\{DOMAIN(?::|-)", tuwunel_yml):
         failures.append(
-            "synapse-setup.sh derives public_baseurl from ${DOMAIN}; must use "
-            "OPENSME_DOMAIN (SYNAPSE_SERVER_NAME already does) so SSO "
-            "redirects resolve on the routed host"
-        )
-    # public_baseurl must be derived from SYNAPSE_SERVER_NAME (the compose /
-    # coexist-authoritative host) so server_name and public_baseurl always
-    # agree — an independent derivation drifts on multi-domain deploys.
-    if "PUBLIC_BASEURL=\"https://${SERVER_NAME}\"" not in synapse_sh:
+            "services/tuwunel.yml derives a matrix host from bare ${DOMAIN}; "
+            "must use OPENSME_DOMAIN (the routed host) so SSO/chat resolve")
+    sn = _re.search(r"TUWUNEL_SERVER_NAME: \"matrix\.\$\{OPENSME_DOMAIN", tuwunel_yml)
+    rr = _re.search(r"routers\.matrix\.rule=Host\(`matrix\.\$\{OPENSME_DOMAIN", tuwunel_yml)
+    if not (sn and rr):
         failures.append(
-            "synapse-setup.sh must derive public_baseurl from "
-            "SYNAPSE_SERVER_NAME (server_name/public_baseurl agreement)"
-        )
-    # The compose-provided server_name must be the authoritative host, and
-    # the setup script must reference it (not hardcode a bare domain).
-    synapse_yml = (ROOT / "services" / "synapse.yml").read_text()
-    if "SYNAPSE_SERVER_NAME" not in synapse_yml or "OPENSME_DOMAIN" not in synapse_yml:
-        failures.append(
-            "services/synapse.yml must set SYNAPSE_SERVER_NAME from "
-            "OPENSME_DOMAIN (authoritative routed matrix host)"
-        )
-    if '"${SYNAPSE_SERVER_NAME' not in synapse_sh:
-        failures.append(
-            "synapse-setup.sh must take server_name from "
-            "SYNAPSE_SERVER_NAME (compose-provided)"
-        )
+            "services/tuwunel.yml: TUWUNEL_SERVER_NAME and the matrix Host() rule "
+            "must BOTH derive from OPENSME_DOMAIN (single-knob public identity)")
 
     # ── 8. SSO: groupware must not fall back to an own login ───────────
     # Redis auth must be uniform: the server enforces requirepass

@@ -1,0 +1,81 @@
+# ── Global defaults ──────────────────────────────────
+x-service-defaults: &service-defaults
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ═══════════════════════════════════════════════════════════════
+# openSME — Tuwunel (Matrix homeserver, Rust; Synapse replacement)
+# ═══════════════════════════════════════════════════════════════
+# The service KEY stays `synapse` deliberately: the broker contract,
+# Element's wiring, blackbox probes and every internal consumer dial
+# http://synapse:8008, and the matrix router labels keep the same router
+# name — a rename would be pure churn for zero behavioural change.
+#
+# Storage: embedded RocksDB (volume tuwunel-data) — no PostgreSQL
+# dependency anymore (synapse_db stays on the DB server untouched as the
+# history backup; nothing reads it).
+#
+# Auth v1: registration token + local passwords (bot + break-glass users).
+# Zitadel OIDC (via oidc_providers) is the documented follow-up; the
+# dedicated IdP client (synapse app) stays registered in the meantime.
+#
+# Include via: COMPOSE_FILE=docker-compose.yml:services/tuwunel.yml
+# Or via profile: docker compose --profile chat up -d
+# ═══════════════════════════════════════════════════════════════
+
+services:
+  synapse:
+    <<: *service-defaults
+    image: ghcr.io/matrix-construct/tuwunel:v2.1.0
+    container_name: opensme-tuwunel
+    restart: unless-stopped
+    profiles: ["chat"]
+    # first boot after an upgrade may run DB migrations that must not be
+    # killed halfway (project guidance: generous stop grace)
+    stop_grace_period: 3m
+    environment:
+      TUWUNEL_SERVER_NAME: "matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
+      TUWUNEL_ADDRESS: "0.0.0.0"
+      TUWUNEL_PORT: "8008"
+      TUWUNEL_DATABASE_PATH: "/var/lib/tuwunel"
+      TUWUNEL_MAX_REQUEST_SIZE: "20000000"
+      TUWUNEL_ALLOW_REGISTRATION: "true"
+      TUWUNEL_REGISTRATION_TOKEN: ${CHAT_REGISTRATION_TOKEN:?CHAT_REGISTRATION_TOKEN must be set in .env}
+      # tenant-internal chat: no federation path through the edge
+      TUWUNEL_ALLOW_FEDERATION: "false"
+      TUWUNEL_LOG: "warn"
+      # appservice registrations (the broker's _broker virtual user; the
+      # rendered as_token := INTERCOM_BROKER_MATRIX_AS_SECRET — one broker
+      # secret, never a second source) are
+      # rendered per deployment into this mounted directory; empty = no
+      # appservices, everything else keeps working (opt-in by deploy)
+      TUWUNEL_APPSERVICE_CONFIG_LOCATION: "/etc/tuwunel/appservices"
+    volumes:
+      - tuwunel-data:/var/lib/tuwunel
+      - ./services/tuwunel.d:/etc/tuwunel/appservices:ro
+    networks:
+      - opensme-net
+    healthcheck:
+      # the image's own probe speaks the configured listener; compose
+      # waits on this (role bring-up uses wait_timeout)
+      test: ["CMD", "tuwunel", "--health-check"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.matrix.rule=Host(`matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.matrix.tls=true"
+      - "traefik.http.routers.matrix.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.matrix.entrypoints=websecure"
+      - "traefik.http.services.matrix.loadbalancer.server.port=8008"
+
+volumes:
+  tuwunel-data:

@@ -847,3 +847,15 @@ Credentials: `ZITADEL_ADMIN_PASSWORD` from `.env`; the runner bootstraps a
 throw-away OIDC app (`e2e-sso`) via the Management API and removes it
 afterwards. See [tests/README.md](../tests/README.md#e2e-tests-05-e2e--sso--friends)
 for all configuration knobs.
+## Chat journey — `tests/05-e2e/tuwunel_chat.py`
+
+Runtime probe against a **live** Tuwunel homeserver (fleet or local `--profile chat`):
+client-API discovery, wrong-registration-token rejection, throwaway user signup,
+whoami, private room create → message → sync round trip, and — when
+`MATRIX_AS_TOKEN` is set — the broker's appservice path (virtual-user
+registration + login-free send). Requires `CHAT_URL` +
+`CHAT_REGISTRATION_TOKEN` (optional `MATRIX_AS_TOKEN`). Ephemeral users are
+suffixed `e2e_` and intentionally left on the server. The cutover itself
+(Synapse → Tuwunel, service-key stability, probe coherence) is guarded by
+the Layer-0 contract `tests/00-static/check_chat_tuwunel.py`.
+

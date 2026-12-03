@@ -59,6 +59,18 @@ modules:
       valid_status_codes: [200]
       fail_if_body_not_matches_regexp: ["m.login.sso", "(?i)zitadel"]
 
+  # ── Tier 5b: FUNCTIONAL probe — homeserver client-API discovery ──
+  # /_matrix/client/versions is the smallest promise every Matrix client
+  # makes before it logs in; answering it with a version list proves the
+  # homeserver (Tuwunel since 2026-12) is up and the edge path works.
+  matrix_versions:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200]
+      fail_if_body_not_matches_regexp: ["\"versions\""]
+
   # ── Tier 6: FUNCTIONAL probe — SSO redirect chain (synapse -> IdP) ──
   # Follows /_matrix/client/v3/login/sso/redirect and requires the final
   # landing page to be the IdP's login UI (marker "Welcome back"). This

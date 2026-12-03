@@ -88,6 +88,16 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "chat-registration-token-optional",
+        "file": "services/tuwunel.yml",
+        "old": "TUWUNEL_REGISTRATION_TOKEN: ${CHAT_REGISTRATION_TOKEN:?CHAT_REGISTRATION_TOKEN must be set in .env}",
+        "new": "TUWUNEL_REGISTRATION_TOKEN: ${CHAT_REGISTRATION_TOKEN:-}",
+        "check": "tests/00-static/check_chat_tuwunel.py",
+        "why": "an empty registration token turns the homeserver into an open\n"
+               "signup form for whoever can reach the edge — the required-var\n"
+               "shape is the gate",
+    },
+    {
         "name": "proof-page-redaction-off",
         "file": "scripts/render-proof.py",
         "old": "        value = RFC1918.sub(MASK, value)",
@@ -246,12 +256,14 @@ MUTATIONS = [
         "why": "§9b — impress reads DJANGO_* (django-configurations prefix)",
     },
     {
-        "name": "interop-synapse-baseurl",
-        "file": "services/synapse-setup.sh",
-        "old": 'PUBLIC_BASEURL="https://${SERVER_NAME}"',
-        "new": 'PUBLIC_BASEURL="https://matrix.${DOMAIN}"',
+        "name": "interop-tuwunel-server-knob",
+        "file": "services/tuwunel.yml",
+        "old": 'TUWUNEL_SERVER_NAME: "matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"',
+        "new": 'TUWUNEL_SERVER_NAME: "matrix.${DOMAIN:-opensme.graphwiz.ai}"',
         "check": "tests/00-static/check_interop.py",
-        "why": "§7 — synapse public_baseurl must derive from SYNAPSE_SERVER_NAME",
+        "why": "§7 — the homeserver's public identity must come from the ONE "
+               "domain knob; ${DOMAIN} was precisely the 2026-10-16 desync that "
+               "bounced Element to an unroutable host",
     },
     {
         "name": "slo-portal-csp-xreq",
