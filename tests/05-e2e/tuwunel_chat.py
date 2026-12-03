@@ -164,9 +164,13 @@ def main() -> int:
             BASE + "/_matrix/client/v3/login/sso/redirect?redirectUrl="
                    + urllib.parse.quote("https://" + server + "/"),
             method="GET")
+        class _NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        opener = urllib.request.build_opener(_NoRedirect)
         try:
-            resp = urllib.request.urlopen(req, timeout=15)
-            loc, status = resp.geturl(), resp.status
+            resp = opener.open(req, timeout=15)
+            loc, status = resp.headers.get("Location", ""), resp.status
         except urllib.error.HTTPError as exc:
             loc, status = exc.headers.get("Location", ""), exc.code
         check("SSO redirect aims at the IdP authorize endpoint with PKCE",
