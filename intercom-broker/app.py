@@ -566,9 +566,10 @@ def validate_config() -> list[str]:
 
 
 if bool_env("INTERCOM_BROKER_STRICT", False):
-    for _p in validate_config():
+    _problems = validate_config()
+    for _p in _problems:
         print(f"[intercom-broker] config: {_p}", file=sys.stderr)
-    if validate_config():
+    if _problems:
         print("[intercom-broker] refusing to start (INTERCOM_BROKER_STRICT=1)", file=sys.stderr)
         sys.exit(2)
 

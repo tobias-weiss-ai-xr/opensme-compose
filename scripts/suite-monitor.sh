@@ -69,6 +69,10 @@ DOMAIN="${OPENSME_DOMAIN:-opensme.local}"
 PORTAL_DOMAIN="${PORTAL_DOMAIN:-home.${DOMAIN}}"
 OPENCLOUD_DOMAIN="${OPENCLOUD_DOMAIN:-cloud.${DOMAIN}}"
 SOGO_DOMAIN="${SOGO_DOMAIN:-webmail.${DOMAIN}}"
+# broker edge (C2 latency + C6 functional probe) and the node_exporter
+# textfile dir our own results land in (suite_monitor_* series → central Prometheus)
+C6_URL="${C6_URL:-https://broker.${DOMAIN}}"
+MONITOR_TEXTFILE_DIR="${MONITOR_TEXTFILE_DIR:-/var/lib/node_exporter/textfile}"
 IDP="https://${ZITADEL_DOMAIN:-auth.home.${DOMAIN}}"
 ZITADEL_PAT="${ZITADEL_PAT:-}"
 
@@ -111,6 +115,31 @@ declare -a FAIL_KEYS=()
 declare -a FAIL_MSGS=()
 fail() { FAIL_KEYS+=("$1"); FAIL_MSGS+=("$2"); }
 
+# ── prometheus textfile export ─────────────────────────────────────────────
+# Makes the monitor itself observable (not only its mail): per-check gauges +
+# a freshness timestamp land in node_exporter's textfile collector and are
+# scraped by the central Prometheus — dashboards/alerts without mail parsing.
+emit_textfile_metrics() {
+    local out="${MONITOR_TEXTFILE_DIR}/opensme-suite-monitor.prom"
+    local tmp="$out.tmp.$$"
+    mkdir -p "${MONITOR_TEXTFILE_DIR}" 2>/dev/null || return 0
+    {
+        echo "# HELP suite_monitor_check_status 1 = check green on the last run"
+        echo "# TYPE suite_monitor_check_status gauge"
+        for id in C1 C2 C3 C4 C5 C6; do
+            v=1
+            for k in "${FAIL_KEYS[@]:-}"; do
+                [[ "$k" == "$id-"* ]] && v=0
+            done
+            echo "suite_monitor_check_status{check=\"$id\"} $v"
+        done
+        echo "# HELP suite_monitor_failures_total failing checks in the last run"
+        echo "# TYPE suite_monitor_failures_total gauge"
+        echo "suite_monitor_failures_total ${#FAIL_KEYS[@]}"
+        echo "suite_monitor_last_run_timestamp_seconds $(date +%s)"
+    } > "$tmp" 2>/dev/null && mv -f "$tmp" "$out" || rm -f "$tmp"
+}
+
 # C1 — container health
 C1_CONTAINERS="${C1_CONTAINERS:-opensme-opencloud opensme-zitadel opensme-sogo6-server opensme-sogo6-ui opensme-sogo6-postgres opensme-stalwart opensme-portal}"
 bad_containers=()
@@ -148,6 +177,7 @@ opencloud https://${OPENCLOUD_DOMAIN}/ 200 302 401
 webmail https://${SOGO_DOMAIN}/sogo6 200 302 307 400 401
 portal https://${PORTAL_DOMAIN}/ 200 302
 idp-discovery ${IDP}/.well-known/openid-configuration 200
+broker ${C6_URL}/health 200
 EOF
 
 # C3 — OIDC token type read from the LIVE app config (the R15 regression
@@ -241,6 +271,7 @@ if (( ${#FAIL_KEYS[@]} )); then
     for i in "${!FAIL_KEYS[@]}"; do
         maybe_alert "${FAIL_KEYS[$i]}" "${FAIL_MSGS[$i]}"
     done
+    emit_textfile_metrics
     log "FAIL: ${#FAIL_KEYS[@]} check(s) failing: ${FAIL_KEYS[*]}"
     exit 1
 fi
@@ -256,5 +287,6 @@ for fp in "$STATE_DIR"/*.alert; do
             | mail -r "$MAIL_FROM" -s "[openSME] suite-monitor RECOVERED: $key" "$ALERT_TO" || true
     fi
 done
+emit_textfile_metrics
 log "PASS: all checks green"
 exit 0
