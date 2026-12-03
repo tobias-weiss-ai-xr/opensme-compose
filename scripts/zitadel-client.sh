@@ -459,7 +459,7 @@ case "$APP_KIND" in
     USE_POST_AUTH=1
     ;;
   *)
-    err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"
+    err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|tuwunel|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"
     exit 1
     ;;
 esac
