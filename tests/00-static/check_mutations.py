@@ -28,6 +28,7 @@ import os
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import tempfile
 from pathlib import Path
@@ -1086,6 +1087,10 @@ SKIP_SUBTREES = {
     "backups",                 # volume dumps (24 MB, never read)
     "openspec",                # spec/change artifacts (checks only need contracts/)
     "mail/mailcow-dockerized", # vendored compose subtree (49 MB, only mail/*.yml is read)
+    "docs/sbom/artifacts",     # per-image raw SBOMs+scans (~440 MB, the SBOM
+                               # checks read only the small committed JSONs;
+                               # copying this per tooth caused the timeout)
+    "docs/sbom/vex-report-history",  # append-only ledger, never read by checks
 }
 
 
@@ -1233,26 +1238,35 @@ def check(room: Result) -> int:
             room.fail(f)
         return 0 if room.summary() else 1
 
-    for mutation in MUTATIONS:
+    # Teeth run independently (each in its own mkdtemp shadow) — run them
+    # concurrently; the suite grew past its Layer-0 timeout budget linearly
+    # with tooth count (104 teeth ≈ 7 min sequential).
+    def _run_tooth(mutation: dict) -> tuple[str, str | None, str]:
         name = mutation["name"]
         shadow = None
         try:
             shadow = build_shadow(mutation)
             rc = run_check(shadow, mutation["check"])
-            if rc == 0:
-                failures.append(
-                    f"{name}: mutation {'->'.join((mutation['old'], mutation['new']))!r} "
-                    f"left {mutation['check']} GREEN — the invariant "
-                    f"{mutation['why']} is no longer enforced (either the "
-                    "check logic weakened or the file shape moved)"
-                )
-            else:
-                room.ok(f"{name}: caught ({mutation['check']} rc={rc})")
         except Exception as e:
-            failures.append(f"{name}: mutation harness error: {e}")
+            return name, f"{name}: mutation harness error: {e}", ""
         finally:
             if shadow is not None:
                 shutil.rmtree(shadow, ignore_errors=True)
+        if rc == 0:
+            return name, (
+                f"{name}: mutation {'->'.join((mutation['old'], mutation['new']))!r} "
+                f"left {mutation['check']} GREEN — the invariant "
+                f"{mutation['why']} is no longer enforced (either the "
+                "check logic weakened or the file shape moved)"
+            ), ""
+        return name, None, f"{name}: caught ({mutation['check']} rc={rc})"
+
+    with ThreadPoolExecutor(max_workers=min(8, len(MUTATIONS) or 1)) as pool:
+        for name, error, okmsg in pool.map(_run_tooth, MUTATIONS):
+            if error:
+                failures.append(error)
+            else:
+                room.ok(okmsg)
 
     # Full-teeth coverage: every wired check must be mutation-targeted or
     # documented shadow-incompatible. This runs AFTER the mutations so its
