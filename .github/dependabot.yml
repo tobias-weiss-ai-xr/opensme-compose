@@ -37,3 +37,11 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "chore(portal)"
+    groups:
+      next-major:
+        patterns:
+          - "next"
+          - "eslint-config-next"
+          - "@next/*"
+        update-types: ["major"]
+
