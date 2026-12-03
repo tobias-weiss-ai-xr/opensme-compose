@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T07:34:15.626497+00:00",
-  "inventory_digest": "5de04dba3650809818c2b70c168d0797722b65f3ccd5b40a33eb5bbb6521545d",
+  "generated_at": "2026-12-03T11:13:46.365749+00:00",
+  "inventory_digest": "4fc3beca642fc31575786a11abded481f756399fb1f026be057592d9c494b4f7",
   "summary": {
     "total_images": 71,
     "scanned": 71,
@@ -14,11 +14,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 140,
-    "HIGH": 4271,
-    "MEDIUM": 11196,
-    "LOW": 8115,
-    "UNKNOWN": 811
+    "CRITICAL": 117,
+    "HIGH": 3907,
+    "MEDIUM": 10783,
+    "LOW": 7844,
+    "UNKNOWN": 785
   },
   "images": {
     "apache/tika:latest": {
@@ -282,6 +282,13 @@
         "CRITICAL": 2
       }
     },
+    "ghcr.io/matrix-construct/tuwunel:v2.1.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {}
+    },
     "ghcr.io/nosdesk/nosdesk:1.0.12": {
       "pin": "tagged",
       "pin_ok": true,
@@ -355,16 +362,15 @@
         "UNKNOWN": 2
       }
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0": {
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "HIGH": 23,
-        "MEDIUM": 21,
-        "LOW": 11,
-        "UNKNOWN": 2
+        "HIGH": 12,
+        "MEDIUM": 13,
+        "LOW": 13
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc": {
@@ -570,19 +576,6 @@
         "MEDIUM": 1609,
         "UNKNOWN": 37,
         "CRITICAL": 7
-      }
-    },
-    "matrixdotorg/synapse:v1.136.0": {
-      "pin": "tagged",
-      "pin_ok": true,
-      "has_scan": true,
-      "owned": false,
-      "cve_tally": {
-        "HIGH": 353,
-        "LOW": 273,
-        "MEDIUM": 405,
-        "UNKNOWN": 24,
-        "CRITICAL": 23
       }
     },
     "mcuadros/ofelia:latest": {

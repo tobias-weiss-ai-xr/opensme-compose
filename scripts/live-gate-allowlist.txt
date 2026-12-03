@@ -4,3 +4,6 @@ moby/buildkit:buildx-stable-1 | buildx helper on the build host, not a suite run
 nextcloud:31-apache | legacy container kept running during decommissioning; not suite-reachable
 ncauthz-idp:local | local-built experiment IdP, archived; no public route
 sogo-poc-shib:local | SOGo Shibboleth PoC leftover, archived experiment
+apache/apisix:3.19.0-ubuntu            | co-agent's ephemeral openEduSuite testbed; promote to host-images.tsv if it persists
+mariadb:11.4                           | co-agent's ephemeral testbed DB (suite pins 11.8.10); same promotion rule
+openedu-landscape:latest               | locally-built suite-adjacent demo image; no registry provenance to scan yet

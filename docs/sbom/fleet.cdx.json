@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:399a67a4-4637-45cc-b540-4d0fe364135a",
+  "serialNumber": "urn:uuid:fbcbb254-7c3f-47af-9398-f65e2c44ce2e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T07:34:03.518049+00:00",
+    "timestamp": "2026-12-03T11:13:19.568264+00:00",
     "tools": [
       {
         "type": "application",
@@ -439,6 +439,25 @@
     },
     {
       "type": "container",
+      "name": "ghcr.io/matrix-construct/tuwunel:v2.1.0",
+      "bom-ref": "ghcr.io/matrix-construct/tuwunel:v2.1.0",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "ghcr.io/matrix-construct/tuwunel:v2.1.0"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        },
+        {
+          "name": "openSME:sbom",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "type": "container",
       "name": "ghcr.io/nosdesk/nosdesk:1.0.12",
       "bom-ref": "ghcr.io/nosdesk/nosdesk:1.0.12",
       "properties": [
@@ -553,12 +572,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         },
         {
           "name": "openSME:digest",
@@ -882,25 +901,6 @@
         {
           "name": "openSME:image",
           "value": "martialblog/limesurvey:6.17.18-261119-apache"
-        },
-        {
-          "name": "openSME:digest",
-          "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
-        }
-      ]
-    },
-    {
-      "type": "container",
-      "name": "matrixdotorg/synapse:v1.136.0",
-      "bom-ref": "matrixdotorg/synapse:v1.136.0",
-      "properties": [
-        {
-          "name": "openSME:image",
-          "value": "matrixdotorg/synapse:v1.136.0"
         },
         {
           "name": "openSME:digest",

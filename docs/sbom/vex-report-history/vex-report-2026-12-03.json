@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T07:34:14.308996+00:00",
-  "inventory_digest": "b78fcb36f5ac3416d24ecfc0e503163f120bf24386decae75321cf2899acd6f2",
-  "inventory_scan_count": 74,
-  "finding_count": 25584,
-  "gate_findings": 4634,
+  "generated_at": "2026-12-03T11:13:47.706139+00:00",
+  "inventory_digest": "5dee2623931bb6d71e880a4fef781a0e7dc6f625dd7f7c7aacc44ab630cfc45e",
+  "inventory_scan_count": 76,
+  "finding_count": 25622,
+  "gate_findings": 4646,
   "severity_counts": {
     "CRITICAL": 149,
-    "HIGH": 4503,
-    "LOW": 8446,
-    "MEDIUM": 11646,
+    "HIGH": 4515,
+    "LOW": 8459,
+    "MEDIUM": 11659,
     "UNKNOWN": 840
   },
   "per_image": {
@@ -184,6 +184,11 @@
       "LOW": 11,
       "MEDIUM": 21,
       "UNKNOWN": 2
+    },
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0": {
+      "HIGH": 12,
+      "LOW": 13,
+      "MEDIUM": 13
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc": {
       "CRITICAL": 13,
@@ -21536,6 +21541,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47273",
+        "description": "setuptools: Path Traversal Vulnerability in setuptools PackageIndex"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -21597,6 +21614,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47278",
+        "description": "flask: Flask Session Signing Fallback Key Vulnerability"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -33310,6 +33339,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493",
+        "description": "openssl: openssl: Denial of Service via malformed PEM data in PEM_X509_INFO_read_bio_ex"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -33994,6 +34035,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494",
+        "description": "openssl: OpenSSL: Denial of Service via unbounded QUIC frame queueing"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -34607,6 +34660,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496",
+        "description": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -40487,6 +40552,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-114613",
+        "description": "msgpack: msgpack: Denial of Service via memory leak during map deserialization"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "affected"
@@ -49626,6 +49703,18 @@
     {
       "vulnerability": {
         "name": "CVE-2026-120666",
+        "description": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666",
         "description": "[AES-SIV Silently Ignores Additional Authenticated Data Supplied After Plaintext]"
       },
       "products": [
@@ -50747,6 +50836,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482",
+        "description": "openssl: openssl: Denial of Service via crafted CMS or PKCS#7 SignedData message"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -52727,6 +52828,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709",
+        "description": "openssl: openssl: Denial of Service via memory leak in QUIC stream handling"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "affected"
@@ -83088,6 +83201,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044",
+        "description": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -89965,6 +90090,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27205",
+        "description": "flask: Flask: Information disclosure via improper caching of session data"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -98678,6 +98815,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-4738",
+        "description": "Improper Restriction of Operations within the Bounds of a Memory Buffe ..."
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -105964,6 +106113,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59890",
+        "description": "setuptools: setuptools: MANIFEST.in exclusion bypass in sdist via Unicode normalization collision (NFC/NFD)"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -116633,6 +116794,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785",
+        "description": "openssl: OpenSSL: Denial of Service via unbounded out-of-order QUIC stream fragment buffering"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -117258,6 +117431,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786",
+        "description": "openssl: OpenSSL: Denial of Service via NULL pointer dereference during DANE TLSA record processing"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -123257,6 +123442,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822",
+        "description": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -123774,6 +123971,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823",
+        "description": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -131405,6 +131614,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691",
+        "description": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -131910,6 +132131,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692",
+        "description": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -133985,6 +134218,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97687",
+        "description": "urllib3: urllib3: Traffic interception via HTTPS proxy TLS configuration override"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -134069,6 +134314,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97688",
+        "description": "urllib3: urllib3: Denial of Service via infinite loop during chunked Deflate decoding"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -134130,6 +134387,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97689",
+        "description": "urllib3: urllib3: Denial of Service via unbounded memory allocation in chunk parser"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "affected"
@@ -146933,6 +147202,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-6v7p-g79w-8964",
+        "description": "MessagePack for Python: Out-of-bounds read / crash on Unpacker reuse after a caught error"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
@@ -147378,6 +147659,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-xmj3-9gf7-h52w",
+        "description": "setuptools: Windows path escape via namespace_packages.txt during legacy wheel installation  Description"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0"
         }
       ],
       "status": "under_investigation"
@@ -152445,6 +152738,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2025-47273",
+      "package": "setuptools",
+      "installed": "70.3.0",
+      "fixed": "78.1.1",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
       "vulnerability": "CVE-2025-47273",
       "package": "setuptools",
@@ -155110,6 +155411,22 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0",
+      "vulnerability": "CVE-2026-107494",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2026-107494",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.10-r0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
       "vulnerability": "CVE-2026-107494",
       "package": "libssl3",
       "installed": "3.5.9-r0",
@@ -159701,6 +160018,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2026-114613",
+      "package": "msgpack",
+      "installed": "1.1.2",
+      "fixed": "1.2.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
       "vulnerability": "CVE-2026-114613",
       "package": "msgpack",
@@ -163726,6 +164051,22 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0",
+      "vulnerability": "CVE-2026-124709",
+      "package": "libssl3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2026-124709",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r0",
+      "fixed": "3.5.9-r2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
       "vulnerability": "CVE-2026-124709",
       "package": "libssl3",
       "installed": "3.5.9-r0",
@@ -167782,6 +168123,30 @@
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0",
+      "vulnerability": "CVE-2026-140044",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r32",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2026-140044",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r32",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2026-140044",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fixed": "1.37.0-r32",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
       "vulnerability": "CVE-2026-140044",
       "package": "ssl_client",
       "installed": "1.37.0-r31",
@@ -186685,6 +187050,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
+      "vulnerability": "CVE-2026-97687",
+      "package": "urllib3",
+      "installed": "2.7.0",
+      "fixed": "2.8.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
       "vulnerability": "CVE-2026-97687",
       "package": "urllib3",
@@ -186734,6 +187107,14 @@
     },
     {
       "image": "ghcr.io/mailcow/olefy:1.16",
+      "vulnerability": "CVE-2026-97689",
+      "package": "urllib3",
+      "installed": "2.7.0",
+      "fixed": "2.8.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
       "vulnerability": "CVE-2026-97689",
       "package": "urllib3",
       "installed": "2.7.0",
@@ -187430,6 +187811,14 @@
     },
     {
       "image": "ghcr.io/mailcow/olefy:1.16",
+      "vulnerability": "GHSA-6v7p-g79w-8964",
+      "package": "msgpack",
+      "installed": "1.1.2",
+      "fixed": "1.2.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0",
       "vulnerability": "GHSA-6v7p-g79w-8964",
       "package": "msgpack",
       "installed": "1.1.2",
