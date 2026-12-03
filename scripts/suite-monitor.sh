@@ -71,7 +71,7 @@ OPENCLOUD_DOMAIN="${OPENCLOUD_DOMAIN:-cloud.${DOMAIN}}"
 SOGO_DOMAIN="${SOGO_DOMAIN:-webmail.${DOMAIN}}"
 # broker edge (C2 latency + C6 functional probe) and the node_exporter
 # textfile dir our own results land in (suite_monitor_* series → central Prometheus)
-C6_URL="${C6_URL:-https://broker.${DOMAIN}}"
+C6_URL="${C6_URL:-https://${INTERCOM_BROKER_DOMAIN:-broker.home.${DOMAIN}}}"
 MONITOR_TEXTFILE_DIR="${MONITOR_TEXTFILE_DIR:-/var/lib/node_exporter/textfile}"
 IDP="https://${ZITADEL_DOMAIN:-auth.home.${DOMAIN}}"
 ZITADEL_PAT="${ZITADEL_PAT:-}"
