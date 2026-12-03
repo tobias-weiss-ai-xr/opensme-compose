@@ -13,7 +13,7 @@
 #   opencloud  cloud.<domain>/oidc/callback(.html)      → OC_OIDC_CLIENT_ID/SECRET
 #   notes      notes.<domain>/api/v1.0/callback/ (lasuite oidc_login)
 #              → NOTES_OIDC_CLIENT_ID/SECRET
-#   synapse    matrix.<domain>/_synapse/client/oidc/callback
+#   synapse    matrix.<domain>/_tuwunel/sso/callback/zitadel  (Tuwunel; alias tuwunel)
 #              → SYNAPSE_OIDC_CLIENT_ID/SECRET
 #   ticketing  help.<domain>/auth/oidc/callback (Nosdesk)
 #              → NOSDESK_OIDC_CLIENT_ID/SECRET
@@ -254,17 +254,21 @@ case "$APP_KIND" in
     # redirect_uri_mismatch on an otherwise working login.
     base_paths=("/api/v1.0/callback/")
     ;;
-  synapse)
+  synapse|tuwunel)
     APP_PROJECT="opensme"
-    APP_NAME="opensme-synapse"
-    CLIENT_ID_KEY="SYNAPSE_OIDC_CLIENT_ID"
-    CLIENT_SECRET_KEY="SYNAPSE_OIDC_CLIENT_SECRET"
+    APP_NAME="opensme-tuwunel"
+    CLIENT_ID_KEY="CHAT_OIDC_CLIENT_ID"
+    CLIENT_SECRET_KEY="CHAT_OIDC_CLIENT_SECRET"
     SECRET_ALIAS_KEY=""
     TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_JWT}"
-    app_domain="$(env_get MATRIX_DOMAIN "matrix.opensme.local")"
-    CLIENT_ID_LABEL="$(env_get SYNAPSE_OIDC_CLIENT_ID synapse)"
-    # synapse derives its redirect from public_baseurl — exactly this URI
-    base_paths=("/_synapse/client/oidc/callback")
+    app_domain="$(env_get MATRIX_DOMAIN "matrix.home.opensme.local")"
+    CLIENT_ID_LABEL="$(env_get CHAT_OIDC_CLIENT_ID tuwunel)"
+    # Tuwunel's SSO callback embeds the provider's client_id — which is not
+    # known before registration (chicken-and-egg against Zitadel's exact-
+    # match redirect validation). The provider config pins callback_url to
+    # this STATIC segment, breaking the cycle; the <client_id> segment is
+    # only the default when callback_url is unset.
+    base_paths=("/_tuwunel/sso/callback/zitadel")
     ;;
   ticketing)
     APP_PROJECT="opensme"

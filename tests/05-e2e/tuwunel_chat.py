@@ -155,6 +155,24 @@ def main() -> int:
     else:
         skip("appservice chapter", "MATRIX_AS_TOKEN not set")
 
+    if os.environ.get("CHAT_EXPECT_OIDC") == "1":
+        code, flows = call("GET", "/_matrix/client/v3/login")
+        body = json.dumps(flows)
+        check("login advertises m.login.sso (OIDC provider loaded)",
+              code == 200 and "m.login.sso" in body, body[:200])
+        req = urllib.request.Request(
+            BASE + "/_matrix/client/v3/login/sso/redirect?redirectUrl="
+                   + urllib.parse.quote("https://" + server + "/"),
+            method="GET")
+        try:
+            resp = urllib.request.urlopen(req, timeout=15)
+            loc, status = resp.geturl(), resp.status
+        except urllib.error.HTTPError as exc:
+            loc, status = exc.headers.get("Location", ""), exc.code
+        check("SSO redirect aims at the IdP authorize endpoint with PKCE",
+              status in (302, 303) and "authorize" in loc and "code_challenge" in loc,
+              f"{status} {loc[:160]}")
+
     print(f"\n{_state['passed']} passed, {_state['failed']} failed, "
           f"{_state['skipped']} skipped")
     return 0 if _state["failed"] == 0 else 1

@@ -67,9 +67,14 @@ services:
       # live: v2 calls it appservice_dir (conduwuit's
       # appservice_config_location only warns 'unknown parameter').
       TUWUNEL_APPSERVICE_DIR: "/etc/tuwunel/appservices"
+      # extra TOML layer for identity providers (services/tuwunel.config/);
+      # env-selected config is visible to --health-check (command-line -c is
+      # NOT — the image probe would go blind), which is why we use the env
+      TUWUNEL_CONFIG: "/etc/tuwunel/config/oidc.toml"
     volumes:
       - tuwunel-data:/var/lib/tuwunel
       - ./services/tuwunel.d:/etc/tuwunel/appservices:ro
+      - ./services/tuwunel.config:/etc/tuwunel/config:ro
     networks:
       - opensme-net
     healthcheck:

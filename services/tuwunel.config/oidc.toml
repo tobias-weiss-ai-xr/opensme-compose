@@ -1,0 +1,26 @@
+# openSME — Tuwunel extra config (dev default: NO identity providers).
+#
+# On the fleet this file is RENDERED by the opensme_suite role (mode 0600,
+# it embeds the client secret) from the same template lineage as
+# services/tuwunel.d/broker.yaml — tracked-file churn is safe because the
+# role clones with force:true and re-renders after every reset.
+#
+# Shape of a rendered provider (Zitadel):
+#
+#   [[global.identity_provider]]
+#   brand = "zitadel"
+#   client_id = "<CHAT_OIDC_CLIENT_ID>"
+#   client_secret = "<CHAT_OIDC_CLIENT_SECRET>"
+#   issuer_url = "https://<IDP domain>"        # must EQUAL the discovery doc's issuer
+#   callback_url = "https://<MATRIX_DOMAIN>/_tuwunel/sso/callback/zitadel"
+#   userid_claims = ["email", "sub"]
+#
+# Facts that cost the most debugging (2026-12-03):
+# - discovery runs at FIRST SIGN-IN, not at startup: an issuer mismatch only
+#   shows up when a human clicks the button — verify with the journey flag
+#   CHAT_EXPECT_OIDC=1 after deploying
+# - Zitadel's id_token carries only sub+metadata; email arrives via userinfo,
+#   which userid_claims triggers fetching (the numeric-sub localpart trap of
+#   the Synapse era is solved the same way: claim order prefers email)
+# - the reverse proxy must forward /_tuwunel/ (our router has no path filter,
+#   so this holds by construction)

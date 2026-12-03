@@ -87,9 +87,14 @@ targets:
     env: MATRIX_DOMAIN
     path: /_matrix/client/v3/login
     module: matrix_sso
-    enabled: false   # Tuwunel v1 ships registration-token auth; re-enable when
-                     # the Zitadel OIDC provider block lands (tracked follow-up)
-    comment: "FUNCTIONAL: login API must advertise m.login.sso + a Zitadel idp (if the OIDC wiring is lost the SSO button disappears while 200-probes stay green)"
+    enabled: true
+    comment: "FUNCTIONAL: login API must advertise m.login.sso (Tuwunel answers it from [[global.identity_provider]]); the provider-identity marker moved to matrix_zitadel below — Tuwunel names the idp entry by client_id, not brand, in /login"
+  - name: matrix (SSO redirect lands on Zitadel)
+    sub: matrix-sso
+    env: MATRIX_DOMAIN
+    path: /_matrix/client/v3/login/sso/redirect?redirectUrl=https%3A%2F%2F{{ OPENSME_DOMAIN }}%2F
+    module: matrix_zitadel
+    comment: "FUNCTIONAL: the SSO redirect must 302 toward the IdP authorize endpoint — proves the identity_provider block loaded and discovery resolved"
   - name: matrix (homeserver API alive)
     sub: matrix
     env: MATRIX_DOMAIN

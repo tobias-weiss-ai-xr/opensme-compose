@@ -63,8 +63,10 @@ def main() -> int:
     # ── observability coherence ──
     b = (ROOT / "monitoring" / "blackbox" / "blueprint.yml").read_text()
     k = (ROOT / "monitoring" / "blackbox" / "blackbox.yml").read_text()
-    check("matrix_sso probe disabled pending OIDC follow-up",
-          re.search(r"module: matrix_sso\n\s+enabled: false", b))
+    check("matrix_sso probe re-enabled with the OIDC provider",
+          re.search(r"module: matrix_sso\n\s+enabled: true", b))
+    check("matrix_zitadel redirect probe wired",
+          "module: matrix_zitadel" in b and "matrix_zitadel:" in k)
     check("matrix_versions module defined", "matrix_versions:" in k)
 
     # ── environment documentation ──

@@ -126,7 +126,7 @@ emit_textfile_metrics() {
     {
         echo "# HELP suite_monitor_check_status 1 = check green on the last run"
         echo "# TYPE suite_monitor_check_status gauge"
-        for id in C1 C2 C3 C4 C5 C6; do
+        for id in C1 C2 C3 C4 C5 C6 C7; do
             v=1
             for k in "${FAIL_KEYS[@]:-}"; do
                 [[ "$k" == "$id-"* ]] && v=0
@@ -243,6 +243,22 @@ else
         log "C6 ok: broker healthy, login redirects to the IdP"
     else
         fail "C6-broker-login" "/login did not redirect to authorize (got: ${c6_loc:-none})"
+    fi
+fi
+
+# C7 — chat homeserver (Tuwunel) must answer the client API AND advertise
+# the password flow. Deeper OIDC assertions live in the chat journey; this
+# check only proves the service is reachable through the edge and honest.
+MATRIX_HOST="${MATRIX_DOMAIN:-matrix.home.${DOMAIN}}"
+c7_ver=$(curl -sk -o /dev/null -m 15 -w '%{http_code}' "https://${MATRIX_HOST}/_matrix/client/versions" || echo 000)
+if [ "$c7_ver" != "200" ]; then
+    fail "C7-versions" "homeserver ${MATRIX_HOST} /_matrix/client/versions returned $c7_ver"
+else
+    c7_flows=$(curl -sk -m 15 "https://${MATRIX_HOST}/_matrix/client/v3/login" || true)
+    if echo "$c7_flows" | grep -q '"m\.login\.password"'; then
+        log "C7 ok: homeserver healthy, password flow advertised"
+    else
+        fail "C7-loginflows" "${MATRIX_HOST} /login does not advertise m.login.password"
     fi
 fi
 

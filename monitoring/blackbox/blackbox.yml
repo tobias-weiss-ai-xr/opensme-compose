@@ -76,6 +76,21 @@ modules:
   # landing page to be the IdP's login UI (marker "Welcome back"). This
   # proves the whole chat-SSO hop works (Synapse OIDC provider, Zitadel
   # route, login UI) — a 200 from an empty/broken page still alerts.
+  # ── Tier 5c: FUNCTIONAL probe — Zitadel is the configured idp ──
+  # /login lists the provider under its client_id (a digit string), so the
+  # brand check happens on the SSO redirect instead: the 302 must carry the
+  # Zitadel authorize endpoint.
+  matrix_zitadel:
+    prober: http
+    timeout: 15s
+    follow_redirects: false
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [302]
+      fail_if_header_not_matches_regexp:
+        - header: Location
+          regexp: "(?i)(authorize|oauth/v2/authorize)"
+
   sso_redirect_to_idp:
     prober: http
     timeout: 15s
