@@ -10,8 +10,9 @@ recent streams in the central Loki → Grafana coverage panels. T1 landed:
 `log-sources.tsv` is that inventory — one row per loggable source (the 38
 services of the compose chain, the containers outside it, the host-infra
 images of `docs/sbom/host-images.tsv`, the systemd units, the host-written
-log files and the CI workflows), five tab-separated columns `source`, `kind`,
-`current_destination`, `in_loki`, `gap`.
+log files and the CI workflows), seven tab-separated columns `source`, `kind`,
+`current_destination`, `in_loki`, `gap`, `idle_ok`, `loki_service` (the last
+two were added by T3 for the C8 check — see below).
 
 `in_loki` is a **measurement**, never an intention: every row was decided
 against the live Loki label index (`/loki/api/v1/labels`,
@@ -20,9 +21,10 @@ against the live Loki label index (`/loki/api/v1/labels`,
 target list. Query from the fleet host — the front door
 `http://contextual-intelligence.graphwiz.ai:3101` answers from neither the
 workstation nor the fleet host itself; promtail pushes to
-`http://contextual-intelligence.graphwiz.ai:3101 (VPN-internal twin: 42.20)`. There is no `service` label
-(`/loki/api/v1/label/service/values` is empty): query `compose_service` or
-`container`. Headline gaps the inventory records: the journal job ships
+`http://contextual-intelligence.graphwiz.ai:3101 (VPN-internal twin: 42.20)`. At T1's measurement
+there was no `service` label (`/loki/api/v1/label/service/values` is empty):
+query `compose_service` or `container` — T2's promtail role introduces the
+`service` label that C8 asserts against (see below). Headline gaps the inventory records: the journal job ships
 nothing (`promtail_journal_target_lines_total 0`, the `unit` label has no
 value for this host), the 13 containers that share another container's
 network namespace (`network_mode: container:<other>`) never get a docker_sd
@@ -30,3 +32,56 @@ target, the varlogs job ships with a `filename` label only, and five host log
 dirs (`unattended-upgrades`, `exim4`, `apache2`, `tinyproxy`, `openvpn`) sit
 outside every promtail glob. Fixing them belongs to the follow-up tasks; this
 inventory changes no shipping configuration.
+
+## C8 — every inventoried service must have a recent stream in Loki
+
+`scripts/suite-monitor.sh` check **C8** turns the inventory into a live
+assertion: for every row with `in_loki = yes` it asks the central Loki
+(`GET /loki/api/v1/query_range`, window `C8_WINDOW_MIN`, default 15 minutes)
+for the selector `{service="<loki_service>"}` and requires at least one
+stream hit. A miss fails `C8-lokistream-<source>` (alert + cooldown like
+every other check) and exports `suite_monitor_check_status{check="C8"}` next
+to C1–C7. Three single-failure modes keep a broken transport from becoming a
+mail storm: `C8-lokistream-inventory` (the TSV is not on the host),
+`C8-loki-unreachable` (Loki does not answer — remaining rows are not probed)
+and `C8-lokistream-service-label` (Loki has no `{service=...}` stream at all:
+the T2 label contract is not live yet).
+
+Column contract (`tests/00-static/check_monitoring.py` M13 pins it):
+
+| column | meaning |
+|---|---|
+| `in_loki` | the **measurement** (unchanged, T1). Only `yes` rows are under C8. A row at `no` is an open shipping gap (T2); flipping it to `yes` after a re-measurement is the act that puts it under C8. |
+| `idle_ok` | `yes` = zero lines in a 15-minute window is **not** evidence of a shipping failure (low-traffic source, periodic unit, retired source). C8 skips exactly these rows — the marker excludes one row, it never widens the window, softens the alert or turns the check into a warning. `no` = strictly asserted. `n/a` only on `kind=ci` rows, which never reach Loki by design. |
+| `loki_service` | the exact `service` label value C8 queries (T2's label contract: compose service for compose containers, bare container name for plain `docker run`, unit name without its suffix for journald, file basename or static label for host files). `-` = identical to `source`; `a\|b` = regex alternation (`{service=~"a|b"}`) for the few rows that bundle several files; `n/a` on `kind=ci` rows. |
+
+**Why the marker is measured, not guessed (2026-12-03).** Every
+`in_loki = yes` row was probed in four 15-minute windows (03:00Z, 04:00Z,
+11:00Z, 14:40Z) against the pre-T2 label equivalents
+(`compose_service` / `container` / `filename`, `host="openedusuite.org"`) —
+23 sources answered in every window and are strictly asserted (opencloud,
+zitadel, the sogo6 frontends, notes-backend, litellm, ollama, postgres, the
+edge traefik, promtail, zot, …); 28 did not (ai-bot, calendar, camunda,
+collabora, portal, stalwart, the sogo6 databases, the retired vc-*/badges
+containers, the host watchdog files, …) and carry `idle_ok = yes`. A strict
+15-minute window over *all* rows would have been red every night for a
+healthy fleet. Rows still at `in_loki = no` carry a derived marker (T1's
+24 h line count below ~1000 lines, or a timer/oneshot unit) and **must be
+re-measured before they flip to `yes`** — the journal and netns rows have no
+stream to measure until the promtail role (T2) is deployed.
+
+Re-measure one row (read-only, from the fleet host or over the VPN):
+
+```sh
+LOKI=http://contextual-intelligence.graphwiz.ai:3101   # fleet host: the VPN-internal twin (42.20)
+curl -sG "$LOKI/loki/api/v1/query_range" \
+  --data-urlencode 'query={service="opencloud"}' \
+  --data-urlencode "start=$(( ($(date +%s) - 900) * 1000000000 ))" \
+  --data-urlencode "end=$(( $(date +%s) * 1000000000 ))" \
+  --data-urlencode limit=1 | jq '.data.result | length'   # 0 = no stream in 15 min
+```
+
+Knobs of the check: `LOKI_URL` (central Loki base URL; the committed default
+is the front door above, the fleet host sets the VPN-internal twin in
+`.env`), `C8_WINDOW_MIN` (15) and `LOG_SOURCES_TSV` (the inventory of the
+checkout the cron job runs from).

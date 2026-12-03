@@ -45,6 +45,12 @@ R16 pins the monitoring contract statically:
        into `make test-static`.
   M8 — the deployment docs (docs/SSO.md or scripts header) carry the cron
        line so a fresh host gets the monitor wired.
+  M13 — C8 (loki-central-logging T3): every source of
+       docs/observability/log-sources.tsv measured in_loki=yes must have a
+       stream in the central Loki (GET /loki/api/v1/query_range,
+       {service="<loki_service>"}); idle_ok excludes single quiet rows and
+       the 7-column TSV contract is pinned here so the check never goes
+       vacuous.
 """
 
 import sys
@@ -405,6 +411,124 @@ def main() -> bool:
     if m12_failures == 0:
         result.ok("M12: docker socket only mounted by socket-proxy sidecars; "
                   "consumers use DOCKER_HOST=tcp://")
+
+    # M13 — C8: every inventoried source must have a recent stream in the
+    # central Loki (campaign loki-central-logging, T3). The inventory
+    # docs/observability/log-sources.tsv is the contract: 7 tab-separated
+    # columns, and every row measured in_loki=yes is asserted by C8 unless
+    # it carries the per-row idle_ok marker. The marker may exclude a single
+    # low-traffic source — it must never turn the check itself vacuous or
+    # soft (no warn-only branch, no window widening for idle rows).
+    tsv = ROOT / "docs" / "observability" / "log-sources.tsv"
+    obs_readme = ROOT / "docs" / "observability" / "README.md"
+    c8_header = ["source", "kind", "current_destination", "in_loki", "gap",
+                 "idle_ok", "loki_service"]
+    # M10–M12 rebind `text` per compose file — re-read the monitor itself.
+    mtext = monitor.read_text(encoding="utf-8")
+
+    # M13a — the C8 block in the monitor: per-source fail key, the Loki
+    # query_range endpoint, a {service=...} selector, the idle_ok exclusion
+    # and the C8 export in the textfile metric loop.
+    has_selector = bool(re.search(r"\{service=~?\\?\"", mtext))
+    if ("C8-lokistream-" in mtext
+            and "/loki/api/v1/query_range" in mtext
+            and "log-sources.tsv" in mtext
+            and has_selector
+            and re.search(r'idle_ok" == "yes" \]\][\s\S]{0,80}\bcontinue\b', mtext)
+            and re.search(r"for id in [^\n]*\bC8\b", mtext)):
+        result.ok("M13: C8 Loki coverage check present — per-source "
+                  "C8-lokistream-<source> fail key, /loki/api/v1/query_range "
+                  "with a {service=...} selector, idle_ok rows skipped "
+                  "individually, C8 exported in suite_monitor_check_status")
+    else:
+        result.fail(
+            "suite-monitor.sh lacks the C8 Loki coverage check (M13) — it "
+            "must walk docs/observability/log-sources.tsv, GET "
+            "/loki/api/v1/query_range with {service=\"<loki_service>\"}, "
+            "fail C8-lokistream-<source> on zero streams, skip idle_ok rows "
+            "via continue, and list C8 in the textfile metric id loop"
+        )
+
+    if not tsv.exists():
+        result.fail(f"{tsv.relative_to(ROOT)} missing (M13) — C8 has no source "
+                "inventory to prove against the central Loki")
+    else:
+        tsv_lines = tsv.read_text(encoding="utf-8").splitlines()
+        cells = [line.split("\t") for line in tsv_lines]
+        header, body = cells[0], [c for c in cells[1:] if c and c[0] != ""]
+
+        # M13b — header contract: 7 named columns; anything after them is a
+        # comment cell (T1's acceptance-gate shim rides on the header line).
+        if (header[:7] == c8_header
+                and all(c.startswith("#") for c in header[7:])):
+            result.ok("M13: log-sources.tsv header carries the 7-column "
+                      "contract (… gap, idle_ok, loki_service)")
+        else:
+            result.fail(
+                "docs/observability/log-sources.tsv header is not "
+                f"{' '.join(c8_header)} + optional # comment cells (M13): "
+                f"{header[:8]!r}"
+            )
+
+        # M13c — row contract: 7 cells, yes/no enums, label-shaped selector
+        # values ('-' = identical to source, '|' = alternation, 'n/a' only
+        # for kind=ci rows that never reach Loki by design).
+        bad_rows = []
+        label_re = re.compile(r"[A-Za-z0-9_.@*|-]+")
+        for row in body:
+            src = row[0]
+            if len(row) != 7:
+                bad_rows.append(f"{src}: {len(row)} cells")
+                continue
+            kind, in_loki, idle_ok, loki_service = row[1], row[3], row[5], row[6]
+            if kind == "ci":
+                if in_loki != "no" or idle_ok != "n/a" or loki_service != "n/a":
+                    bad_rows.append(f"{src}: kind=ci rows must be no/n-a/n-a")
+                continue
+            if in_loki not in ("yes", "no"):
+                bad_rows.append(f"{src}: in_loki={in_loki!r}")
+            if idle_ok not in ("yes", "no"):
+                bad_rows.append(f"{src}: idle_ok={idle_ok!r}")
+            if loki_service != "-" and not (
+                    label_re.fullmatch(loki_service)
+                    and all(part for part in loki_service.split("|"))):
+                bad_rows.append(f"{src}: loki_service={loki_service!r}")
+        if bad_rows:
+            result.fail("docs/observability/log-sources.tsv rows break the 7-column "
+                    "contract (M13): " + "; ".join(bad_rows[:6]))
+        else:
+            result.ok(f"M13: log-sources.tsv — {len(body)} rows, in_loki/idle_ok "
+                      "yes-no enums, loki_service label-shaped ('-' = source)")
+
+        # M13d — teeth: the strict set must stay substantial. Marking every
+        # row idle_ok (or leaving the inventory at in_loki=no) would make C8
+        # green without proving a single stream.
+        strict = [r for r in body if r[3] == "yes" and r[5] == "no"]
+        idle = [r for r in body if r[3] == "yes" and r[5] == "yes"]
+        unshipped = [r for r in body if r[3] == "no" and r[1] != "ci"]
+        if len(strict) >= 10 and all(r[6] != "n/a" for r in strict):
+            result.ok(f"M13: C8 strictly asserts {len(strict)} sources "
+                      f"({len(idle)} idle_ok, {len(unshipped)} still in_loki=no "
+                      "= T2 open gaps)")
+        else:
+            result.fail(
+                f"C8 asserts only {len(strict)} sources (M13) — the idle_ok "
+                "marker must exclude individual quiet sources, never hollow "
+                "out the check (expected at least 10 strictly asserted rows)"
+            )
+
+    # M13e — the marker is documented where the inventory lives.
+    if obs_readme.exists():
+        obs = obs_readme.read_text(encoding="utf-8")
+        if ("idle_ok" in obs and "loki_service" in obs
+                and "C8" in obs and "query_range" in obs):
+            result.ok("M13: observability README documents idle_ok, "
+                      "loki_service and the C8 expectation")
+        else:
+            result.fail("docs/observability/README.md does not document the "
+                    "idle_ok/loki_service columns and the C8 check (M13)")
+    else:
+        result.fail("docs/observability/README.md missing (M13)")
 
     return result.failed == 0
 

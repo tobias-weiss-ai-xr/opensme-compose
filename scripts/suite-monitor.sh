@@ -24,6 +24,14 @@
 #                            vs opencloud-logged 7.4-53.6s, zero traefik
 #                            entries >=10s in the same windows. Never alert
 #                            on the opencloud access-log latency field.)
+#   C6 broker probe      — intercom-broker health + IdP redirect (see below)
+#   C7 homeserver probe  — chat homeserver client API + login flows (below)
+#   C8 Loki coverage     — every source inventoried in
+#                           docs/observability/log-sources.tsv with in_loki=1
+#                           must have a stream in the central Loki within
+#                           C8_WINDOW_MIN (selector {service="<loki_service>"});
+#                           idle_ok rows are skipped individually, the check
+#                           itself is never weakened (see below)
 #
 # Cron wiring (root):
 #   */5 * * * * /opt/opensme-compose/compose/scripts/suite-monitor.sh >> /var/log/opensme-suite-monitor.log 2>&1
@@ -43,6 +51,13 @@
 #   STATE_DIR        cooldown state dir (default /var/lib/opensme-monitor)
 #   MONITOR_LOG      log file (default /var/log/opensme-suite-monitor.log)
 #   SUPPRESS_MAIL    set to 1 for dry-runs (log only, no mail)
+#   LOKI_URL         central Loki base URL for C8 (default: the front door
+#                    http://contextual-intelligence.graphwiz.ai:3101 — the
+#                    fleet host must point this at the VPN-internal twin,
+#                    see docs/observability/README.md)
+#   C8_WINDOW_MIN    C8 stream-freshness window in minutes (default 15)
+#   LOG_SOURCES_TSV  C8 source inventory (default docs/observability/log-sources.tsv
+#                    of this checkout)
 #
 set -uo pipefail
 
@@ -126,7 +141,7 @@ emit_textfile_metrics() {
     {
         echo "# HELP suite_monitor_check_status 1 = check green on the last run"
         echo "# TYPE suite_monitor_check_status gauge"
-        for id in C1 C2 C3 C4 C5 C6 C7; do
+        for id in C1 C2 C3 C4 C5 C6 C7 C8; do
             v=1
             for k in "${FAIL_KEYS[@]:-}"; do
                 [[ "$k" == "$id-"* ]] && v=0
@@ -280,6 +295,76 @@ if [[ -n "$slow" ]]; then
     fail "C5-slow-requests" "traefik edge requests exceeded ${MAX_API_SEC}s in the last ${WINDOW_MIN}min: $(echo "$slow" | tr '\n' '; ')"
 else
     log "C5 ok: no edge requests over ${MAX_API_SEC}s in ${WINDOW_MIN}min"
+fi
+
+# C8 — central Loki coverage (loki-central-logging T3). Every source the
+# inventory (docs/observability/log-sources.tsv) measures as in_loki=yes
+# must have a stream in the central Loki: GET /loki/api/v1/query_range over
+# the last C8_WINDOW_MIN minutes with {service="<loki_service>"} (T2's
+# host/service label contract) and at least one stream hit.
+#   * in_loki is a MEASUREMENT, never an intention (README): rows at no are
+#     T2's open gaps and stay out of C8 until a re-measurement flips them.
+#   * idle_ok=yes rows are skipped individually — a low-traffic source has
+#     no line in 15 minutes without any shipping failure. They never widen
+#     the window or downgrade the check; the marker is per row and measured.
+#   * One Loki that does not answer is ONE failure (C8-loki-unreachable),
+#     not one alert per source; a Loki without any {service} stream in the
+#     window means T2's label contract is not live (one failure too).
+LOKI_URL="${LOKI_URL:-http://contextual-intelligence.graphwiz.ai:3101}"
+C8_WINDOW_MIN="${C8_WINDOW_MIN:-15}"
+LOG_SOURCES_TSV="${LOG_SOURCES_TSV:-$COMPOSE_DIR/docs/observability/log-sources.tsv}"
+c8_key() { printf '%s' "$1" | tr -c 'A-Za-z0-9._\n-' '-' | sed -E 's/-+/-/g; s/^-//; s/-$//'; }
+c8_ok=0; c8_bad=0; c8_idle=0
+c8_end=$(( $(date +%s) * 1000000000 ))
+c8_start=$(( c8_end - C8_WINDOW_MIN * 60 * 1000000000 ))
+if [[ ! -r "$LOG_SOURCES_TSV" ]]; then
+    fail "C8-lokistream-inventory" "log source inventory $LOG_SOURCES_TSV is missing — C8 cannot enumerate the sources it must prove in the central Loki (deploy the checkout that carries docs/observability/)"
+else
+    c8_labels=$(curl -sG -m 20 "$LOKI_URL/loki/api/v1/label/service/values" \
+        --data-urlencode "start=$c8_start" --data-urlencode "end=$c8_end" 2>/dev/null \
+        | jq -r 'if .status == "success" then (.data | length) else empty end' 2>/dev/null)
+    if [[ -z "$c8_labels" ]]; then
+        fail "C8-loki-unreachable" "central Loki $LOKI_URL did not answer /loki/api/v1/label/service/values — no stream could be proven this run (is the VPN-internal twin reachable, promtail up?)"
+    elif [[ "$c8_labels" == "0" ]]; then
+        fail "C8-lokistream-service-label" "central Loki $LOKI_URL carries no {service=...} stream in the last ${C8_WINDOW_MIN}min — the host/service label contract (T2-LOKI-SHIP-GAPS, promtail role) is not live on this host"
+    else
+        # 8th field = the header's trailing gate-shim cell (empty on data rows);
+        # kind/current_destination/gap are positional ballast C8 does not read.
+        # shellcheck disable=SC2034
+        while IFS=$'\t' read -r c8_src c8_kind c8_dest c8_in_loki c8_gap c8_idle_ok c8_svc _; do
+            [[ -z "$c8_src" || "$c8_src" == "source" ]] && continue
+            [[ "$c8_in_loki" == "yes" ]] || continue
+            if [[ "$c8_idle_ok" == "yes" ]]; then
+                (( c8_idle++ ))
+                continue
+            fi
+            c8_svc="${c8_svc:--}"
+            [[ "$c8_svc" == "-" ]] && c8_svc="$c8_src"
+            if [[ "$c8_svc" == *"|"* ]]; then
+                c8_sel="{service=~\"$c8_svc\"}"
+            else
+                c8_sel="{service=\"$c8_svc\"}"
+            fi
+            c8_hits=$(curl -sG -m 20 "$LOKI_URL/loki/api/v1/query_range" \
+                --data-urlencode "query=$c8_sel" --data-urlencode "start=$c8_start" \
+                --data-urlencode "end=$c8_end" --data-urlencode "limit=1" 2>/dev/null \
+                | jq -r 'if .status == "success" then (.data.result | length) else empty end' 2>/dev/null)
+            if [[ -z "$c8_hits" ]]; then
+                fail "C8-loki-unreachable" "central Loki $LOKI_URL failed on $c8_sel (/loki/api/v1/query_range) — the remaining sources were not probed this run"
+                break
+            elif (( c8_hits > 0 )); then
+                (( c8_ok++ ))
+            else
+                (( c8_bad++ ))
+                fail "C8-lokistream-$(c8_key "$c8_src")" "selector $c8_sel returned 0 streams in the central Loki within ${C8_WINDOW_MIN}min ($LOKI_URL/loki/api/v1/query_range start=$c8_start end=$c8_end) — '$c8_src' is inventoried in_loki=yes but nothing reached Loki: promtail target or label drifted (docs/observability/log-sources.tsv)"
+            fi
+        done < "$LOG_SOURCES_TSV"
+        if (( c8_bad )); then
+            log "C8: $c8_bad source(s) without a ${C8_WINDOW_MIN}min stream, $c8_ok ok, $c8_idle idle_ok skipped"
+        else
+            log "C8 ok: $c8_ok source(s) with a ${C8_WINDOW_MIN}min stream in Loki ($c8_idle idle_ok skipped)"
+        fi
+    fi
 fi
 
 # ── resolve ─────────────────────────────────────────────────────────
