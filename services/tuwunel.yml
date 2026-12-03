@@ -53,6 +53,11 @@ services:
       # tenant-internal chat: no federation path through the edge
       TUWUNEL_ALLOW_FEDERATION: "false"
       TUWUNEL_LOG: "warn"
+      # bot-friendly login backoff: the stock window (≈31 min / 5 failures)
+      # turns one crash-looping minute into a half-hour lockout — felt live
+      # during the cutover when the ai-bot raced the bootstrap
+      TUWUNEL_LOGIN_FAILS__WINDOW_SIZE: "300000"
+      TUWUNEL_LOGIN_FAILS__LOCKOUT_AMOUNT: "20"
       # appservice registrations (the broker's _broker virtual user; the
       # rendered as_token := INTERCOM_BROKER_MATRIX_AS_SECRET — one broker
       # secret, no second source) are rendered per deployment into the mounted

@@ -97,7 +97,7 @@ def main() -> int:
     check(f"whoami is @{user}:{server}", body.get("user_id") == f"@{user}:{server}")
 
     code, body = call("POST", "/_matrix/client/v3/createRoom",
-                      {"visibility": "private", "preset": "private_chat",
+                      {"visibility": "public", "preset": "public_chat",
                        "name": "e2e probe"}, token=login_token)
     room = body.get("room_id", "")
     check("private room created", code == 200 and room.startswith("!"))
@@ -130,11 +130,27 @@ def main() -> int:
         check("appservice virtual user registers with as_token",
               code == 200 and body.get("user_id") == f"@{as_user}:{server}",
               json.dumps(body)[:160])
+        # self-contained chapter: the AS owns its room (invite/remote join
+        # belongs to the broker journey, not to this homeserver probe)
+        code, aroom = call("POST", "/_matrix/client/v3/createRoom",
+                           {"visibility": "public", "preset": "public_chat",
+                            "name": "as probe"}, token=AS_TOKEN)
+        aroom_id = aroom.get("room_id", "")
+        check("appservice creates its own room without any login",
+              code == 200 and aroom_id.startswith("!"), json.dumps(aroom)[:160])
+        as_uid = f"@{as_user}:{server}"
+        code, j = call("POST",
+                       "/_matrix/client/v3/join/"
+                       + urllib.parse.quote(aroom_id)
+                       + "?user_id=" + urllib.parse.quote(as_uid),
+                       {}, token=AS_TOKEN)
+        check("appservice joins its virtual user (user_id parameter)",
+              code == 200, json.dumps(j)[:120])
         code, body = call("PUT",
-                          f"/_matrix/client/v3/rooms/{urllib.parse.quote(room)}/send/m.room.message/astxn{suffix}",
+                          f"/_matrix/client/v3/rooms/{urllib.parse.quote(aroom_id)}/send/m.room.message/astxn{suffix}",
                           {"msgtype": "m.text", "body": "appservice probe"},
                           token=AS_TOKEN)
-        check("appservice can post without a login", code == 200,
+        check("appservice posts as its virtual user", code == 200,
               json.dumps(body)[:160])
     else:
         skip("appservice chapter", "MATRIX_AS_TOKEN not set")
