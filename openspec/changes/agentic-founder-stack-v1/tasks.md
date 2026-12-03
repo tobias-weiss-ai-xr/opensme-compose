@@ -13,9 +13,9 @@ here so the task list reflects the settled scope.
 
 ## 2. Broker integration & tool surface
 
-- [ ] 2.1 Register `pipeline` as a broker target (config, PROJECT/audience maps, SSRF guard reuse) with route `/broker/pipeline/*`
-- [ ] 2.2 MCP tool definitions for contact/lead/opportunity list+create and `POST /opportunities/{id}/transitions`; extend tool-list assertions in the broker journey
-- [ ] 2.3 Stage machine in the pipeline service (legal-transition table, actor-kind from broker-injected claims, human-only reopen, append-only stage_history)
+- [x] 2.1 Register `pipeline` as a broker target (config, PROJECT/audience maps, SSRF guard reuse) with route `/broker/pipeline/*`
+- [x] 2.2 MCP tool definitions for contact/lead/opportunity list+create and `POST /opportunities/{id}/transitions`; extend tool-list assertions in the broker journey
+- [x] 2.3 Stage machine in the pipeline service (legal-transition table, actor-kind from broker-injected claims, human-only reopen, append-only stage_history)
 - [ ] 2.4 Journey extension: end-to-end lead create → reject-fudged → opportunity advance → agent-reopen-denied against mock identity issuer
 
 ## 3. Agent identity flow

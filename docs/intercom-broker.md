@@ -68,6 +68,7 @@ shape is rejected with `invalid_client`. The registrar branch therefore keeps
 | `/broker/notes/*` | `http://notes-backend:8000` | `INTERCOM_BROKER_NOTES_PROJECT_ID` |
 | `/broker/matrix/*` | `http://synapse:8008` | appservice token; mapping via `INTERCOM_BROKER_MATRIX_USER_MAP` / `INTERCOM_BROKER_MATRIX_USER` |
 | `/broker/calendar/*` | `http://calendar:3000` | `INTERCOM_BROKER_CALRS_PROJECT_ID` |
+| `/broker/pipeline/*` | `http://pipeline:8091` | `INTERCOM_BROKER_PIPELINE_PROJECT_ID` |
 
 The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
 (`opencloud` / `nextcloud`), like the openEduSuite `/cloud/webdav/` route.

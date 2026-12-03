@@ -91,6 +91,7 @@ mcp:
     - notes
     - matrix
     - calendar
+    - pipeline
 
 routes:
   - path: /broker/cloud/webdav
@@ -140,4 +141,10 @@ routes:
     target_env: INTERCOM_BROKER_CALRS_URL
     target_default: http://calendar:3000
     audience_env: INTERCOM_BROKER_CALRS_PROJECT_ID
+    kind: app
+
+  - path: /broker/pipeline
+    target_env: INTERCOM_BROKER_PIPELINE_URL
+    target_default: http://pipeline:8091
+    audience_env: INTERCOM_BROKER_PIPELINE_PROJECT_ID
     kind: app

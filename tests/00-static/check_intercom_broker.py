@@ -54,6 +54,7 @@ AUD_SUFFIX = ":aud"
 
 MCP_APP_KEYS = [
     "opencloud", "sogo6", "paperless", "notes", "matrix", "calendar",
+    "pipeline",
 ]
 
 EXPECTED_ROUTES = {
@@ -64,6 +65,7 @@ EXPECTED_ROUTES = {
     "/broker/notes": ("INTERCOM_BROKER_NOTES_URL", "http://notes-backend:8000", "INTERCOM_BROKER_NOTES_PROJECT_ID"),
     "/broker/matrix": ("INTERCOM_BROKER_MATRIX_URL", "http://synapse:8008", "INTERCOM_BROKER_SYNAPSE_PROJECT_ID"),
     "/broker/calendar": ("INTERCOM_BROKER_CALRS_URL", "http://calendar:3000", "INTERCOM_BROKER_CALRS_PROJECT_ID"),
+    "/broker/pipeline": ("INTERCOM_BROKER_PIPELINE_URL", "http://pipeline:8091", "INTERCOM_BROKER_PIPELINE_PROJECT_ID"),
 }
 
 

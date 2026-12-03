@@ -102,6 +102,7 @@ PROJECT_ENV = {
     "notes": "INTERCOM_BROKER_NOTES_PROJECT_ID",
     "matrix": "INTERCOM_BROKER_SYNAPSE_PROJECT_ID",
     "calendar": "INTERCOM_BROKER_CALRS_PROJECT_ID",
+    "pipeline": "INTERCOM_BROKER_PIPELINE_PROJECT_ID",
 }
 PROJECT_IDS = {app_key: env(var) for app_key, var in PROJECT_ENV.items()}
 
@@ -112,6 +113,7 @@ TARGETS = {
     "notes": env("INTERCOM_BROKER_NOTES_URL", "http://notes-backend:8000"),
     "matrix": env("INTERCOM_BROKER_MATRIX_URL", "http://synapse:8008"),
     "calendar": env("INTERCOM_BROKER_CALRS_URL", "http://calendar:3000"),
+    "pipeline": env("INTERCOM_BROKER_PIPELINE_URL", "http://pipeline:8091"),
 }
 CLOUD_BACKEND = env("CLOUD_BACKEND", "opencloud")
 MATRIX_AS_SECRET = env("INTERCOM_BROKER_MATRIX_AS_SECRET", env("MATRIX_AS_SECRET"))
