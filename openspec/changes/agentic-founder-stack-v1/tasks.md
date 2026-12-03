@@ -29,12 +29,12 @@ here so the task list reflects the settled scope.
 
 - [x] 4.1 Nightly render job in the evidence pipeline: template → `proof/index.html` + `proof/status.json` from inventory/audit/VEX/attestation artefacts + textfile collector gauge parse; explicit staleness fields
 - [x] 4.2 Redaction pass reusing the hygiene patterns; contract test asserting no RFC1918/hostnames/credential-shaped values in page and JSON
-- [ ] 4.3 Serve from edge (volume mount, no new backend); staleness-banner rendering test with fabricated old artefact
-- [ ] 4.4 Link proof page from the product landing and portal catalog tile
+- [x] 4.3 Serve from edge (volume mount, no new backend); staleness-banner rendering test with fabricated old artefact
+- [x] 4.4 Link proof page from the product landing and portal catalog tile
 
 ## 5. Contracts, fleet, docs
 
 - [x] 5.1 Update spec contract checks (static suite): new service in canonical inventory, no-latest compliance, attestation allowlist review for pipeline image
 - [ ] 5.2 Ansible role wiring: pipeline profile in the chain, proof volume, edge router labels via deployment overlay; converge on the fleet
-- [ ] 5.3 Docs: new section in the suite docs (agent onboarding runbook incl. budget caps), README for `pipeline/`, changelog entry
+- [x] 5.3 Docs: new section in the suite docs (agent onboarding runbook incl. budget caps), README for `pipeline/`, changelog entry
 - [ ] 5.4 Mutation teeth for every new wired static check; full Layer-0 green incl. concurrent mutation runtime re-baseline

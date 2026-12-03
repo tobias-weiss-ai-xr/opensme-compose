@@ -194,6 +194,10 @@ def register(api, broker) -> None:
 
     @api.get("/agents")
     def agents_list():
+        # the directory itself is tenant data: agent names and grants are
+        # enumerable even though they carry no secrets
+        if require_admin() is None:
+            return jsonify({"error": "admin session required"}), 403
         out = []
         for entry in list_agents():
             m = mask(entry)

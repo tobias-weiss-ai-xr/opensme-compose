@@ -620,6 +620,9 @@ def main() -> bool:
         cid = body.get("agent", {}).get("client_id", "")
         r = session.get(base + "/agents", timeout=10)
         listed = (r.json().get("agents") or [{}])[0]
+        r_anon = requests.get(base + "/agents", timeout=10)
+        check("IB20b0 directory listing is admin-gated too",
+              r_anon.status_code == 403)
         check(
             "IB20b directory lists masked entry",
             r.status_code == 200 and listed.get("client_id") == cid
