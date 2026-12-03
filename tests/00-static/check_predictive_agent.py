@@ -3,8 +3,10 @@
 tests/00-static/check_predictive_agent.py — Layer 0 guards for predictive-agent.
 
 Enforces (contracts/agents.yml, specs/perf-ops, docs/AGENTIC-AI.md AE1):
-  T1. TUD backend points at the real Hessian gateway endpoint
-      (https://llm-service.ai.tu-darmstadt.de/v1), not a fabricated default.
+  T1. The external-backend slot (legacy env name TUD_*) points at the real
+      hessian.AI HiP gateway endpoint (https://hip-gw.hessian.ai/v1), not a
+      fabricated default. (The TU Darmstadt service behind the old default was
+      decommissioned 2026-12-03: keys blocked upstream.)
   T2. Outbound analysis payloads are scrubbed before leaving the stack:
       secrets/api keys, RFC1918 private IPs, internal hostnames, user paths.
   T3. The Docker reconciler actually invokes the scrubber before LLM calls
@@ -28,7 +30,7 @@ from conftest import Result, ROOT
 AGENT = ROOT / "monitoring/nix/predictive-agent/predictive_agent"
 MAIN_DOCKER = AGENT / "main_docker.py"
 
-TUD_URL = "https://llm-service.ai.tu-darmstadt.de/v1"
+TUD_URL = "https://hip-gw.hessian.ai/v1"
 
 
 def load(name: str):
@@ -40,7 +42,7 @@ def load(name: str):
 
 def main() -> bool:
     r = Result("predictive-agent guards")
-    r.header("T1: TUD endpoint default")
+    r.header("T1: external-backend (HiP) endpoint default")
     try:
         cfg = load("config")
         actual = cfg.TUD_API_URL

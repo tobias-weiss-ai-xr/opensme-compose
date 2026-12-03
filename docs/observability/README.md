@@ -20,7 +20,7 @@ against the live Loki label index (`/loki/api/v1/labels`,
 target list. Query from the fleet host — the front door
 `http://contextual-intelligence.graphwiz.ai:3101` answers from neither the
 workstation nor the fleet host itself; promtail pushes to
-`http://192.168.42.20:3101`. There is no `service` label
+`http://contextual-intelligence.graphwiz.ai:3101 (VPN-internal twin: 42.20)`. There is no `service` label
 (`/loki/api/v1/label/service/values` is empty): query `compose_service` or
 `container`. Headline gaps the inventory records: the journal job ships
 nothing (`promtail_journal_target_lines_total 0`, the `unit` label has no

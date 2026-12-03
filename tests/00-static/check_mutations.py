@@ -1040,7 +1040,7 @@ MUTATIONS = [
         "new": "            issue = issue\n            context = context",
         "check": "tests/00-static/check_predictive_agent.py",
         "why": "predictive-agent T3 — removing the scrub() calls before external "
-               "LLM calls would leak secrets/IPs/paths to the TUD backend; "
+               "LLM calls would leak secrets/IPs/paths to the external backend; "
                "the gate must pin the scrub wiring",
     },
     {

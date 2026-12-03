@@ -50,7 +50,8 @@ services:
       OPERATOR_NAME: opensme-predictive-agent
       OPERATOR_NAMESPACE: opensme
       OPERATOR_WATCH_NAMESPACES: ${PREDICTIVE_AGENT_WATCH_NAMESPACES:-opensme,default}
-      # LLM backend (ollama | saia | tud | openai)
+      # LLM backend (ollama | saia | openai; legacy name "tud" still accepted,
+      # now an OpenAI-compatible slot defaulting to the hessian.AI HiP gateway)
       LLM_BACKEND: ${PREDICTIVE_AGENT_LLM_BACKEND:-ollama}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3-30b-a3b:latest}
@@ -58,7 +59,6 @@ services:
       SAIA_API_URL: ${SAIA_API_URL:-}
       SAIA_API_KEY: ${SAIA_API_KEY:-}
       SAIA_MODEL: ${SAIA_MODEL:-qwen3.5-35b-a3b}
-      TUD_API_URL: ${TUD_API_URL:-}
       TUD_API_KEY: ${TUD_API_KEY:-}
       TUD_MODEL: ${TUD_MODEL:-GLM-5.2-AWQ-INT4}
       OPENAI_API_URL: ${OPENAI_API_URL:-}

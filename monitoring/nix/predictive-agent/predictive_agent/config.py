@@ -25,9 +25,12 @@ OPENAI_API_URL = os.environ.get("OPENAI_API_URL", "https://api.openai.com/v1")
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o")
 
-TUD_API_URL = os.environ.get("TUD_API_URL", "https://llm-service.ai.tu-darmstadt.de/v1")
+# TUD_* is the legacy env name of the generic OpenAI-compatible external
+# backend slot; the TU Darmstadt service behind it was decommissioned 2026-12-03
+# (keys blocked upstream) — the slot now defaults to the hessian.AI HiP gateway.
+TUD_API_URL = os.environ.get("TUD_API_URL", "https://hip-gw.hessian.ai/v1")
 TUD_API_KEY = os.environ.get("TUD_API_KEY", "")
-TUD_MODEL = os.environ.get("TUD_MODEL", "GLM-5.2-AWQ-INT4")
+TUD_MODEL = os.environ.get("TUD_MODEL", "Qwen3.8/qwen3.8-27b")
 
 # ─── Reconcile ───────────────────────────────────────────────────────────────
 RECONCILE_INTERVAL = int(os.environ.get("RECONCILE_INTERVAL", "60"))
