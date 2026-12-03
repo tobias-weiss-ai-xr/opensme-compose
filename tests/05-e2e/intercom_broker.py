@@ -280,6 +280,8 @@ def main() -> bool:
         "INTERCOM_BROKER_NOTES_PROJECT_ID": "proj-notes",
         "INTERCOM_BROKER_SYNAPSE_PROJECT_ID": "proj-synapse",
         "INTERCOM_BROKER_CALRS_PROJECT_ID": "proj-calrs",
+        "INTERCOM_BROKER_PIPELINE_URL": f"http://127.0.0.1:{app_port}",
+        "INTERCOM_BROKER_PIPELINE_PROJECT_ID": "proj-pipeline",
         "INTERCOM_BROKER_ZITADEL_API": f"http://127.0.0.1:{oidc_port}",
         "INTERCOM_BROKER_ZITADEL_PAT": "pat-mock",
         "INTERCOM_BROKER_AGENT_PROJECT": AGENT_PROJECT_NAME,
@@ -662,6 +664,19 @@ def main() -> bool:
                           headers={"Origin": "http://127.0.0.1:3000"})
         check("IB20f non-admin (no session) cannot create agents",
               r.status_code == 403)
+
+        # IB21 — the route that existed everywhere except where it mattered:
+        # /broker/pipeline must be reachable THROUGH THE BROKER with its own
+        # exchanged app token (the 404-regression tripwire; the uvicorn-only
+        # journey could never see this class).
+        r = session.get(base + "/broker/pipeline/leads", timeout=10)
+        payload = r.json() if r.headers.get("Content-Type", "").startswith("application/json") else {}
+        check(
+            "IB21 pipeline route proxies through the broker",
+            r.status_code == 200
+            and payload.get("authorization") == "Bearer app-token-proj-pipeline",
+            str(payload)[:200],
+        )
 
     finally:
         app_server.shutdown()
