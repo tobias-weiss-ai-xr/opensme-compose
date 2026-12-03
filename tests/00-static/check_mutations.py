@@ -88,6 +88,16 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "pipeline-rubric-tolerance-loosened",
+        "file": "pipeline/validate.py",
+        "old": "abs(float(declared) - recomputed) > 1e-6:",
+        "new": "abs(float(declared) - recomputed) > 1e9:",
+        "check": "tests/00-static/check_pipeline_rubric.py",
+        "why": "fudged weighted totals would pass validation — the point of "
+               "the rubric gate (validator 'checks the math — no fudging') "
+               "exists precisely so leads stay evidence-scored, not vibes",
+    },
+    {
         "name": "host-inventory-append-dropped",
         "file": "scripts/fleet-inventory.sh",
         "old": 'HOST_IMAGES="$ROOT/docs/sbom/host-images.tsv"',

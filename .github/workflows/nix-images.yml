@@ -38,6 +38,7 @@ on:
       - monitoring/nix/**
       - opensme-dev-agent/**
       - images/paperless-oidc/**
+      - pipeline/**
       - intercom-broker/**
       - go.mod
       - go.sum
@@ -114,7 +115,7 @@ jobs:
             -t "$REGISTRY/$IMAGE_OWNER/dev-maintenance-bot:1.0.0" .
           echo "$REGISTRY/$IMAGE_OWNER/dev-maintenance-bot:1.0.0" >> "$RUNNER_TEMP/maintenance-tag"
 
-      - name: Build repo Dockerfile images (paperless-oidc, intercom-broker)
+      - name: Build repo Dockerfile images (paperless-oidc, intercom-broker, pipeline)
         # Same owned-namespace discipline as the nix images (M11 in
         # check_monitoring.py): tags derive from the source of truth —
         # the Dockerfile FROM line (paperless) and intercom-broker/VERSION —
@@ -131,9 +132,13 @@ jobs:
             -t "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag" images/paperless-oidc
           docker build -f intercom-broker/Dockerfile \
             -t "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag" intercom-broker
+          pipeline_tag="$(tr -d '[:space:]' < pipeline/VERSION)"
+          docker build -f pipeline/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/pipeline:$pipeline_tag" pipeline
           {
             echo "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag"
             echo "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag"
+            echo "$REGISTRY/$IMAGE_OWNER/pipeline:$pipeline_tag"
           } >> "$RUNNER_TEMP/maintenance-tag"
 
       - name: Load, tag and push each image to ghcr.io

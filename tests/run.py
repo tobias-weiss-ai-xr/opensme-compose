@@ -83,6 +83,7 @@ LAYERS = {
             ("Outbound LLM payload patterns", "tests/00-static/check_outbound_patterns.py"),
             ("Notes celery broker auth", "tests/00-static/check_notes_broker.py"),
             ("Intercom API broker contract", "tests/00-static/check_intercom_broker.py"),
+            ("Pipeline rubric + stage machine", "tests/00-static/check_pipeline_rubric.py"),
             ("Suite-monitor guards (M1–M9)", "tests/00-static/check_monitoring.py"),
             ("Dev-maintenance-bot agent lint", "tests/00-static/check_agent.py"),
             ("Realtime SSE gate windows (flake guard)", "tests/00-static/check_realtime_gate.py"),

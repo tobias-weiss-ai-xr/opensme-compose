@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "_provenance": "Derived from the marketing-research corpus lead rubric (leads/leads.yaml, tobias-weiss-ai-xr/marketing-research). That corpus is the upstream of record; changes here must be proposed there first with reasons (drift test: tests/00-static/check_pipeline_rubric.py).",
+  "criteria": ["fit", "region", "size", "evidence", "timing"],
+  "weights": {"fit": 0.35, "region": 0.25, "size": 0.15, "evidence": 0.15, "timing": 0.10},
+  "gates": {
+    "b2b": true,
+    "region_reachable": true,
+    "min_verified_sources": 1
+  },
+  "score_range": [0, 5]
+}

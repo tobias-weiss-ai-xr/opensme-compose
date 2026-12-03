@@ -6,10 +6,10 @@ here so the task list reflects the settled scope.
 
 ## 1. Pipeline service skeleton
 
-- [ ] 1.1 Scaffold `pipeline/` (FastAPI app, Dockerfile, requirements pins, SPDX headers, REUSE entries) reusing broker logging/redaction helpers where shared code allows
-- [ ] 1.2 PostgreSQL schema migration files: contacts, leads (rubric JSONB + stored total + rubric_version), opportunities, stage_history; docker-compose service + pgbouncer wiring behind the existing postgres alias pattern
-- [ ] 1.3 Rubric resource file (criteria, weights summing to 1.0, provenance header) + loader pinning rubric_version on write; drift test against the corpus rubric file
-- [ ] 1.4 Lead validator: recompute weighted totals server-side, reject with field-level machine-readable errors; unit tests incl. fudged-arithmetic case
+- [x] 1.1 Scaffold `pipeline/` (FastAPI app, Dockerfile, requirements pins, SPDX headers, REUSE entries) reusing broker logging/redaction helpers where shared code allows
+- [x] 1.2 PostgreSQL schema migration files: contacts, leads (rubric JSONB + stored total + rubric_version), opportunities, stage_history; docker-compose service + pgbouncer wiring behind the existing postgres alias pattern
+- [x] 1.3 Rubric resource file (criteria, weights summing to 1.0, provenance header) + loader pinning rubric_version on write; drift test against the corpus rubric file
+- [x] 1.4 Lead validator: recompute weighted totals server-side, reject with field-level machine-readable errors; unit tests incl. fudged-arithmetic case
 
 ## 2. Broker integration & tool surface
 

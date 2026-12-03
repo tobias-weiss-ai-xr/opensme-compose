@@ -92,6 +92,7 @@ CI step or on its documented allowlist.
 - [x] `check_oidc.py` — Zitadel OIDC client registration
 - [x] `check_outbound_patterns.py` — outbound LLM payload pattern catalog still detects secrets/IPs/paths/hosts (teeth for AE1)
 - [x] `check_notes_broker.py` — notes celery broker URL uses DJANGO_ prefix + REDIS_PASSWORD (no passwordless default)
+- [x] `check_pipeline_rubric.py` — pipeline rubric + stage machine contract: rubric weights sum, recomputed-total (no-fudging), range/unknown-criterion/gate/https/verified rejections, legal-transition table + human-only reopen, VERSION↔compose-default parity, optional cross-repo drift vs marketing-research upstream
 - [x] `check_intercom_broker.py` — tailored openSME API broker contract: Zitadel JWT token exchange (project audience), Basic-auth client, internal OpenCloud/SOGo6/Paperless/Notes/Matrix/CalRS routes, no public Traefik router, optional overlay, Matrix appservice wiring, MCP adapter + OpenWebUI/MCP boundary, exact-origin/CSRF/body/session hardening
 - [x] `tests/05-e2e/intercom_broker.py` — self-contained runtime journey (mock OIDC + mock app): login → project-audience token exchange → OpenCloud/WebDAV/SOGo6 proxy, cookie stripping, Matrix appservice proxy, MCP initialize/tools/list/tools/call, exact-origin CORS/Origin-required mutations, logout
 - [x] `check_webmail_sso.py` — stalwart webmail-SSO backchannel: oidc directory, idpplain userinfo hop (:8081, external Host), no hardcoded-IP pin in the shared compose (fleet overlay injects host-gateway)

@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════════
+# openSME — pipeline service (revenue loop: leads/contacts/opportunities)
+# Part of change agentic-founder-stack-v1 (openspec/changes/…).
+# Internal-only by design: reached exclusively through the API broker
+# (/broker/pipeline/*) — no Traefik labels, no host ports (same contract
+# family as intercom-broker; see tests/00-static/check_intercom_broker.py B7).
+# Include via:
+#   COMPOSE_FILE="docker-compose.yml:services/intercom-broker.yml:services/pipeline.yml"
+#   docker compose --profile broker --profile crm up -d
+# ═══════════════════════════════════════════════════════════════
+
+x-service-defaults: &service-defaults
+  logging:
+    driver: json-file
+    options: { max-size: "50m", max-file: "3" }
+  init: true
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  pipeline:
+    <<: *service-defaults
+    image: ${PIPELINE_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0}
+    container_name: opensme-pipeline
+    restart: unless-stopped
+    profiles: ["crm"]
+    environment:
+      PORT: "8091"
+      # Empty by default = in-memory store (dev/CI journeys). Production
+      # points at the shared postgres via pgbouncer (6432) or postgres (5432).
+      PIPELINE_DB_URL: ${PIPELINE_DB_URL:-}
+      PIPELINE_PG_HOST: ${PIPELINE_PG_HOST:-pgbouncer}
+      PIPELINE_PG_PORT: "6432"
+      PIPELINE_PG_DB: ${PIPELINE_DB_NAME:-pipeline}
+      PIPELINE_PG_USER: ${PIPELINE_DB_USER:-opensme}
+      PIPELINE_PG_PASSWORD: ${PIPELINE_DB_PASSWORD:-${POSTGRES_PASSWORD:-}}
+    healthcheck:
+      # pipeline must answer even with an empty DB config (memory mode)
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys;sys.exit(0 if b'ok' in urllib.request.urlopen('http://127.0.0.1:8091/health',timeout=5).read() else 1)\""]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 15s
+    networks:
+      - opensme-net
+
+networks:
+  opensme-net:
+    external: true
+    name: ${COMPOSE_NETWORK:-compose_opensme-net}
