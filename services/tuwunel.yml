@@ -53,11 +53,13 @@ services:
       # tenant-internal chat: no federation path through the edge
       TUWUNEL_ALLOW_FEDERATION: "false"
       TUWUNEL_LOG: "warn"
-      # bot-friendly login backoff: the stock window (≈31 min / 5 failures)
-      # turns one crash-looping minute into a half-hour lockout — felt live
-      # during the cutover when the ai-bot raced the bootstrap
-      TUWUNEL_LOGIN_FAILS__WINDOW_SIZE: "300000"
-      TUWUNEL_LOGIN_FAILS__LOCKOUT_AMOUNT: "20"
+      # bot-friendly sign-in bucket: v2 limits SUCCESSFUL password logins
+      # (5 burst, then one per ~5.5 min — Synapse rc_login.account lineage);
+      # a self-healing bot that restarts burns the burst and gets 429 while
+      # the bucket trickles. Wrong passwords never count, so widening this
+      # axis costs nothing against guessing.
+      TUWUNEL_RATE_LIMITING__LOGIN__ACCOUNT__PER_SECOND: "0.02"
+      TUWUNEL_RATE_LIMITING__LOGIN__ACCOUNT__BURST_COUNT: "10"
       # appservice registrations (the broker's _broker virtual user; the
       # rendered as_token := INTERCOM_BROKER_MATRIX_AS_SECRET — one broker
       # secret, no second source) are rendered per deployment into the mounted
