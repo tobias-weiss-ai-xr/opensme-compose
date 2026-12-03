@@ -1,0 +1,13 @@
+# service	image	digest	source
+# Host-infra images that RUN on the fleet but are not declared by any compose
+# file (systemd/docker-managed). Curated, registry-resolvable entries only —
+# they join the canonical inventory so generate/scan/vex/audit cover them.
+# fleet-attest.py reports which allowlisted refs this file still misses.
+# Local host builds (compose-*, openedu*, calrs hotpatch) cannot be scanned
+# from CI and stay allowlist-documented instead.
+edge-traefik	traefik:v2.11	-	host-infra
+log-shipper	grafana/promtail:3.0.0	-	host-infra
+metrics-exporter	prom/node-exporter:latest	-	host-infra
+caldav-backend	tomsquest/docker-radicale:3.9.0.0	-	host-infra
+oci-registry	ghcr.io/project-zot/zot-linux-amd64:latest	-	host-infra
+# fleet-bot	ghcr.io/tobias-weiss-ai-xr/predictive-agent:latest	-	host-infra  # TODO: package is repo-linked (404 for outside tokens); re-add when the bot re-pins to opensme-compose/predictive-agent (linked) or gets a public-flavored tag

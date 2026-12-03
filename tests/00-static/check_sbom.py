@@ -140,6 +140,21 @@ def check_audit_gate(failures: list[str]) -> None:
     if not images:
         failures.append("image-security-audit.json has no images section")
         return
+    # curated host-infra entries must be present in the generated inventory
+    # (catches a dropped fleet-inventory.sh append before the evidence does)
+    host_tsv = SBOM_DIR / "host-images.tsv"
+    if host_tsv.exists():
+        inv = {r["image"] for r in _inventory_rows()}
+        for line in host_tsv.read_text().splitlines():
+            if line.startswith("#") or "\t" not in line:
+                continue
+            parts = line.split("\t")
+            if len(parts) == 4 and parts[1] not in inv:
+                failures.append(
+                    f"host-images.tsv entry {parts[1]} missing from "
+                    "fleet-inventory.tsv (fleet-inventory.sh append broken?)"
+                )
+
     inventory = {row["image"] for row in _inventory_rows()}
     missing = sorted(inventory - set(images))
     if missing:

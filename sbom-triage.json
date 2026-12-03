@@ -317,6 +317,90 @@
       "vulnerability": "GHSA-6q48-6c7w-9gw2",
       "status": "under_investigation",
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg certifi, installed 2024.7.4, fix: 2026.10.18); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2019-8457",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2023-45853",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2024-24790",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2024-37371",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2024-41110",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2025-68121",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2026-13221",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2026-33186",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2026-33845",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2026-42010",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2026-42496",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/promtail:3.0.0",
+      "vulnerability": "CVE-2026-8376",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "CVE-2026-123158",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "GHSA-6q48-6c7w-9gw2",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
     }
   ]
 }

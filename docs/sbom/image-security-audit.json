@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T15:28:12.711149+00:00",
-  "inventory_digest": "23128645b4803142897bd03b71cfa7bbf6920c2e90b4345674c2b9d8d920592b",
+  "generated_at": "2026-12-03T04:22:08.807089+00:00",
+  "inventory_digest": "ed15ed9c3fa8a46b3f6ee1d225e2661f04403567d75dec781005ec6d0c32fd2e",
   "summary": {
-    "total_images": 65,
-    "scanned": 65,
+    "total_images": 70,
+    "scanned": 70,
     "unscanned": 0
   },
   "pinning": {
     "digest_pinned": 4,
-    "tagged": 48,
-    "allowlisted": 17,
+    "tagged": 51,
+    "allowlisted": 19,
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 117,
-    "HIGH": 3940,
-    "MEDIUM": 10744,
-    "LOW": 7800,
-    "UNKNOWN": 769
+    "CRITICAL": 140,
+    "HIGH": 4211,
+    "MEDIUM": 11114,
+    "LOW": 8025,
+    "UNKNOWN": 802
   },
   "images": {
     "apache/tika:latest": {
@@ -308,6 +308,18 @@
         "CRITICAL": 18
       }
     },
+    "ghcr.io/project-zot/zot-linux-amd64:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "MEDIUM": 23,
+        "LOW": 10,
+        "HIGH": 2,
+        "UNKNOWN": 1
+      }
+    },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME": {
       "pin": "tagged",
       "pin_ok": true,
@@ -434,6 +446,19 @@
         "MEDIUM": 291,
         "UNKNOWN": 29,
         "CRITICAL": 1
+      }
+    },
+    "grafana/promtail:3.0.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "HIGH": 236,
+        "LOW": 198,
+        "MEDIUM": 300,
+        "UNKNOWN": 27,
+        "CRITICAL": 15
       }
     },
     "invoiceninja-pg:5": {
@@ -621,6 +646,15 @@
         "CRITICAL": 2
       }
     },
+    "prom/node-exporter:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "UNKNOWN": 1
+      }
+    },
     "python:3.12-alpine": {
       "pin": "tagged",
       "pin_ok": true,
@@ -761,6 +795,19 @@
         "HIGH": 2
       }
     },
+    "tomsquest/docker-radicale:3.9.0.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "HIGH": 26,
+        "MEDIUM": 36,
+        "LOW": 9,
+        "UNKNOWN": 2,
+        "CRITICAL": 8
+      }
+    },
     "tomsquest/docker-radicale:3.9.2.0": {
       "pin": "tagged",
       "pin_ok": true,
@@ -770,6 +817,18 @@
         "HIGH": 12,
         "MEDIUM": 18,
         "LOW": 9,
+        "UNKNOWN": 2
+      }
+    },
+    "traefik:v2.11": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "HIGH": 7,
+        "MEDIUM": 11,
+        "LOW": 8,
         "UNKNOWN": 2
       }
     },

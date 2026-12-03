@@ -30,5 +30,16 @@ if [ "$LIVE" -ne 0 ]; then args+=(--live); fi
 if [ "$RESOLVE" -ne 0 ]; then args+=(--resolve-local); fi
 python3 "$ROOT/scripts/compose_images.py" "${args[@]}" > "$OUT"
 
+# Host-infra images (systemd/docker-managed on the fleet, no compose
+# declaration): curated in docs/sbom/host-images.tsv so the WHOLE supply-chain
+# gate (scan, VEX, live-block, audit) covers what the hosts actually run.
+HOST_IMAGES="$ROOT/docs/sbom/host-images.tsv"
+if [ -f "$HOST_IMAGES" ]; then
+    awk -F'\t' '!/^#/ && NF==4' "$HOST_IMAGES" \
+      | while IFS=$'\t' read -r svc img dig src; do
+          awk -F'\t' -v i="$img" 'BEGIN{f=0} $2==i{f=1} END{exit !f}' "$OUT" || printf '%s\t%s\t%s\t%s\n' "$svc" "$img" "$dig" "$src" >> "$OUT"
+        done
+fi
+
 echo "fleet inventory: $OUT"
 awk 'NR>1 {print $2}' "$OUT" | sort -u | wc -l | tr -d ' ' | xargs -I{} echo "canonical images: {}"

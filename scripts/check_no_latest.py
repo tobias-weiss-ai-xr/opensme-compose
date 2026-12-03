@@ -53,6 +53,17 @@ def main() -> int:
 
     rows = collect()
     actual = {r["image"] for r in rows}
+    # host-infra refs live in their own curated list (no compose declaration);
+    # they legitimately appear in the no-latest allowlist without being part
+    # of the compose tree
+    host_tsv = ROOT / "docs" / "sbom" / "host-images.tsv"
+    if host_tsv.exists():
+        for line in host_tsv.read_text().splitlines():
+            if line.startswith("#") or "\t" not in line:
+                continue
+            parts = line.split("\t")
+            if len(parts) == 4:
+                actual.add(parts[1])
     failures: list[str] = []
 
     for row in rows:

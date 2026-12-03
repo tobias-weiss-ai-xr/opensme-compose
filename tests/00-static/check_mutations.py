@@ -87,6 +87,17 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "host-inventory-append-dropped",
+        "file": "scripts/fleet-inventory.sh",
+        "old": 'HOST_IMAGES="$ROOT/docs/sbom/host-images.tsv"',
+        "new": 'HOST_IMAGES="$ROOT/docs/sbom/host-images-disabled.tsv"',
+        "check": "tests/00-static/check_sbom.py",
+        "why": "host-infra images (traefik, promtail, radicale, node-exporter, "
+               "zot) run on the fleet outside any compose file — dropping the "
+               "append silently shrinks the supply-chain gate back to "
+               "compose-declared images only",
+    },
+    {
         "name": "attested-digest-gate-dropped",
         "file": ".github/workflows/sbom.yml",
         "old": "run: python3 scripts/check_attested_digests.py",

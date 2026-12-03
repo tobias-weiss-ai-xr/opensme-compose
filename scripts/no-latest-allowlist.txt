@@ -20,3 +20,5 @@ lasuite/impress-y-provider:latest | upstream rolling image
 apache/tika:latest | upstream rolling image
 gotenberg/gotenberg:latest | upstream rolling image
 mcuadros/ofelia:latest | mailcow watchdog scheduler; upstream compose exposes only a rolling latest tag
+prom/node-exporter:latest | exporter tracks upstream latest; pinned minor exists but distro-side hardening cadence is what matters — CVE drift caught by the scanner itself
+ghcr.io/project-zot/zot-linux-amd64:latest | fleet OCI mirror; single-purpose host service, upgrade is a deliberate pull-time decision, gate watches the CVEs

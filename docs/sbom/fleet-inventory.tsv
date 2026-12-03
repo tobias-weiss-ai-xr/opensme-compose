@@ -72,3 +72,8 @@ vc-room	ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0	-	local-build
 watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	-	upstream
 zitadel	ghcr.io/zitadel/zitadel:v4.20.7	-	upstream
 zitadel-login	ghcr.io/zitadel/zitadel-login:v4.20.7	-	upstream
+edge-traefik	traefik:v2.11	-	host-infra
+log-shipper	grafana/promtail:3.0.0	-	host-infra
+metrics-exporter	prom/node-exporter:latest	-	host-infra
+caldav-backend	tomsquest/docker-radicale:3.9.0.0	-	host-infra
+oci-registry	ghcr.io/project-zot/zot-linux-amd64:latest	-	host-infra

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:cd63cadb-ae0b-42f0-a2c0-738a6f95dd75",
+  "serialNumber": "urn:uuid:ee7a71c4-008d-4470-92ac-797b8a90a2ec",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-02T10:03:27.772623+00:00",
+    "timestamp": "2026-12-03T04:38:30.088407+00:00",
     "tools": [
       {
         "type": "application",
@@ -381,6 +381,21 @@
     },
     {
       "type": "container",
+      "name": "ghcr.io/project-zot/zot-linux-amd64:latest",
+      "bom-ref": "ddc11db509a187b5",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "ghcr.io/project-zot/zot-linux-amd64:latest"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
       "bom-ref": "7615e765780f3b3b",
       "properties": [
@@ -553,6 +568,21 @@
         {
           "name": "openSME:image",
           "value": "gotenberg/gotenberg:latest"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "grafana/promtail:3.0.0",
+      "bom-ref": "33bfb938b1b72759",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "grafana/promtail:3.0.0"
         },
         {
           "name": "openSME:digest",
@@ -743,7 +773,7 @@
     {
       "type": "container",
       "name": "ollama/ollama:latest",
-      "bom-ref": "05471dc46f470577",
+      "bom-ref": "ollama/ollama:latest",
       "properties": [
         {
           "name": "openSME:image",
@@ -752,6 +782,10 @@
         {
           "name": "openSME:digest",
           "value": "-"
+        },
+        {
+          "name": "openSME:sbom",
+          "value": "missing"
         }
       ]
     },
@@ -778,6 +812,21 @@
         {
           "name": "openSME:image",
           "value": "postgres:17.12"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "prom/node-exporter:latest",
+      "bom-ref": "d12e0315c7624a42",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "prom/node-exporter:latest"
         },
         {
           "name": "openSME:digest",
@@ -967,12 +1016,42 @@
     },
     {
       "type": "container",
+      "name": "tomsquest/docker-radicale:3.9.0.0",
+      "bom-ref": "d89fe9c333e6ccb4",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "tomsquest/docker-radicale:3.9.0.0"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "container",
       "name": "tomsquest/docker-radicale:3.9.2.0",
       "bom-ref": "0126a91b5bd28362",
       "properties": [
         {
           "name": "openSME:image",
           "value": "tomsquest/docker-radicale:3.9.2.0"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "traefik:v2.11",
+      "bom-ref": "017357fccb2a2318",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "traefik:v2.11"
         },
         {
           "name": "openSME:digest",
