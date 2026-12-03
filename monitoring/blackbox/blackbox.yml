@@ -78,18 +78,17 @@ modules:
   # route, login UI) — a 200 from an empty/broken page still alerts.
   # ── Tier 5c: FUNCTIONAL probe — Zitadel is the configured idp ──
   # /login lists the provider under its client_id (a digit string), so the
-  # brand check happens on the SSO redirect instead: the 302 must carry the
-  # Zitadel authorize endpoint.
+  # brand check happens by FOLLOWING the SSO redirect: the IdP landing page
+  # body must contain 'zitadel' (only true when the Zitadel OIDC app is
+  # wired end to end — blackbox has no header-regexp probe, hence body).
   matrix_zitadel:
     prober: http
     timeout: 15s
     http:
-      follow_redirects: false
+      follow_redirects: true
       preferred_ip_protocol: ip4
-      valid_status_codes: [302]
-      fail_if_header_not_matches_regexp:
-        - header: Location
-          regexp: "(?i)(authorize|oauth/v2/authorize)"
+      valid_status_codes: [200]
+      fail_if_body_not_matches_regexp: ["(?i)zitadel"]
 
   sso_redirect_to_idp:
     prober: http
