@@ -38,7 +38,7 @@ services:
     build:
       context: ./intercom-broker
       dockerfile: Dockerfile
-    image: ${INTERCOM_BROKER_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0}
+    image: ${INTERCOM_BROKER_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0}
     container_name: opensme-intercom-broker
     profiles: ["broker"]
     restart: unless-stopped

@@ -22,6 +22,8 @@ _broker_ref = None  # set by register()
 
 from zitadel_mgmt import ZitadelMgmt, MgmtError
 
+# MUST be the IdP's REGISTERED external origin: Zitadel resolves instances
+# by Host header, so a bare container URL answers 404 "Instance not found".
 ZITADEL_API = os.environ.get(
     "INTERCOM_BROKER_ZITADEL_API", "http://zitadel:8080")
 AGENT_PROJECT = os.environ.get("INTERCOM_BROKER_AGENT_PROJECT", "agents")
