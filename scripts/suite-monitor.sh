@@ -198,6 +198,24 @@ else
     log "C4 ok: no auth errors in ${WINDOW_MIN}min"
 fi
 
+# C6 — intercom API broker (deployed via profile broker): edge health must
+# return 200 and /login must redirect to the IdP authorize endpoint — the
+# redirect proves the vaulted client pair and the Zitadel registration are
+# coherent (a drifted secret surfaces here as 302-to-error or a dead boot
+# under STRICT validation, not as a silent crash loop).
+C6_URL="${C6_URL:-https://broker.home.opensme.graphwiz.ai}"
+c6_health=$(curl -sk -o /dev/null -m 15 -w '%{http_code}' "$C6_URL/health" || echo 000)
+if [[ "$c6_health" != "200" ]]; then
+    fail "C6-broker-health" "intercom-broker $C6_URL/health returned $c6_health"
+else
+    c6_loc=$(curl -sk -o /dev/null -m 15 -w '%{redirect_url}' "$C6_URL/login" || true)
+    if [[ "$c6_loc" == *"/oauth/v2/authorize"* ]]; then
+        log "C6 ok: broker healthy, login redirects to the IdP"
+    else
+        fail "C6-broker-login" "/login did not redirect to authorize (got: ${c6_loc:-none})"
+    fi
+fi
+
 # C5 — traefik edge slow-request scan within window. The traefik access
 # log duration is the truthful client-perceived latency (bytes fully
 # delivered to the browser). The opencloud proxy access-log CANNOT be
