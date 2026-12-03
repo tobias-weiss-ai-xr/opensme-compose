@@ -83,8 +83,8 @@ modules:
   matrix_zitadel:
     prober: http
     timeout: 15s
-    follow_redirects: false
     http:
+      follow_redirects: false
       preferred_ip_protocol: ip4
       valid_status_codes: [302]
       fail_if_header_not_matches_regexp:
