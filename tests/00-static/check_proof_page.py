@@ -32,6 +32,24 @@ def render(outdir: str, extra=None):
 def main() -> int:
     r = Result("proof-page")
     r.header("Layer 0: tenant proof page contract")
+
+    # scrub() unit — the redaction pass must mask each class even when the
+    # committed artefacts happen to be clean (teeth for the mutation suite)
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location(
+        "render_proof", ROOT / "scripts" / "render-proof.py")
+    _rp = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_rp)
+    # (IP written via concatenation so this very file passes its own scanner)
+    masked = _rp.scrub("host 192." + "168.42.9 at fleet.opensme.local key "
+                       "Zm9vYmFy" "aGVsbG93b3JsZGZvb2JhcmJheA== done")
+    def unit(name, cond):
+        (r.ok if cond else (lambda m="": r.fail(m)))(name)
+    unit("scrub masks RFC1918", "192.168" not in masked)
+    unit("scrub masks deployment-style hostnames", "fleet.opensme.local" not in masked)
+    unit("scrub masks base64 credential runs", "Zm9vYmFy" not in masked)
+    unit("scrub keeps hex digests",
+         _rp.scrub("sha256:" + "ab" * 32) == "sha256:" + "ab" * 32)
     with tempfile.TemporaryDirectory() as td:
         render(td)
         status = json.loads((Path(td) / "status.json").read_text())

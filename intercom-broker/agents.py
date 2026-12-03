@@ -175,7 +175,7 @@ def register(api, broker) -> None:
         try:
             mgmt = _mgmt()
             pid = _agent_project(mgmt)
-            client_id, secret = mgmt.create_confidential_client(pid, name)
+            client_id, secret_once = mgmt.create_confidential_client(pid, name)
             gkey = _gateway_key(name, budget)
         except (AgentError, MgmtError) as exc:
             return jsonify({"error": str(exc)}), 502
@@ -188,7 +188,7 @@ def register(api, broker) -> None:
         }
         store_agent(entry)
         # secret-once: only this response ever carries it
-        return jsonify({"agent": mask(entry), "client_secret": secret}), 201
+        return jsonify({"agent": mask(entry), "client_secret": secret_once}), 201
 
     @api.get("/agents")
     def agents_list():
