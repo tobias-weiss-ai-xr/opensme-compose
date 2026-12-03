@@ -258,8 +258,8 @@ MUTATIONS = [
     {
         "name": "interop-tuwunel-server-knob",
         "file": "services/tuwunel.yml",
-        "old": 'TUWUNEL_SERVER_NAME: "matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"',
-        "new": 'TUWUNEL_SERVER_NAME: "matrix.${DOMAIN:-opensme.graphwiz.ai}"',
+        "old": 'TUWUNEL_SERVER_NAME: ${MATRIX_DOMAIN:-matrix.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}',
+        "new": 'TUWUNEL_SERVER_NAME: ${DOMAIN:-matrix.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}',
         "check": "tests/00-static/check_interop.py",
         "why": "§7 — the homeserver's public identity must come from the ONE "
                "domain knob; ${DOMAIN} was precisely the 2026-10-16 desync that "

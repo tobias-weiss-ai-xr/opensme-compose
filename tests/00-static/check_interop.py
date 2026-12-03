@@ -147,22 +147,20 @@ def main():
     # listens on matrix.home.opensme.graphwiz.ai).
     tuwunel_yml = (ROOT / "services" / "tuwunel.yml").read_text()
     # §7 (retargeted at the Tuwunel cutover): the homeserver's public identity
-    # must derive from the ONE domain knob (OPENSME_DOMAIN) and the edge router
-    # rule must use the IDENTICAL expression — server_name vs Host() desync is
-    # exactly the unroutable-name bounce seen 2026-10-16 with synapse's
-    # public_baseurl=https://matrix.opensme.graphwiz.ai vs the routed
-    # matrix.home.opensme.graphwiz.ai.
+    # is ONE knob (MATRIX_DOMAIN, matching the NOTES_DOMAIN/PAPERLESS_DOMAIN
+    # house pattern) and server_name + router Host() must derive from it
+    # identically — desync is the unroutable-name bounce seen 2026-10-16.
     import re as _re
     if _re.search(r"matrix\.\$\{DOMAIN(?::|-)", tuwunel_yml):
         failures.append(
             "services/tuwunel.yml derives a matrix host from bare ${DOMAIN}; "
-            "must use OPENSME_DOMAIN (the routed host) so SSO/chat resolve")
-    sn = _re.search(r"TUWUNEL_SERVER_NAME: \"matrix\.\$\{OPENSME_DOMAIN", tuwunel_yml)
-    rr = _re.search(r"routers\.matrix\.rule=Host\(`matrix\.\$\{OPENSME_DOMAIN", tuwunel_yml)
+            "use MATRIX_DOMAIN (the routed host) so SSO/chat resolve")
+    sn = _re.search(r"TUWUNEL_SERVER_NAME: \$\{MATRIX_DOMAIN", tuwunel_yml)
+    rr = _re.search(r"routers\.matrix\.rule=Host\(`\$\{MATRIX_DOMAIN", tuwunel_yml)
     if not (sn and rr):
         failures.append(
             "services/tuwunel.yml: TUWUNEL_SERVER_NAME and the matrix Host() rule "
-            "must BOTH derive from OPENSME_DOMAIN (single-knob public identity)")
+            "must BOTH derive from MATRIX_DOMAIN (single-knob public identity)")
 
     # ── 8. SSO: groupware must not fall back to an own login ───────────
     # Redis auth must be uniform: the server enforces requirepass

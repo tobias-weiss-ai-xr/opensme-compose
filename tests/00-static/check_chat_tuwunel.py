@@ -45,8 +45,8 @@ def main() -> int:
     check("registration token is a REQUIRED var (no silent empty default)",
           ":?CHAT_REGISTRATION_TOKEN" in env["TUWUNEL_REGISTRATION_TOKEN"])
     check("federation disabled (tenant-internal)", env["TUWUNEL_ALLOW_FEDERATION"] == "false")
-    check("server_name derives from OPENSME_DOMAIN (single domain knob)",
-          "matrix.${OPENSME_DOMAIN" in env["TUWUNEL_SERVER_NAME"])
+    check("server_name is the single MATRIX_DOMAIN knob",
+          env["TUWUNEL_SERVER_NAME"].startswith("${MATRIX_DOMAIN"))
     check("appservice dir configured", "TUWUNEL_APPSERVICE_CONFIG_LOCATION" in env)
     mounts = svc.get("volumes", [])
     check("appservice mount is read-only",

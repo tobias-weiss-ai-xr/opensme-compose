@@ -40,7 +40,10 @@ services:
     # killed halfway (project guidance: generous stop grace)
     stop_grace_period: 3m
     environment:
-      TUWUNEL_SERVER_NAME: "matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
+      # single knob like every other service host (MATRIX_DOMAIN, the pattern
+      # of NOTES_DOMAIN/PAPERLESS_DOMAIN); the derivation from the apex was the
+      # live-miss during the cutover: fleet runs chat on matrix.home.<apex>
+      TUWUNEL_SERVER_NAME: ${MATRIX_DOMAIN:-matrix.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}
       TUWUNEL_ADDRESS: "0.0.0.0"
       TUWUNEL_PORT: "8008"
       TUWUNEL_DATABASE_PATH: "/var/lib/tuwunel"
@@ -71,7 +74,7 @@ services:
       start_period: 30s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.matrix.rule=Host(`matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.matrix.rule=Host(`${MATRIX_DOMAIN:-matrix.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)"
       - "traefik.http.routers.matrix.tls=true"
       - "traefik.http.routers.matrix.tls.certresolver=letsencrypt"
       - "traefik.http.routers.matrix.entrypoints=websecure"
