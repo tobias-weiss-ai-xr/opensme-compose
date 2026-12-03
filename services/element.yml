@@ -51,7 +51,10 @@ services:
       # pointed at matrix.org (seen live 2026-10-26). We render our own
       # config.json from services/element-config.json.template in a small
       # pre-entrypoint below.
-      ELEMENT_DEFAULT_SERVER_URL: "https://matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
+      # same single knob as the homeserver overlay (fleet runs chat on
+      # matrix.home.<apex> via MATRIX_DOMAIN; base_url/server_name desync was
+      # the historical Element bounce — the two must share one expression)
+      ELEMENT_DEFAULT_SERVER_URL: "https://${MATRIX_DOMAIN:-matrix.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}"
     volumes:
       - ./services/element-config.json.template:/render/config.json.template:ro
     # Render the homeserver config deterministically (envsubst), then run the

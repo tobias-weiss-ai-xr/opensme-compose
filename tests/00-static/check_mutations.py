@@ -433,7 +433,7 @@ MUTATIONS = [
     {
         "name": "sso-element-homeserver",
         "file": "services/element.yml",
-        "old": 'ELEMENT_DEFAULT_SERVER_URL: "https://matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"',
+        "old": 'ELEMENT_DEFAULT_SERVER_URL: "https://${MATRIX_DOMAIN:-matrix.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}"',
         "new": 'ELEMENT_DEFAULT_SERVER_URL: "https://matrix.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"\n      ELEMENT_HOMESERVER_NAME: matrix.opensme.graphwiz.ai',
         "check": "tests/00-static/check_oidc.py",
         "why": "R6 — element server_name must derive from "
