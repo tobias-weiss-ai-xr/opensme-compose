@@ -515,6 +515,12 @@ def cmd_check() -> int:
     return 0
 
 
+# Tuwunel is strict where Synapse was lenient: the inline filter document
+# must be percent-encoded in the query string (raw braces → 400 Bad Request,
+# seen at first boot on the cutover day).
+_FILTER = json.dumps({"room": {"timeline": {"limit": 1}}})
+
+
 def cmd_serve() -> int:
     token, user_id = matrix_login()
     room_id = resolve_room(token)
@@ -522,7 +528,8 @@ def cmd_serve() -> int:
     print(f"ai-room-bot: serving as {user_id} in {room_id} (model {AI_BOT_MODEL} @ {LITELLM_BASE})", flush=True)
 
     _, initial = http_json("GET", f"{MATRIX_HOMESERVER}/_matrix/client/v3/sync"
-                           f"?timeout=0&filter={{\"room\":{{\"timeline\":{{\"limit\":1}}}}}}", bearer=token, timeout=60)
+                           f"?timeout=0&filter={urllib.parse.quote(_FILTER)}",
+                           bearer=token, timeout=60)
     since = initial.get("next_batch")
     process_sync(token, user_id, initial, served, catchup=True)   # invites pending at boot
     print("ai-room-bot: caught up with sync, listening for '!ai <question>', '!entwurf …', '!brief'", flush=True)
