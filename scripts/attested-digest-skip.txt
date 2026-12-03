@@ -17,3 +17,9 @@ redis:alpine                                           # OS-flavor alias floats
 sogo6-server:latest                                    # host/CI-local build of the SOGo6 fork — rebuilt independently on both sides
 sogo6-ui:latest                                        # host/CI-local build, same
 vectorim/element-web:latest                            # floating tag
+traefik:v2.11                                            # traefik minor tags are re-retagged on patch releases — floats by upstream convention
+prom/node-exporter:latest                                # floating tag
+ghcr.io/project-zot/zot-linux-amd64:latest               # floating tag
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME              # REBUILDABLE tag (TODO: version-bump per release; caught live by this gate 2026-12-03)
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0           # REBUILDABLE tag (TODO: same)
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc        # REBUILDABLE tag (TODO: same)
