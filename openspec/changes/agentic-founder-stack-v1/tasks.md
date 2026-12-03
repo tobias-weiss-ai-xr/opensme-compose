@@ -27,8 +27,8 @@ here so the task list reflects the settled scope.
 
 ## 4. Tenant proof page
 
-- [ ] 4.1 Nightly render job in the evidence pipeline: template → `proof/index.html` + `proof/status.json` from inventory/audit/VEX/attestation artefacts + textfile collector gauge parse; explicit staleness fields
-- [ ] 4.2 Redaction pass reusing the hygiene patterns; contract test asserting no RFC1918/hostnames/credential-shaped values in page and JSON
+- [x] 4.1 Nightly render job in the evidence pipeline: template → `proof/index.html` + `proof/status.json` from inventory/audit/VEX/attestation artefacts + textfile collector gauge parse; explicit staleness fields
+- [x] 4.2 Redaction pass reusing the hygiene patterns; contract test asserting no RFC1918/hostnames/credential-shaped values in page and JSON
 - [ ] 4.3 Serve from edge (volume mount, no new backend); staleness-banner rendering test with fabricated old artefact
 - [ ] 4.4 Link proof page from the product landing and portal catalog tile
 

@@ -88,6 +88,15 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "proof-page-redaction-off",
+        "file": "scripts/render-proof.py",
+        "old": "        value = RFC1918.sub(MASK, value)",
+        "new": "        value = value",
+        "check": "tests/00-static/check_proof_page.py",
+        "why": "the proof page is PUBLICLY reachable — dropping the redaction\n"
+               "pass leaks internal addresses into a page made for customers",
+    },
+    {
         "name": "live-gate-allowlist-ignored",
         "file": "scripts/compose_images.py",
         "old": "    if path.exists():\n        for line in path.read_text().splitlines():",
