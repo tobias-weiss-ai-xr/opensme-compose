@@ -122,15 +122,15 @@ story("pipeline route present behind broker (not 404)", r.status != 404, "HTTP %
 
 # ────────────────────────────────────────────────────────────────────────────
 epic("Webmail (a founder reads and answers mail)")
-TOKEN = None
+TOKEN = os.environ.get("EVAL_ACCESS_TOKEN") or None   # scripts/journeys-login.sh
 for cid_file in ():
     pass
 # sogo client: try password grant with known-in-vault ids passed via env
 SID = os.environ.get("JOURNEYS_CLIENT_ID", "") or os.environ.get("SOGO_CLIENT_ID", "")
 SSEC = os.environ.get("JOURNEYS_CLIENT_SECRET", "") or os.environ.get("SOGO_CLIENT_SECRET", "")
-if SID and SSEC:
-    TOKEN = zitadel_token(SID, SSEC)
-story("obtain OIDC token for mail user (password grant)", bool(TOKEN) or "WARN",
+if not TOKEN and SID and SSEC:
+    TOKEN = zitadel_token(SID, SSEC)   # works once the PASSWORD grant unlocks
+story("journey access token available (password grant or journeys-login.sh)", bool(TOKEN) or "WARN",
       "set JOURNEYS_CLIENT_ID/SECRET to exercise" if not (SID and SSEC)
       else getattr(fetch, "last_token_error", "grant failed"), warnonly=True)
 if TOKEN:
