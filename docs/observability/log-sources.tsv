@@ -46,7 +46,7 @@ registry-badges-web	container	docker json-file -> promtail docker_sd -> Loki	yes
 vc-livekit	container	docker json-file -> promtail docker_sd -> Loki	yes	historic streams only - container exited 128 (untracked services/vc.yml overlay, not in the chain)	yes	-
 vc-room	container	docker json-file -> promtail docker_sd -> Loki	yes	historic streams only - container exited 128 (untracked services/vc.yml overlay, not in the chain)	yes	-
 edge-traefik (traefik:v2.11)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (project docker-traefik, 375k lines/24 h incl. access logs)	no	traefik
-log-shipper (grafana/promtail:3.0.0)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, stderr only (9.6k lines/24 h)	no	promtail
+log-shipper (grafana/promtail:3.0.0)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, stderr only (9.6k lines/24 h)	yes	promtail
 metrics-exporter (prom/node-exporter)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, stderr only (container monitoring-node_exporter-1)	yes	node_exporter
 caldav-backend (tomsquest/docker-radicale:3.9.0.0)	host-infra	docker json-file -> promtail docker_sd -> Loki	no	runs as compose service calendar-radicale - netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (6195 lines/24 h)	no	calendar-radicale
 oci-registry (ghcr.io/project-zot/zot-linux-amd64)	host-infra	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (project zot-registry; 1.3M lines/24 h - the dominant contributor to the Loki 429s promtail logs)	no	zot
