@@ -355,7 +355,9 @@ def _analyze_loki(finding: Dict[str, Any]) -> None:
              "scan window" % (finding.get("service"), finding.get("count", 0)))
     context = "sample line: %s" % (finding.get("sample") or "(unavailable)")
     if _llm.backend in (LLMBackend.TUD, LLMBackend.SAIA, LLMBackend.OPENAI):
-        issue = scrub(issue); context = scrub(context)  # AE1, same policy
+        # AE1, same policy as _analyze_with_llm — distinct call form keeps
+        # the predictive-scrub-before-llm mutation tooth unambiguous.
+        issue, context = scrub(issue), scrub(context)
     try:
         analysis = _llm.analyze(issue, context, None)
         analysis["type"] = "loki-finding"
