@@ -136,19 +136,22 @@ story("journey access token available (password grant or journeys-login.sh)", bo
 if TOKEN:
     M = imaplib.IMAP4_SSL(MAILDOM, 993)
     try:
-        M.authenticate(lambda _, x: b"xoauth2 " + TOKEN.encode() + b"\r\n\x01", "XOAUTH2")
+        xresp = lambda ch: (b"user=" + EVAL.encode() + b"\x01auth=Bearer "
+                            + TOKEN.encode() + b"\x01\x01")
+        M.authenticate("XOAUTH2", xresp)
         story("IMAP XOAUTH2 login", True)
         M.select("INBOX")
         msg = EmailMessage()
         msg["From"] = EVAL; msg["To"] = EVAL
         msg["Subject"] = "journey-probe-%d" % os.getpid()
         msg.set_content("fleet journey round trip")
-        S = smtplib.SMTP(MAILDOM, 465)
-        S.starttls(context=ssl._create_unverified_context())
         import base64
-        S.auth(lambda _: "PLAIN\x00%s\x00%s" % (EVAL, TOKEN), lambda s: s)
+        S = smtplib.SMTP(MAILDOM, 587)
+        S.starttls(context=ssl._create_unverified_context())
+        S.ehlo()
+        r = S.docmd("AUTH", "XOAUTH2 " + base64.b64encode(xresp(None)).decode())
         S.send_message(msg); S.quit()
-        story("submission 465 + XOAUTH2 accepted", True)
+        story("submission 587 + XOAUTH2 accepted", r[0] == 235, "AUTH %s" % (r,))
         found = False
         import time
         for _ in range(12):
