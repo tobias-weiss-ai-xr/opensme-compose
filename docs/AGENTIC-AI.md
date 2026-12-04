@@ -187,7 +187,69 @@ Contract-Zeile.*
 
 ---
 
-## 8. Completion
+## 8. Autonomous log investigation (Loki triage + Matrix reporting)
+
+Der predictive-agent (v4.2, `write_mode: none`) beantwortet optional eine
+zweite Frage neben *ist der Container krank*: *worüber beschweren sich die
+Logs eigentlich* (AS1 — erkennen und anonymisiert diagnostizieren, der
+Mensch entscheidet). Der Loop läuft im selben Reconcile-Thread, liest Loki
+und verändert nichts am Stack; seine Ergebnisse landen in `/history`, im
+Log und — falls konfiguriert — in einem Matrix-Raum. Code:
+`monitoring/nix/predictive-agent/predictive_agent/{loki_collector,matrix_reporter,main_docker}.py`,
+Wiring: `monitoring/predictive-agent.yml`.
+
+**Der Loop.** Ist `PREDICTIVE_AGENT_LOKI_URL` gesetzt und
+`PREDICTIVE_AGENT_LOKI_SCAN > 0`, fragt der Agent alle `LOKI_SCAN` Sekunden
+(geprüft nach jedem Reconcile-Zyklus) Loki nach **Fehler-Clustern je
+Service** — `sum by(service)(count_over_time(… |~ "error|panic|fatal|…"
+[LOKI_WINDOW]))`, Matcher (case-insensitiv): error, panic, fatal, exception,
+traceback, refused, timed out, unauthorized, forbidden sowie 500/502/503/504.
+Je Cluster holt er eine Beispielzeile (neueste der letzten 30 min, max. 400
+Zeichen), reduziert sie auf ihre **Message-Shape** (Hex-IDs und Zahlen →
+`#`, erste 8 Wörter) und hasht `service|shape` zur Signatur. Eine in den
+letzten **24 h** bereits gemeldete Signatur wird unterdrückt — ein
+geschwätziger Bug kostet eine Analyse, nicht einen pro Scan —, solange ihr
+Zähler nicht um Faktor 10 gewachsen ist (Unterdrückungszustand:
+`$PREDICTIVE_AGENT_STATE/loki/loki_seen.json`). Höchstens 5 neue Cluster pro
+Scan laufen durch **dieselbe Scrub+LLM-Pipeline** wie die
+Unhealthy-Container-Analyse: bei externen Backends (saia/tud/openai)
+redigiert der AE1-Scrubber Secrets, private IPs, interne Hostnamen und
+Nutzerpfade, bevor etwas den Stack verlässt; lokales Ollama ist ausgenommen.
+Ohne LLM bleibt es bei einer Log-Zeile.
+
+**Matrix-Reporting.** Sind `PREDICTIVE_AGENT_MATRIX_URL`, `_TOKEN` und
+`_ROOM` alle gesetzt, wird jedes analysierte Cluster zusätzlich als
+`m.text` in den Raum aus `PREDICTIVE_AGENT_MATRIX_ROOM` gepostet
+(Client-Server-API v3; `#alias` oder `!room_id`; Text: Service + Zähler,
+`severity`/`action`, Analyse, optional `command`). Der Reporter ist **best
+effort**: 10 s Timeout, je Send eine frische Transaction-ID, ein
+fehlgeschlagener Send wird geloggt (Token vorher aus dem Fehlertext
+entfernt), nie geworfen — der Fund bleibt in jedem Fall in `/history`.
+Gemeldet werden nur Loki-Findings, nicht die Risiko-Analysen von Containern.
+
+| Variable | Default | Bedeutung |
+|----------|---------|-----------|
+| `PREDICTIVE_AGENT_LOKI_URL` | *(leer)* | Loki-Basis-URL; leer = kein Triage |
+| `PREDICTIVE_AGENT_LOKI_SCAN` | `0` | Scan-Intervall in Sekunden; `0` = aus |
+| `PREDICTIVE_AGENT_LOKI_HOST` | *(leer)* | Host-Label → Selector `{host="…"}`; leer → `{job=~".+"}` über alle Streams |
+| `PREDICTIVE_AGENT_LOKI_WINDOW` | `30m` | LogQL-Range-Window der Fehlerzählung |
+| `PREDICTIVE_AGENT_MATRIX_URL` | *(leer)* | Homeserver-Basis-URL (Client-Server-API v3) |
+| `PREDICTIVE_AGENT_MATRIX_TOKEN` | *(leer)* | Access-Token eines Bot-Users, der dem Raum beigetreten ist |
+| `PREDICTIVE_AGENT_MATRIX_ROOM` | *(leer)* | `#alias:homeserver` oder `!room_id:homeserver` |
+
+**Opt-in, nicht default — empty config = silent.** Mit leerem `LOKI_URL`
+oder `LOKI_SCAN=0` wird der Triage-Pfad gar nicht erst konstruiert; fehlt
+ein einziger Matrix-Wert, bleibt der Reporter stumm, ohne das Netz zu
+berühren. Ergebnisse sind dreiorts sichtbar: `GET /history` auf dem
+Metrics-Port (`:8080`) führt die Findings mit `type: "loki-finding"`,
+`service` und `sig`; das Log trägt die Zeilen `LOKI-FINDING service=…
+count=… sig=… analysed` und `LOKI-FINDING service=… Matrix report
+sent=True|False` (ohne LLM: `… (no LLM configured)`); und der Matrix-Raum
+aus `PREDICTIVE_AGENT_MATRIX_ROOM`, sofern konfiguriert.
+
+---
+
+## 9. Completion
 
 | Epic Story | Status | Landed | Artifacts |
 |------------|--------|--------|-----------|
