@@ -859,3 +859,34 @@ suffixed `e2e_` and intentionally left on the server. The cutover itself
 (Synapse → Tuwunel, service-key stability, probe coherence) is guarded by
 the Layer-0 contract `tests/00-static/check_chat_tuwunel.py`.
 
+
+
+## Live journeys (tests/06-live) and the mail-auth refresh chain
+
+`fleet_journeys.py` runs epic/story user journeys OUTSIDE-IN against a live
+deployment (public edge; optional VPN-side ops epic). Credentials come from
+env: `EVAL_USER`, `JOURNEYS_CLIENT_ID/_SECRET`, `CLOUD_PASS` (app token),
+`FLEET_BOT_TOKEN`, `OPS_BASE`, `GRAFANA_PW`.
+
+Mail stories authenticate with an OIDC **access token**; Zitadel has no
+password grant in any edition (docs/LICENSING.md), so the token comes from
+one of:
+
+* `EVAL_ACCESS_TOKEN` — minted interactively via `scripts/journeys-login.sh`
+  (PKCE code flow, silent once a console session exists), or
+* `EVAL_REFRESH_TOKEN` — the runner performs the (single-use, ROTATING)
+  refresh grant itself and prints the new token; persist it immediately.
+
+Chain ownership on the fleet: **suite-monitor check C9** consumes and rotates
+`EVAL_REFRESH_TOKEN` from the deployment `.env` every 15 minutes and writes
+the rotated value back, so the chain never goes stale. Anyone holding a copy
+of the token outside `.env` invalidates it by consuming first — always read
+it from `.env` right before use (`EVAL_REFRESH_OUT=<file>` captures the new
+link when running the suite manually).
+
+Stalwart facts pinned by the hunt (2026-12-04): XOAUTH2 is accepted on
+imaptls/993 and submission/587-STARTTLS; PLAIN-with-bearer on implicit-TLS
+465 is rejected (use XOAUTH2); the token's `email` claim must equal an
+existing `x:Account` emailAddress — accounts are provisioned via JMAP
+(`x:Account/set`, name = local part only). Authorization codes are one-shot
+with ~60 s TTL.

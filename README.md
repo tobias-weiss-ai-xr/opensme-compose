@@ -181,6 +181,7 @@ Raspberry Pi 5). Sizing and the per-tier resource budgets are detailed in
 | | |
 |---|---|
 | **IAM / SSO** | [Zitadel](https://zitadel.com/) — Go-native, no JVM, built-in user store, ~100 MB idle (or [Casdoor](https://casdoor.org/), the 128 MB lightweight alternative) |
+| Lizenz-Fußabdruck der Bausteine (CE/EE) | `docs/LICENSING.md` |
 | **Portal** | Next.js frontend + Rust/Axum backend — the single entry point with service tiles, AI assistant, internal notes, polls and tasks |
 | **Files** | [OpenCloud](https://opencloud.eu/) — sync, share, collaborate |
 | **Office** | [Collabora](https://www.collaboraoffice.com/) — real-time document editing in the browser |

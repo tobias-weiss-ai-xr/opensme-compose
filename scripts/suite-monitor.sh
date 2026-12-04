@@ -141,7 +141,7 @@ emit_textfile_metrics() {
     {
         echo "# HELP suite_monitor_check_status 1 = check green on the last run"
         echo "# TYPE suite_monitor_check_status gauge"
-        for id in C1 C2 C3 C4 C5 C6 C7 C8; do
+        for id in C1 C2 C3 C4 C5 C6 C7 C8 C9; do
             v=1
             for k in "${FAIL_KEYS[@]:-}"; do
                 [[ "$k" == "$id-"* ]] && v=0
@@ -368,6 +368,30 @@ else
 fi
 
 # ── resolve ─────────────────────────────────────────────────────────
+
+# C9 — mail-journey refresh chain: consume & persist the rotated token.
+# Zitadel has no password grant in ANY edition (docs/LICENSING.md), so the
+# unattended mail stories ride this single-use refresh chain; a stale or
+# double-consumed token means "re-tap" via scripts/journeys-login.sh.
+if [[ -f .env ]] && grep -q '^EVAL_REFRESH_TOKEN=.' .env; then
+    c9_rt=$(grep -m1 '^EVAL_REFRESH_TOKEN=' .env | cut -d= -f2-)
+    c9_cid=$(grep -m1 '^JOURNEYS_CLIENT_ID=' .env | cut -d= -f2-)
+    c9_sec=$(grep -m1 '^JOURNEYS_CLIENT_SECRET=' .env | cut -d= -f2-)
+    c9_tok=$(curl -sf -m 20 -u "$c9_cid:$c9_sec" \
+        --data-urlencode "grant_type=refresh_token" \
+        --data-urlencode "refresh_token=$c9_rt" \
+        "$IDP/oauth/v2/token" 2>/dev/null)
+    c9_new=$(printf '%s' "${c9_tok:-}" | jq -r '.refresh_token // empty' 2>/dev/null)
+    if [[ -z "$c9_new" ]]; then
+        fail "C9-refresh-chain" "refresh grant rejected — replay scripts/journeys-login.sh to re-tap"
+    else
+        sed -i "s|^EVAL_REFRESH_TOKEN=.*|EVAL_REFRESH_TOKEN=$c9_new|" .env
+        log "C9 ok: refresh chain rotated and persisted to .env"
+    fi
+else
+    log "C9 skipped: no EVAL_REFRESH_TOKEN in .env (no journey identity on this deployment)"
+fi
+
 if (( ${#FAIL_KEYS[@]} )); then
     for i in "${!FAIL_KEYS[@]}"; do
         maybe_alert "${FAIL_KEYS[$i]}" "${FAIL_MSGS[$i]}"
