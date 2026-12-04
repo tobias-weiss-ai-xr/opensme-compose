@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
-MAIN = (ROOT / "portal" / "src" / "main.rs").read_text()
+MAIN = "\n".join(q.read_text() for q in sorted((ROOT / "portal" / "src").rglob("*.rs")))  # module split 2026-12-04
 HOOK = (ROOT / "portal" / "web" / "src" / "lib" / "useEventStream.ts").read_text()
 PANEL = (ROOT / "portal" / "web" / "src" / "components" / "PollsPanel.tsx").read_text()
 
