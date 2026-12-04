@@ -1044,6 +1044,15 @@ MUTATIONS = [
                "the gate must pin the scrub wiring",
     },
     {
+        "name": "ruff-gate-blind-to-unused-import",
+        "file": "pipeline/validate.py",
+        "old": "import json",
+        "new": "import json\nimport queue  # mutation-tooth: F401 bait",
+        "check": "tests/00-static/check_ruff.py",
+        "why": "ruff gate — if an unused import sails through, the production-"
+               "Python lint is not actually wired (path, config or target list)",
+    },
+    {
         "name": "sbom-leak-internal-host-in-evidence",
         "file": "docs/sbom/fleet.cdx.json",
         "old": '"name": "openSME fleet",',

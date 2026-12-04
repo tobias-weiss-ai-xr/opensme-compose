@@ -11,6 +11,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · Boot contracts | `tests/00-static/check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries | ✅ |
 | 0 · BPMN compensation | `tests/00-static/check_bpmn_compensation.py` — every AI ServiceTask has a boundary event + compensation handler | ✅ |
 | 0 · Backup coverage | `tests/00-static/check_backup.py` — every stateful volume the fragments ship is in backup.sh (drift guard) | ✅ |
+| 0 · Ruff production-Python lint | `tests/00-static/check_ruff.py` — E4/E7/E9/F over intercom-broker/, pipeline/, scripts/, tests/06-live/ (ruff.toml; per-file exemptions for B11 import order and journey-runner style) | ✅ |
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
 | 0 · SBOM baseline flip invariant | `tests/00-static/check_sbom_baseline_flip.py` — `SBOM_BASELINE` must equal "0" iff the VEX gate is clean (0 un-triaged CRITICAL/HIGH); forbids deadline-free warn-only drift | ✅ |
 | 0 · SBOM VEX delta gate | `tests/00-static/check_sbom_vex_delta.py` — no NEW untriaged CRITICAL may appear vs the newest `docs/sbom/vex-report-history/` snapshot unless triaged `not_affected`; ledger must be valid + date-ordered (baseline mode can no longer hide a regression) | ✅ |
@@ -102,6 +103,7 @@ CI step or on its documented allowlist.
 - [x] `check_perf.py` — budgets, limits, log caps, healthchecks
 - [x] `check_platform.py` — platform versions (k3s/docker)
 - [x] `check_suite_coverage.py` — this inventory's keeper; CI static job must be single-entry (`tests/run.py --static` only — any direct `tests/00-static/*.py` call in ci.yml is a failure)
+- [x] `check_ruff.py` — ruff gate for production Python dirs; tooth ruff-gate-blind-to-unused-import proves wiring
 - [x] `check_sbom.py` — SBOM/VEX supply-chain gate: workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene
 - [x] `check_bridge.py` — portal-web component bridge: typed registry contract (slots share.open/cloud.pick/task.create), every slot consumed outside the registry, shell wires share.open → notes tab + task.create → Aufgaben tab, composer posts via existing note API, feed/notes/cloud „Als Aufgabe anlegen“ forward title+link through task.create
 - [x] `check_events.py` — portal real-time events: Event/Visibility/EventBus + XADD/XREAD, /api/events behind the session firewall, SSE proxy forwards cookie/last-event-id as a ReadableStream with same-origin EventSource, explicit recipient-scoped task events, polling fallback + Traefik compression exclusion
