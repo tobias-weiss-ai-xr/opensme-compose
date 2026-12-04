@@ -63,6 +63,7 @@ directories:
 |---|---|
 | [PERFORMANCE.md](PERFORMANCE.md) | Reservations-first sizing, per-tier parameters (PostgreSQL, PgBouncer, Redis/Memcached, Traefik), boot ordering, hardening defaults, edge-first latency measurement |
 | [SSO.md](SSO.md) | SSO-Architektur & Login-Durchgänge — Zitadel/OIDC-Flow, Status-Matrix aller Dienste, Login-UI, Token-Typen, atomare oidc_config (R15), Logout/Single Sign-Out (R17), Backchannel-Pin, Ops-Runbook |
+| [`LICENSING.md`](LICENSING.md) | Lizenz-Fußabdruck (CE/EE) der Plattform-Bausteine |
 | [AGENT_ONBOARDING.md](AGENT_ONBOARDING.md) | Agent-Onboarding-Runbook: maschinenprincipalen über den API-Broker (scoped, budgeted, revocable), Secret-once, Rotation = delete+recreate, Budget-Semantik, Import bereits existierender Clients |
 | [perf/README.md](perf/README.md) | Per-tier “what may run” matrix + benchmark protocol |
 | [perf/baselines.md](perf/baselines.md) | Measured resource numbers per tier |

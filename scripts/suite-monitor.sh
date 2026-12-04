@@ -385,7 +385,8 @@ if [[ -f .env ]] && grep -q '^EVAL_REFRESH_TOKEN=.' .env; then
     if [[ -z "$c9_new" ]]; then
         fail "C9-refresh-chain" "refresh grant rejected — replay scripts/journeys-login.sh to re-tap"
     else
-        sed -i "s|^EVAL_REFRESH_TOKEN=.*|EVAL_REFRESH_TOKEN=$c9_new|" .env
+        awk -v rt="$c9_new" '/^EVAL_REFRESH_TOKEN=/ {sub(/=.*/, "=" rt); print; next} {print}' .env > .env.c9tmp \
+            && mv -f .env.c9tmp .env && chmod 600 .env
         log "C9 ok: refresh chain rotated and persisted to .env"
     fi
 else
