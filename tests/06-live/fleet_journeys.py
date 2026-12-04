@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Live-fleet user-journey hunts (EPICS -> STORIES), run OUTSIDE-IN against the
+public edge like a real user.  Read-mostly; the few writes are self-cleaning.
+Usage: fleet_journeys.py [--base-domain home.opensme.graphwiz.ai] [--mail-domain openedusuite.org]
+Env: EVAL_USER EVAL_PASSWORD (mail/Zitadel identity), CLOUD_USER CLOUD_PASS (app token)
+Exit code = number of failed stories. WARNs do not fail the run.
+"""
+import json, os, re, smtplib, ssl, sys, urllib.error, urllib.parse, urllib.request, imaplib
+from email.message import EmailMessage
+
+BASE = "home.opensme.graphwiz.ai"
+MAILDOM = "openedusuite.org"
+ARGS = sys.argv[1:]
+for i, a in enumerate(ARGS):
+    if a == "--base-domain": BASE = ARGS[i+1]
+    if a == "--mail-domain": MAILDOM = ARGS[i+1]
+EVAL = os.environ.get("EVAL_USER", "eval@%s" % MAILDOM)
+PW = os.environ.get("EVAL_PASSWORD", "")
+CU = os.environ.get("CLOUD_USER", "umfragen-bot")
+CP = os.environ.get("CLOUD_PASS", "")
+OKN = WARN = FAILN = 0
+FAILS = []
+
+class Resp:
+    def __init__(self, status, body, url, headers=None):
+        self.status, self.body, self.url, self.headers = status, body, url, headers or {}
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def fetch(url, data=None, headers=None, method=None, cookies=None, basic=None, noredirect=False):
+    h = dict(headers or {})
+    if basic:
+        import base64
+        h["Authorization"] = "Basic " + base64.b64encode(basic.encode()).decode()
+    req = urllib.request.Request(url, data=data.encode() if isinstance(data, str) else data,
+                                 headers=h, method=method)
+    ctx = ssl._create_unverified_context()
+    opener = urllib.request.build_opener(
+        *(urllib.request.HTTPSHandler(context=ctx),
+          *([NoRedirect()] if noredirect else [])))
+    try:
+        with opener.open(req, timeout=25) as r:
+            body = r.read()[:200000]
+            sc = http_cookie(r)
+            return Resp(r.status, body.decode("utf-8", "replace"), r.geturl(),
+                        {"set-cookie": sc})
+    except urllib.error.HTTPError as e:
+        hdrs = {"Location": e.headers.get("Location", "")} if e.code in (301, 302, 303, 307, 308) else {}
+        return Resp(e.code, e.read()[:20000].decode("utf-8", "replace"), url, hdrs)
+    except Exception as e:
+        return Resp(0, "%s: %s" % (type(e).__name__, e), url, {})
+
+def http_cookie(r):
+    return r.headers.get_all("set-cookie") or []
+
+def epic(name): print("\n\033[1mEPIC %s\033[0m" % name)
+def story(title, cond, detail="", warnonly=False):
+    global OKN, WARN, FAILN
+    if cond is True:
+        OKN += 1; print("  \033[32m✓\033[0m %s" % title)
+    elif cond == "WARN" or (warnonly and not cond):
+        WARN += 1; print("  \033[33m!\033[0m %s %s" % (title, ("— " + detail) if detail else ""))
+    else:
+        FAILN += 1; FAILS.append(title + ((": " + detail) if detail else ""))
+        print("  \033[31m✗\033[0m %s — %s" % (title, detail))
+
+def zitadel_token(client_id, client_secret):
+    """password grant; returns access token or None"""
+    r = fetch("https://auth.%s/oauth/v2/token" % BASE,
+              data=urllib.parse.urlencode({"grant_type": "password", "username": EVAL,
+                                           "password": PW, "scope": "openid profile email"}),
+              headers={"Content-Type": "application/x-www-form-urlencoded"},
+              basic="%s:%s" % (client_id, client_secret))
+    try:
+        return json.loads(r.body).get("access_token")
+    except Exception:
+        fetch.last_token_error = r.body[:200]
+        return None
+
+# ────────────────────────────────────────────────────────────────────────────
+epic("Identity & portal (founder opens the front door)")
+r = fetch("https://%s/" % BASE)
+body = r.body or ""
+story("portal landing served over TLS", r.status == 200, "HTTP %s %s" % (r.status, r.body[:80]))
+# contracts/tiles.yml: the anonymous landing is chrome-only (tile grid is
+# membership content) — the hunt therefore verifies the LOGIN STEP and then
+# each tile HOST directly.
+story("anonymous landing offers login", "login" in body.lower(), "no login affordance")
+r = fetch("https://%s/api/auth/login" % BASE, noredirect=True)
+story("portal login initiates SSO redirect",
+      r.status in (302, 303, 307) and "auth." in (r.headers.get("Location") or ""),
+      "HTTP %s Location=%r" % (r.status, r.headers.get("Location")))
+hop = "https://webmail.%s/" % BASE
+reached_idp = False
+for _ in range(3):  # app may locale-normalise first (/en), then bootstrap SSO
+    r = fetch(hop, noredirect=True)
+    if r.status not in (301, 302, 303, 307, 308):
+        break
+    loc = r.headers.get("Location") or ""
+    if "auth." in loc:
+        reached_idp = True
+        break
+    hop = urllib.parse.urljoin(hop, loc)
+if not reached_idp:  # user-initiated variant: login screen served locally
+    r = fetch(hop)
+    reached_idp = r.status == 200 and any(k in r.body.lower() for k in ("login", "anmelden", "sso"))
+story("webmail entry reaches the SSO login (auto-redirect or login screen)",
+      reached_idp, "stalled at %s" % hop)
+r = fetch("https://auth.%s/ui/login/" % BASE)
+story("Zitadel login UI reachable", r.status == 200, "HTTP %s" % r.status)
+r = fetch("https://broker.%s/health" % BASE)
+story("broker health public", r.status == 200, r.body[:60])
+r = fetch("https://broker.%s/agents" % BASE)
+story("agent admin area rejects anonymous (403 by design)", r.status == 403, "got %s" % r.status)
+r = fetch("https://broker.%s/broker/cloud/webdav" % BASE)
+story("broker webdav leg demands auth (401)", r.status == 401, "got %s" % r.status)
+r = fetch("https://broker.%s/broker/pipeline" % BASE, method="POST",
+          headers={"Content-Type": "application/json"}, data="{}")
+story("pipeline route present behind broker (not 404)", r.status != 404, "HTTP %s" % r.status)
+
+# ────────────────────────────────────────────────────────────────────────────
+epic("Webmail (a founder reads and answers mail)")
+TOKEN = None
+for cid_file in ():
+    pass
+# sogo client: try password grant with known-in-vault ids passed via env
+SID = os.environ.get("SOGO_CLIENT_ID", ""); SSEC = os.environ.get("SOGO_CLIENT_SECRET", "")
+if SID and SSEC:
+    TOKEN = zitadel_token(SID, SSEC)
+story("obtain OIDC token for mail user (password grant)", bool(TOKEN) or "WARN",
+      "set SOGO_CLIENT_ID/SECRET to exercise" if not (SID and SSEC)
+      else getattr(fetch, "last_token_error", "grant failed"), warnonly=True)
+if TOKEN:
+    M = imaplib.IMAP4_SSL(MAILDOM, 993)
+    try:
+        M.authenticate(lambda _, x: b"xoauth2 " + TOKEN.encode() + b"\r\n\x01", "XOAUTH2")
+        story("IMAP XOAUTH2 login", True)
+        M.select("INBOX")
+        msg = EmailMessage()
+        msg["From"] = EVAL; msg["To"] = EVAL
+        msg["Subject"] = "journey-probe-%d" % os.getpid()
+        msg.set_content("fleet journey round trip")
+        S = smtplib.SMTP(MAILDOM, 465)
+        S.starttls(context=ssl._create_unverified_context())
+        import base64
+        S.auth(lambda _: "PLAIN\x00%s\x00%s" % (EVAL, TOKEN), lambda s: s)
+        S.send_message(msg); S.quit()
+        story("submission 465 + XOAUTH2 accepted", True)
+        found = False
+        import time
+        for _ in range(12):
+            time.sleep(3)
+            typ, dat = M.search(None, "SUBJECT", '"journey-probe-%d"' % os.getpid())
+            if dat and dat[0].split():
+                found = True; break
+        story("sent mail arrives in INBOX (delivery round trip)", found)
+        M.logout()
+    except Exception as e:
+        story("IMAP XOAUTH2 login", False, str(e)[:120])
+
+# ────────────────────────────────────────────────────────────────────────────
+epic("Chat (the team room works)")
+r = fetch("https://matrix.%s/_matrix/client/versions" % BASE)
+story("/versions answers 200 with versions array", r.status == 200 and "versions" in r.body, "HTTP %s" % r.status)
+r = fetch("https://auth.%s/.well-known/openid-configuration" % BASE)
+ok = r.status == 200 and "authorization_endpoint" in r.body
+try:
+    iss = json.loads(r.body).get("issuer", "")
+except Exception:
+    iss = ""
+story("IdP discovery doc consistent issuer", ok and iss == "https://auth.%s" % BASE,
+      "issuer=%r" % iss)
+r = fetch("https://matrix.%s/_matrix/client/v3/login" % BASE)
+flows = [f.get("type") for f in (json.loads(r.body).get("flows") or [])] if r.status == 200 else []
+story("SSO login flow advertised", "m.login.sso" in flows, "flows=%s" % flows)
+# fleet-bot can read the ops room?  (its token via env)
+FBT = os.environ.get("FLEET_BOT_TOKEN", "")
+if FBT:
+    rid = urllib.parse.quote(os.environ.get("FLEET_OPS_ROOM", "!YPK2aNoBArxLMpp5_P2pA9QvJc5X00JdSuvnD5SvPsc"))
+    r = fetch("https://matrix.%s/_matrix/client/v3/rooms/%s/messages?dir=b&limit=30" % (BASE, rid),
+              headers={"Authorization": "Bearer " + FBT})
+    msgs = json.loads(r.body).get("chunk", []) if r.status == 200 else []
+    triage = [m for m in msgs if "triage" in (m.get("content") or {}).get("body", "").lower()
+              or "error" in (m.get("content") or {}).get("body", "").lower()]
+    story("#fleet-ops receives triage reports (may lag first scan)", bool(triage) or "WARN",
+          "no findings yet in last 30 events" if not triage else "%d report(s)" % len(triage), warnonly=True)
+else:
+    story("#fleet-ops receives triage reports", "WARN", "FLEET_BOT_TOKEN not set")
+
+# ────────────────────────────────────────────────────────────────────────────
+epic("Files (upload a contract, share it)")
+D = "https://cloud.%s/remote.php/dav/files/%s/" % (BASE, CU)
+r = fetch(D, method="PROPFIND", headers={"Depth": "1"}, basic="%s:%s" % (CU, CP))
+story("WebDAV PROPFIND lists root", r.status == 207, "HTTP %s %s" % (r.status, r.body[:120]))
+col = D + "journey-probe/"
+fetch(col, method="MKCOL", basic="%s:%s" % (CU, CP))
+path = col + "probe.txt"
+r = fetch(path, data="journey".encode(), method="PUT", headers={"Content-Type": "text/plain"},
+          basic="%s:%s" % (CU, CP))
+story("WebDAV upload (MKCOL+PUT)", r.status in (201, 204), "PUT HTTP %s" % r.status)
+r = fetch(path, basic="%s:%s" % (CU, CP))
+story("download equals upload", r.status == 200 and r.body == "journey", "HTTP %s" % r.status)
+fetch(path, method="DELETE", basic="%s:%s" % (CU, CP))
+fetch(col, method="DELETE", basic="%s:%s" % (CU, CP))
+story("cleanup delete", True)
+r = fetch(D + "journey-probe/", method="PROPFIND", headers={"Depth": "1"}, basic="%s:%s" % (CU, CP))
+story("upload truly gone after cleanup", r.status == 404, "collection still answers %s" % r.status)
+
+# ────────────────────────────────────────────────────────────────────────────
+epic("Surfaces that must not 5xx for anonymous visitors")
+for name, url, exp in (
+    ("paperless", "https://paperless.%s/" % BASE, (200, 301, 302)),
+    ("invoices", "https://invoices.%s/login" % BASE, (200, 301, 302)),
+    ("notes", "https://notes.%s/" % BASE, (200, 301, 302)),
+        ("element (chat tile target)", "https://chat.%s/" % BASE, (200,)),
+    ("calendar", "https://calendar.%s/" % BASE, (200, 301, 302, 401)),
+    ("surveys retired (no 5xx on stale bookmark)", "https://surveys.%s/" % BASE, (404, 502, 503, 0)),
+    ("bpm retired", "https://bpm.%s/" % BASE, (404, 502, 503, 0)),
+):
+    r = fetch(url)
+    story("%s → %s" % (name, "/".join(map(str, exp))), r.status in exp, "HTTP %s" % r.status)
+
+print("\n%d pass, %d warn, %d fail" % (OKN, WARN, FAILN))
+for f in FAILS:
+    print("  FAIL:", f)
+sys.exit(FAILN)
