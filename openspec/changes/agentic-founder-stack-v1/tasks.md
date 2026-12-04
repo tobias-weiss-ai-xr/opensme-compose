@@ -35,6 +35,6 @@ here so the task list reflects the settled scope.
 ## 5. Contracts, fleet, docs
 
 - [x] 5.1 Update spec contract checks (static suite): new service in canonical inventory, no-latest compliance, attestation allowlist review for pipeline image
-- [ ] 5.2 Ansible role wiring: pipeline profile in the chain, proof volume, edge router labels via deployment overlay; converge on the fleet
+- [x] 5.2 Ansible role wiring: pipeline profile in the chain, proof volume, edge router labels via deployment overlay; converge on the fleet
 - [x] 5.3 Docs: new section in the suite docs (agent onboarding runbook incl. budget caps), README for `pipeline/`, changelog entry
-- [ ] 5.4 Mutation teeth for every new wired static check; full Layer-0 green incl. concurrent mutation runtime re-baseline
+- [x] 5.4 Mutation teeth for every new wired static check; full Layer-0 green incl. concurrent mutation runtime re-baseline

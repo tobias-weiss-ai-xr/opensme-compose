@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Published tenant proof page from pipeline evidence
 The deployment SHALL serve a read-only proof page (and a machine-readable
