@@ -95,12 +95,12 @@ def main() -> int:
                     default="scripts/fleet-attest-allowlist.txt")
     a = ap.parse_args()
 
-    inv = {norm(l.split("\t")[1]) for l in
+    inv = {norm(ln.split("\t")[1]) for ln in
            Path(a.inventory).read_text().splitlines()
-           if l and not l.startswith("#") and "\t" in l} - {"image"}
-    allowed = [l.split("#", 1)[0].strip()
-               for l in Path(a.allowlist).read_text().splitlines()
-               if l.split("#", 1)[0].strip()] \
+           if ln and not ln.startswith("#") and "\t" in ln} - {"image"}
+    allowed = [ln.split("#", 1)[0].strip()
+               for ln in Path(a.allowlist).read_text().splitlines()
+               if ln.split("#", 1)[0].strip()] \
         if Path(a.allowlist).exists() else []
 
     seen, offenders = {}, []

@@ -11,7 +11,6 @@ resolution itself is checked by the live validator path, not here.
 from __future__ import annotations
 
 import json
-import math
 import re
 from pathlib import Path
 

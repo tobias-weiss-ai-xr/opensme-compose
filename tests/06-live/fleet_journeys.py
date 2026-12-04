@@ -5,7 +5,19 @@ Usage: fleet_journeys.py [--base-domain home.opensme.graphwiz.ai] [--mail-domain
 Env: EVAL_USER EVAL_PASSWORD (mail/Zitadel identity), CLOUD_USER CLOUD_PASS (app token)
 Exit code = number of failed stories. WARNs do not fail the run.
 """
-import json, os, re, smtplib, ssl, sys, urllib.error, urllib.parse, urllib.request, imaplib
+import base64
+import imaplib
+import json
+import os
+
+import secrets
+import smtplib
+import ssl
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from email.message import EmailMessage
 
 BASE = "home.opensme.graphwiz.ai"
@@ -32,7 +44,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def fetch(url, data=None, headers=None, method=None, cookies=None, basic=None, noredirect=False):
     h = dict(headers or {})
     if basic:
-        import base64
+        
         h["Authorization"] = "Basic " + base64.b64encode(basic.encode()).decode()
     req = urllib.request.Request(url, data=data.encode() if isinstance(data, str) else data,
                                  headers=h, method=method)
@@ -169,7 +181,7 @@ if TOKEN:
         msg["From"] = EVAL; msg["To"] = EVAL
         msg["Subject"] = "journey-probe-%d" % os.getpid()
         msg.set_content("fleet journey round trip")
-        import base64
+        
         S = smtplib.SMTP(MAILDOM, 587)
         S.starttls(context=ssl._create_unverified_context())
         S.ehlo()

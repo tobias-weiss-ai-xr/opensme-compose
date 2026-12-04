@@ -143,6 +143,12 @@ jobs:
       - name: Install test dependencies
         run: pip install -r tests/requirements.txt
 
+      - name: Ruff (production Python dirs)
+        # intercom-broker/, pipeline/, scripts/, tests/06-live/ — rules in
+        # ruff.toml (E4,E7,E9,F). check_ruff.py skips gracefully without the
+        # binary; this step guarantees CI actually has one.
+        run: pip install --quiet ruff
+
       - name: Full static suite (Layers 0-2)
         # YAML lint, .env completeness, secret scan, spec compliance,
         # contract validation. No running stack required. Single entry
