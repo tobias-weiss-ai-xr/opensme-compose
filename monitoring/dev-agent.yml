@@ -112,6 +112,7 @@ services:
   # watches and analyses) — this one can act, hence one-shot by default.
   # Trigger via cron/systemd/pi (`make agent-build`, `make agent-status`).
   dev-maintenance-bot:
+    profiles: ["maintenance"]  # opt-in surface (COMPOSE_PROFILES)
     <<: *service-defaults
     build:
       context: ..

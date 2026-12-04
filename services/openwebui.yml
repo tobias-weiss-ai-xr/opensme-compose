@@ -34,6 +34,7 @@ x-service-defaults: &service-defaults
 
 services:
   openwebui:
+    profiles: ["ai-chat"]  # opt-in surface (COMPOSE_PROFILES)
     <<: *service-defaults
     image: ghcr.io/open-webui/open-webui:v0.13.5
     container_name: opensme-openwebui

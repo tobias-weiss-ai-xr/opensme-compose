@@ -38,6 +38,9 @@ services:
     image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.1.0}  # nix-images publishes; digest pinned by the SBOM attestation
     container_name: opensme-predictive-agent
     restart: unless-stopped
+    extra_hosts:
+      # Loki triage reaches the host-published local Loki (monitoring tier)
+      - "host.docker.internal:host-gateway"
     volumes:
       # Docker daemon via the RO proxy (M12) — docker-proxy-ro is defined
       # in monitoring/dev-agent.yml (loaded together in the monitoring
