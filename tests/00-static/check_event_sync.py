@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT  # noqa: E402
 
 EVENTS = (ROOT / "portal" / "src" / "events.rs").read_text()
-MAIN = (ROOT / "portal" / "src" / "main.rs").read_text()
+MAIN = "\n".join(q.read_text() for q in sorted((ROOT / "portal" / "src").rglob("*.rs")) if q.name != "events.rs")  # handlers moved into modules 2026-12-04
 PROXY = (ROOT / "portal" / "web" / "src" / "app" / "api" / "events" / "route.ts").read_text()
 HOOK = (ROOT / "portal" / "web" / "src" / "lib" / "useEventStream.ts").read_text()
 

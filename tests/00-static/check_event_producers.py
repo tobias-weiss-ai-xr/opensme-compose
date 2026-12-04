@@ -8,19 +8,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT  # noqa: E402
 
 PORTAL = ROOT / "portal" / "src"
-MAIN = (PORTAL / "main.rs").read_text()
+
+
+def _prod(text: str) -> str:
+    """Production text: cut at the trailing test module only (a mid-file
+    #[cfg(test)] re-export shim must not blind the checker)."""
+    m = re.search(r"\n#\[cfg\(test\)\]\s*\n(?:pub(?:\([^)]*\))?\s+)?mod tests\b", text)
+    return text[:m.start()] if m else text
+
+# portal/src gained modules 2026-12-04; assertions must be FILE-scoped
+# (a blob would let one handler's slice bleed into the next file) and
+# test-truncated (unit-test fixtures must not satisfy production pins).
+MAIN = [_prod(q.read_text()) for q in sorted(PORTAL.rglob("*.rs"))]
 SESSION = (PORTAL / "session.rs").read_text()
 LOGOUT = (PORTAL / "logout.rs").read_text()
 
 
-def handler_block(src: str, fn: str) -> str:
-    """Slice from the handler *definition*, not from a route registration."""
-    match = re.search(r"(?:pub )?async fn " + re.escape(fn) + r"\b", src)
-    if match is None:
-        return ""
-    start = match.start()
-    nxt = re.search(r"\n(?:pub )?async fn ", src[start + 1 :])
-    return src[start : start + 1 + nxt.start()] if nxt else src[start:]
+
+def handler_block(src, fn: str) -> str:
+    """Slice from the handler *definition*, bounded by the NEXT async fn in
+    the SAME file — post-modularization, a blob slice would bleed across
+    files and unit-test fixtures could satisfy production pins."""
+    files = src if isinstance(src, list) else [src]
+    for text in files:
+        match = re.search(r"(?:pub(\([^\)]*\))? )?async fn " + re.escape(fn) + r"\b", text)
+        if match is None:
+            continue
+        s0 = match.start()
+        nxt = re.search(r"\n(?:pub(\([^\)]*\))? )?async fn ", text[s0 + 1 :])
+        return text[s0 : s0 + 1 + nxt.start()] if nxt else text[s0:]
+    return ""
 
 
 def main() -> int:
@@ -59,7 +76,7 @@ def main() -> int:
           and "session::verify_session(&config.session, &token)" in LOGOUT
           and "events::Visibility::Recipients(vec![sub.clone()])" in LOGOUT,
           "P5 logout verifies the portal session before publishing session.logout")
-    check(re.search(r'cloud\.(uploaded|mkdir|deleted|shared)[\s\S]{0,300}Visibility::Team', MAIN) is None,
+    check(not any(re.search(r'cloud\.(uploaded|mkdir|deleted|shared)[\s\S]{0,300}Visibility::Team', t) for t in MAIN),
           "P5 cloud events are never team-wide")
     return 0 if result.summary() else 1
 

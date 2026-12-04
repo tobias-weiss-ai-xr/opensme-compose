@@ -350,7 +350,7 @@ MUTATIONS = [
     },
     {
         "name": "tasks-status-guard-removed",
-        "file": "portal/src/main.rs",
+        "file": "portal/src/tasks_routes.rs",
         "old": "if patch.status.is_some()\n        && !tasks::may_complete(&session.email, &session.name, &task)\n        && !is_admin(&config, &session)\n    {\n        return forbidden_tasks();\n    }",
         "new": "if patch.status.is_some() {\n        return forbidden_tasks();\n    }",
         "check": "tests/00-static/check_tasks.py",
@@ -753,7 +753,7 @@ MUTATIONS = [
     },
     {
         "name": "cloud-mkdir-publish-removed",
-        "file": "portal/src/main.rs",
+        "file": "portal/src/cloud_routes.rs",
         "old": '                    "cloud.mkdir",',
         "new": '                    "cloud.mkdir-removed",',
         "check": "tests/00-static/check_event_producers.py",
@@ -781,7 +781,7 @@ MUTATIONS = [
     },
     {
         "name": "polls-vote-publish-removed",
-        "file": "portal/src/main.rs",
+        "file": "portal/src/polls_routes.rs",
         "old": '                    "poll.voted",',
         "new": '                    "poll.voted-removed",',
         "check": "tests/00-static/check_polls_events.py",
@@ -849,7 +849,7 @@ MUTATIONS = [
     },
     {
         "name": "events-task-delete-recipients-dropped",
-        "file": "portal/src/main.rs",
+        "file": "portal/src/tasks_routes.rs",
         "old": "events::Visibility::Recipients(recipients_for_task(&task, &session.sub)),",
         "new": "events::Visibility::Recipients(vec![]),",
         "check": "tests/00-static/check_events.py",
@@ -935,7 +935,7 @@ MUTATIONS = [
     },
     {
         "name": "events-update-recipients-dropped",
-        "file": "portal/src/main.rs",
+        "file": "portal/src/tasks_routes.rs",
         "old": '                    events::Visibility::Recipients(recipients_for_task_update(\n'
                '                        &task,\n'
                '                        &t,\n'

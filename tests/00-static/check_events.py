@@ -23,17 +23,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
 PORTAL = ROOT / "portal" / "src"
+
+
+def _prod(text: str) -> str:
+    """Production text: cut at the trailing test module only (a mid-file
+    #[cfg(test)] re-export shim must not blind the checker)."""
+    m = re.search(r"\n#\[cfg\(test\)\]\s*\n(?:pub(?:\([^)]*\))?\s+)?mod tests\b", text)
+    return text[:m.start()] if m else text
+
 WEB = ROOT / "portal" / "web" / "src"
 EVENTS = PORTAL / "events.rs"
-MAIN = PORTAL / "main.rs"
+MAIN = PORTAL / "main.rs"  # widened below
+ALL_SRC = "\n".join(_prod(q.read_text()) for q in sorted(PORTAL.rglob("*.rs")))
+import re as _re
+def _in_any(pattern: str, flags=0) -> bool:
+    return any(_re.search(pattern, t, flags) for t in
+               (_prod(q.read_text()) for q in sorted(PORTAL.rglob("*.rs"))))
 COMPOSE = ROOT / "docker-compose.yml"
+
 
 
 def main():
     result = Result("portal-events")
     result.header("Layer 0: portal real-time events validation")
     events = EVENTS.read_text() if EVENTS.exists() else ""
-    main = MAIN.read_text() if MAIN.exists() else ""
+    main = ALL_SRC if MAIN.exists() else ""
     route = WEB / "app" / "api" / "events" / "route.ts"
     proxy = route.read_text() if route.exists() else ""
 
@@ -74,9 +88,9 @@ def main():
         production_visibility = "events::Visibility::Recipients(" + helper + "("
         pattern = (kind + r"[\s\S]{0,200}" + re.escape(production_visibility)
                    + r"\s*" + task_expr + r"\s*,?\s*\)")
-        check(re.search(pattern, main) is not None,
+        check(_in_any(pattern),
               f"E4 {kind} publish passes explicit recipient visibility")
-    check(not re.search(r'task\.(created|updated|deleted)[\s\S]{0,200}Visibility::Team', main),
+    check(not _in_any(r'task\.(created|updated|deleted)[\s\S]{0,200}Visibility::Team'),
           "E4 task events never use Visibility::Team")
     # E5 — pin the poller structurally, not just the POLL_MS identifier.
     for panel_name in ("IntercomPanel.tsx", "TasksPanel.tsx"):

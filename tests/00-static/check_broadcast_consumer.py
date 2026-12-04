@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
-MAIN = (ROOT / "portal" / "src" / "main.rs").read_text()
+MAIN = "\n".join(q.read_text() for q in sorted((ROOT / "portal" / "src").rglob("*.rs")))
 ROUTE = (ROOT / "portal" / "web" / "src" / "app" / "api" / "broadcast" / "route.ts").read_text()
 INSTR = (ROOT / "portal" / "web" / "instrumentation.ts").read_text() \
     if (ROOT / "portal" / "web" / "instrumentation.ts").exists() else ""

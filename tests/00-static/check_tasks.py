@@ -47,7 +47,7 @@ def main():
     failures = []
 
     tasks = TASKS_RS.read_text() if TASKS_RS.exists() else ""
-    main = MAIN_RS.read_text() if MAIN_RS.exists() else ""
+    main = "\n".join(q.read_text() for q in sorted(PORTAL_SRC.rglob("*.rs")) if q.name != "tasks.rs")  # wiring spread across modules 2026-12-04
 
     # ── T1: store contract ────────────────────────────────────────────
     if not TASKS_RS.exists():

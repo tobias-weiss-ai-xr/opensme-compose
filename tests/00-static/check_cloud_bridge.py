@@ -22,7 +22,7 @@ PROXY = ROOT / "portal" / "web" / "src" / "app" / "api" / "[[...path]]" / "route
 def main():
     result = Result("cloud-bridge")
     result.header("Layer 0: portal cloud-file bridge validation")
-    main = MAIN.read_text() if MAIN.exists() else ""
+    main = "\n".join(q.read_text() for q in sorted((ROOT / "portal" / "src").rglob("*.rs")))
     web = WEB.read_text() if WEB.exists() else ""
     proxy = PROXY.read_text() if PROXY.exists() else ""
 
