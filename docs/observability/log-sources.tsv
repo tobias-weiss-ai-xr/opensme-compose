@@ -18,7 +18,7 @@ memcached	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netn
 notes-backend	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (78k lines/24 h, the busiest compose source)	no	-
 notes-frontend	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (6037 lines/24 h)	no	-
 notes-y-provider	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (64 lines/24 h)	yes	-
-ollama	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
+ollama	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	GIN request-log only: idle between inference bursts; ships when used (healthcheck interval 5min)	yes	-
 opencloud	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (stderr only, 77k lines/24 h)	no	-
 openwebui	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	yes	-
 paperless-cloud-sync	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
