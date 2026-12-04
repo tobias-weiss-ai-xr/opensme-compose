@@ -226,7 +226,7 @@ for name, url, exp in (
 
 # ────────────────────────────────────────────────────────────────────────────
 epic("Operations (the founder's own facility, VPN-side)")
-OPS = os.environ.get("OPS_BASE", "")  # e.g. http://192.168.42.9
+OPS = os.environ.get("OPS_BASE", "")  # e.g. http://<fleet-host>  
 if OPS:
     r = fetch(OPS + ":3101/ready")
     story("local Loki ready", r.status == 200, "HTTP %s" % r.status)
