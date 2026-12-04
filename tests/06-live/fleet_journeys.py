@@ -222,6 +222,86 @@ for name, url, exp in (
     r = fetch(url)
     story("%s → %s" % (name, "/".join(map(str, exp))), r.status in exp, "HTTP %s" % r.status)
 
+
+# ────────────────────────────────────────────────────────────────────────────
+epic("Operations (the founder's own facility, VPN-side)")
+OPS = os.environ.get("OPS_BASE", "")  # e.g. http://192.168.42.9
+if OPS:
+    r = fetch(OPS + ":3101/ready")
+    story("local Loki ready", r.status == 200, "HTTP %s" % r.status)
+    r = fetch(OPS + ":3101/loki/api/v1/label/service/values")
+    try:
+        n = len(json.loads(r.body).get("data", []))
+    except Exception:
+        n = 0
+    story("Loki carries >=50 service streams", n >= 50, "%d labels" % n)
+    r = fetch(OPS + ":9090/api/v1/rules?type=alert")
+    try:
+        groups = [g for f in json.loads(r.body)["data"]["groups"] for g in [f]]
+        healthy = sum(1 for f in json.loads(r.body)["data"]["groups"] if f.get("evaluationHealth") in ("ok", None))
+    except Exception:
+        groups, healthy = [], -1
+    story("prometheus alert rules healthy", len(groups) >= 5 and healthy == len(groups),
+          "%d groups, %d healthy" % (len(groups), healthy))
+    r = fetch(OPS + ":9090/api/v1/query", data="query=" + urllib.parse.quote("count(suite_monitor_check_status)"))
+    try:
+        n = float(json.loads(r.body)["data"]["result"][0]["value"][1])
+    except Exception:
+        n = -1
+    story("suite-monitor exports all 8 checks to prometheus", n == 8, "got %s" % n)
+    PWG = os.environ.get("GRAFANA_PW", "")
+    if PWG:
+        r = fetch(OPS + ":3200/api/search?type=dash-db&limit=100", basic="admin:" + PWG)
+        try:
+            n = len(json.loads(r.body))
+        except Exception:
+            n = -1
+        story("grafana has the provisioned fleet dashboards (14)", n == 14, "%s dashboards" % n)
+        r = fetch(OPS + ":3200/api/datasources", basic="admin:" + PWG)
+        try:
+            ds = {d["name"].lower() for d in json.loads(r.body)}
+        except Exception:
+            ds = set()
+        story("both datasources wired (prometheus + loki)",
+              any("prom" in d for d in ds) and any("loki" in d for d in ds), "datasources=%s" % ds)
+        # wired is not reachable: query THROUGH grafana like a panel would
+        r = fetch(OPS + ":3200/api/ds/query", data=json.dumps(
+            {"queries": [{"refId": "A", "datasource": {"uid": "d7336c7c-ac05-4148-9581-37f122993439",
+                                                       "type": "prometheus"},
+                          "expr": "up", "instant": True}]}),
+            method="POST", headers={"Content-Type": "application/json"}, basic="admin:" + PWG)
+        try:
+            frames = json.loads(r.body)["results"]["A"].get("frames") or []
+        except Exception:
+            frames = []
+        story("panels can fetch data (prom instant query through grafana)", bool(frames),
+              r.body[:120])
+    else:
+        story("grafana stories (set GRAFANA_PW)", "WARN", "skipped")
+else:
+    story("ops stories", "WARN", "set OPS_BASE to run VPN-side checks")
+
+epic("Chat send/receive round trip")
+if FBT:
+    import secrets
+    rid = urllib.parse.quote(os.environ.get("FLEET_OPS_ROOM", "!YPK2aNoBArxLMpp5_P2pA9QvJc5X00JdSuvnD5SvPsc"))
+    txn = secrets.token_hex(16)
+    r = fetch("https://matrix.%s/_matrix/client/v3/rooms/%s/send/m.room.message/%s" % (BASE, rid, txn),
+              data=json.dumps({"msgtype": "m.text", "body": "journey-probe-%s" % txn}),
+              method="PUT", headers={"Content-Type": "application/json",
+                                     "Authorization": "Bearer " + FBT})
+    ev = json.loads(r.body).get("event_id") if r.status == 200 else None
+    story("bot can post to #fleet-ops", bool(ev), r.body[:80])
+    if ev:
+        r = fetch("https://matrix.%s/_matrix/client/v3/rooms/%s/event/%s" % (BASE, rid, urllib.parse.quote(ev)),
+                  headers={"Authorization": "Bearer " + FBT})
+        story("posted event is readable back", r.status == 200 and "journey-probe" in r.body, "HTTP %s" % r.status)
+        r = fetch("https://matrix.%s/_matrix/client/v3/rooms/%s/redact/%s/%s"
+                  % (BASE, rid, urllib.parse.quote(ev), secrets.token_hex(8)),
+                  data=b"{}", method="PUT",
+                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + FBT})
+        story("probe cleaned up (redacted)", r.status == 200, r.body[:60])
+
 print("\n%d pass, %d warn, %d fail" % (OKN, WARN, FAILN))
 for f in FAILS:
     print("  FAIL:", f)
