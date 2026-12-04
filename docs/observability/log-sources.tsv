@@ -11,7 +11,7 @@ invoiceninja-cloud-sync	compose-service	docker json-file -> promtail docker_sd -
 invoiceninja-db	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (370 lines/24 h)	yes	-
 invoiceninja-web	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
 invoiceninja-worker	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (512 lines/24 h)	yes	-
-# disabled 2026-12-04 surveys-profile-off | limesurvey	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
+limesurvey	compose-service	docker json-file -> promtail docker_sd -> Loki	no	shipped via docker_sd, ok [profiled out 2026-12-04; re-enable: COMPOSE_PROFILES+=surveys]	no	-
 limesurvey-cloud-sync	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (2634 lines/24 h)	no	-
 litellm	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
 memcached	compose-service	docker json-file -> promtail docker_sd -> Loki	no	netns-sharing container (network_mode=container:<other>): promtail's docker_sd adds no target, so the lines stay in json-file only (0 lines/24 h, silent)	yes	-
