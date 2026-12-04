@@ -34,8 +34,8 @@ sogo6-postgres	compose-service	docker json-file -> promtail docker_sd -> Loki	ye
 sogo6-redis	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (stdout only)	yes	-
 sogo6-server	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
 sogo6-ui	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok	no	-
-stalwart	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok - mail logs queryable as compose_service=stalwart	yes	-
-synapse (tuwunel homeserver)	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, but the container carries the compose key synapse (compose_service=synapse) - query container=opensme-tuwunel; streams before the 2026-12-03 rename sit under container=opensme-synapse	yes	synapse
+stalwart	compose-service	file logger on data volume -> promtail stalwart-filelog job (1.2.x has no runtime stdout switch)	yes	shipped: volume tailed, {service=stalwart} live since 2026-12-04	yes	-
+synapse (tuwunel homeserver)	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	configured warn-level: quiet by design; startup bursts visible	yes	synapse
 zitadel	compose-service	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (18k lines/24 h)	no	-
 openedu	container	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (compose_project=opendesk-edu-website, stderr-dominant)	yes	-
 openedu-landscape	container	docker json-file -> promtail docker_sd -> Loki	yes	shipped via docker_sd, ok (compose_project=openedu-landscape)	yes	-
