@@ -470,6 +470,7 @@ case "$APP_KIND" in
     # CI journey). REFRESH keeps long runs alive; no browser flow at all.
     TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_OPAQUE}"
     GRANT_TYPES=("OIDC_GRANT_TYPE_PASSWORD" "OIDC_GRANT_TYPE_REFRESH_TOKEN")
+    APP_TYPE="OIDC_APP_TYPE_NATIVE"
     app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
     base_paths=("/api/auth/callback")
     POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
@@ -865,13 +866,14 @@ app_body="$(jq -nc --arg name "$APP_NAME" \
   --argjson redirects "$(printf '%s\n' "${REDIRECTS[@]}" | jq -R . | jq -s -c .)" \
   --argjson logout "$(printf '%s\n' "${POST_LOGOUT[@]}" | jq -R . | jq -s -c .)" \
   --argjson grants "$(printf '%s\n' "${GRANT_TYPES[@]}" | jq -R . | jq -s -c .)" \
+  --arg apptype "${APP_TYPE:-OIDC_APP_TYPE_WEB}" \
   '{ name: $name,
      redirectUris: $redirects,
      postLogoutRedirectUris: $logout,
      accessTokenType: $tokentype,
      responseTypes: ["OIDC_RESPONSE_TYPE_CODE"],
      grantTypes: $grants,
-     appType: "OIDC_APP_TYPE_WEB",
+     appType: "$apptype",
      authMethodType: (if $pub then "OIDC_AUTH_METHOD_TYPE_NONE"
                     elif $post then "OIDC_AUTH_METHOD_TYPE_POST"
                     else "OIDC_AUTH_METHOD_TYPE_BASIC" end),
