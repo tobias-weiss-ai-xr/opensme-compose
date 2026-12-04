@@ -5,9 +5,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # openSME documentation
 
-Index of all documentation in this repository. If you only read one thing,
-read the [README](../README.md) — it is the operator manual. This folder holds
-the deep dives.
+Index of all documentation in this repository. The front page and quick
+start live in the [README](../README.md); this folder holds the deep dives.
 
 > **Docs are not the source of truth.** Where prose and executable artifacts
 > disagree, the executable artifact wins: compose files + [`specs/`](../specs/)
@@ -24,6 +23,7 @@ the deep dives.
 | Understand how the pieces fit | [ARC42.md](ARC42.md) |
 | Size a host / understand the memory budget | [PERFORMANCE.md](PERFORMANCE.md), [perf/baselines.md](perf/baselines.md) |
 | Update an existing deployment | [UPGRADE.md](UPGRADE.md) |
+| Diagnose a failing service | [troubleshooting.md](troubleshooting.md) |
 | Back up, restore, encrypt, ship off-site | [backup-restore.md](backup-restore.md), [rotate-backups.md](rotate-backups.md) |
 | Make deploys byte-for-byte reproducible | [pin-images.md](pin-images.md) |
 | Inventory images, SBOMs, and vulnerability/VEX evidence | [sbom.md](sbom.md) |
@@ -68,12 +68,14 @@ directories:
 | [perf/baselines.md](perf/baselines.md) | Measured resource numbers per tier |
 | [perf/benchmark-run.md](perf/benchmark-run.md) | How a benchmark run is recorded (`make bench`) |
 | [UPGRADE.md](UPGRADE.md) | Helm-free upgrade: pre-flight checks, modes, rolling restart, single-service upgrades, rollback |
+| [troubleshooting.md](troubleshooting.md) | Common failure modes and fixes: ports in use, Stalwart IPv6, Let's Encrypt limits, Zitadel/Postgres/OpenCloud startup |
 | [backup-restore.md](backup-restore.md) | Encrypted (AES-256-CBC) backup sets, S3/rclone upload, restore incl. `--passphrase` |
 | [rotate-backups.md](rotate-backups.md) | Off-site retention policy via `rclone` |
 | [pin-images.md](pin-images.md) | Resolving image tags to sha256 digests → `manifests/pinned-images.env` |
 | [sbom.md](sbom.md) | SBOM/VEX supply-chain gate: canonical inventory, pin allowlist, Syft/Trivy evidence, freshness, VEX delta/regression gate + history ledger, gate-trip issue reaction, and rollback |
 | [security-hardening.md](security-hardening.md) | Implemented security fixes: portal RBAC, loopback monitoring, broker origin/body/session hardening, OpenWebUI bootstrap, AI bot allowlist, remaining risks |
 | [mail.md](mail.md) | Mail scope: closed system by design — why no MX/SPF/DKIM/DMARC are published, what still works, and the checklist for opening it later |
+| [calendar.md](calendar.md) | Public calendar (calrs + Radicale): booking pages, free/busy-only privacy contract, deploy steps |
 | [COMPLIANCE.md](COMPLIANCE.md) | Compliance reporting (`make compliance`), report formats, scheduling |
 | [ROADMAP.md](ROADMAP.md) | Current scope, in-flight work, backlog, perf-budget targets |
 | [opencloud.md](opencloud.md) | OpenCloud deployment: OIDC, DAV, Office integration and the production S3 overlay |
