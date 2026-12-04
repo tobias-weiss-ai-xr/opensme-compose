@@ -70,7 +70,7 @@ rsyslog (syslog)	host-file	/var/log/syslog -> promtail varlogs	yes	unit inactive
 apt + dpkg	host-file	/var/log/apt/*.log + /var/log/dpkg.log -> promtail apt/varlogs	yes	shipped, ok	yes	apt|dpkg
 wedge-watcher + oom-guard	host-file	/var/log/wedge-watcher.log, /var/log/oom-guard.log -> promtail varlogs	yes	shipped with a filename label only	yes	wedge-watcher|oom-guard
 recovery scripts (recover*.log, invweb-watchdog*.log, netns-slot.log, camunda-recover.log, promo-registry-recover.log, recovery-watchdog.log)	host-file	/var/log/*.log -> promtail varlogs	yes	30-day streams exist, files idle since 2026-10 - shipped with a filename label only	yes	recover.*|camunda-recover|promo-registry-recover|invweb-watchdog.*|netns-slot
-opencode agent logs	host-file	/home/weiss/.local/share/opencode/log/*.log -> promtail opencode job	yes	shipped, ok (own job label plus a parsed level)	yes	opencode
+opencode agent logs	host-file	~/.local/share/opencode/log/*.log (opencode user home) -> promtail opencode job	yes	shipped, ok (own job label plus a parsed level)	yes	opencode
 unattended-upgrades	host-file	/var/log/unattended-upgrades/*.log	no	outside every promtail glob (/var/log/*log is top-level only) - 33 KB of upgrade logs never leave the host	yes	-
 exim4	host-file	/var/log/exim4/mainlog	no	outside every promtail glob - 92 KB of mail logs never leave the host	yes	-
 apache2	host-file	/var/log/apache2/*.log	no	outside every promtail glob - 10 KB never leave the host	yes	-
