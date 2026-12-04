@@ -81,7 +81,14 @@ def main() -> int:
               not re.search(r"\b[A-Za-z0-9+/]{40,}={0,2}\b",
                             re.sub(r"[0-9a-f]{40,}", "", json.dumps(status))))
 
-        # honest staleness: impossible budget must flip BOTH outputs
+        # honest staleness: impossible budget must flip BOTH outputs.
+        # Age derives from FILE MTIME, which is ~0s in a fresh checkout/
+        # worktree (CI, agentflow) — backdate the evidence inputs so the
+        # staleness assertions are hermetic, not machine-history-sensitive.
+        import os, time as _t
+        for _p in (ROOT / "docs" / "sbom").glob("*"):
+            if _p.is_file():
+                os.utime(_p, (_t.time() - 7 * 86400, _t.time() - 7 * 86400))
         render(td, extra=["--max-age-hours", "0"])
         s2 = json.loads((Path(td) / "status.json").read_text())
         h2 = (Path(td) / "index.html").read_text()
