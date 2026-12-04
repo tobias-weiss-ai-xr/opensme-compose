@@ -123,6 +123,30 @@ story("pipeline route present behind broker (not 404)", r.status != 404, "HTTP %
 # ────────────────────────────────────────────────────────────────────────────
 epic("Webmail (a founder reads and answers mail)")
 TOKEN = os.environ.get("EVAL_ACCESS_TOKEN") or None   # scripts/journeys-login.sh
+# refresh_token grant is supported once the app carries
+# OIDC_GRANT_TYPE_REFRESH_TOKEN (enabled 2026-12-04): rotate from the stored
+# refresh token and print the NEW one — refresh tokens are single-use.
+RREF = os.environ.get("EVAL_REFRESH_TOKEN", "")
+CIDJ = os.environ.get("JOURNEYS_CLIENT_ID", "") or os.environ.get("SOGO_CLIENT_ID", "")
+CSJ = os.environ.get("JOURNEYS_CLIENT_SECRET", "") or os.environ.get("SOGO_CLIENT_SECRET", "")
+if not TOKEN and RREF and CIDJ and CSJ:
+    import base64 as _b64
+    rq = urllib.request.Request("https://auth.%s/oauth/v2/token" % BASE,
+        data=urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": RREF}).encode(),
+        headers={"Content-Type": "application/x-www-form-urlencoded",
+                 "Authorization": "Basic " + _b64.b64encode(("%s:%s" % (CIDJ, CSJ)).encode()).decode()},
+        method="POST")
+    try:
+        with urllib.request.urlopen(rq, timeout=15, context=ssl._create_unverified_context()) as _r:
+            tj = json.loads(_r.read().decode())
+        TOKEN = tj["access_token"]
+        if tj.get("refresh_token") and tj["refresh_token"] != RREF:
+            print("  refresh token ROTATED — persist the new value as EVAL_REFRESH_TOKEN")
+            _out = os.environ.get("EVAL_REFRESH_OUT")
+            if _out:
+                open(_out, "w").write(tj["refresh_token"])
+    except Exception as _e:
+        fetch.last_token_error = str(_e)[:120]
 for cid_file in ():
     pass
 # sogo client: try password grant with known-in-vault ids passed via env
