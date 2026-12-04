@@ -107,10 +107,18 @@ def main() -> bool:
 
     r.header("T3: reconciler scrubs before external LLM calls")
     src = MAIN_DOCKER.read_text(encoding="utf-8")
-    if "scrub(" not in src:
-        r.fail("main_docker.py never calls scrub()")
-    else:
-        r.ok("main_docker.py calls scrub() before LLM analysis")
+    # Function-scoped, not file-scoped: a file-wide `"scrub(" in src` stayed
+    # green even with the scrub call deleted from the analysis path (the
+    # import + a second call site masked it) — which is exactly what the
+    # predictive-scrub mutation tooth exists to catch. Pin per analyzer.
+    for analyzer in ("_analyze_with_llm", "_analyze_loki"):
+        m = re.search(r"def %s\b.*?(?=\ndef |\nclass |\Z)" % analyzer, src, re.S)
+        if not m:
+            r.fail(f"T3: analysis path {analyzer}() not found")
+        elif "scrub(" not in m.group(0):
+            r.fail(f"T3: {analyzer}() sends to the LLM without scrub()")
+        else:
+            r.ok(f"{analyzer}() scrubs before the LLM call")
     # Only external backends need egress; ollama stays local. The scrub call
     # must sit inside the shared analysis path, not behind a tud-only branch.
     if re.search(r"LLMBackend\.(TUD|SAIA|OPENAI)", src) and "scrub(" not in src:
