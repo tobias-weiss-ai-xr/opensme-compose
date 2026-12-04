@@ -305,8 +305,8 @@ pub(crate) async fn handle_files(
     (status, Html(html)).into_response()
 }
 
-/// Resolve an "attachment from the cloud" URL into a metadata snapshot:
-/// SSRF/allowlist guards + HEAD + Content-Disposition/Length/Type. The
+// Resolve an "attachment from the cloud" URL into a metadata snapshot:
+// SSRF/allowlist guards + HEAD + Content-Disposition/Length/Type. The
 
 #[cfg(test)]
 mod tests {

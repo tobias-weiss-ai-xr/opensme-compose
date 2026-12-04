@@ -839,7 +839,7 @@ pub(crate) async fn handle_announcements(
     Json(serde_json::json!({ "announcements": config.announcements.as_ref() }))
 }
 
-/// Same-origin news columns: server-side RSS aggregation (see feeds.rs).
+// Same-origin news columns: server-side RSS aggregation (see feeds.rs).
 
 #[cfg(test)]
 mod tests {
