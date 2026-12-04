@@ -122,9 +122,10 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      # no curl in the image; the API answers 400 without a proper Host
-      # header — any status <500 proves the server is up (python stdlib)
-      test: ["CMD", "python", "-c", "import urllib.request,urllib.error,sys\ntry:\n r=urllib.request.urlopen('http://127.0.0.1:8000/api/v1.0/')\nexcept urllib.error.HTTPError as e:\n sys.exit(0 if e.code < 500 else 1)\nelse:\n sys.exit(0 if r.status < 500 else 1)"]
+      # dockerflow paths are exempt from the app's SECURE_SSL_REDIRECT
+      # (SECURE_REDIRECT_EXEMPT ['^__lbheartbeat__','^__heartbeat__']);
+      # /health itself would 301 -> https://:8000 and kill the probe.
+      test: ["CMD", "python", "-c", "import urllib.request,sys\nr=urllib.request.urlopen('http://127.0.0.1:8000/__lbheartbeat__',timeout=5)\nsys.exit(0 if r.status==200 else 1)"]
       interval: 30s
       timeout: 10s
       retries: 5
