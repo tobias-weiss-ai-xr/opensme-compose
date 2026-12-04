@@ -35,7 +35,7 @@ x-service-defaults: &service-defaults
 services:
   predictive-agent:
     <<: *service-defaults
-    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.0}  # nix-images publishes; digest pinned by the SBOM attestation
+    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1}  # nix-images publishes; digest pinned by the SBOM attestation
     container_name: opensme-predictive-agent
     restart: unless-stopped
     extra_hosts:

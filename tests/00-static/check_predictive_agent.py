@@ -101,7 +101,7 @@ def _check_matrix_reporter(r: Result, mr) -> None:
 
     Reporter = mr.MatrixReporter
     put_path = re.compile(
-        r"/_matrix/client/v3/rooms/(%21[^/]+)/send/m\.room\.message/([0-9a-f]{32})\?(.*)"
+        r"/_matrix/client/v3/rooms/(%21[^/]+)/send/m\.room\.message/([0-9a-f]{32})(\?.*)?$"
     )
     try:
         # (a) room ID → exactly one PUT; token only in the query string; fresh txn
@@ -112,9 +112,10 @@ def _check_matrix_reporter(r: Result, mr) -> None:
         m = put_path.fullmatch(seen[0][1]) if seen else None
         expect(bool(m and m.group(1) == "%21abc%3Ahome.example"),
                f"PUT path shape wrong: {seen[0][1] if seen else None!r}")
-        expect(bool(m and urllib.parse.parse_qs(m.group(3)) == {"access_token": [token]}),
-               "access_token must travel as the query parameter")
-        expect(seen and seen[0][3] is None, "token must not also be an Authorization header")
+        expect(bool(m and not m.group(3)),
+               "token must NOT travel as a query parameter (Tuwunel: M_MISSING_TOKEN)")
+        expect(seen and seen[0][3] == "Bearer " + token,
+               "access token must travel as an Authorization: Bearer header")
         expect(seen and json.loads(seen[0][2]) == {"msgtype": "m.text", "body": "hello"},
                f"event body wrong: {seen[0][2] if seen else None!r}")
         Reporter(base, token, "!abc:home.example").report("again")
@@ -306,10 +307,10 @@ def main() -> bool:
                 r.fail(f"T6: env passthrough {var} missing from monitoring/predictive-agent.yml")
                 ok = False
         nix = (ROOT / "monitoring" / "nix" / "predictive-agent.nix").read_text()
-        if 'tag = "4.2.0"' not in nix:
+        if not re.search(r'tag = "4\.2\.\d+"', nix):
             r.fail('T6: monitoring/nix/predictive-agent.nix must carry tag = "4.2.0"'); ok = False
-        if "OPERATOR_VERSION=4.2.0-docker" not in nix:
-            r.fail("T6: predictive-agent.nix OPERATOR_VERSION must be 4.2.0-docker"); ok = False
+        if not re.search(r"OPERATOR_VERSION=4\.2\.\d+-docker", nix):
+            r.fail("T6: predictive-agent.nix OPERATOR_VERSION must be 4.2.<x>-docker"); ok = False
         if ok:
             r.ok("Matrix reporting: module, _analyze_loki wiring, env passthrough, 4.2.0 tag")
     except Exception as e:

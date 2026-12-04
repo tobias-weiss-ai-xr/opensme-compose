@@ -6,11 +6,11 @@
 Posts plain-text findings to one Matrix room through the client-server v3 API:
 
     PUT {url}/_matrix/client/v3/rooms/{room}/send/m.room.message/{txn}
-        ?access_token=<token>
+        Authorization: Bearer <token> (Tuwunel rejects query-param auth)
     {"msgtype": "m.text", "body": <text>}
 
 ``txn`` is a fresh ``uuid4().hex`` per send — the homeserver de-duplicates on
-it, so a retried request can never double-post. The token travels as a query
+it, so a retried request can never double-post. The token travels as an Authorization
 parameter (contract), so this module never logs the endpoint, only the room,
 and strips the token from any exception text before it reaches the log.
 
@@ -67,12 +67,13 @@ class MatrixReporter:
             endpoint = (
                 f"{self.url}/_matrix/client/v3/rooms/"
                 f"{urllib.parse.quote(room_id, safe='')}/send/m.room.message/{txn}"
-                f"?{urllib.parse.urlencode({'access_token': self.token})}"
             )
             request = urllib.request.Request(
                 endpoint,
                 data=json.dumps({"msgtype": "m.text", "body": text}).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": "application/json",
+                         # Tuwunel answers M_MISSING_TOKEN for query-param auth
+                         "Authorization": "Bearer " + self.token},
                 method="PUT",
             )
             with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
