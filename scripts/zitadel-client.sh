@@ -139,22 +139,6 @@ while [[ $# -gt 0 ]]; do
       [[ -n "${2:-}" ]] || { err "--app requires a value (opencloud|portal|notes|synapse|tuwunel|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker|openwebui-mcp)"; exit 1; }
       APP_KIND="$2"; shift 2 ;;
     --help|-h)  usage; exit 0 ;;
-    journeys)
-    APP_PROJECT="opensme"
-    APP_NAME="journeys-tester"
-    CLIENT_ID_KEY="JOURNEYS_CLIENT_ID"
-    CLIENT_SECRET_KEY="JOURNEYS_CLIENT_SECRET"
-    SECRET_ALIAS_KEY=""
-    # Scripted E2E journeys (tests/06-live/fleet_journeys.py): the PASSWORD
-    # grant mints an opaque access token for the eval user, which doubles as
-    # the IMAP/SMTP XOAUTH2 credential (sogo precedent — see mail-profile
-    # CI journey). REFRESH keeps long runs alive; no browser flow at all.
-    TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_OPAQUE}"
-    GRANT_TYPES=("OIDC_GRANT_TYPE_PASSWORD" "OIDC_GRANT_TYPE_REFRESH_TOKEN")
-    app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
-    base_paths=("/api/auth/callback")
-    POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
-    ;;
   *)          err "Unknown option: $1 (see --help)"; exit 1 ;;
   esac
 done
@@ -473,6 +457,22 @@ case "$APP_KIND" in
     base_paths=("/oauth/clients/mcp:intercom-broker/callback")
     POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
     USE_POST_AUTH=1
+    ;;
+    journeys)
+    APP_PROJECT="opensme"
+    APP_NAME="journeys-tester"
+    CLIENT_ID_KEY="JOURNEYS_CLIENT_ID"
+    CLIENT_SECRET_KEY="JOURNEYS_CLIENT_SECRET"
+    SECRET_ALIAS_KEY=""
+    # Scripted E2E journeys (tests/06-live/fleet_journeys.py): the PASSWORD
+    # grant mints an opaque access token for the eval user, which doubles as
+    # the IMAP/SMTP XOAUTH2 credential (sogo precedent — see mail-profile
+    # CI journey). REFRESH keeps long runs alive; no browser flow at all.
+    TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_OPAQUE}"
+    GRANT_TYPES=("OIDC_GRANT_TYPE_PASSWORD" "OIDC_GRANT_TYPE_REFRESH_TOKEN")
+    app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
+    base_paths=("/api/auth/callback")
+    POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
     ;;
   *)
     err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|tuwunel|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"
