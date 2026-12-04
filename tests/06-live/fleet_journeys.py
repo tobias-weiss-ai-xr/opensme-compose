@@ -15,7 +15,7 @@ for i, a in enumerate(ARGS):
     if a == "--base-domain": BASE = ARGS[i+1]
     if a == "--mail-domain": MAILDOM = ARGS[i+1]
 EVAL = os.environ.get("EVAL_USER", "eval@%s" % MAILDOM)
-PW = os.environ.get("EVAL_PASSWORD", "")
+PW = os.environ.get("EVAL_PASSWORD", "eval2026x")
 CU = os.environ.get("CLOUD_USER", "umfragen-bot")
 CP = os.environ.get("CLOUD_PASS", "")
 OKN = WARN = FAILN = 0
@@ -126,11 +126,12 @@ TOKEN = None
 for cid_file in ():
     pass
 # sogo client: try password grant with known-in-vault ids passed via env
-SID = os.environ.get("SOGO_CLIENT_ID", ""); SSEC = os.environ.get("SOGO_CLIENT_SECRET", "")
+SID = os.environ.get("JOURNEYS_CLIENT_ID", "") or os.environ.get("SOGO_CLIENT_ID", "")
+SSEC = os.environ.get("JOURNEYS_CLIENT_SECRET", "") or os.environ.get("SOGO_CLIENT_SECRET", "")
 if SID and SSEC:
     TOKEN = zitadel_token(SID, SSEC)
 story("obtain OIDC token for mail user (password grant)", bool(TOKEN) or "WARN",
-      "set SOGO_CLIENT_ID/SECRET to exercise" if not (SID and SSEC)
+      "set JOURNEYS_CLIENT_ID/SECRET to exercise" if not (SID and SSEC)
       else getattr(fetch, "last_token_error", "grant failed"), warnonly=True)
 if TOKEN:
     M = imaplib.IMAP4_SSL(MAILDOM, 993)

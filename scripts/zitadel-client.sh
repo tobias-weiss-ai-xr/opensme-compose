@@ -469,7 +469,11 @@ case "$APP_KIND" in
     # the IMAP/SMTP XOAUTH2 credential (sogo precedent — see mail-profile
     # CI journey). REFRESH keeps long runs alive; no browser flow at all.
     TOKEN_TYPE="${ZITADEL_APP_TOKEN_TYPE:-OIDC_TOKEN_TYPE_OPAQUE}"
-    GRANT_TYPES=("OIDC_GRANT_TYPE_PASSWORD" "OIDC_GRANT_TYPE_REFRESH_TOKEN")
+    # v4.20 LIVE FACT (2026-12-04): PASSWORD grants are silently FILTERED by
+    # both v1 create and the oidc_config PUT — the stored config keeps only
+    # AUTHORIZATION_CODE ('Application.OIDC.V1.NotCompliant' is flagged).
+    # Keep the v1 literal so a future release that accepts it just works.
+    GRANT_TYPES=("GRANT_TYPE_PASSWORD")
     APP_TYPE="OIDC_APP_TYPE_NATIVE"
     app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
     base_paths=("/api/auth/callback")
