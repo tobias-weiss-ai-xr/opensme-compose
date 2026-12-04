@@ -37,6 +37,7 @@ from predictive_agent.docker_collector import (
 )
 from predictive_agent.llm import LLMAnalyzer, LLMBackend
 from predictive_agent.persistence import StateStore
+from predictive_agent.loki_collector import LokiTriage
 from predictive_agent.privacy import scrub
 from predictive_agent.predictor import Predictor
 from predictive_agent.state_model import StateModel
@@ -344,15 +345,44 @@ def _analyze_with_llm(name, container, logs, prediction, markov_state):
     except Exception as e:
         logger.error("LLM analysis failed for %s: %s", name, e)
 
+def _analyze_loki(finding: Dict[str, Any]) -> None:
+    """Run one Loki error cluster through the scrub+LLM pipeline (AE1)."""
+    if not _llm:
+        logger.info("LOKI-FINDING service=%s count=%d (no LLM configured)",
+                    finding.get("service"), finding.get("count", 0))
+        return
+    issue = ("Loki error cluster on service %s: %d matching lines in the "
+             "scan window" % (finding.get("service"), finding.get("count", 0)))
+    context = "sample line: %s" % (finding.get("sample") or "(unavailable)")
+    if _llm.backend in (LLMBackend.TUD, LLMBackend.SAIA, LLMBackend.OPENAI):
+        issue = scrub(issue)
+        context = scrub(context)
+    try:
+        analysis = _llm.analyze(issue, context, None)
+        analysis["type"] = "loki-finding"
+        analysis["service"] = finding.get("service")
+        analysis["sig"] = finding.get("sig")
+        if len(_history) >= getattr(_history, "maxlen", 10**9):
+            _history.pop(0)
+        _history.append(analysis)
+        logger.info("LOKI-FINDING service=%s count=%d sig=%s analysed",
+                    finding.get("service"), finding.get("count", 0), finding.get("sig"))
+    except Exception as e:
+        logger.error("Loki analysis failed for %s: %s", finding.get("service"), e)
+
 
 class ReconcileLoop:
     """Background reconcile loop running in a daemon thread."""
 
-    def __init__(self, interval: int = 60):
+    def __init__(self, interval: int = 60, loki: Optional[LokiTriage] = None,
+                 loki_seconds: int = 0):
         self.interval = interval
         self.running = False
         self._thread: Optional[threading.Thread] = None
         self._reconcile_fn: Callable = reconcile
+        self._loki = loki
+        self.loki_seconds = int(loki_seconds or 0)
+        self._loki_next = time.monotonic() + (self.loki_seconds or 3600)
 
     def start(self) -> None:
         if self.running:
@@ -373,6 +403,13 @@ class ReconcileLoop:
                 self._reconcile_fn()
             except Exception as e:
                 logger.error("Reconcile error: %s", e)
+            if self._loki and self.loki_seconds and time.monotonic() >= self._loki_next:
+                try:
+                    for f in self._loki.scan()[:5]:
+                        _analyze_loki(f)
+                except Exception as e:
+                    logger.error("Loki triage error: %s", e)
+                self._loki_next = time.monotonic() + self.loki_seconds
             elapsed = time.monotonic() - start
             sleep_time = max(0, self.interval - elapsed)
             slept = 0.0
@@ -489,7 +526,16 @@ def main() -> None:
         logger.error("Failed to start HTTP server: %s", e)
 
     # Handle signals
-    loop = ReconcileLoop(interval=config.RECONCILE_INTERVAL)
+    triage = None
+    if config.LOKI_URL and config.LOKI_SCAN_SECONDS > 0:
+        triage = LokiTriage(config.LOKI_URL, config.LOKI_HOST_LABEL,
+                            config.LOKI_WINDOW,
+                            state_dir=os.path.join(config.STATE_PATH, "loki"))
+        logger.info("Loki triage: %s host=%r every %ds (window %s)",
+                    config.LOKI_URL, config.LOKI_HOST_LABEL,
+                    config.LOKI_SCAN_SECONDS, config.LOKI_WINDOW)
+    loop = ReconcileLoop(interval=config.RECONCILE_INTERVAL, loki=triage,
+                         loki_seconds=config.LOKI_SCAN_SECONDS)
 
     def _shutdown(signum, frame):
         logger.info("Received signal %d, shutting down...", signum)

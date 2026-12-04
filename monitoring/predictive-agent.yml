@@ -35,7 +35,7 @@ x-service-defaults: &service-defaults
 services:
   predictive-agent:
     <<: *service-defaults
-    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba}
+    image: ${PREDICTIVE_AGENT_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.1.0}  # nix-images publishes; digest pinned by the SBOM attestation
     container_name: opensme-predictive-agent
     restart: unless-stopped
     volumes:
@@ -59,13 +59,19 @@ services:
       SAIA_API_URL: ${SAIA_API_URL:-}
       SAIA_API_KEY: ${SAIA_API_KEY:-}
       SAIA_MODEL: ${SAIA_MODEL:-qwen3.5-35b-a3b}
-      TUD_API_KEY: ${TUD_API_KEY:-}
-      TUD_MODEL: ${TUD_MODEL:-GLM-5.2-AWQ-INT4}
       OPENAI_API_URL: ${OPENAI_API_URL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
       # Reconcile loop
       RECONCILE_INTERVAL: ${PREDICTIVE_AGENT_RECONCILE_INTERVAL:-60}
+      # Loki triage scan (v4.1): periodic error-cluster investigation fed to
+      # the same scrub+LLM pipeline; 0 disables (default). Host label scopes
+      # the selector to this machine's streams.
+      PREDICTIVE_AGENT_LOKI_URL: ${PREDICTIVE_AGENT_LOKI_URL:-}
+      PREDICTIVE_AGENT_LOKI_SCAN: ${PREDICTIVE_AGENT_LOKI_SCAN:-0}
+      PREDICTIVE_AGENT_LOKI_WINDOW: ${PREDICTIVE_AGENT_LOKI_WINDOW:-30m}
+      PREDICTIVE_AGENT_LOKI_HOST: ${PREDICTIVE_AGENT_LOKI_HOST:-}
+      PREDICTIVE_AGENT_STATE: /var/lib/opensme
       ANALYSIS_TTL: ${PREDICTIVE_AGENT_ANALYSIS_TTL:-300}
       ANALYSIS_TTL_MAX: ${PREDICTIVE_AGENT_ANALYSIS_TTL_MAX:-1200}
       MAX_PODS_PER_CYCLE: ${PREDICTIVE_AGENT_MAX_PODS_PER_CYCLE:-3}

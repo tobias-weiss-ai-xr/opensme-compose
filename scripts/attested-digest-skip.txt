@@ -25,3 +25,4 @@ ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0           # REB
 ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc        # REBUILDABLE tag (TODO: same)
 ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0          # REBUILDABLE tag (issue #41) — CI republished while the fleet
                          # ran the first push; bump with the next feature release
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.1.0   # REBUILDABLE tag (issue #41 family)

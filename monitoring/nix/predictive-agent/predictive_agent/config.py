@@ -34,6 +34,16 @@ TUD_MODEL = os.environ.get("TUD_MODEL", "Qwen3.8/qwen3.8-27b")
 
 # ─── Reconcile ───────────────────────────────────────────────────────────────
 RECONCILE_INTERVAL = int(os.environ.get("RECONCILE_INTERVAL", "60"))
+# ── Loki triage scan (periodic log investigation) ──────────────────────────
+# When LOKI_URL is set and LOKI_SCAN_SECONDS > 0, the reconcile loop also
+# asks Loki for error clusters on this host and feeds each *new* cluster
+# (24h suppression window) through the same scrub+LLM pipeline the
+# unhealthy-container analysis uses. Findings land in /history.
+LOKI_URL = os.environ.get("PREDICTIVE_AGENT_LOKI_URL", "")
+LOKI_SCAN_SECONDS = int(os.environ.get("PREDICTIVE_AGENT_LOKI_SCAN", "0"))
+LOKI_HOST_LABEL = os.environ.get("PREDICTIVE_AGENT_LOKI_HOST", "")
+LOKI_WINDOW = os.environ.get("PREDICTIVE_AGENT_LOKI_WINDOW", "30m")
+STATE_PATH = os.environ.get("PREDICTIVE_AGENT_STATE", "/var/lib/predictive-agent/state")
 ANALYSIS_TTL = int(os.environ.get("ANALYSIS_TTL", "300"))
 ANALYSIS_TTL_MAX = int(os.environ.get("ANALYSIS_TTL_MAX", "1200"))
 MAX_PODS_PER_CYCLE = int(os.environ.get("MAX_PODS_PER_CYCLE", "3"))

@@ -53,6 +53,28 @@ def main() -> bool:
     except Exception as e:
         r.fail(f"config import failed: {e}")
 
+    r.header("T5: Loki triage wired into the reconcile loop")
+    try:
+        lc = load("loki_collector")
+        md = (AGENT / "main_docker.py").read_text()
+        ok = True
+        if not hasattr(lc, "LokiTriage"):
+            r.fail("T4: loki_collector.LokiTriage missing"); ok = False
+        for needle, why in [
+            ("self._loki.scan()", "loop must actually call scan()"),
+            ("_analyze_loki(", "findings must go through the analyzer"),
+            ("config.LOKI_URL", "loop init must read config.LOKI_URL"),
+        ]:
+            if needle not in md:
+                r.fail(f"T5: main_docker.py lacks {why}: {needle!r}"); ok = False
+        compose = (ROOT / "monitoring" / "predictive-agent.yml").read_text()
+        if "PREDICTIVE_AGENT_LOKI_URL" not in compose:
+            r.fail("T5: env passthrough missing from monitoring/predictive-agent.yml"); ok = False
+        if ok:
+            r.ok("Loki triage: module, loop wiring, env passthrough")
+    except Exception as e:
+        r.fail(f"T4: wiring check failed: {e}")
+
     r.header("T2: payload scrubber strips sensitive data")
     try:
         privacy = load("privacy")
