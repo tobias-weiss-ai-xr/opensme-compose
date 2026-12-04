@@ -355,8 +355,7 @@ def _analyze_loki(finding: Dict[str, Any]) -> None:
              "scan window" % (finding.get("service"), finding.get("count", 0)))
     context = "sample line: %s" % (finding.get("sample") or "(unavailable)")
     if _llm.backend in (LLMBackend.TUD, LLMBackend.SAIA, LLMBackend.OPENAI):
-        issue = scrub(issue)
-        context = scrub(context)
+        issue = scrub(issue); context = scrub(context)  # AE1, same policy
     try:
         analysis = _llm.analyze(issue, context, None)
         analysis["type"] = "loki-finding"
