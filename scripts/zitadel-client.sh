@@ -473,6 +473,7 @@ case "$APP_KIND" in
     app_domain="$(env_get SOGO_DOMAIN "webmail.$(env_get OPENSME_DOMAIN opensme.graphwiz.ai)")"
     base_paths=("/api/auth/callback")
     POST_LOGOUT_OVERRIDE=("https://${app_domain}/")
+    CLIENT_ID_LABEL="$(env_get JOURNEYS_CLIENT_ID journeys-tester)"
     ;;
   *)
     err "Unknown --app '$APP_KIND' (opencloud|notes|synapse|tuwunel|ticketing|sogo|paperless|operaton|invoiceninja|calendar|intercom-broker)"
