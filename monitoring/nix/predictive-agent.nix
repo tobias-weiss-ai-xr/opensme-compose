@@ -39,7 +39,7 @@ let
 in
 pkgs.dockerTools.buildLayeredImage {
   name = "predictive-agent";
-  tag = "4.1.0";
+  tag = "4.2.0";
 
   contents = with pkgs; [
     python3
@@ -64,7 +64,7 @@ pkgs.dockerTools.buildLayeredImage {
     ];
     Cmd = [];
     Env = [
-      "OPERATOR_VERSION=4.1.0-docker"
+      "OPERATOR_VERSION=4.2.0-docker"
       "OPERATOR_NAME=opensme-predictive-agent"
       "OPERATOR_NAMESPACE=opensme"
       "OPERATOR_WATCH_NAMESPACES=opensme,default"

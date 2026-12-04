@@ -43,6 +43,13 @@ LOKI_URL = os.environ.get("PREDICTIVE_AGENT_LOKI_URL", "")
 LOKI_SCAN_SECONDS = int(os.environ.get("PREDICTIVE_AGENT_LOKI_SCAN", "0"))
 LOKI_HOST_LABEL = os.environ.get("PREDICTIVE_AGENT_LOKI_HOST", "")
 LOKI_WINDOW = os.environ.get("PREDICTIVE_AGENT_LOKI_WINDOW", "30m")
+# ── Matrix reporting (v4.2) ────────────────────────────────────────────────
+# When URL, token and room are all set, every Loki triage finding is also
+# posted to that Matrix room (best effort: a failed send is logged, never
+# raised). Any empty value disables the feature.
+MATRIX_URL = os.environ.get("PREDICTIVE_AGENT_MATRIX_URL", "")
+MATRIX_TOKEN = os.environ.get("PREDICTIVE_AGENT_MATRIX_TOKEN", "")
+MATRIX_ROOM = os.environ.get("PREDICTIVE_AGENT_MATRIX_ROOM", "")
 STATE_PATH = os.environ.get("PREDICTIVE_AGENT_STATE", "/var/lib/predictive-agent/state")
 ANALYSIS_TTL = int(os.environ.get("ANALYSIS_TTL", "300"))
 ANALYSIS_TTL_MAX = int(os.environ.get("ANALYSIS_TTL_MAX", "1200"))

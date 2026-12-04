@@ -36,6 +36,7 @@ from predictive_agent.docker_collector import (
     docker_available,
 )
 from predictive_agent.llm import LLMAnalyzer, LLMBackend
+from predictive_agent.matrix_reporter import MatrixReporter
 from predictive_agent.persistence import StateStore
 from predictive_agent.loki_collector import LokiTriage
 from predictive_agent.privacy import scrub
@@ -345,6 +346,26 @@ def _analyze_with_llm(name, container, logs, prediction, markov_state):
     except Exception as e:
         logger.error("LLM analysis failed for %s: %s", name, e)
 
+
+def _loki_matrix_text(analysis: Dict[str, Any], count: int) -> str:
+    """One plain-text Matrix body for a loki-finding (v4.2).
+
+    Uses the same keys the /history endpoint serves for 'loki-finding'
+    entries: service, severity, action, command and the analysis text.
+    """
+    lines = [
+        "Loki triage — service %s: %d matching lines in the scan window"
+        % (analysis.get("service") or "?", count),
+        "severity: %s | action: %s"
+        % (analysis.get("severity") or "?", analysis.get("action") or "?"),
+        str(analysis.get("analysis") or "").strip(),
+    ]
+    command = str(analysis.get("command") or "").strip()
+    if command:
+        lines.append("command: %s" % command)
+    return "\n".join(line for line in lines if line)
+
+
 def _analyze_loki(finding: Dict[str, Any]) -> None:
     """Run one Loki error cluster through the scrub+LLM pipeline (AE1)."""
     if not _llm:
@@ -368,6 +389,15 @@ def _analyze_loki(finding: Dict[str, Any]) -> None:
         _history.append(analysis)
         logger.info("LOKI-FINDING service=%s count=%d sig=%s analysed",
                     finding.get("service"), finding.get("count", 0), finding.get("sig"))
+        # v4.2: feature-flagged Matrix report (URL + token + room all set).
+        # The reporter never raises — a failed send is logged and the finding
+        # stays in /history regardless.
+        if config.MATRIX_URL and config.MATRIX_TOKEN and config.MATRIX_ROOM:
+            sent = MatrixReporter(
+                config.MATRIX_URL, config.MATRIX_TOKEN, config.MATRIX_ROOM,
+            ).report(_loki_matrix_text(analysis, finding.get("count", 0)))
+            logger.info("LOKI-FINDING service=%s Matrix report sent=%s",
+                        analysis.get("service"), sent)
     except Exception as e:
         logger.error("Loki analysis failed for %s: %s", finding.get("service"), e)
 
