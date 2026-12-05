@@ -34,7 +34,7 @@ broker:
   compose_file: services/intercom-broker.yml
   overlay_status: implemented
   image_env: INTERCOM_BROKER_IMAGE
-  default_image: ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.1.0
+  default_image: ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1
   public_router: false
   network: opensme-net
   session_store: redis

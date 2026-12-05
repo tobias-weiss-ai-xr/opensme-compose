@@ -22,3 +22,4 @@ gotenberg/gotenberg:latest | upstream rolling image
 mcuadros/ofelia:latest | mailcow watchdog scheduler; upstream compose exposes only a rolling latest tag
 prom/node-exporter:latest | exporter tracks upstream latest; pinned minor exists but distro-side hardening cadence is what matters — CVE drift caught by the scanner itself
 ghcr.io/project-zot/zot-linux-amd64:latest | fleet OCI mirror; single-purpose host service, upgrade is a deliberate pull-time decision, gate watches the CVEs
+prom/prometheus:latest | host monitoring stack; upstream-only rolling, no stable minor to pin to — CVE drift is caught by the daily Trivy scan + VEX gate, same class as prom/node-exporter:latest

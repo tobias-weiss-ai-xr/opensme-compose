@@ -16,7 +16,7 @@ docker-proxy-ro	tecnativa/docker-socket-proxy:0.3.0	-	upstream
 dockerapi-mailcow	ghcr.io/mailcow/dockerapi:2.16	-	upstream
 dovecot-mailcow	ghcr.io/mailcow/dovecot:2.3.21.1-5	-	upstream
 element-web	vectorim/element-web:latest	-	upstream
-intercom-broker	ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0	-	local-build
+intercom-broker	ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1	-	local-build
 invoiceninja	invoiceninja-pg:5	-	local-build
 invoiceninja-cloud-sync	rclone/rclone:latest	-	upstream
 invoiceninja-db	mariadb:11.8.10	-	upstream
@@ -49,7 +49,7 @@ pipeline	ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0	-	owned
 postfix-mailcow	ghcr.io/mailcow/postfix:3.10.13-1	-	upstream
 postfix-tlspol-mailcow	ghcr.io/mailcow/postfix-tlspol:1.14.5	-	upstream
 postgres	postgres:17.12	-	upstream
-predictive-agent	ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba	e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba	owned
+predictive-agent	ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1	-	owned
 redis	redis:alpine	-	upstream
 redis-mailcow	redis:7.4.12-alpine	-	upstream
 rspamd-mailcow	ghcr.io/mailcow/rspamd:4.2.3-2	-	upstream
@@ -73,9 +73,11 @@ vc-room	ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0	-	local-build
 watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	-	upstream
 zitadel	ghcr.io/zitadel/zitadel:v4.20.7	-	upstream
 zitadel-login	ghcr.io/zitadel/zitadel-login:v4.20.7	-	upstream
-live gate: 7 running container image(s) all canonical
 edge-traefik	traefik:v2.11	-	host-infra
 log-shipper	grafana/promtail:3.0.0	-	host-infra
 metrics-exporter	prom/node-exporter:latest	-	host-infra
 caldav-backend	tomsquest/docker-radicale:3.9.0.0	-	host-infra
 oci-registry	ghcr.io/project-zot/zot-linux-amd64:latest	-	host-infra
+monitoring-grafana	grafana/grafana:11.6.0	-	host-infra
+monitoring-loki	grafana/loki:3.0.0	-	host-infra
+monitoring-prometheus	prom/prometheus:latest	-	host-infra

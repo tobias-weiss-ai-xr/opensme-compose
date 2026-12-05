@@ -57,17 +57,62 @@ def load_json(path: Path):
         return None
 
 
-def newest_age_hours(paths: list[Path], now: dt.datetime) -> tuple[float, str]:
-    ages = []
-    for p in paths:
-        try:
-            mtime = dt.datetime.fromtimestamp(p.stat().st_mtime, dt.timezone.utc)
-        except OSError:
-            continue
-        ages.append(((now - mtime).total_seconds() / 3600.0, p.name))
-    if not ages:
+def _ts_age(value, now: dt.datetime) -> float | None:
+    if not value:
+        return None
+    try:
+        t = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (now - t).total_seconds() / 3600.0
+
+
+def evidence_age_hours(sbom: Path, now: dt.datetime) -> tuple[float, str]:
+    """Age of the OLDEST committed evidence, from EMBEDDED UTC timestamps.
+
+    File mtime is not a trustworthy signal: it is ~0 on a fresh checkout (CI,
+    agentflow worktrees) and otherwise reflects one machine's history — so a
+    page rendered there is neither reproducible nor honest about the CVE
+    evidence it actually shows. The scan sidecars, the audit, the VEX report
+    and the attestation ledger all carry their own timestamps; use those.
+    """
+    stamps: list[tuple[float, str]] = []
+    for name, key in (("image-security-audit.json", "generated_at"),
+                      ("vex-report.json", "generated_at")):
+        a = _ts_age((load_json(sbom / name) or {}).get(key), now)
+        if a is not None:
+            stamps.append((a, name))
+    # the real CVE evidence: oldest scan still mapping to a live-inventory image
+    inv: set[str] = set()
+    inv_file = sbom / "fleet-inventory.tsv"
+    if inv_file.exists():
+        for line in inv_file.read_text().splitlines()[1:]:
+            parts = line.split("\t")
+            if len(parts) >= 2 and parts[1] and not line.startswith("#"):
+                inv.add(parts[1])
+    scan_dir = sbom / "artifacts" / "scan"
+    if scan_dir.is_dir():
+        for m in scan_dir.glob("*.meta.json"):
+            d = load_json(m) or {}
+            img = d.get("image", "")
+            if not img or (img not in inv and img.split("@", 1)[0] not in inv):
+                continue  # stale scan for an image that left the inventory
+            a = _ts_age(d.get("scanned_at"), now)
+            if a is not None:
+                stamps.append((a, f"scan:{img}"))
+    # attestation ledger capture time
+    att = sbom / "fleet-attestations.tsv"
+    if att.exists():
+        for line in att.read_text().splitlines():
+            hit = re.search(r"at=([0-9T:Z.-]+)", line)
+            if hit:
+                a = _ts_age(hit.group(1), now)
+                if a is not None:
+                    stamps.append((a, att.name))
+                break
+    if not stamps:
         return 999999.0, "none"
-    return max(ages)
+    return max(stamps)
 
 
 def build_status(now: dt.datetime, max_age_hours: float,
@@ -117,17 +162,14 @@ def build_status(now: dt.datetime, max_age_hours: float,
             if m:
                 checks[m.group(1)] = "ok" if m.group(2) == "1" else "failing"
 
-    age, oldest = newest_age_hours(
-        [inventory, SBOM / "image-security-audit.json",
-         SBOM / "vex-report.json", att_path], now)
+    age, oldest = evidence_age_hours(SBOM, now)
     return scrub({
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "evidence_age_hours": round(age, 2),
         "oldest_artefact": oldest,
         "stale": age > max_age_hours,
         "vex_summary": {
-            "untriaged_critical_live": vex.get("live_block", {})
-            .get("untriaged_critical", 0),
+            "untriaged_critical_live": int(vex.get("live_blocked_critical", 0) or 0),
             "justified": len((load_json(SBOM / "openvex.json") or {})
                              .get("statements", [])),
         },
@@ -166,7 +208,7 @@ def render_html(status: dict) -> str:
     rows = "".join(
         f"<tr><td>{html.escape(c['service'])}</td><td><code>{html.escape(c['image'])}</code></td>"
         f"<td class='num'>{c['critical']}</td><td class='num'>{c['high']}</td>"
-        f"<td>{'<span class=pill class=p-ok>live</span>' if c['attested_live'] else ''}</td></tr>"
+        f"<td>{'<span class=\"pill p-ok\">live</span>' if c['attested_live'] else ''}</td></tr>"
         for c in status["components"])
     vex = status["vex_summary"]
     return f"""<!DOCTYPE html>

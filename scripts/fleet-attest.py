@@ -105,7 +105,7 @@ def main() -> int:
 
     seen, offenders = {}, []
     for cfg_image, digest in observed(a.host, a.key):
-        n = norm(cfg_image) if "@sha256:" in cfg_image else norm(cfg_image)
+        n = norm(cfg_image)
         # a tag-configured container may pull a floating tag: identity is the
         # digest we observed; canonicality is judged on the tag reference.
         if n in seen:

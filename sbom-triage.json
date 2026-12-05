@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T00:00:00Z",
+  "generated_at": "2026-12-05T04:48:07.314498+00:00",
   "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate.",
   "exceptions": [
     {
@@ -401,6 +401,74 @@
       "vulnerability": "GHSA-6q48-6c7w-9gw2",
       "status": "under_investigation",
       "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2025-68121",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-111497",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-33186",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-33815",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-33816",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "GHSA-r277-6w6q-xmqw",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/loki:3.0.0",
+      "vulnerability": "CVE-2024-24790",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/loki:3.0.0",
+      "vulnerability": "CVE-2025-68121",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/loki:3.0.0",
+      "vulnerability": "CVE-2026-33186",
+      "status": "under_investigation",
+      "notes": "attested-live monitoring image; CRITICAL with upstream fix pending, scheduled for the next monitoring-stack upgrade. Tracked, not excused."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-31789",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. CVE-2026-31789 is an OpenSSL heap buffer overflow reachable only on 32-bit builds; both monitoring images are amd64 (verified via docker image inspect .Architecture), so the vulnerable path is not present."
+    },
+    {
+      "image": "grafana/loki:3.0.0",
+      "vulnerability": "CVE-2026-31789",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. CVE-2026-31789 is an OpenSSL heap buffer overflow reachable only on 32-bit builds; both monitoring images are amd64 (verified via docker image inspect .Architecture), so the vulnerable path is not present."
     }
   ]
 }

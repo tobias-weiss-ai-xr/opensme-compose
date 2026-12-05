@@ -41,7 +41,9 @@ def inventory_images(inventory_path):
 
 def pin_status(image, allowlist):
     """Classify image: digest-pinned, tagged, mutable-allowlisted, or FAIL."""
-    if image.startswith("sha256:"):
+    # a digest anywhere in the reference pins the artifact
+    # (name:tag@sha256:... is the canonical pinned-images.env form)
+    if "@sha256:" in image:
         return "digest-pinned", "OK"
     if ":" not in image:
         return "untagged", "FAIL"
@@ -54,24 +56,6 @@ def pin_status(image, allowlist):
                     return "allowlisted", "OK"
         return "mutable-latest", "FAIL"
     return "tagged", "OK"
-
-def normalize_image(img):
-    """Convert image reference to canonical form.
-    Strips registry host for docker.io, normalizes to lowercase."""
-    img = img.lower()
-    if img.startswith("docker.io/"):
-        img = img[10:]
-    if "/" not in img and img != img.split("/")[0]:
-        pass
-    return img
-
-def scan_name_to_image(name):
-    """Convert a hashed scan filename to the original image reference.
-    e.g. apache_tika_latest-1ca15f00eb5e -> apache/tika:latest
-    But this is lossy - we need the meta.json to get the true image name.
-    """
-    # Best-effort: the meta.json has the true image
-    return name
 
 def load_scans(scan_dir):
     """Load all Trivy scan results from scan_dir/*.trivy.json + meta.json."""

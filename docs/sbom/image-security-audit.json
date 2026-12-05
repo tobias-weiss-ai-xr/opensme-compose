@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T11:13:46.365749+00:00",
-  "inventory_digest": "4fc3beca642fc31575786a11abded481f756399fb1f026be057592d9c494b4f7",
+  "generated_at": "2026-12-05T05:36:51.346394+00:00",
+  "inventory_digest": "3bb4b427161356bf13ff70d3e49b94d7090d29f2ddeceee52c33116e035d57d0",
   "summary": {
-    "total_images": 71,
-    "scanned": 71,
+    "total_images": 74,
+    "scanned": 74,
     "unscanned": 0
   },
   "pinning": {
-    "digest_pinned": 4,
-    "tagged": 52,
-    "allowlisted": 19,
+    "digest_pinned": 6,
+    "tagged": 51,
+    "allowlisted": 20,
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 117,
-    "HIGH": 3907,
-    "MEDIUM": 10783,
-    "LOW": 7844,
-    "UNKNOWN": 785
+    "CRITICAL": 130,
+    "HIGH": 4129,
+    "MEDIUM": 11110,
+    "LOW": 7923,
+    "UNKNOWN": 793
   },
   "images": {
     "apache/tika:latest": {
@@ -340,7 +340,7 @@
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc": {
-      "pin": "tagged",
+      "pin": "digest-pinned",
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
@@ -351,7 +351,7 @@
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-maintenance-bot:1.0.0@sha256:ef93196e0d6a63f8acbf065e175a9898afdcbd4064e5fdf9d575a471189c75c9": {
-      "pin": "tagged",
+      "pin": "digest-pinned",
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
@@ -362,7 +362,7 @@
         "UNKNOWN": 2
       }
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.0": {
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
@@ -398,20 +398,20 @@
         "UNKNOWN": 9
       }
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.0.0@sha256:e89a9520250987b4f8b46242bca78524857cc9851e673bf8c30a6bec0843c4ba": {
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "MEDIUM": 56,
+        "MEDIUM": 57,
         "UNKNOWN": 7,
         "HIGH": 28,
         "LOW": 4
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3": {
-      "pin": "tagged",
+      "pin": "digest-pinned",
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
@@ -464,6 +464,32 @@
         "MEDIUM": 291,
         "UNKNOWN": 29,
         "CRITICAL": 1
+      }
+    },
+    "grafana/grafana:11.6.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "CRITICAL": 10,
+        "HIGH": 158,
+        "MEDIUM": 234,
+        "LOW": 60,
+        "UNKNOWN": 4
+      }
+    },
+    "grafana/loki:3.0.0": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "MEDIUM": 88,
+        "HIGH": 62,
+        "LOW": 19,
+        "UNKNOWN": 2,
+        "CRITICAL": 3
       }
     },
     "grafana/promtail:3.0.0": {
@@ -658,6 +684,17 @@
       "owned": false,
       "cve_tally": {
         "UNKNOWN": 1
+      }
+    },
+    "prom/prometheus:latest": {
+      "pin": "allowlisted",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "cve_tally": {
+        "UNKNOWN": 2,
+        "HIGH": 2,
+        "MEDIUM": 4
       }
     },
     "python:3.12-alpine": {
