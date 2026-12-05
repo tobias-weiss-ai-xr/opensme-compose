@@ -14,7 +14,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · Ruff production-Python lint | `tests/00-static/check_ruff.py` — E4/E7/E9/F over intercom-broker/, pipeline/, scripts/, tests/06-live/ (ruff.toml; per-file exemptions for B11 import order and journey-runner style) | ✅ |
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
 | 0 · SBOM baseline flip invariant | `tests/00-static/check_sbom_baseline_flip.py` — `SBOM_BASELINE` must equal "0" iff the VEX gate is clean (0 un-triaged CRITICAL/HIGH); forbids deadline-free warn-only drift | ✅ |
-| 0 · SBOM VEX delta gate | `tests/00-static/check_sbom_vex_delta.py` — no NEW untriaged CRITICAL may appear vs the newest `docs/sbom/vex-report-history/` snapshot unless triaged `not_affected`; ledger must be valid + date-ordered (baseline mode can no longer hide a regression) | ✅ |
+| 0 · SBOM VEX delta gate | `tests/00-static/check_sbom_vex_delta.py` — no NEW untriaged CRITICAL may appear vs the newest `docs/sbom/vex-report-history/` snapshot unless triaged `not_affected`; over the live-attested set, no NEW untriaged HIGH on a running image unless it carries any triage disposition; ledger must be valid + date-ordered (baseline mode can no longer hide a regression) | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
 | 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
 | 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
@@ -74,7 +74,7 @@ CI step or on its documented allowlist.
 - [x] `check_agent.py` — dev-maintenance-bot static lint (Layer 0)
 - [x] `check_realtime_gate.py` — synthetic gate-window proof (offline, no stack)
 - [x] `check_sbom_baseline_flip.py` — baseline/strict switch tracks the evidence
-- [x] `check_sbom_vex_delta.py` — no new untriaged CRITICAL vs history ledger (regression gate)
+- [x] `check_sbom_vex_delta.py` — no new untriaged CRITICAL vs history ledger (regression gate); no new untriaged HIGH on the live-attested set
 - [x] `check_agentic.py` — AS6 self-maintenance gate (OPT-IN, not default)
 - [x] `check_artifacts.py` — committed-artifact hygiene
 - [x] `check_backup.py` — every stateful volume is in backup.sh (drift guard)

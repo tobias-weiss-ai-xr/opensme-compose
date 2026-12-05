@@ -67,8 +67,11 @@ unchanged refresh does not churn the commit). The ledger is the baseline for
 `check_sbom_vex_delta.py` — while `SBOM_BASELINE="1"` keeps the absolute VEX
 gate warn-only, the delta gate still FAILS any image whose committed report
 introduces a NEW untriaged CRITICAL vulnerability that the previous snapshot
-and the triage file do not explain. A refresh that widens the un-triaged
-CRITICAL pool must therefore be accompanied by new `not_affected` triage
+and the triage file do not explain, and — scoped to the live-attested set
+(`docs/sbom/fleet-attestations.tsv`) — any NEW untriaged HIGH on an image the
+fleet actually runs (cleared by any reviewed triage disposition, per the
+live-block philosophy). A refresh that widens the un-triaged CRITICAL pool,
+or adds HIGHs to running images, must therefore be accompanied by new triage
 entries (or an intentional ledger update), not silently committed.
 
 If `trivy image` cannot unpack an image (nix `streamLayeredImage` tar quirks —
@@ -111,7 +114,10 @@ watches it:
    untriaged CRITICAL vulnerability that neither the previous snapshot nor a
    `not_affected` triage exception explains — even while `SBOM_BASELINE="1"`
    keeps the absolute gate warn-only (a silent regression cannot hide behind
-   the baseline). The ledger must be valid and date-ordered; a report older
+   the baseline) — and, over the live-attested set only, when a running
+   image gains a NEW untriaged HIGH (any reviewed triage disposition clears
+   it). Fleet-wide HIGHs stay baseline debt; new HIGHs on the live set do not.
+   The ledger must be valid and date-ordered; a report older
    than the newest snapshot also fails. The check is part of the static suite
    (`tests/run.py --static`) and carries the mutation tooth
    `sbom-vex-delta-regression` in `check_mutations.py`.
