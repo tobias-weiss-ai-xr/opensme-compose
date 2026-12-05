@@ -39,14 +39,53 @@ HISTORY_DIR = ROOT / "docs" / "sbom" / "vex-report-history"
 TRIAGE = ROOT / "sbom-triage.json"
 
 
-def critical_ids_by_image(report: dict) -> dict[str, set[str]]:
-    """Map image -> set of untriaged CRITICAL vulnerability ids."""
+def gate_ids_by_image(report: dict, severity: str) -> dict[str, set[str]]:
+    """Map image -> set of vulnerability ids at `severity` in the committed
+    gate_findings_detail (i.e. C/H findings without a not_affected VEX)."""
     out: dict[str, set[str]] = {}
     for row in report.get("gate_findings_detail", []):
-        if str(row.get("severity", "")).upper() != "CRITICAL":
+        if str(row.get("severity", "")).upper() != severity:
             continue
         out.setdefault(row["image"], set()).add(row["vulnerability"])
     return out
+
+
+def critical_ids_by_image(report: dict) -> dict[str, set[str]]:
+    """Map image -> set of untriaged CRITICAL vulnerability ids."""
+    return gate_ids_by_image(report, "CRITICAL")
+
+
+def live_attested_images() -> set[str]:
+    """Images the fleet actually runs, per the committed attestation ledger
+    (same source build_vex.py's --block-critical-from uses). Empty set if the
+    ledger is absent (the live-scope teeth then have nothing to attach to)."""
+    ledger = ROOT / "docs" / "sbom" / "fleet-attestations.tsv"
+    if not ledger.is_file():
+        return set()
+    live = set()
+    for line in ledger.read_text().splitlines():
+        if not line or line.startswith("#") or "\t" not in line:
+            continue
+        ref = line.split("\t")[0].strip()
+        if ref == "image":
+            continue
+        live.add(ref.split("@", 1)[0])
+    return live
+
+
+def triaged_any_pairs() -> set[tuple[str, str]]:
+    """(image, vulnerability) pairs carrying ANY reviewed triage disposition.
+    For the live-HIGH regression teeth an entry of any status means 'someone
+    looked and scheduled the debt' — the same philosophy as build_vex.py's
+    live-block tier (which clears on any status, not only not_affected)."""
+    doc = json.loads(TRIAGE.read_text()) if TRIAGE.is_file() else {}
+    exceptions = doc.get("exceptions", []) if isinstance(doc, dict) else []
+    pairs = set()
+    for entry in exceptions:
+        if isinstance(entry, dict) and entry.get("image") and entry.get("vulnerability") \
+                and entry.get("status"):
+            pairs.add((entry["image"], entry["vulnerability"]))
+    return pairs
 
 
 def load_history() -> list[dict]:
@@ -121,6 +160,37 @@ def main() -> int:
     prev = critical_ids_by_image(newest)
     cleared = triage_not_affected_pairs()
 
+    # Live-scope HIGH regression teeth: baseline mode is warn-only fleet-wide,
+    # so a fresh scan that adds a NEW untriaged HIGH to an image the fleet
+    # actually runs would otherwise ride silently. This extends the CRITICAL
+    # regression rule to HIGH, but ONLY over the live-attested set (not the
+    # whole 4k-finding upstream backlog) and clears on any reviewed triage
+    # disposition — a new HIGH on a running image needs a disposition, full
+    # stop. Delta-scoped, so it never demands the one-time baseline sweep.
+    live = live_attested_images()
+    cur_high = gate_ids_by_image(report, "HIGH")
+    prev_high = gate_ids_by_image(newest, "HIGH")
+    triaged_any = triaged_any_pairs()
+    new_high_uncovered: list[tuple[str, str]] = []
+    if live:
+        for image in sorted(set(cur_high) & live):
+            for vid in sorted(cur_high[image] - prev_high.get(image, set())):
+                if (image, vid) not in triaged_any:
+                    new_high_uncovered.append((image, vid))
+    if new_high_uncovered:
+        by_img: dict[str, list[str]] = {}
+        for image, vid in new_high_uncovered:
+            by_img.setdefault(image, []).append(vid)
+        for image in sorted(by_img):
+            vids = ", ".join(by_img[image])
+            n = len(by_img[image])
+            errors.append(
+                f"VEX regression: {image} (live-attested) gained {n} NEW "
+                f"untriaged HIGH vulnerability{'s' if n != 1 else ''} vs the "
+                f"newest ledger snapshot ({newest_ts.date()}) with no triage "
+                f"disposition: {vids}"
+            )
+
     new_uncovered: list[tuple[str, str]] = []
     for image, ids in cur.items():
         for vid in sorted(ids - prev.get(image, set())):
@@ -149,9 +219,11 @@ def main() -> int:
         return 1
 
     n_cur = sum(len(v) for v in cur.values())
+    n_high = sum(len(v) for v in cur_high.values())
     print(f"  ✅ no new untriaged CRITICAL vs newest ledger snapshot "
           f"({newest_ts.date()}, {len(history)} snapshot(s), {n_cur} CRITICAL "
-          f"id(s) tracked)")
+          f"id(s) tracked); {n_high} HIGH id(s) tracked over "
+          f"{len(live)} live-attested image(s)")
     print("✅ VEX delta / regression gate: PASS")
     return 0
 

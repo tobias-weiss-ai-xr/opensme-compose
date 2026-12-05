@@ -1,5 +1,12 @@
 name: SBOM and VEX
 
+# Path filter for push/PR triggers: only the inputs that change the committed
+# supply-chain evidence re-run the 30-minute full scan. `scripts/**` used to
+# re-fire the workflow on ANY script edit (a doc fix or ops-script tweak
+# cancelled the in-flight scan and started it over); the daily `schedule`
+# below is the safety net for anything this filter misses. When adding an
+# evidence-affecting script, list it here. (Duplicated for push + pull_request
+# on purpose — a YAML anchor under `on:` would add a non-standard key.)
 on:
   push:
     branches: ["**"]
@@ -14,7 +21,23 @@ on:
       - "**/Dockerfile"
       - "**/Dockerfile.*"
       - "**/*.nix"
-      - scripts/**
+      - scripts/fleet-inventory.sh
+      - scripts/compose_images.py
+      - scripts/check_no_latest.py
+      - scripts/no-latest-allowlist.txt
+      - scripts/generate-sbom.sh
+      - scripts/aggregate_sbom.py
+      - scripts/scan-sbom.sh
+      - scripts/build_vex.py
+      - scripts/check_sbom_freshness.py
+      - scripts/check_attested_digests.py
+      - scripts/attested-digest-skip.txt
+      - scripts/fleet-attest.py
+      - scripts/fleet-attest-allowlist.txt
+      - scripts/live-gate-allowlist.txt
+      - scripts/image_security_audit.py
+      - scripts/render-proof.py
+      - scripts/update-vex-history.sh
       - docs/sbom/**
       - sbom-triage.json
       - .github/workflows/sbom.yml
@@ -30,7 +53,23 @@ on:
       - "**/Dockerfile"
       - "**/Dockerfile.*"
       - "**/*.nix"
-      - scripts/**
+      - scripts/fleet-inventory.sh
+      - scripts/compose_images.py
+      - scripts/check_no_latest.py
+      - scripts/no-latest-allowlist.txt
+      - scripts/generate-sbom.sh
+      - scripts/aggregate_sbom.py
+      - scripts/scan-sbom.sh
+      - scripts/build_vex.py
+      - scripts/check_sbom_freshness.py
+      - scripts/check_attested_digests.py
+      - scripts/attested-digest-skip.txt
+      - scripts/fleet-attest.py
+      - scripts/fleet-attest-allowlist.txt
+      - scripts/live-gate-allowlist.txt
+      - scripts/image_security_audit.py
+      - scripts/render-proof.py
+      - scripts/update-vex-history.sh
       - docs/sbom/**
       - sbom-triage.json
       - .github/workflows/sbom.yml
