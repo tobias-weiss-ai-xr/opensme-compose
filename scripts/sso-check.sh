@@ -108,8 +108,12 @@ default_sogo_user() {
     if command -v docker >/dev/null 2>&1 \
        && sudo -n docker ps --format '{{.Names}}' 2>/dev/null | grep -qx opensme-sogo6-postgres; then
         local u
+        # SQL-literal safety: idp_login_domain is operator-controlled (env).
+        # Double the single quote so a value that ever contains one cannot
+        # break or alter the probe query (psql -c has no parameter binding).
+        local idp_login_domain_sql="${idp_login_domain//\'/\'\'}"
         u=$(sudo -n docker exec opensme-sogo6-postgres psql -U sogo -d sogo -At -c \
-            "SELECT mail FROM users WHERE enabled AND domain='${idp_login_domain}' ORDER BY uid LIMIT 1;" 2>/dev/null || true)
+            "SELECT mail FROM users WHERE enabled AND domain='${idp_login_domain_sql}' ORDER BY uid LIMIT 1;" 2>/dev/null || true)
         if [[ -n "$u" ]]; then
             echo "$u"; return
         fi
@@ -128,7 +132,12 @@ check_sso_mode() {
     local user
     user=$(default_sogo_user)
     local body
-    body=$(curl -sk --max-time 30 "${url}?username=${user}" 2>&1 || echo "ERROR")
+    # URL-encode the probe value: an email/user string is normally safe, but
+    # a malformed ZITADEL_LOGIN_DOMAIN/SSO_TEST_USER must not inject extra
+    # query parameters or break the request.
+    local user_enc
+    user_enc=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$user" 2>/dev/null || echo "$user")
+    body=$(curl -sk --max-time 30 "${url}?username=${user_enc}" 2>&1 || echo "ERROR")
     if [[ "$body" == "ERROR" ]]; then
         err "  $name: request failed"
         FAILED=$((FAILED+1)); return 1
