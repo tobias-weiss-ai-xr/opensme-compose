@@ -287,7 +287,20 @@ slow=$(docker logs traefik --since "$since" 2>&1 \
     | grep -v 'notifications/sse' \
     | awk -v max_ms="$((MAX_API_SEC * 1000))" '
         {
-            d = $NF
+            # The traefik access log ends with the duration field (e.g.
+            # "..."cloud-csp@file" "http://172.19.0.245:9200" 58ms"). Identify it
+            # by the last whitespace field that ends in ms rather than assuming it
+            # is strictly $NF: if a future Traefik release / format change ever
+            # appends a field after the duration, a bare $NF silently stops
+            # matching and C5 reports "ok" forever — the class of silent dead
+            # check this suite is built to avoid. A query string like ?x=500ms
+            # sits earlier in the line (inside the quoted request field), so
+            # scanning from the tail still finds the true duration first.
+            d = ""
+            for (i = NF; i >= 1; i--) {
+                if ($i ~ /ms$/) { d = $i; break }
+            }
+            if (d == "") next
             sub(/ms$/, "", d)
             if (d+0 > max_ms) { print $(NF-2), $6, $7, d "ms" }
         }' | head -5)

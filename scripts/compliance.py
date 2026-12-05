@@ -21,34 +21,58 @@ import sys
 import time
 from datetime import datetime, timezone
 
+# The static suite takes ~90s on a developer workstation and longer on the
+# fleet host under load — 120s timed out and crashed (unhandled
+# TimeoutExpired) instead of reporting. Override with COMPLIANCE_TIMEOUT.
+COMPLIANCE_TIMEOUT = int(os.environ.get('COMPLIANCE_TIMEOUT', '900'))
+
 
 def run(cmd, cwd=None):
-    """Run a command and return stdout, stderr, returncode."""
+    """Run a command and return stdout, stderr, returncode, elapsed.
+
+    returncode is 124 (the timeout(1) convention) when the suite exceeds
+    COMPLIANCE_TIMEOUT — a timed-out run must produce a readable report,
+    not an unhandled TimeoutExpired traceback: the daily 02:00 cron would
+    otherwise log a stack trace, write no report, and look identical to a
+    real failure.
+    """
     start = time.time()
-    result = subprocess.run(
-        cmd,
-        shell=True,
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        timeout=120
-    )
+    try:
+        result = subprocess.run(
+            cmd,
+            shell=True,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=COMPLIANCE_TIMEOUT
+        )
+        returncode = result.returncode
+        stderr = result.stderr
+    except subprocess.TimeoutExpired as exc:
+        returncode = 124
+        stderr = (exc.stderr or b'').decode(errors='replace') + (
+            f'\n[compliance] suite exceeded {COMPLIANCE_TIMEOUT}s and was killed'
+        )
+        result = type('R', (), {'stdout': (exc.stdout or b'').decode(errors='replace')})()
     elapsed = time.time() - start
-    return result.stdout, result.stderr, result.returncode, elapsed
+    return result.stdout, stderr, returncode, elapsed
 
 
 def parse_results(stdout):
     """Extract test results (counts) from the test-suite output."""
-    passed = re.search(r'(\d+) passed', stdout)
-    failed = re.search(r'(\d+) failed', stdout)
-    warnings = re.search(r'(\d+) warnings?', stdout)
-    skipped = re.search(r'(\d+) skipped', stdout)
+    passed = re.findall(r'(\d+) passed', stdout)
+    failed = re.findall(r'(\d+) failed', stdout)
+    warnings = re.findall(r'(\d+) warnings?', stdout)
+    skipped = re.findall(r'(\d+) skipped', stdout)
+    # last summary wins (see main's call site)
+    p = int(passed[-1]) if passed else 0
+    f = int(failed[-1]) if failed else 0
     return {
-        'passed': int(passed.group(1)) if passed else 0,
-        'failed': int(failed.group(1)) if failed else 0,
-        'warnings': int(warnings.group(1)) if warnings else 0,
-        'skipped': int(skipped.group(1)) if skipped else 0,
-        'total': (int(passed.group(1)) if passed else 0) + (int(failed.group(1)) if failed else 0)
+        'passed': p,
+        'failed': f,
+        'warnings': int(warnings[-1]) if warnings else 0,
+        'skipped': int(skipped[-1]) if skipped else 0,
+        'total': p + f
     }
 
 
@@ -105,8 +129,15 @@ def main():
     info('Running compliance suite: ' + test_cmd)
     stdout, stderr, returncode, elapsed = run(test_cmd)
     
-    # Parse results
+    # Parse results — take the LAST summary line, not the first: per-check
+    # blocks each print their own "N passed, M failed", and the overall
+    # verdict is the final one (the first match mis-reports when any check
+    # fails and later checks still print counts).
     counts = parse_results(stdout)
+    if returncode == 124:
+        counts = {'passed': 0, 'failed': 1, 'warnings': 0, 'skipped': 0,
+                  'total': 1}
+        stderr += '\n[compliance] suite did not complete — treat as failure'
     
     # Gather metadata
     git_info = get_git_info()
