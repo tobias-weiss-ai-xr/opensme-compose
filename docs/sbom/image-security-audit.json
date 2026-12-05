@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-05T05:36:51.346394+00:00",
+  "generated_at": "2026-12-05T06:28:03.243477+00:00",
   "inventory_digest": "3bb4b427161356bf13ff70d3e49b94d7090d29f2ddeceee52c33116e035d57d0",
   "summary": {
     "total_images": 74,
@@ -14,11 +14,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 130,
-    "HIGH": 4129,
-    "MEDIUM": 11110,
-    "LOW": 7923,
-    "UNKNOWN": 793
+    "CRITICAL": 132,
+    "HIGH": 4187,
+    "MEDIUM": 11169,
+    "LOW": 7924,
+    "UNKNOWN": 746
   },
   "images": {
     "apache/tika:latest": {
@@ -379,11 +379,11 @@
       "has_scan": true,
       "owned": true,
       "cve_tally": {
-        "HIGH": 424,
-        "LOW": 509,
-        "MEDIUM": 873,
-        "UNKNOWN": 97,
-        "CRITICAL": 13
+        "HIGH": 482,
+        "LOW": 508,
+        "MEDIUM": 932,
+        "UNKNOWN": 52,
+        "CRITICAL": 15
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0": {
@@ -845,8 +845,7 @@
       "cve_tally": {
         "HIGH": 26,
         "MEDIUM": 36,
-        "LOW": 9,
-        "UNKNOWN": 2,
+        "LOW": 11,
         "CRITICAL": 8
       }
     },
@@ -902,7 +901,7 @@
   "recommendations": [],
   "vex_justified_review": [
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc: 13 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc: 15 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed"
   ],
   "owned_critical_gate": {

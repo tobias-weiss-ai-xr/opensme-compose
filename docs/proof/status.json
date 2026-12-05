@@ -403,8 +403,8 @@
     },
     {
       "attested_live": true,
-      "critical": 13,
-      "high": 424,
+      "critical": 15,
+      "high": 482,
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
       "scanned": true,
       "service": "paperless-ngx"
@@ -658,13 +658,13 @@
       "service": "zitadel-login"
     }
   ],
-  "evidence_age_hours": 61.41,
-  "generated_at": "2026-12-05T04:51:53Z",
+  "evidence_age_hours": 63.01,
+  "generated_at": "2026-12-05T06:28:03Z",
   "oldest_artefact": "scan:ghcr.io/mailcow/acme:1.99",
   "self_monitor_checks": null,
   "stale": true,
   "vex_summary": {
-    "justified": 11586,
+    "justified": 11625,
     "untriaged_critical_live": 0
   }
 }

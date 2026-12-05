@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-05T04:48:07.314498+00:00",
+  "generated_at": "2026-12-05T06:22:47.178006+00:00",
   "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate.",
   "exceptions": [
     {
@@ -469,6 +469,26 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. CVE-2026-31789 is an OpenSSL heap buffer overflow reachable only on 32-bit builds; both monitoring images are amd64 (verified via docker image inspect .Architecture), so the vulnerable path is not present."
+    },
+    {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "CVE-2026-144304",
+      "status": "under_investigation",
+      "notes": "attested-live CalDAV backend (certifi 2026.6.17). CVE-2026-144304: the emSign root CA was REMOVED from certifi 2026.10.18 after a compromise; this build still bundles it, so TLS to an emSign-issued cert would be wrongly trusted. Upstream fix = certifi>=2026.10.18 (tomsquest/docker-radicale 3.9.2.0 already carries the newer base). Scheduled for the caldav-backend image bump from 3.9.0.0 -> 3.9.2.0; tracked, not excused."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-115490",
+      "status": "not_affected",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump.",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-116375",
+      "status": "not_affected",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump.",
+      "justification": "vulnerable_code_not_in_execute_path"
     }
   ]
 }

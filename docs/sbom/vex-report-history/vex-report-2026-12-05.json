@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-05T04:48:15.611937+00:00",
+  "generated_at": "2026-12-05T06:28:02.508301+00:00",
   "inventory_digest": "169e6b62e9f8ea359f36b889bbe5d1dfbca055bbccd5f9ed6c53ed6cda615976",
   "inventory_scan_count": 74,
-  "finding_count": 23864,
-  "gate_findings": 4170,
+  "finding_count": 23936,
+  "gate_findings": 4228,
   "severity_counts": {
-    "CRITICAL": 128,
-    "HIGH": 4062,
-    "LOW": 7911,
-    "MEDIUM": 10980,
-    "UNKNOWN": 783
+    "CRITICAL": 130,
+    "HIGH": 4120,
+    "LOW": 7912,
+    "MEDIUM": 11038,
+    "UNKNOWN": 736
   },
   "per_image": {
     "apache/tika:latest": {
@@ -185,11 +185,11 @@
       "MEDIUM": 13
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc": {
-      "CRITICAL": 13,
-      "HIGH": 424,
-      "LOW": 509,
-      "MEDIUM": 873,
-      "UNKNOWN": 97
+      "CRITICAL": 15,
+      "HIGH": 482,
+      "LOW": 508,
+      "MEDIUM": 931,
+      "UNKNOWN": 52
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0": {
       "HIGH": 60,
@@ -416,9 +416,8 @@
     "tomsquest/docker-radicale:3.9.0.0": {
       "CRITICAL": 8,
       "HIGH": 26,
-      "LOW": 9,
-      "MEDIUM": 36,
-      "UNKNOWN": 2
+      "LOW": 11,
+      "MEDIUM": 36
     },
     "tomsquest/docker-radicale:3.9.2.0": {
       "HIGH": 12,
@@ -11687,6 +11686,18 @@
       "products": [
         {
           "@id": "ghcr.io/ggml-org/llama.cpp:server-b11223"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-49092",
+        "description": "RustCrypto/RSA is a portable RSA implementation in pure Rust. Due to a ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -27943,6 +27954,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101608",
+        "description": "mysql: mysql: Denial of Service via Server Optimizer component"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101614",
         "description": "mysql: mysql: Denial of Service in InnoDB component"
       },
@@ -27985,6 +28008,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/watchdog:2.13"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-101614",
+        "description": "mysql: mysql: Denial of Service in InnoDB component"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -28039,6 +28074,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101615",
+        "description": "mysql: mysql: Denial of service in InnoDB"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101617",
         "description": "mysql: mysql: Denial of Service in InnoDB"
       },
@@ -28081,6 +28128,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/watchdog:2.13"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-101617",
+        "description": "mysql: mysql: Denial of Service in InnoDB"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -28135,6 +28194,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101618",
+        "description": "mysql: mysql: Denial of Service in InnoDB"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101619",
         "description": "mysql: mysql: Denial of Service in InnoDB"
       },
@@ -28177,6 +28248,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/watchdog:2.13"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-101619",
+        "description": "mysql: mysql: Denial of Service in InnoDB"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -28231,6 +28314,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101679",
+        "description": "mysql: mysql: Denial of Service via multiple protocols"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101725",
         "description": "mysql: mysql: Denial of Service via the C API component"
       },
@@ -28273,6 +28368,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/watchdog:2.13"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-101725",
+        "description": "mysql: mysql: Denial of Service via the C API component"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -28327,6 +28434,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101747",
+        "description": "mysql: mysql: Denial of Service in InnoDB"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101775",
         "description": "mysql: mysql: unauthorized data modification via replication component"
       },
@@ -28369,6 +28488,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/watchdog:2.13"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-101775",
+        "description": "mysql: mysql: unauthorized data modification via replication component"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "affected"
@@ -28423,6 +28554,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101794",
+        "description": "mysql: mysql: Denial of Service via XML component flaw"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101796",
         "description": "mysql: mysql: Complete server takeover via replication component"
       },
@@ -28471,6 +28614,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-101796",
+        "description": "mysql: mysql: Complete server takeover via replication component"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-101802",
         "description": "mysql: mysql: Denial of Service via the Server Parser"
       },
@@ -28513,6 +28668,18 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/watchdog:2.13"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-101802",
+        "description": "mysql: mysql: Denial of Service via the Server Parser"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -38515,6 +38682,79 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-115488",
+        "description": "TLS 1.2 renegotiation can disclose memory during output buffer re ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115489",
+        "description": "mbedtls: mbedtls: Information disclosure via improper output null termination in mbedtls_x509_dn_gets()"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115490",
+        "description": "mbedtls: mbedtls: Security bypass via TLS 1.3 handshake completion without secret keying material"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115491",
+        "description": "TLS 1.3 session ticket rejection resource leak"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115492",
+        "description": ""
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115493",
+        "description": "mbedtls: mbedtls: Information disclosure via Spectre-PHT side-channel in hardware AES and GCM"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-115506",
         "description": "expat: expat: Denial of Service via delayed entity amplification detection"
       },
@@ -40108,6 +40348,31 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116375",
+        "description": "mbedtls: mbedtls: Authentication bypass via TLS 1.3 HelloRetryRequest"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116462",
+        "description": "Strict name matching in certificate revocation"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -45296,7 +45561,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-120666",
-        "description": "[AES-SIV Silently Ignores Additional Authenticated Data Supplied After Plaintext]"
+        "description": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV"
       },
       "products": [
         {
@@ -45596,7 +45861,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-120666",
-        "description": "[AES-SIV Silently Ignores Additional Authenticated Data Supplied After Plaintext]"
+        "description": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV"
       },
       "products": [
         {
@@ -47084,7 +47349,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-121758",
-        "description": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version  ..."
+        "description": "glibc: glibc: Denial of Service via out-of-bounds read in ISO-2022-CN-EXT decoder"
       },
       "products": [
         {
@@ -49952,14 +50217,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-125203",
-        "description": "FFmpeg before 8.1.3 and 9.x before 9.0.2 contains a heap buffer overfl ..."
+        "description": "ffmpeg: ffmpeg: Arbitrary code execution via heap buffer overflow in Cook multichannel decoder"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -50815,18 +51080,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-125240",
-        "description": "ffmpeg: ffmpeg: Denial of Service via resource leak in JPEG XS decoder"
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-125241",
         "description": "ffmpeg: ffmpeg: arbitrary code execution via crafted FLIC video file"
       },
@@ -51001,18 +51254,6 @@
       "products": [
         {
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-125248",
-        "description": "ffmpeg: ffmpeg: Memory corruption via integer overflow in FFV1 Vulkan encoder"
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -51272,14 +51513,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-125259",
-        "description": "FFmpeg through 9.0.2 contains an integer overflow vulnerability in ff_ ..."
+        "description": "ffmpeg: ffmpeg: Heap-based buffer overflow via integer overflow in ProRes encoder"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -51440,14 +51681,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-125267",
-        "description": "FFmpeg before 8.1.3 and 9.x before 9.0.2 contains a heap out-of-bounds ..."
+        "description": "ffmpeg: FFmpeg: arbitrary code execution via crafted APAC file"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -52952,7 +53193,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-128241",
-        "description": "The xmlwf tool in libexpat through 2.10.0 contains a symlink following ..."
+        "description": "expat: libexpat xmlwf through 2.10.0 Symlink Following via -d Output Directory"
       },
       "products": [
         {
@@ -53024,7 +53265,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-128241",
-        "description": "The xmlwf tool in libexpat through 2.10.0 contains a symlink following ..."
+        "description": "expat: libexpat xmlwf through 2.10.0 Symlink Following via -d Output Directory"
       },
       "products": [
         {
@@ -54439,18 +54680,6 @@
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-135717",
-        "description": "ffmpeg: ffmpeg: Information disclosure via empty Opus RTP payloads"
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
         "name": "CVE-2026-135718",
         "description": "ffmpeg: ffmpeg: Denial of service via out-of-bounds read in DVD video demuxer"
       },
@@ -54536,14 +54765,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135722",
-        "description": "FFmpeg before 9.1 contains a heap-based buffer overflow vulnerability  ..."
+        "description": "ffmpeg: ffmpeg: Arbitrary code execution via zero-channel audio stream"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -54608,14 +54837,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135725",
-        "description": "FFmpeg before 9.1 contains a stack-based buffer overflow vulnerability ..."
+        "description": "ffmpeg: FFmpeg: arbitrary code execution via stack-based buffer overflow in RTMP packet writing"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -54860,14 +55089,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135734",
-        "description": "FFmpeg before 9.1 contains a heap out-of-bounds write vulnerability in ..."
+        "description": "ffmpeg: ffmpeg: arbitrary code execution via out-of-bounds write in deflicker filter"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -54933,14 +55162,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135737",
-        "description": "FFmpeg before 9.1 contains a heap out-of-bounds write and read vulnera ..."
+        "description": "ffmpeg: ffmpeg: Memory corruption via crafted video in tmidequalizer filter"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -54957,14 +55186,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135738",
-        "description": "FFmpeg before 9.1 contains a heap out-of-bounds write vulnerability in ..."
+        "description": "ffmpeg: ffmpeg: Arbitrary code execution via heap out-of-bounds write in signal statistics filter"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -55041,14 +55270,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135740",
-        "description": "FFmpeg before 9.1 contains a heap out-of-bounds write vulnerability in ..."
+        "description": "ffmpeg: ffmpeg: Arbitrary code execution via crafted video in readeia608 filter"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -55089,14 +55318,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-135742",
-        "description": "FFmpeg before 9.1 contains a heap buffer overflow vulnerability in rec ..."
+        "description": "ffmpeg: ffmpeg: Denial of Service via heap buffer overflow in zmq filters"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -57202,7 +57431,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137905",
-        "description": "FFmpeg 5.0 before 8.1.3 contains a NULL pointer dereference vulnerabil ..."
+        "description": "ffmpeg: ffmpeg: Denial of Service via missing path in IMF asset map"
       },
       "products": [
         {
@@ -57226,7 +57455,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137906",
-        "description": "FFmpeg 5.0 before 8.1.3 contains a NULL pointer dereference vulnerabil ..."
+        "description": "ffmpeg: ffmpeg: Denial of Service via crafted IMF Composition Playlist"
       },
       "products": [
         {
@@ -57250,14 +57479,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137907",
-        "description": "FFmpeg 3.0 before 8.1.3 contains a heap buffer overflow vulnerability  ..."
+        "description": "ffmpeg: ffmpeg: Arbitrary code execution via heap buffer overflow in boxblur filter"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -57274,7 +57503,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137908",
-        "description": "FFmpeg 7.1 before 9.1 contains a memory leak vulnerability in eb_recei ..."
+        "description": "ffmpeg: ffmpeg: Denial of Service via crafted video input during SVT-AV1 encoding"
       },
       "products": [
         {
@@ -57298,7 +57527,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137909",
-        "description": "FFmpeg before 9.1 contains a NULL pointer dereference vulnerability in ..."
+        "description": "ffmpeg: ffmpeg: Denial of Service via crafted subtitle processing in XSUB encoder"
       },
       "products": [
         {
@@ -57322,7 +57551,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137910",
-        "description": "FFmpeg before 9.1 contains an out-of-bounds read vulnerability in pcx_ ..."
+        "description": "ffmpeg: FFmpeg: Denial of Service via out-of-bounds read in PCX encoder"
       },
       "products": [
         {
@@ -57346,7 +57575,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137911",
-        "description": "FFmpeg before 9.1 contains an out-of-bounds read vulnerability in xwd_ ..."
+        "description": "ffmpeg: ffmpeg: Denial of Service via out-of-bounds read during XWD encoding"
       },
       "products": [
         {
@@ -57550,14 +57779,14 @@
     {
       "vulnerability": {
         "name": "CVE-2026-137992",
-        "description": "libexpat through 2.11.0 contains a denial of service vulnerability in  ..."
+        "description": "expat: expat: Denial of Service via duplicate XML attribute declarations"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -77457,6 +77686,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-139844",
+        "description": "glib2: glib2: Denial of Service via file descriptor exhaustion in GDBus"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-139881",
         "description": "libexpat 2.2.3 through 2.11.0 contains an insufficient entropy vulnera ..."
       },
@@ -78933,6 +79174,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-141595",
+        "description": "libexpat through 2.11.0 contains a denial of service vulnerability in  ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-141596",
+        "description": "libexpat through 2.11.0 contains a NULL pointer dereference vulnerabil ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-14164",
         "description": "libarchive: Double-Free Vulnerability in RAR5 Decompression Logic via dangling filtered_buf pointer in init_unpack()"
       },
@@ -78975,6 +79240,42 @@
       "products": [
         {
           "@id": "mariadb:10.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144304",
+        "description": "certifi: Certifi: Removal of emSign root cerificate"
+      },
+      "products": [
+        {
+          "@id": "tomsquest/docker-radicale:3.9.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144456",
+        "description": "FFmpeg 4.0 before 4.4.9, 5.0 before 6.1.7, 7.0 before 7.1.6, 8.0 befor ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144662",
+        "description": "mariadb: mariadb: Denial of Service via buffer overflow in CONNECT engine"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -80619,18 +80920,6 @@
       "products": [
         {
           "@id": "ghcr.io/open-webui/open-webui:v0.13.5"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-18393",
-        "description": "ffmpeg: ffmpeg: Heap buffer overflow in tdsc_load_cursor() via CUR_FMT_MONO cursor"
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -86478,7 +86767,7 @@
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
-      "status": "under_investigation"
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -92450,6 +92739,18 @@
     {
       "vulnerability": {
         "name": "CVE-2026-50581",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-50582",
         "description": "Title Not Available"
       },
       "products": [
@@ -115947,6 +116248,42 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-90469",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-90470",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-90475",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-90698",
         "description": "memcached: memcached: Denial of Service due to out-of-bounds read"
       },
@@ -118839,12 +119176,120 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-93776",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93777",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-93799",
         "description": "kernel: wifi: iwlwifi: mvm: validate sta_id in BA window status notif"
       },
       "products": [
         {
           "@id": "martialblog/limesurvey:6.17.18-261119-apache"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93831",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93833",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93835",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93842",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93843",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93844",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-93845",
+        "description": "Title Not Available"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -136311,18 +136756,6 @@
     },
     {
       "vulnerability": {
-        "name": "GHSA-6q48-6c7w-9gw2",
-        "description": "certifi bundles emSign root CAs with compromised intermediate CA keys"
-      },
-      "products": [
-        {
-          "@id": "tomsquest/docker-radicale:3.9.0.0"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
         "name": "GHSA-6v7p-g79w-8964",
         "description": "MessagePack for Python: Out-of-bounds read / crash on Unpacker reuse after a caught error"
       },
@@ -137079,6 +137512,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-071C74",
+        "description": "[GHSA-vhhh-g38j-pr8q: LZMA2 encoder data corruption]"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-3F659E",
         "description": "[GHSA-gj33-wxpv-6fgg: ZDI-CAN-33033: OpenPrinting CUPS Scheduler Configuration Time-Of-Check Time-Of-Use Local Privilege Escalation Vulnerability]"
       },
@@ -137703,6 +138148,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-6EAC3E",
+        "description": "[GHSA-6237-3fq8-r2hg: x86 filter deadlock and data corruption]"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-71B844",
         "description": "[GHSA-w9hj-hq9p-m7f6: CUPS: malformed IPP attribute names bypass CVE-2026-34980 mitigations]"
       },
@@ -137913,6 +138370,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-BA0480",
+        "description": "[GHSA-jvh7-x64f-69mg: Threaded encoder reinitialization bugs]"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
         }
       ],
       "status": "under_investigation"
@@ -139948,6 +140417,14 @@
       "severity": "CRITICAL"
     },
     {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "CVE-2026-144304",
+      "package": "certifi",
+      "installed": "2026.6.17",
+      "fixed": "2026.10.18",
+      "severity": "CRITICAL"
+    },
+    {
       "image": "ghcr.io/mailcow/dovecot:2.3.21.1-5",
       "vulnerability": "CVE-2026-27851",
       "package": "dovecot",
@@ -140337,14 +140814,6 @@
       "package": "linux-libc-dev",
       "installed": "6.1.192-2",
       "fixed": "6.1.192-3",
-      "severity": "CRITICAL"
-    },
-    {
-      "image": "tomsquest/docker-radicale:3.9.0.0",
-      "vulnerability": "GHSA-6q48-6c7w-9gw2",
-      "package": "certifi",
-      "installed": "2026.6.17",
-      "fixed": "2026.10.18",
       "severity": "CRITICAL"
     },
     {
@@ -142460,6 +142929,38 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101679",
+      "package": "libmariadb3",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101679",
+      "package": "mariadb-client",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101679",
+      "package": "mariadb-client-core",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101679",
+      "package": "mariadb-common",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/mailcow/acme:1.99",
       "vulnerability": "CVE-2026-101775",
       "package": "mariadb-client",
@@ -142564,6 +143065,38 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101775",
+      "package": "libmariadb3",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101775",
+      "package": "mariadb-client",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101775",
+      "package": "mariadb-client-core",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101775",
+      "package": "mariadb-common",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/mailcow/acme:1.99",
       "vulnerability": "CVE-2026-101796",
       "package": "mariadb-client",
@@ -142665,6 +143198,38 @@
       "package": "mariadb-common",
       "installed": "11.8.9-r0",
       "fixed": "11.8.10-r0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101796",
+      "package": "libmariadb3",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101796",
+      "package": "mariadb-client",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101796",
+      "package": "mariadb-client-core",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-101796",
+      "package": "mariadb-common",
+      "installed": "1:11.8.6-0+deb13u1",
+      "fixed": "",
       "severity": "HIGH"
     },
     {
@@ -143712,7 +144277,7 @@
       "vulnerability": "CVE-2026-107494",
       "package": "libssl3t64",
       "installed": "3.5.7-1~deb13u3",
-      "fixed": "",
+      "fixed": "3.5.10-1~deb13u1",
       "severity": "HIGH"
     },
     {
@@ -143720,7 +144285,7 @@
       "vulnerability": "CVE-2026-107494",
       "package": "openssl",
       "installed": "3.5.7-1~deb13u3",
-      "fixed": "",
+      "fixed": "3.5.10-1~deb13u1",
       "severity": "HIGH"
     },
     {
@@ -143728,7 +144293,7 @@
       "vulnerability": "CVE-2026-107494",
       "package": "openssl-provider-legacy",
       "installed": "3.5.7-1~deb13u3",
-      "fixed": "",
+      "fixed": "3.5.10-1~deb13u1",
       "severity": "HIGH"
     },
     {
@@ -151280,7 +151845,7 @@
       "vulnerability": "CVE-2026-124709",
       "package": "libssl3t64",
       "installed": "3.5.7-1~deb13u3",
-      "fixed": "",
+      "fixed": "3.5.10-1~deb13u1",
       "severity": "HIGH"
     },
     {
@@ -151288,7 +151853,7 @@
       "vulnerability": "CVE-2026-124709",
       "package": "openssl",
       "installed": "3.5.7-1~deb13u3",
-      "fixed": "",
+      "fixed": "3.5.10-1~deb13u1",
       "severity": "HIGH"
     },
     {
@@ -151296,7 +151861,7 @@
       "vulnerability": "CVE-2026-124709",
       "package": "openssl-provider-legacy",
       "installed": "3.5.7-1~deb13u3",
-      "fixed": "",
+      "fixed": "3.5.10-1~deb13u1",
       "severity": "HIGH"
     },
     {
@@ -152148,6 +152713,38 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125203",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125203",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125203",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125203",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-125204",
       "package": "ffmpeg",
@@ -153084,6 +153681,38 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125259",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125259",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125259",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125259",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-125262",
       "package": "ffmpeg",
@@ -153182,6 +153811,38 @@
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
       "vulnerability": "CVE-2026-125262",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125267",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125267",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125267",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-125267",
       "package": "libswresample5",
       "installed": "7:7.1.5-0+deb13u1",
       "fixed": "",
@@ -153452,6 +154113,38 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135722",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135722",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135722",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135722",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-135723",
       "package": "ffmpeg",
@@ -153556,6 +154249,134 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135725",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135725",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135725",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135725",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135734",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135734",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135734",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135734",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135737",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135737",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135737",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135737",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135738",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135738",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135738",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135738",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-135739",
       "package": "ffmpeg",
@@ -153660,6 +154481,70 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135740",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135740",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135740",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135740",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135742",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135742",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135742",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-135742",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-135743",
       "package": "ffmpeg",
@@ -153760,6 +154645,46 @@
       "vulnerability": "CVE-2026-135743",
       "package": "libswresample5",
       "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-137907",
+      "package": "libavcodec61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-137907",
+      "package": "libavformat61",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-137907",
+      "package": "libavutil59",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-137907",
+      "package": "libswresample5",
+      "installed": "7:7.1.5-0+deb13u1",
+      "fixed": "",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-137992",
+      "package": "libexpat1",
+      "installed": "2.9.0-1~deb13u1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -158513,6 +159438,14 @@
       "package": "github.com/go-jose/go-jose/v3",
       "installed": "v3.0.4",
       "fixed": "3.0.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "vulnerability": "CVE-2026-34990",
+      "package": "libcups2t64",
+      "installed": "2.4.10-3+deb13u2",
+      "fixed": "",
       "severity": "HIGH"
     },
     {
