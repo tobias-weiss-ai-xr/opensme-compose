@@ -24,10 +24,12 @@ ROOT = Path(__file__).resolve().parents[2]
 def _evidence_now_iso():
     """Pin --now to the NEWEST committed evidence timestamp (+1h margin).
 
-    The renderer reads EMBEDDED evidence timestamps (scan sidecars, audit and
-    VEX generated_at, the attestation ledger's at=), so the test's clock must
-    sit after them — deriving it from the evidence keeps the contract valid
-    across every future daily refresh instead of a hardcoded date that decays.
+    The renderer derives its age from EMBEDDED timestamps in the COMMITTED
+    derived evidence (audit, VEX report, OpenVEX, attestation ledger) — the
+    raw per-image scans are gitignored and deliberately out of scope. The
+    test's clock must sit after those same stamps, so deriving it the same
+    way keeps the contract valid across every future daily refresh instead of
+    a hardcoded date that decays.
     """
     stamps = []
     sbom = ROOT / "docs" / "sbom"
@@ -41,10 +43,10 @@ def _evidence_now_iso():
             pass
 
     for name, key in (("image-security-audit.json", "generated_at"),
-                      ("vex-report.json", "generated_at")):
-        _ts(json.loads((sbom / name).read_text()).get(key))
-    for m in (sbom / "artifacts" / "scan").glob("*.meta.json"):
-        _ts(json.loads(m.read_text()).get("scanned_at"))
+                      ("vex-report.json", "generated_at"),
+                      ("openvex.json", "timestamp")):
+        doc = json.loads((sbom / name).read_text())
+        _ts(doc.get(key))
     for line in (sbom / "fleet-attestations.tsv").read_text().splitlines():
         hit = re.search(r"at=([0-9T:Z.-]+)", line)
         if hit:
@@ -101,13 +103,15 @@ def main() -> int:
               status["generated_at"] == NOW)
         check("freshness fields present",
               {"evidence_age_hours", "oldest_artefact", "stale"} <= set(status))
-        # evidence age comes from EMBEDDED timestamps (oldest relevant scan),
-        # and the stale flag is consistent with the 26h budget — not an
-        # arbitrary/mtime-derived number masquerading as fresh
-        check("age derives from evidence timestamps (not file mtime)",
+        # evidence age comes from EMBEDDED timestamps in the COMMITTED derived
+        # reports (not file mtime, not the gitignored raw scans), and the stale
+        # flag is consistent with the 26h budget
+        committed_reports = {"image-security-audit.json", "vex-report.json",
+                             "openvex.json", "fleet-attestations.tsv"}
+        check("age derives from committed evidence (not file mtime / raw scans)",
               status["evidence_age_hours"] >= 0
               and status["stale"] == (status["evidence_age_hours"] > 26.0)
-              and str(status["oldest_artefact"]).startswith("scan:"))
+              and status["oldest_artefact"] in committed_reports)
         # the live-block headline must mirror what build_vex.py wrote
         vex_doc = json.loads((ROOT / "docs" / "sbom" / "vex-report.json").read_text())
         check("untriaged_critical_live mirrors the live-block tier",

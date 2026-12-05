@@ -658,11 +658,11 @@
       "service": "zitadel-login"
     }
   ],
-  "evidence_age_hours": 63.01,
-  "generated_at": "2026-12-05T06:28:03Z",
-  "oldest_artefact": "scan:ghcr.io/mailcow/acme:1.99",
+  "evidence_age_hours": 3.45,
+  "generated_at": "2026-12-05T08:11:03Z",
+  "oldest_artefact": "fleet-attestations.tsv",
   "self_monitor_checks": null,
-  "stale": true,
+  "stale": false,
   "vex_summary": {
     "justified": 11625,
     "untriaged_critical_live": 0

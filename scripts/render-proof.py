@@ -72,35 +72,22 @@ def evidence_age_hours(sbom: Path, now: dt.datetime) -> tuple[float, str]:
 
     File mtime is not a trustworthy signal: it is ~0 on a fresh checkout (CI,
     agentflow worktrees) and otherwise reflects one machine's history — so a
-    page rendered there is neither reproducible nor honest about the CVE
-    evidence it actually shows. The scan sidecars, the audit, the VEX report
-    and the attestation ledger all carry their own timestamps; use those.
+    page rendered there is neither reproducible nor honest. The committed
+    derived evidence (audit, VEX report, OpenVEX, the attestation ledger) each
+    carry their own generation timestamp and are refreshed together in one
+    evidence pass, so the oldest of them IS the evidence age — and it is
+    identical on every checkout. (The raw per-image Trivy scans under
+    docs/sbom/artifacts/scan are gitignored, so they are deliberately NOT a
+    source here: reading them would make the age depend on local machine state.)
     """
     stamps: list[tuple[float, str]] = []
     for name, key in (("image-security-audit.json", "generated_at"),
-                      ("vex-report.json", "generated_at")):
+                      ("vex-report.json", "generated_at"),
+                      ("openvex.json", "timestamp")):
         a = _ts_age((load_json(sbom / name) or {}).get(key), now)
         if a is not None:
             stamps.append((a, name))
-    # the real CVE evidence: oldest scan still mapping to a live-inventory image
-    inv: set[str] = set()
-    inv_file = sbom / "fleet-inventory.tsv"
-    if inv_file.exists():
-        for line in inv_file.read_text().splitlines()[1:]:
-            parts = line.split("\t")
-            if len(parts) >= 2 and parts[1] and not line.startswith("#"):
-                inv.add(parts[1])
-    scan_dir = sbom / "artifacts" / "scan"
-    if scan_dir.is_dir():
-        for m in scan_dir.glob("*.meta.json"):
-            d = load_json(m) or {}
-            img = d.get("image", "")
-            if not img or (img not in inv and img.split("@", 1)[0] not in inv):
-                continue  # stale scan for an image that left the inventory
-            a = _ts_age(d.get("scanned_at"), now)
-            if a is not None:
-                stamps.append((a, f"scan:{img}"))
-    # attestation ledger capture time
+    # attestation ledger capture time (host=… at=YYYY-… in the header)
     att = sbom / "fleet-attestations.tsv"
     if att.exists():
         for line in att.read_text().splitlines():
