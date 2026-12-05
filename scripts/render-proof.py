@@ -205,11 +205,19 @@ def render_html(status: dict) -> str:
             f'<span class="pill {"p-ok" if v == "ok" else "p-bad"}">{k}</span> '
             for k, v in sorted(checks.items()))
         check_html = f"<p style='margin-bottom:1rem'>Self-monitor: {pills}</p>"
-    rows = "".join(
-        f"<tr><td>{html.escape(c['service'])}</td><td><code>{html.escape(c['image'])}</code></td>"
-        f"<td class='num'>{c['critical']}</td><td class='num'>{c['high']}</td>"
-        f"<td>{'<span class=\"pill p-ok\">live</span>' if c['attested_live'] else ''}</td></tr>"
-        for c in status["components"])
+    rows = []
+    for c in status["components"]:
+        # The live pill is built as a plain string, not inside the f-string:
+        # backslash-escaped quotes in an f-string expression are Python 3.12+
+        # and SyntaxError on CI (3.11).
+        pill = '<span class="pill p-ok">live</span>' if c["attested_live"] else ""
+        rows.append(
+            f"<tr><td>{html.escape(c['service'])}</td>"
+            f"<td><code>{html.escape(c['image'])}</code></td>"
+            f"<td class='num'>{c['critical']}</td>"
+            f"<td class='num'>{c['high']}</td>"
+            f"<td>{pill}</td></tr>")
+    rows = "".join(rows)
     vex = status["vex_summary"]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
