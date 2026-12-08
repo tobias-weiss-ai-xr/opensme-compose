@@ -35,9 +35,18 @@ services:
     volumes:
       - ollama-models:/root/.ollama
     environment:
+      # SECURITY (2026-12-07): OLLAMA_HOST must stay 0.0.0.0 — the published
+      # port (ansible overlay compose/ollama-vpn.yml -> 192.168.42.9:11434)
+      # is reached by docker-proxy via the container IP, not loopback, so a
+      # 127.0.0.1 bind would break it. Access control is layered instead:
+      # the port is published ONLY on the VPN IP (overlay), never on the
+      # public IP, and ufw on openedusuite.org restricts 11434 to the litellm
+      # consumer IPs (see inventory/host_vars/openedusuite.org.yaml). Ollama has
+      # no built-in auth. OLLAMA_ORIGINS pins the CORS allowlist to consumers.
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
       OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+      OLLAMA_ORIGINS: ${OLLAMA_ORIGINS:-http://192.168.42.5,http://192.168.42.42,http://192.168.42.20}
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
       # NOTE: the ollama image ships no curl — probe via the CLI instead
