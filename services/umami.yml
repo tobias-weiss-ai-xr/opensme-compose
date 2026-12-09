@@ -126,6 +126,7 @@ services:
       - --client-secret=${UMAMI_OAUTH2_CLIENT_SECRET:?UMAMI_OAUTH2_CLIENT_SECRET required}
       - --cookie-secret=${UMAMI_OAUTH2_COOKIE_SECRET:?UMAMI_OAUTH2_COOKIE_SECRET required}
       - --cookie-domain=.${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+      - --whitelist-domain=.${OPENSME_DOMAIN:-opensme.graphwiz.ai}
       - --redirect-url=https://${ANALYTICS_DOMAIN:?ANALYTICS_DOMAIN required}/oauth2/callback
       - --email-domain=${UMAMI_ALLOWED_EMAIL:?UMAMI_ALLOWED_EMAIL required}
       - --upstream=http://umami:3000
