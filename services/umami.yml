@@ -138,6 +138,12 @@ services:
       - umami
     networks:
       - opensme-net
+    # The OIDC issuer is the PUBLIC Zitadel domain; inside the compose network
+    # that name resolves to a stale docker DNS IP. Map it to the host gateway so
+    # oauth2-proxy reaches Zitadel through the host's Traefik (same pattern as
+    # services/openwebui.yml). --ssl-insecure-skip-verify above covers the cert.
+    extra_hosts:
+      - "${ZITADEL_DOMAIN:-auth.home.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
       interval: 30s
