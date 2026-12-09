@@ -136,7 +136,6 @@ services:
       - --insecure-oidc-allow-unverified-email=true
       - --oidc-email-claim=email
       - --scope=openid email profile
-      - --extra-jwt-claims=
     depends_on:
       - umami
     networks:
