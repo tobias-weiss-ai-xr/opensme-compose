@@ -166,7 +166,7 @@ services:
       - "traefik.http.routers.umami-auth.tls=true"
       - "traefik.http.routers.umami-auth.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.umami-auth.priority=300"
-      - "traefik.http.routers.umami-auth.service=umami-oauth2"
+      - "traefik.http.routers.umami-auth.service=umami-auth"
       - "traefik.http.services.umami-auth.loadbalancer.server.port=4180"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
