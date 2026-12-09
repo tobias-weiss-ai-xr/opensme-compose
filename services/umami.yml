@@ -1,6 +1,6 @@
 # ── Global defaults ──────────────────────────────────
-# Inherited by every service in this file via: <<: *service-defaults
-x-service-defaults: &service-defaults
+# Inherited by every service in this file via: <<: *umami-defaults
+x-umami-defaults: &umami-defaults
   logging:
     driver: json-file
     options:
@@ -45,7 +45,7 @@ x-service-defaults: &service-defaults
 
 services:
   umami:
-    <<: *service-defaults
+    <<: *umami-defaults
     profiles: ["analytics"]
     image: ghcr.io/umami-software/umami:postgresql-latest
     container_name: opensme-umami
@@ -109,7 +109,7 @@ services:
   # (/script.js, /api/send, /api/heartbeat) are excluded via the router's
   # PathPrefix rules below, so analytics keep working without a login.
   umami-oauth2-proxy:
-    <<: *service-defaults
+    <<: *umami-defaults
     profiles: ["analytics"]
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.2
     container_name: opensme-umami-oauth2-proxy
