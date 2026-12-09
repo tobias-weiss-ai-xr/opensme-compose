@@ -78,6 +78,7 @@ services:
       - "traefik.http.routers.umami-public.tls=true"
       - "traefik.http.routers.umami-public.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.umami-public.priority=200"
+      - "traefik.http.routers.umami-public.service=umami-public"
       - "traefik.http.services.umami-public.loadbalancer.server.port=3000"
       # ── ADMIN dashboard: behind oauth2-proxy (Zitadel SSO, allowlist) ──
       - "traefik.http.routers.umami-admin.rule=Host(`${ANALYTICS_DOMAIN}`)"
@@ -85,6 +86,7 @@ services:
       - "traefik.http.routers.umami-admin.tls=true"
       - "traefik.http.routers.umami-admin.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.umami-admin.priority=1"
+      - "traefik.http.routers.umami-admin.service=umami-admin"
       - "traefik.http.routers.umami-admin.middlewares=umami-oauth2@docker"
       - "traefik.http.services.umami-admin.loadbalancer.server.port=3000"
       # forwardAuth middleware -> oauth2-proxy (only UMAMI_ALLOWED_EMAIL passes)
