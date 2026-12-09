@@ -90,7 +90,7 @@ services:
       - "traefik.http.routers.umami-admin.middlewares=umami-oauth2@docker"
       - "traefik.http.services.umami-admin.loadbalancer.server.port=3000"
       # forwardAuth middleware -> oauth2-proxy (only UMAMI_ALLOWED_EMAIL passes)
-      - "traefik.http.middlewares.umami-oauth2.forwardauth.address=http://umami-oauth2-proxy:4180/"
+      - "traefik.http.middlewares.umami-oauth2.forwardauth.address=http://127.0.0.1:4180/"
       - "traefik.http.middlewares.umami-oauth2.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.umami-oauth2.forwardauth.authResponseHeaders=X-Auth-Request-User,X-Auth-Request-Email"
     deploy:
@@ -114,6 +114,11 @@ services:
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.2
     container_name: opensme-umami-oauth2-proxy
     restart: unless-stopped
+    # Host-mode Traefik cannot resolve the compose-network DNS name in
+    # forwardAuth.address, so publish the auth endpoint on loopback only and
+    # point the middleware at 127.0.0.1 (never exposed externally).
+    ports:
+      - "127.0.0.1:4180:4180"
     command:
       - --provider=oidc
       - --oidc-issuer-url=https://${ZITADEL_DOMAIN:?ZITADEL_DOMAIN required}
