@@ -7,8 +7,6 @@ x-umami-defaults: &umami-defaults
       max-size: "50m"
       max-file: "3"
   init: true
-  security_opt:
-    - no-new-privileges:true
 
 # ═══════════════════════════════════════════════════════════════
 # openSME — Umami analytics (self-hosted)
