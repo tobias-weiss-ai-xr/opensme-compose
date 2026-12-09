@@ -87,11 +87,17 @@ services:
       OPERATOR_HEALTH_PROBE_BIND_ADDRESS: ${DEV_AGENT_HEALTH_BIND_ADDRESS:-127.0.0.1:8081}
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
-      test: ["CMD", "curl", "-fs", "http://localhost:8080/healthz"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 60s
+      # DISABLED on purpose (2026-12-10): every `docker exec` into this image
+      # dies on the OpenVZ node kernel — runc init reads /etc/{passwd,group}
+      # through a bind path the VE rejects:
+      #   "openat etc/group: path escapes from parent"
+      # (image rootfs quirk of the nixery-style dev-agent image; any exec,
+      # incl. `-u root true`, fails — recreated containers keep failing).
+      # The app itself is healthy (healthz answers from inside the netns), so
+      # a permanent "unhealthy" badge only produces false wedges for the
+      # predictive reconciler. Liveness signal: the container's log stream
+      # (promtail docker_sd, job=docker) + predictive-agent's own triage.
+      disable: true
     networks:
       - opensme-net
       - docker-daemon-ro
