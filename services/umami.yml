@@ -161,13 +161,13 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=opensme-net"
-      - "traefik.http.routers.umami-oauth2.rule=Host(`${ANALYTICS_DOMAIN}`) && PathPrefix(`/oauth2/`)"
-      - "traefik.http.routers.umami-oauth2.entrypoints=websecure"
-      - "traefik.http.routers.umami-oauth2.tls=true"
-      - "traefik.http.routers.umami-oauth2.tls.certresolver=mytlschallenge"
-      - "traefik.http.routers.umami-oauth2.priority=300"
-      - "traefik.http.routers.umami-oauth2.service=umami-oauth2"
-      - "traefik.http.services.umami-oauth2.loadbalancer.server.port=4180"
+      - "traefik.http.routers.umami-auth.rule=Host(`${ANALYTICS_DOMAIN}`) && PathPrefix(`/oauth2/`)"
+      - "traefik.http.routers.umami-auth.entrypoints=websecure"
+      - "traefik.http.routers.umami-auth.tls=true"
+      - "traefik.http.routers.umami-auth.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.umami-auth.priority=300"
+      - "traefik.http.routers.umami-auth.service=umami-oauth2"
+      - "traefik.http.services.umami-auth.loadbalancer.server.port=4180"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
       interval: 30s
