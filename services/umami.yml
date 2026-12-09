@@ -1,0 +1,162 @@
+# ── Global defaults ──────────────────────────────────
+# Inherited by every service in this file via: <<: *service-defaults
+x-service-defaults: &service-defaults
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ═══════════════════════════════════════════════════════════════
+# openSME — Umami analytics (self-hosted)
+# ═══════════════════════════════════════════════════════════════
+# The site's cookie-consent banner loads the public tracking script from
+#   https://<ANALYTICS_DOMAIN>/script.js   (website id UMAMI_WEBSITE_ID)
+# and posts events to /api/send. That tracking path is PUBLIC (it is the
+# whole point of analytics).
+#
+# The ADMIN UI (the dashboard + settings) is NOT public: it sits behind
+# oauth2-proxy (Zitadel OIDC) via Traefik forwardAuth, restricted to a
+# single allowed account (UMAMI_ALLOWED_EMAIL). Anyone else is bounced to
+# the IdP login and, after authentication, rejected (403) — only the
+# allowed account gets through to the Umami dashboard.
+#
+# Include via: COMPOSE_FILE=…:services/umami.yml   (profile: analytics)
+# Or: docker compose --profile analytics up -d
+#
+# Requires in .env (rendered by roles/opensme_suite):
+#   ANALYTICS_DOMAIN            analytics.<portal-domain>
+#   UMAMI_WEBSITE_ID            the website id the cookie consent uses
+#   UMAMI_DB_PASSWORD           umami_user password (shared postgres)
+#   UMAMI_APP_SECRET            umami APP_SECRET (>=32 chars)
+#   UMAMI_ADMIN_PASSWORD        initial umami admin password (first boot)
+#   UMAMI_OAUTH2_CLIENT_ID      Zitadel OIDC client (scripts/zitadel-client.sh
+#                               --app umami, or registered manually)
+#   UMAMI_OAUTH2_CLIENT_SECRET  its secret
+#   UMAMI_OAUTH2_COOKIE_SECRET  oauth2-proxy cookie secret (>=32 bytes, b64)
+#   UMAMI_ALLOWED_EMAIL         the ONLY account allowed into the dashboard
+#
+# Database: the shared opensme-postgres (umami_db / umami_user), provisioned
+# by postgres-init. No separate DB container.
+# ═══════════════════════════════════════════════════════════════
+
+services:
+  umami:
+    <<: *service-defaults
+    profiles: ["analytics"]
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    container_name: opensme-umami
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://umami_user:${UMAMI_DB_PASSWORD:?UMAMI_DB_PASSWORD required}@postgres:5432/umami_db
+      DATABASE_USERNAME: umami_user
+      APP_SECRET: ${UMAMI_APP_SECRET:?UMAMI_APP_SECRET required (>=32 chars)}
+      DISABLE_TELEMETRY: "1"
+      # The dashboard is reached only through oauth2-proxy; trust its
+      # forwarded headers so Umami sees the real client info.
+      TRACKER_SCRIPT_NAME: script.js
+      TZ: ${TZ:-Europe/Berlin}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - opensme-net
+    labels:
+      # ── PUBLIC tracking (no auth): the cookie-consent script + event ingest ──
+      - "traefik.enable=true"
+      - "traefik.docker.network=opensme-net"
+      # public: /script.js, /api/send, /api/heartbeat, /api/event
+      - "traefik.http.routers.umami-public.rule=Host(`${ANALYTICS_DOMAIN}`) && (PathPrefix(`/script.js`) || PathPrefix(`/api/`))"
+      - "traefik.http.routers.umami-public.entrypoints=websecure"
+      - "traefik.http.routers.umami-public.tls=true"
+      - "traefik.http.routers.umami-public.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.umami-public.priority=200"
+      - "traefik.http.services.umami-public.loadbalancer.server.port=3000"
+      # ── ADMIN dashboard: behind oauth2-proxy (Zitadel SSO, allowlist) ──
+      - "traefik.http.routers.umami-admin.rule=Host(`${ANALYTICS_DOMAIN}`)"
+      - "traefik.http.routers.umami-admin.entrypoints=websecure"
+      - "traefik.http.routers.umami-admin.tls=true"
+      - "traefik.http.routers.umami-admin.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.umami-admin.priority=1"
+      - "traefik.http.routers.umami-admin.middlewares=umami-oauth2@docker"
+      - "traefik.http.services.umami-admin.loadbalancer.server.port=3000"
+      # forwardAuth middleware -> oauth2-proxy (only UMAMI_ALLOWED_EMAIL passes)
+      - "traefik.http.middlewares.umami-oauth2.forwardauth.address=http://umami-oauth2-proxy:4180/"
+      - "traefik.http.middlewares.umami-oauth2.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.umami-oauth2.forwardauth.authResponseHeaders=X-Auth-Request-User,X-Auth-Request-Email"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+
+  # ── oauth2-proxy: Zitadel SSO gate in front of the Umami ADMIN UI ──
+  # Traefik forwardAuth calls this for every request to the analytics
+  # dashboard host. Only UMAMI_ALLOWED_EMAIL passes; everyone else is
+  # redirected to Zitadel and then rejected. The PUBLIC tracking endpoints
+  # (/script.js, /api/send, /api/heartbeat) are excluded via the router's
+  # PathPrefix rules below, so analytics keep working without a login.
+  umami-oauth2-proxy:
+    <<: *service-defaults
+    profiles: ["analytics"]
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.2
+    container_name: opensme-umami-oauth2-proxy
+    restart: unless-stopped
+    command:
+      - --provider=oidc
+      - --oidc-issuer-url=https://${ZITADEL_DOMAIN:?ZITADEL_DOMAIN required}
+      - --client-id=${UMAMI_OAUTH2_CLIENT_ID:?UMAMI_OAUTH2_CLIENT_ID required}
+      - --client-secret=${UMAMI_OAUTH2_CLIENT_SECRET:?UMAMI_OAUTH2_CLIENT_SECRET required}
+      - --cookie-secret=${UMAMI_OAUTH2_COOKIE_SECRET:?UMAMI_OAUTH2_COOKIE_SECRET required}
+      - --cookie-domain=.${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+      - --redirect-url=https://${ANALYTICS_DOMAIN:?ANALYTICS_DOMAIN required}/oauth2/callback
+      - --email-domain=${UMAMI_ALLOWED_EMAIL:?UMAMI_ALLOWED_EMAIL required}
+      - --upstream=http://umami:3000
+      - --http-address=0.0.0.0:4180
+      - --ping-path=/ping
+      - --ping-user-agent=Traefik/2.0
+      - --skip-auth-preflight=true
+      - --reverse-proxy=true
+      - --set-xauthrequest=true
+      - --ssl-insecure-skip-verify=true
+      - --cookie-secure=true
+      - --cookie-refresh=1h
+      - --insecure-oidc-allow-unverified-email=true
+      - --oidc-email-claim=email
+      - --scope=openid email profile
+      - --extra-jwt-claims=
+    depends_on:
+      - umami
+    networks:
+      - opensme-net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+        reservations:
+          cpus: "0.05"
+          memory: 32M
+
+networks:
+  opensme-net:
+    name: opensme-net
+    driver: bridge

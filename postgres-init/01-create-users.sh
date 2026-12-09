@@ -114,6 +114,16 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<-EOSQL
     END \$\$;
     GRANT nosdesk_app TO nosdesk_user;
     GRANT nosdesk_admin TO nosdesk_user;
+
+    -- ── Umami (self-hosted analytics) ──
+    DO \$\$
+    BEGIN
+      CREATE USER umami_user WITH PASSWORD '${UMAMI_DB_PASSWORD:-CHANGEME_umami}';
+    EXCEPTION WHEN duplicate_object THEN
+      ALTER USER umami_user WITH PASSWORD '${UMAMI_DB_PASSWORD:-CHANGEME_umami}';
+    END \$\$;
+    GRANT ALL PRIVILEGES ON DATABASE umami_db TO umami_user;
+    ALTER DATABASE umami_db OWNER TO umami_user;
 EOSQL
 
-echo "✅ Per-service database users created (casdoor, synapse, paperless, invoiceninja, notes, nosdesk, limesurvey, sogo)"
+echo "✅ Per-service database users created (casdoor, synapse, paperless, invoiceninja, notes, nosdesk, limesurvey, sogo, umami)"

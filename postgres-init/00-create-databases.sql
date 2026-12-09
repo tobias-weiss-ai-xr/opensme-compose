@@ -37,3 +37,6 @@ CREATE DATABASE notes_db;
 
 -- ── Nosdesk (ticketing/helpdesk, --profile ticketing) ──
 CREATE DATABASE nosdesk_db;
+
+-- ── Umami (self-hosted analytics) ──
+CREATE DATABASE umami_db;
