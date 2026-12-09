@@ -168,8 +168,11 @@ services:
       - "traefik.http.routers.umami-auth.priority=300"
       - "traefik.http.routers.umami-auth.service=umami-auth"
       - "traefik.http.services.umami-auth.loadbalancer.server.port=4180"
+    # The oauth2-proxy image is distroless (no shell/wget/curl), so a shell-based
+    # healthcheck would mark it permanently unhealthy — and Traefik skips unhealthy
+    # containers, 404-ing the /oauth2 router. Probe with the image's own binary.
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
+      test: ["CMD", "/bin/oauth2-proxy", "--version"]
       interval: 30s
       timeout: 10s
       retries: 5
