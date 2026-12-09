@@ -153,9 +153,11 @@ services:
     extra_hosts:
       - "${ZITADEL_DOMAIN:-auth.home.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     # The proxy's own /oauth2/* endpoints (login, callback, static) must be
-    # reachable WITHOUT the forwardAuth gate (chicken-and-egg). This router on
-    # the proxy container itself serves them directly; the admin router on the
-    # umami container applies forwardAuth to everything else.
+    # reachable WITHOUT the forwardAuth gate (chicken-and-egg). Host-mode
+    # Traefik cannot dial the compose-network container, so this router (on the
+    # umami container, which Traefik CAN reach) points its service at the
+    # loopback-published proxy URL. The admin router excludes /oauth2/ so its
+    # forwardAuth does not intercept the login flow.
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=opensme-net"
@@ -165,7 +167,7 @@ services:
       - "traefik.http.routers.umami-oauth2.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.umami-oauth2.priority=300"
       - "traefik.http.routers.umami-oauth2.service=umami-oauth2"
-      - "traefik.http.services.umami-oauth2.loadbalancer.server.port=4180"
+      - "traefik.http.services.umami-oauth2.loadbalancer.server.url=http://127.0.0.1:4180"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
       interval: 30s
