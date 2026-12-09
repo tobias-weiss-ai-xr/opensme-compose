@@ -81,7 +81,7 @@ services:
       - "traefik.http.routers.umami-public.service=umami-public"
       - "traefik.http.services.umami-public.loadbalancer.server.port=3000"
       # ── ADMIN dashboard: behind oauth2-proxy (Zitadel SSO, allowlist) ──
-      - "traefik.http.routers.umami-admin.rule=Host(`${ANALYTICS_DOMAIN}`)"
+      - "traefik.http.routers.umami-admin.rule=Host(`${ANALYTICS_DOMAIN}`) && !PathPrefix(`/oauth2/`)"
       - "traefik.http.routers.umami-admin.entrypoints=websecure"
       - "traefik.http.routers.umami-admin.tls=true"
       - "traefik.http.routers.umami-admin.tls.certresolver=mytlschallenge"
