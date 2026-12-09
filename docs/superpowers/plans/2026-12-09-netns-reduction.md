@@ -1,7 +1,14 @@
 # Plan — Docker netns reduction on openedusuite (OpenVZ numiptent budget)
 
 Date: 2026-12-09 · Host: `opensme-vm` (openedusuite.org, OpenVZ VE, limit 2000)
-Status: **proposed, not yet approved** — see "Critical review" before executing.
+Status: **EXECUTED 2026-12-09** — all four merges shipped (commits 8453a98
+opensme-compose, 87fbecb1+a4014503 ansible-private). Held 1755 → 1716 while a
+parallel session added +4 bridge containers the same day. Two corrections to
+this plan discovered live, see “Netns reduction — result” in ansible-private
+`docs/openvz-numiptent-limit.md`: (a) passengers need **explicit** aliases on
+the owner endpoint (Docker does NOT auto-register them), (b) netns groups must
+be recreated as one unit — lone owner recreates strand passengers (found two
+pre-existing split-brained groups and repaired them).
 
 ## Problem
 
