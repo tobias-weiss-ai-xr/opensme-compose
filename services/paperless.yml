@@ -259,8 +259,14 @@ services:
       CLOUD_WEBDAV_PASS: ${CLOUD_WEBDAV_PASS:-}
     volumes:
       - paperless-export:/data:ro
-    networks:
-      - opensme-net
+    # netns reduction (2026-12-09): passenger of paperless — outbound rclone
+    # loop only (no listener, no Traefik, no inbound consumers). depends_on
+    # keeps group restarts ordered (owner-first) — a lone owner recreate
+    # strands passengers in an orphaned netns.
+    network_mode: "service:paperless-ngx"
+    depends_on:
+      paperless-ngx:
+        condition: service_started
     healthcheck:
       # Either the sync loop (rclone) or the credential-less idle loop
       # (sleep) must be alive; both run under the same shell entrypoint.

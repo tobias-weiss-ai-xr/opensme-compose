@@ -10,10 +10,18 @@ services:
     image: redis:alpine
     container_name: opensme-sogo6-redis
     restart: unless-stopped
+    # netns reduction (2026-12-09): shares sogo6-server's namespace — its only
+    # consumer is the server itself; Docker registers this container's names as
+    # aliases on the owner endpoint, so SOGO_P_REDIS_URL keeps resolving.
+    network_mode: "service:sogo6-server"
+    # Restart discipline: passengers are only networked while the OWNER netns
+    # exists — declare the owner so a group `compose up` restarts in order
+    # (owner-only recreation strands passengers in an orphaned netns).
+    depends_on:
+      sogo6-server:
+        condition: service_started
     volumes:
       - sogo6-redis-data:/data
-    networks:
-      - opensme-net
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 30s
@@ -32,8 +40,12 @@ services:
     volumes:
       - sogo6-postgres-data:/var/lib/postgresql/data
       - ./sogo6-users-init.sql:/docker-entrypoint-initdb.d/10-users.sql:ro
-    networks:
-      - opensme-net
+    # netns reduction (2026-12-09): passenger of sogo6-server (see sogo6-redis).
+    # SOGO_P_DB_* hostnames resolve via the owner endpoint's aliases.
+    network_mode: "service:sogo6-server"
+    depends_on:
+      sogo6-server:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sogo -d sogo"]
       interval: 30s
@@ -116,7 +128,19 @@ services:
       # Agent (optional)
       SOGO_P_AGENT_WORKER_CONCURRENCY: "2"
     networks:
-      - opensme-net
+      opensme-net:
+        # netns reduction (2026-12-09): sogo6-ui/redis/postgres are passengers
+        # of this netns; passengers get NO DNS names of their own, so the
+        # owner endpoint must carry every hostname consumers use (the proven
+        # invoiceninja/postgres pattern — Docker does NOT auto-alias
+        # container: passengers).
+        aliases:
+          - opensme-sogo6-ui
+          - sogo6-ui
+          - opensme-sogo6-redis
+          - sogo6-redis
+          - opensme-sogo6-postgres
+          - sogo6-postgres
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
     healthcheck:
@@ -130,6 +154,13 @@ services:
     image: sogo6-ui:latest
     container_name: opensme-sogo6-ui
     restart: unless-stopped
+    # netns reduction (2026-12-09): passenger of sogo6-server. UI listens
+    # :3000 (server :5000 — no collision). The fleet traefik route is the
+    # FILE-provider stand-in; its repin targets were re-pointed at
+    # opensme-sogo6-server (the netns owner) so the :3000 upstream follows
+    # the merged namespace. Traefik labels stay (harmless: docker provider
+    # ignores this container; file provider owns the route).
+    network_mode: "service:sogo6-server"
     depends_on:
       sogo6-server:
         condition: service_healthy
@@ -154,9 +185,6 @@ services:
       # cookie belongs to, so portal → webmail tile hops are silent.
       SSO_AUTO_REDIRECT: "true"
       SSO_AUTO_REDIRECT_USERNAME: sso@${ZITADEL_LOGIN_DOMAIN:-opensme.${ZITADEL_DOMAIN:-auth.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}}
-    networks:
-      - opensme-net
-      - traefik-web
     labels:
       - "traefik.enable=true"
       - "com.centurylinklabs.watchtower.enable=false"

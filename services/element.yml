@@ -67,8 +67,12 @@ services:
       - /bin/sh
       - -c
       - "SN=$${ELEMENT_DEFAULT_SERVER_URL#https://}; SN=$${SN#http://}; export SN ELEMENT_DEFAULT_SERVER_URL; envsubst < /render/config.json.template > /app/config.json && exec /docker-entrypoint.sh nginx -g 'daemon off;'"
-    networks:
-      - opensme-net
+    # netns reduction (2026-12-09): passenger of synapse/tuwunel — element's
+    # nginx :8080 has no collision (tuwunel listens 8008); Traefik v2.11
+    # resolves container-mode passengers via the owner's IP, so the labels
+    # below stay put. The coexist overlay's `networks:` key for this service
+    # was removed for the same reason.
+    network_mode: "service:synapse"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.element.rule=Host(`element.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
