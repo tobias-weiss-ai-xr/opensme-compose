@@ -80,6 +80,15 @@ services:
       - "traefik.http.routers.umami-public.priority=200"
       - "traefik.http.routers.umami-public.service=umami-public"
       - "traefik.http.services.umami-public.loadbalancer.server.port=3000"
+      # ── oauth2-proxy's own endpoints (login/callback/static) must NOT be
+      # behind forwardAuth (chicken-and-egg): route them to the proxy directly.
+      - "traefik.http.routers.umami-oauth2.rule=Host(`${ANALYTICS_DOMAIN}`) && PathPrefix(`/oauth2/`)"
+      - "traefik.http.routers.umami-oauth2.entrypoints=websecure"
+      - "traefik.http.routers.umami-oauth2.tls=true"
+      - "traefik.http.routers.umami-oauth2.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.umami-oauth2.priority=300"
+      - "traefik.http.routers.umami-oauth2.service=umami-oauth2"
+      - "traefik.http.services.umami-oauth2.loadbalancer.server.url=http://127.0.0.1:4180"
       # ── ADMIN dashboard: behind oauth2-proxy (Zitadel SSO, allowlist) ──
       - "traefik.http.routers.umami-admin.rule=Host(`${ANALYTICS_DOMAIN}`)"
       - "traefik.http.routers.umami-admin.entrypoints=websecure"
