@@ -35,6 +35,12 @@ description: >
   in the stack is either a catalog function or on the exclusion list.
 severity: warning
 
+# status (optional per entry): 'deployed' (default) = live on the fleet pilot;
+# 'experimental' = service+router exist in compose and pass deployment-truth,
+# but NOT deployed on the pilot yet. Empty url_env always hides the tile
+# (pass-through default). Exit criteria: campaign plan wave P4
+# (docs/superpowers/plans/2026-12-10-sme-launch-campaign.md).
+
 catalog:
   - id: opencloud
     tile: OpenCloud
@@ -104,6 +110,7 @@ catalog:
     # its router is named `ticketing`
     service: nosdesk
     router: ticketing
+    status: experimental
 
   - id: website
     tile: Website
@@ -112,6 +119,7 @@ catalog:
     host_prefix: www
     service: cms
     router: cms
+    status: experimental
 
   - id: shop
     tile: Shop
@@ -120,6 +128,7 @@ catalog:
     host_prefix: shop
     service: store
     router: store
+    status: experimental
 
   - id: surveys
     tile: Umfragen
@@ -173,3 +182,10 @@ excluded:
   - id: seaweedfs    # S3 storage admin UI
   - id: synapse      # Matrix homeserver API — UI is element-web
   - id: ai           # vLLM/OpenAI-compatible API — surfaced as AI card
+
+
+  # Analytics (deployed): operator/site telemetry, not (yet) a portal tile —
+  # Rust get_services has a fixed field set; an ANALYTICS_URL tile needs a
+  # portal build (campaign P4/P5 candidate). oauth2-proxy is its auth-gate infra.
+  - id: umami
+  - id: umami-oauth2-proxy
