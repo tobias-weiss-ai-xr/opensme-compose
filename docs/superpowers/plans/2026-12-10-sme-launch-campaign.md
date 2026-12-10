@@ -237,6 +237,19 @@ Half-finished ⛔ (the "full promise" tiles)
 - Restore: drill RTO < 2 h, monthly, evidence on status page
 - Onboarding NPS of the pilot company at day 30 (one question, limesurvey — dogfooding)
 
+## Wave status (updated 2026-12-10, "run it" pass)
+
+| Item | Status | Evidence / note |
+|---|---|---|
+| P0-1 analytics e2e | ✅ done | script.js 200, OAuth round-trip, dashboard 403-gated (earlier pass) |
+| P0-2 tile honesty | ✅ done | `status: experimental` on support/website/shop; umami pair excluded; `check_tiles.py` PASS |
+| P0-3 boot recovery | ✅ deployed | `opensme-boot-recovery.service` enabled + dry-run 6 s green; noisy units masked; real-reboot proof deferred to announced window |
+| P0-4 activate-script chain | ✅ done | chain now derived from container labels (survives renames like synapse→tuwunel); dry-run exit 0 |
+| P0-4 restore drill | ✅ first drill done | pg_dumpall → throwaway postgres:17: zitadel 144 tables, paperless 75 (+250 rows), synapse 175. **Found:** opensme db empty in prod (legacy), role-GRANT noise at dump head (benign), restic lives on another host — drill doc needed |
+| P3-1 deliverability | 🟡 sheet ready | `docs/mail-deliverability.md`; DKIM *values* blocked on Stalwart 1.2.1→≥1.2.4 bump (webui/REST need it) + IONOS publishing creds + 1blu PTR ticket |
+| P1-1 bootstrap scaffold | ✅ first slice | `scripts/bootstrap-company.py --dry-run` works locally **and on host**; SOGo SQL + Zitadel payloads + tile overlay render; `--online` wiring = next P1 task |
+| P0-4 ip6tables window | ⏸ awaiting | dockerd restart only in announced window (traefik last, Flake checklist) |
+
 ## Proposed sequencing & effort
 
 Week 1–2: P0 (all) + P3-1 (DNS/ticket work runs in background).
