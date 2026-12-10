@@ -67,3 +67,25 @@ outbound to a dedicated IP (netns + `post_up` route source) — decide at window
 * `api/dns/records` on 1.2.1 → 404 (REST API arrived with the 1.2.4-era webui split),
   and the JMAP surface exposes no record dump — hence the image bump as precondition
   for retrieving key values without store surgery.
+## Auth model reality (discovered live 2026-12-10)
+
+Stalwart community build runs a single global auth directory (the x:Authentication
+singleton) — provisioned to **Zitadel OIDC**, server-wide (Enterprise is required for
+per-domain directory selection; see mail/stalwart/provision.sh comments from the
+2026-12-01 CI mail-profile fix). Consequences:
+
+* IMAP/SMTP AUTH with plain passwords returns `454 4.7.0 Temporary authentication
+  failure` — mail accounts must authenticate via **XOAUTH2/OAUTHBEARER with Zitadel
+  tokens**. Thunderbird/Apple Mail OAuth2 support covers humans; machines need an app.
+* Consequence for the incoming-invoice loop (campaign P2-2): the paperless
+  MailAccount (+rule) is DEPLOYED but `enabled: false` pending auth. Recipe:
+  register a Zitadel app for paperless (`scripts/zitadel-client.sh --app paperless`),
+  mint a service-user token with an `email` claim, switch MailAccount to XOAUTH2 — CAUTION: this fork's
+  MailAccount exposes NO auth-mechanism/oauth fields (verified via Django meta,
+  2026-12-10), so either the upstream oauth option was stripped (add it back in
+  the fork image) or run a small fetch-sidecar that converts client-credentials
+  -> IMAP OAuth2. Then flip enabled=true and re-run the RE-2026-E2E fixture.
+* Port availability fixed today: mail ports (25/143/465/587/993) were never in the
+  ufw allowlist — only intra-docker mail worked. Now opened (host_vars firewall_rules,
+  role applied, verified: submission banner + DNAT path from LAN IP; note host-local
+  dials must use 192.168.42.9, not 127.0.0.1 — ufw excludes loopback from Docker DNAT).

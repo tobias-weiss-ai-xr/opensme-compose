@@ -217,6 +217,15 @@ Half-finished ⛔ (the "full promise" tiles)
 5. Pilot-CT is production — schema/backup-sensitive steps (e.g. the pending dockerd
    restart, Postgres 18) only in announced windows; CI-VM first whenever possible.
 
+### P5 status: DEFERRED (decision 2026-12-10, user: "no need for multi tenant in current status")
+
+One company per stack is the operating model — the pilot. Multi-tenancy work
+(factory provisioning, shared-org flows, quota/metering) waits for demand:
+first pilot live + a second customer in sight, or kernel-controlled hardware
+where the 44-namespace tax vanishes and shared economics flip back into
+plausible. Parts already banked (label-derived compose chains, the company
+manifest, per-domain mail) serve the single pilot on their own.
+
 ## Risk register (top)
 
 | Risk | Impact | Mitigation |
@@ -246,7 +255,8 @@ Half-finished ⛔ (the "full promise" tiles)
 | P0-3 boot recovery | ✅ deployed | `opensme-boot-recovery.service` enabled + dry-run 6 s green; noisy units masked; real-reboot proof deferred to announced window |
 | P0-4 activate-script chain | ✅ done | chain now derived from container labels (survives renames like synapse→tuwunel); dry-run exit 0 |
 | P0-4 restore drill | ✅ first drill done | pg_dumpall → throwaway postgres:17: zitadel 144 tables, paperless 75 (+250 rows), synapse 175. **Found:** opensme db empty in prod (legacy), role-GRANT noise at dump head (benign), restic lives on another host — drill doc needed |
-| P3-1 deliverability | 🟡 sheet ready | `docs/mail-deliverability.md`; DKIM *values* blocked on Stalwart 1.2.1→≥1.2.4 bump (webui/REST need it) + IONOS publishing creds + 1blu PTR ticket |
+| P2-2 incoming-invoice loop | 🟡 wired, auth-gated | MailAccount+rule deployed (enabled=false pending auth); mail ports opened in ufw (role run); blocker: Stalwart community single-directory => XOAUTH2 (recipe + fork-capability check in docs/mail-deliverability.md) |
+| P3-1 deliverability | 🟡 sheet ready | `docs/mail-deliverability.md`; DKIM *values* blocked on Stalwart 1.2.1→≥1.2.4 bump (webui/REST need it) + IONOS publishing creds + 1blu PTR ticket; ports fixed (see P2-2 row) |
 | P1-1 bootstrap scaffold | ✅ first slice | `scripts/bootstrap-company.py --dry-run` works locally **and on host**; SOGo SQL + Zitadel payloads + tile overlay render; `--online` wiring = next P1 task |
 | P0-4 ip6tables window | ⏸ awaiting | dockerd restart only in announced window (traefik last, Flake checklist) |
 
