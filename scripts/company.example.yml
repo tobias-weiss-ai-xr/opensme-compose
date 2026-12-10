@@ -1,0 +1,16 @@
+# openSME company bootstrap manifest — copy to company-<name>.yml (campaign P1-1)
+company: Anequado GmbH
+subdomain: anequado            # -> anequado.opensme.graphwiz.ai (tenant_parent)
+tenant_parent: opensme.graphwiz.ai
+# mail_domain/company_domain default to <subdomain>.<tenant_parent>
+admins:
+  - email: tobias@anequado.example       # invited, MFA enforced at first login
+users:
+  - email: max@anequado.example
+    cn: Max Beispiel
+    # password is delivered via invite; password_env names a var for bulk loads
+seats: 15
+invoice:
+  iban: DE00000000000000000000
+  bic: GENODEF1XXX
+  footer: "Anequado GmbH — Geschäftsführer: T. Weiß — AG Frankfurt HRB 000000"

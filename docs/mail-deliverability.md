@@ -1,0 +1,69 @@
+# Mail deliverability record sheet (campaign P3-1)
+
+State 2026-12-10: Stalwart v1.2.1 runs with `dkimManagement: Automatic` on all three
+provisioned mail domains (checked via the JMAP `x:Domain/get` API), but **no DNS records
+exist yet** (SPF/DMARC/DKIM all absent) and the web admin UI cannot serve (bundled
+webui 2.2.0 requires ≥ 1.2.4). Consequences today: mail works between stack users;
+outbound to Gmail/Outlook depends on IP reputation luck and fails DMARC alignment
+entirely (no DKIM record, no SPF record at all).
+
+## Publish at IONOS (ui-dns is the zone: graphwiz.ai)
+
+For EACH of `home.opensme.graphwiz.ai` and `mail.home.opensme.graphwiz.ai`
+(subdomains of the registered zone — enter the host part relative to the zone):
+
+| type | host | value | purpose |
+|---|---|---|---|
+| TXT | `@` (the mail domain itself) | `v=spf1 ip4:195.90.216.140 ~all` | SPF — the CT sends directly on :25 |
+| TXT | `_dmarc` | `v=DMARC1; p=quarantine; pct=20; rua=mailto:dmarc-report@home.opensme.graphwiz.ai; adkim=s; aspf=s` | start strict-ish, raise to p=reject after 4 weeks of clean reports |
+| TXT | `_mta-sts` | `v=STSv1; id=20261210T000000Z` | MTA-STS policy version |
+| TXT | `_smtp._tls` | `v=TLSRPTv1; rua=mailto:tlsrpt-report@home.opensme.graphwiz.ai` | failure reports |
+| TXT | `<dkim-selector>` | value from Stalwart webadmin → DNS records (after upgrade) | DKIM; selectors auto-rotate (`v{version}-{algorithm}-{date}`, 90-day cycle) — publish new before rotation day, keep the retired ones until deletion date |
+| CNAME/A | `mta-sts` | `mta-sts.home.opensme.graphwiz.ai` → 195.90.216.140 + policy file served at `/.well-known/mta-sts.txt` by Stalwart (listener already on the mail host) | MTA-STS host |
+| MX | (if users get addresses here) | `mail.home.opensme.graphwiz.ai`, prio 10 | inbound (only if this domain receives) |
+
+DMARC note: `rua` addresses must land in the suite (postmaster mailbox provisioning is a
+P3 checklist item — report mail should not bounce); start `pct=20`.
+
+DKIM selectors auto-generated per the template will look like
+`v1-rsa-20261210`, `v1-ed25519-20261210` (Ed25519 keys are NOT widely verifiable —
+publish the RSA one; Ed25519 optional).
+
+## PTR / reverse DNS (owner-side ticket, one-time)
+
+Outbound src IP for direct :25 sends is **195.90.216.140** (1blu netblock
+195.90.216.128/25 — reverse delegation sits with 1blu). Open a ticket:
+> Please set the reverse DNS (PTR) record for 195.90.216.140 to
+> `mail.home.opensme.graphwiz.ai`. Forward A/AAAA for that name already points
+> to 195.90.216.140 (FCrDNS will then align). No other changes.
+
+If .140's PTR must stay whitehouse-bound (edge reuse), instead SNAT Stalwart's
+outbound to a dedicated IP (netns + `post_up` route source) — decide at window time.
+
+## Blockers / follow-ups tracked
+
+1. **Stalwart image bump v1.2.1 → ≥1.2.4** (webadmin + REST `api/settings` + DNS-records
+   page depend on it). Compose pins `${STALWART_IMAGE:-stalwartlabs/stalwart:v1.2.1}` →
+   bump in an announced window; entrypoint cert-import + provision.sh are version-tolerant
+   but re-run `docker exec opensme-stalwart sh /provision.sh` after to prove the domain
+   config round-trips. DKIM key material survives (stored in the rocksdb dir).
+2. Report-mailbox provisioning: `dmarc-report@`/`tlsrpt-report@`/`postmaster@` per
+   mail domain (otherwise rua traffic bounces silently).
+3. Verification (post-publish):
+   ```bash
+   dig +short TXT home.opensme.graphwiz.ai
+   dig +short TXT _dmarc.home.opensme.graphwiz.ai
+   # end-to-end: send via webmail to mail-tester.com → expect 10/10
+   swaks --to test-xxx@mail-tester.com --from postmaster@home.opensme.graphwiz.ai --server mail.home.opensme.graphwiz.ai:587
+   ```
+4. Gmail/Outlook seed-list check after SPF+DKIM live (P3 KPI: <5 % spam-folder).
+
+## Why it currently fails (evidence 2026-12-10)
+
+* `dig TXT home.opensme.graphwiz.ai` / `_dmarc.…` → empty.
+* Stalwart domain objects: `dkimManagement: Automatic`, so signatures ARE applied
+  to outbound messages already — recipients see `d=home.opensme.graphwiz.ai;s=v1-rsa-…`
+  and hard-fail the lookup (no TXT): pass → fail.
+* `api/dns/records` on 1.2.1 → 404 (REST API arrived with the 1.2.4-era webui split),
+  and the JMAP surface exposes no record dump — hence the image bump as precondition
+  for retrieving key values without store surgery.
