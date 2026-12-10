@@ -101,11 +101,18 @@ Follow-ups: PTR ticket (see above); LE renewal failures for *.home.openedusuite.
 (hit 429 during the window — different zone (vault has its id) — verify challenge
 reachability for that domain separately); ed25519 selector optional.
 
-## Credentials — canonical location
+## Credentials — three homes (2026-12-10)
 
-`weissto--personal_stack/scs/ansible/group_vars/all/vault.yml` (ansible-vault,
-password file `~/.ansible-vault-scs`): keys `vault_ionos_dns_api_prefix`,
-`vault_ionos_dns_api_secret`, `vault_ionos_dns_zone_graphwiz_ai`,
-`vault_ionos_dns_zone_openedusuite_org` (the second zone id is ready for the
-openedusuite.org follow-up task). A pre-recovery copy also remains in
-`~/ansible-recovery/backups/vault.yml.pre-recovery-20261201.enc`.
+1. **ansible-private** `inventory/group_vars/all/vault.yml` (gitignored by
+   design; password file `~/.ansible/vault_password`) — carries identical
+   `vault_ionos_dns_api_prefix` / `_secret` + both zone ids; re-verified live
+   against the API this window. Its `vault_ionos_dns_api_key` is an
+   unresolvable Jinja reference with no consumers — ignore it; the DNS API
+   authenticates via the `prefix.secret` pair.
+2. **weissto--personal_stack** `scs/ansible/group_vars/all/vault.yml`
+   (password `~/.ansible-vault-scs`) — versioned ciphertext, pushed to gitlab.
+3. Recovery insurance: `~/ansible-recovery/backups/vault.yml.pre-recovery-20261201.enc`.
+
+API base: `https://api.hosting.ionos.com/dns/v1` (the hosting product — NOT
+`api.ionos.com/dns/v1`, which is Cloud DNS and 404s these keys). Record
+`name` values must be FQDNs; auth header `X-API-Key: <prefix>.<secret>`.
