@@ -89,3 +89,23 @@ per-domain directory selection; see mail/stalwart/provision.sh comments from the
   ufw allowlist — only intra-docker mail worked. Now opened (host_vars firewall_rules,
   role applied, verified: submission banner + DNAT path from LAN IP; note host-local
   dials must use 192.168.42.9, not 127.0.0.1 — ufw excludes loopback from Docker DNAT).
+
+## Published 2026-12-10 08:2x UTC (IONOS hosting API, api.hosting.ionos.com X-API-Key)
+
+All six rows live (verified via dig): SPF, DMARC(p=quarantine,pct=20), DKIM
+(v1-rsa-20261201.home.opensme), TLSRPT, STSv1 TXT + A mta-sts → .140, policy
+file served (mode: testing, max_age 604800, mx mail.home.opensme.graphwiz.ai).
+Note: the IONOS **hosting** DNS API (ui-dns*) is a different product from
+Cloud DNS (api.ionos.com/dns/v1 → 404 red herring); record `name` must be FQDN.
+Follow-ups: PTR ticket (see above); LE renewal failures for *.home.openedusuite.org
+(hit 429 during the window — different zone (vault has its id) — verify challenge
+reachability for that domain separately); ed25519 selector optional.
+
+## Credentials — canonical location
+
+`weissto--personal_stack/scs/ansible/group_vars/all/vault.yml` (ansible-vault,
+password file `~/.ansible-vault-scs`): keys `vault_ionos_dns_api_prefix`,
+`vault_ionos_dns_api_secret`, `vault_ionos_dns_zone_graphwiz_ai`,
+`vault_ionos_dns_zone_openedusuite_org` (the second zone id is ready for the
+openedusuite.org follow-up task). A pre-recovery copy also remains in
+`~/ansible-recovery/backups/vault.yml.pre-recovery-20261201.enc`.
