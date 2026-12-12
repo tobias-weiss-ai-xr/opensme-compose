@@ -84,6 +84,18 @@ def main():
     else:
         r.warn("no probe_ssl_earliest_cert_expiry series yet (fresh exporter?)")
 
+    am = ssh("curl -s http://127.0.0.1:9090/api/v1/alertmanagers")
+    try:
+        active = json.loads(am)["data"]["activeAlertmanagers"]
+    except (ValueError, KeyError):
+        active = []
+    if active:
+        r.ok(f"alerts have a delivery path: {active[0]['url']}")
+    else:
+        r.fail("prometheus has NO active alertmanager — every alert on this "
+               "fleet silently decays (this is how numiptent rode the ceiling "
+               "for weeks unnoticed)")
+
     rules = json.loads(ssh("curl -s http://127.0.0.1:9090/api/v1/rules"))
 
     def _walk(node):

@@ -40,6 +40,23 @@ truth — never edit `/home/weiss/monitoring/*` by hand; converge instead):
 * **Dashboard** — `dashboard-suite-probes.json` file-provisions into Grafana as
   *openSME Suite Probes* (vhost grid, mail row, cert horizon, heartbeat age).
 
+## Alert delivery
+
+The fleet VM evaluates rules locally but does not run an Alertmanager (each
+additional container costs ~55 iptables entries on a Virtuozzo box pinned at
+2000). It hands alerts to the **central** Alertmanager on
+contextual-intelligence over the LAN fabric (`monitoring_alertmanager_upstream`
+in host_vars). Routing there follows the openEduSuite table:
+
+| severity | goes to |
+|:---------|:--------|
+| critical | Matrix room **and** email (single fanout receiver, one group) |
+| warning | email (12h repeat) — Matrix keeps the unlabelled chatter |
+| (default) | Matrix, 4h repeat |
+
+Synthetic probes `FleetRoutingCritical`/`FleetRoutingWarning` verified both
+legs on 2026-12-12; the critical leg is visible in the incident-bridge log.
+
 ## Verifying
 
 ```bash
