@@ -52,7 +52,16 @@ services:
       - "587:587"
       # implicit TLS: served with the Let's Encrypt cert synced from the
       # fleet Traefik ACME store (scripts/sync-mail-cert.py); self-signed
-      # until that first sync runs
+      # until that first sync runs.
+      # v1.x serves files ONLY through a file-backed Certificate object
+      # (STALWART_TLS_CERTIFICATE/PASSWORD env keys are silently ignored —
+      # verified against v1.2.4). Bootstrap once per install with
+      # stalwartlabs/cli v2.0.1 (inside the netns, API is unpublished):
+      #   create Certificate --field 'certificate={"@type":"File","filePath":"/etc/stalwart/tls/fullchain.pem"}' \
+      #       --field 'privateKey={"@type":"File","filePath":"/etc/stalwart/tls/privkey.pem"}'
+      #   create Action/ReloadTlsCertificates
+      # The sync timer restarts the container on content change, and the
+      # newest-expiry selection rule outranks any stale ACME object.
       - "465:465"
       - "993:993"
     environment:

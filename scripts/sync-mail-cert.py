@@ -5,7 +5,9 @@ Stalwart TLS directory.
 Traefik (resolver ``mytlschallenge``) owns the public Let's Encrypt account and
 renews certificates inside ``acme.json``.  Stalwart cannot run ACME itself on
 this host (Traefik owns :80/:443), so it reads file-backed certificates from
-``compose/certs`` instead.  This script bridges the two: it extracts the
+``compose/certs`` instead — via a file-backed Certificate OBJECT created once
+with stalwartlabs/cli (v1.x ignores plain ``tls.certificate`` env overrides;
+see mail/stalwart.yml for the bootstrap commands).  This script bridges the two: it extracts the
 certificate for ``MAIL_DOMAIN`` and only restarts Stalwart when the material
 actually changed (renewal is roughly every 60 days).
 
