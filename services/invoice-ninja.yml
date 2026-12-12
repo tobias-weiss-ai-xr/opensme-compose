@@ -159,6 +159,19 @@ services:
       AWS_USE_PATH_STYLE_ENDPOINT: "true"
       # URL-signed expiries (hours) for file download links sent to clients
       NINJA_S3_FILE_EXPIRES: "24"
+      # ── E-Rechnung / ZUGFeRD pipeline (docs/e-invoice.md) ────────────
+      # The e-invoice profile itself is a COMPANY setting, activated in the
+      # UI (Settings → E-Invoicing: enable_e_invoice + e_invoice_type +
+      # merge_e_invoice_to_pdf) — no env flag pre-enables it. What compose
+      # owns is the PDF pipeline the ZUGFeRD/Factur-X XML gets embedded into:
+      # strictly LOCAL chromium rendering via snappdf, never the
+      # Invoice-Ninja-cloud (NINJA_HOSTED_PDF) or PhantomJS engines — an
+      # e-receipt of company data must not leave the stack. Chromium path
+      # verified in the running image (invoiceninja/invoiceninja:5 →
+      # 5.13.54): /usr/bin/chromium-browser.
+      SNAPPDF_CHROMIUM_PATH: ${INVOICENINJA_SNAPPDF_CHROMIUM_PATH:-/usr/bin/chromium-browser}
+      NINJA_HOSTED_PDF: ${INVOICENINJA_HOSTED_PDF:-false}
+      PHANTOMJS_PDF_GENERATION: ${INVOICENINJA_PHANTOMJS_PDF_GENERATION:-false}
     volumes:
       - invoiceninja-public:/var/www/app/public
       - invoiceninja-storage:/var/www/app/storage
@@ -234,6 +247,12 @@ services:
       AWS_ENDPOINT: ${OC_S3_ENDPOINT:-http://minio:9000}
       AWS_URL: ${OC_S3_ENDPOINT:-http://minio:9000}
       AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      # E-Rechnung pipeline: same local-PDF pin as the fpm container — the
+      # queue worker renders the emailed invoice PDFs AND performs the
+      # ZUGFeRD/Factur-X PDF/A-3 merge (docs/e-invoice.md §Enablement).
+      SNAPPDF_CHROMIUM_PATH: ${INVOICENINJA_SNAPPDF_CHROMIUM_PATH:-/usr/bin/chromium-browser}
+      NINJA_HOSTED_PDF: ${INVOICENINJA_HOSTED_PDF:-false}
+      PHANTOMJS_PDF_GENERATION: ${INVOICENINJA_PHANTOMJS_PDF_GENERATION:-false}
     volumes:
       - invoiceninja-storage:/var/www/app/storage
     network_mode: service:invoiceninja-web
