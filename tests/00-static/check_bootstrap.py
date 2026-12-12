@@ -28,6 +28,9 @@ Beyond the BPMN payloads it also validates the other bootstrap content:
 Usage: python3 tests/00-static/check_bootstrap.py
 """
 
+import importlib.util
+import json
+import os
 import re
 import shutil
 import subprocess
@@ -444,6 +447,226 @@ def check_bootstrap_tooling(result: Result) -> None:
             result.ok(f"Makefile provides 'make {target}'")
 
 
+COMPANY_SCRIPT = ROOT / "scripts" / "bootstrap-company.py"
+
+# A valid company manifest shared by the --online transport tests (schema:
+# scripts/company.example.yml). Kept tiny so the stubbed call sequence is
+# fully deterministic: one admin, no users, no branding fields.
+COMPANY_MANIFEST = """\
+company: Testwerk GmbH
+subdomain: testwerk
+tenant_parent: opensme.graphwiz.ai
+admins:
+  - email: admin@testwerk.opensme.graphwiz.ai
+"""
+
+# Manifest with the P1-4 branding fields (logo_url + company_color).
+COMPANY_MANIFEST_BRANDED = COMPANY_MANIFEST + """\
+logo_url: https://static.testwerk.example/brand/logo.png
+company_color: "#1a2b3c"
+"""
+
+COMPANY_DOMAIN = "testwerk.opensme.graphwiz.ai"
+
+
+def _load_company_module():
+    """Import scripts/bootstrap-company.py (dash-named, ergo importlib).
+
+    The module is the thing under test; tests monkeypatch its module-level
+    _http() transport so no real network is ever touched."""
+    if not COMPANY_SCRIPT.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(
+        "bootstrap_company_under_test", str(COMPANY_SCRIPT))
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _write_manifest(text: str) -> Path:
+    """Write a company manifest into a throwaway tmpdir and return its path."""
+    td = tempfile.mkdtemp(prefix="opensme-bootstrap-company-")
+    p = Path(td) / "company.yml"
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def check_bootstrap_company(result: Result) -> None:
+    """scripts/bootstrap-company.py --online (P1-1) + P1-4 branding.
+
+    Pins the contract the campaign ships on:
+      1. dry-run is unchanged: plan-only JSON, no credentials, no HTTP;
+      2. --online against a stubbed transport performs the expected Zitadel
+         call sequence (query-then-create, admin invite, optional branding);
+      3. idempotent rerun skips the existing org (query-then-create guard);
+      4. unknown manifest keys fail fast;
+      5. branding fields map onto the org label-policy PUT, tolerant of 4xx.
+    """
+    result.header("Layer 0: bootstrap-company --online (P1-1 + P1-4 branding)")
+    if not COMPANY_SCRIPT.is_file():
+        result.fail("scripts/bootstrap-company.py missing")
+        return
+
+    # ── 1. dry-run unchanged ────────────────────────────────────────────
+    manifest = _write_manifest(COMPANY_MANIFEST)
+    env = {k: v for k, v in os.environ.items()}
+    for k in ("ZITADEL_PAT", "E2E_ZITADEL_PAT", "ZITADEL_DOMAIN", "IDP_URL",
+              "ZITADEL_API", "ZITADEL_ORG_ID"):
+        env.pop(k, None)
+    dry = subprocess.run(
+        [sys.executable, str(COMPANY_SCRIPT), str(manifest), "--dry-run"],
+        capture_output=True, text=True, timeout=60, cwd=str(ROOT), env=env,
+    )
+    if dry.returncode == 0:
+        result.ok("dry-run exits 0 without any Zitadel credentials")
+    else:
+        result.fail(f"dry-run exit={dry.returncode}: {dry.stderr.strip()}")
+        return
+    plan = {}
+    try:
+        plan = json.loads(dry.stdout)
+        result.ok("dry-run stdout is the plan JSON")
+    except Exception as e:
+        result.fail(f"dry-run stdout is not JSON: {e}")
+    for key in ("company", "sogo_sql", "zitadel", "env_overlay", "element"):
+        if key in plan:
+            result.ok(f"dry-run plan keeps key {key!r}")
+        else:
+            result.fail(f"dry-run plan lost key {key!r}")
+    zitadel = plan.get("zitadel", {})
+    org = zitadel.get("org", {})
+    if org.get("orgName") == "Testwerk GmbH" and \
+            org.get("domainQuery", {}).get("text") == COMPANY_DOMAIN and \
+            org.get("domainQuery", {}).get("method") == 1:
+        result.ok("dry-run Zitadel org payload shape unchanged "
+                  "(orgName + domainQuery.text/method)")
+    else:
+        result.fail(f"dry-run Zitadel org payload changed: {org!r}")
+    if "plan only" in dry.stderr:
+        result.ok("dry-run stays plan-only (no side effects)")
+    else:
+        result.fail("dry-run no longer reports plan-only")
+
+    mods = _load_company_module()
+    if mods is None:
+        result.fail("bootstrap-company.py does not import as a module")
+    else:
+        result.ok("bootstrap-company.py imports as a module (importlib)")
+
+    # ── 2. --online performs the expected call sequence (stub) ─────────
+    def run_online(text: str, existing: bool = False,
+                   create_status: int = 201, admin_status: int = 201,
+                   brand_status: int = 200):
+        """Run --online against a recording _http stub; returns
+        (rc, calls, stderr) with calls as (method, url, body, org)."""
+        mod = _load_company_module()
+        calls = []
+
+        def stub(method, url, body=None, token=None, org=None, timeout=30):
+            calls.append((method, url, body, org))
+            if url.endswith("/v2/organizations/_search"):
+                if existing:
+                    return 200, {"result": [
+                        {"id": "org-existing", "primary_domain": COMPANY_DOMAIN}]}
+                return 200, {"result": []}
+            if url.endswith("/v2/organizations"):
+                return (create_status or 201), {"id": "org-1"}
+            if url.endswith("/v2/users/human"):
+                return (admin_status or 201), {"userId": "u1"}
+            if url.endswith("/management/v1/policies/label"):
+                return (brand_status or 200), {}
+            raise AssertionError(f"unexpected transport call: {method} {url}")
+
+        mod._http = stub
+        saved = {k: os.environ.get(k) for k in
+                 ("ZITADEL_PAT", "E2E_ZITADEL_PAT", "ZITADEL_DOMAIN",
+                  "IDP_URL", "ZITADEL_API")}
+        os.environ["ZITADEL_PAT"] = "test-pat"
+        os.environ["ZITADEL_DOMAIN"] = "auth.testwerk.example"
+        for k in ("E2E_ZITADEL_PAT", "IDP_URL", "ZITADEL_API"):
+            os.environ.pop(k, None)
+        try:
+            manifest_path = _write_manifest(text)
+            rc = mod.main([str(manifest_path), "--online",
+                           "--skip", "sogo", "--skip", "element"])
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        return rc, calls
+
+    rc, calls = run_online(COMPANY_MANIFEST)
+    base = "https://auth.testwerk.example"
+    expected_seq = [
+        ("POST", f"{base}/v2/organizations/_search",
+         {"queries": [{"domainQuery": {"text": COMPANY_DOMAIN, "method": 1}}]},
+         None),
+        ("POST", f"{base}/v2/organizations",
+         {"name": "Testwerk GmbH", "domain": {"domain": COMPANY_DOMAIN}}, None),
+        ("POST", f"{base}/v2/users/human",
+         {"userName": "admin",
+          "profile": {"firstName": "admin", "lastName": "—",
+                      "email": "admin@testwerk.opensme.graphwiz.ai"},
+          "password": {"changePassword": True}}, "org-1"),
+    ]
+    if rc == 0 and calls == expected_seq:
+        result.ok("--online performs the expected Zitadel call sequence "
+                  "(search -> create -> admin invite)")
+    else:
+        result.fail(f"--online call sequence mismatch (rc={rc}): {calls!r}")
+
+    # ── 3. idempotent rerun skips the existing org (query-then-create) ──
+    rc, calls = run_online(COMPANY_MANIFEST, existing=True)
+    create_calls = [c for c in calls
+                    if c[0] == "POST"
+                    and c[1].endswith("/v2/organizations")
+                    and not c[1].endswith("/_search")]
+    if rc == 0 and create_calls == [] and calls and \
+            calls[0][1].endswith("/v2/organizations/_search"):
+        result.ok("idempotent rerun queries first and skips the existing org")
+    else:
+        result.fail(f"idempotent rerun re-created the org (rc={rc}): {calls!r}")
+
+    # ── 4. unknown manifest keys fail fast ──────────────────────────────
+    unknown = _write_manifest(COMPANY_MANIFEST + "bogus_brand: '#fff'\n")
+    unk = subprocess.run(
+        [sys.executable, str(COMPANY_SCRIPT), str(unknown), "--dry-run"],
+        capture_output=True, text=True, timeout=60, cwd=str(ROOT), env=env,
+    )
+    if unk.returncode != 0 and "unknown manifest key" in unk.stderr:
+        result.ok("unknown manifest keys fail fast "
+                  f"(exit={unk.returncode})")
+    else:
+        result.fail(f"unknown manifest key accepted (rc={unk.returncode}): "
+                    f"{unk.stderr.strip()}")
+
+    # ── 5. branding fields -> label-policy PUT, tolerant of 4xx ─────────
+    rc, calls = run_online(COMPANY_MANIFEST_BRANDED, brand_status=404)
+    label = [c for c in calls if c[1].endswith("/management/v1/policies/label")]
+    if rc == 0 and label and label[0][0] == "PUT" and \
+            label[0][2] == {"primary_color": "#1a2b3c",
+                            "logo_url": "https://static.testwerk.example/brand/logo.png"}:
+        result.ok("branding maps logo_url/company_color to the org "
+                  "label-policy PUT and tolerates a 404")
+    else:
+        result.fail(f"branding call missing/malformed (rc={rc}): {calls!r}")
+
+    # ── 6. branding fields validate (dry run, fail fast) ───────────────
+    bad_color = _write_manifest(COMPANY_MANIFEST + 'company_color: "red"\n')
+    bc = subprocess.run(
+        [sys.executable, str(COMPANY_SCRIPT), str(bad_color), "--dry-run"],
+        capture_output=True, text=True, timeout=60, cwd=str(ROOT), env=env,
+    )
+    if bc.returncode != 0 and "company_color" in bc.stderr:
+        result.ok("invalid company_color fails fast")
+    else:
+        result.fail(f"invalid company_color accepted (rc={bc.returncode})")
+
+
 def main() -> int:
     result = Result("bootstrap-seed-data")
     if not BPMN_DIR.is_dir():
@@ -461,6 +684,7 @@ def main() -> int:
     check_demo_users(result)
     check_lifecycle_tooling(result)
     check_bootstrap_tooling(result)
+    check_bootstrap_company(result)
     return 0 if result.summary() else 1
 
 

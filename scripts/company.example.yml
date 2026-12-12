@@ -9,6 +9,10 @@ users:
   - email: max@anequado.example
     cn: Max Beispiel
     # password is delivered via invite; password_env names a var for bulk loads
+# Branding (P1-4, optional): applied to the Zitadel org theme on --online.
+# logo_url must be an http(s) URL; company_color a hex color (#rrggbb).
+# logo_url: https://static.anequado.example/brand/logo.png
+# company_color: "#1a2b3c"
 seats: 15
 invoice:
   iban: DE00000000000000000000
