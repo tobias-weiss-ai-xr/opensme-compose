@@ -142,6 +142,10 @@ Half-finished ⛔ (the "full promise" tiles)
   e-mails through Stalwart with DKIM from P3).
 
 ### P3 — Team daily (S–M)
+- **P3-1 Deliverability** …plus **Stalwart webadmin SPA merged T-107 2026-12-12**
+  (profile `mail-admin`, basic-auth, password-property + cert visibility — closes the
+  'webadmin bundle incompat' loose end); campaign-wide tooling: `--online` bootstrap,
+  client profiles, E-Rechnung docs, status feed, XOAUTH2 sidecar (see wave table refs).
 - **P3-1 Deliverability**: DKIM keygen+publish (Stalwart built-in), SPF (+include
   of the CT), DMARC (p=quarantine→reject ladder), MTA-STS + TLS-RPT reports; PTR
   check with 1blu (per-CT reverse DNS ticket — cheap, one-time). Acceptance: Gmail
