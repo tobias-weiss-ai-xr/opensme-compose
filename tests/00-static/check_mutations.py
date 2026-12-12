@@ -1120,6 +1120,19 @@ MUTATIONS = [
                "gate, otherwise intercom content (secrets/IPs/internal "
                "hosts) reaches the LLM upstream unredacted",
     },
+    {
+        "name": "config-profiles-mail-host-flip",
+        "file": "scripts/config_profiles.py",
+        "old": 'MAIL_HOST_PREFIX = "mail."',
+        "new": 'MAIL_HOST_PREFIX = "mailx."',
+        "check": "tests/00-static/check_config_profiles.py",
+        "why": "P1-3 onboarding — IMAP/SMTP in every client profile must stay on "
+               "mail.<mail_domain>, the one hostname the fleet certificate is "
+               "synced to (scripts/sync-mail-cert.py, MX in "
+               "docs/mail-deliverability.md); a flipped prefix hands phones and "
+               "Thunderbird a host with neither cert nor MX and the profiles "
+               "silently stop working on day one",
+    },
 ]
 
 
