@@ -52,4 +52,7 @@ rules:
       traefik: [80, 443]
       stalwart: [25, 143, 465, 587, 993]
       litellm: [4000]   # loopback-only in services/litellm.yml
-      umami-oauth2-proxy: [4180]  # analytics dashboard on the LAN side
+      # declared on the OWNER: docker forbids ports on container-mode
+      # services, so the netns merge (2026-12-12) moved the 4180 publish here
+      # (the endpoint still belongs to oauth2-proxy, same shared netns)
+      umami: [4180]  # oauth2-proxy loopback forwardAuth for the analytics dashboard
