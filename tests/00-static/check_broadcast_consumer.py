@@ -21,7 +21,8 @@ ENV_EXAMPLE = (ROOT / ".env.example").read_text()
 def main():
     result = Result("broadcast-consumer")
     result.header("Layer 0: queued broadcast producer/consumer")
-    check = lambda cond, msg: (result.ok if cond else result.fail)(msg)
+    def check(cond, msg):
+        return (result.ok if cond else result.fail)(msg)
 
     check('.route("/api/events/publish", post(handle_event_publish))' in MAIN,
           "B1 backend exposes the cookie-gated event publish route")

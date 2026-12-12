@@ -140,6 +140,7 @@ CI step or on its documented allowlist.
 - [x] `check_engine_rest_guard.py` — Operaton public `/engine-rest` block: security note, high-priority `camunda-rest-block` router with `noop@internal`, ordinary router host-only, bootstrap docs state internal-only access
 - [x] `check_tasks.py` — portal team-tasks backend contract: stores-Pfad `TASKS_DATA_PATH`/Cap `TASKS_MAX_TASKS`, Cap-Eviction nur erledigter Aufgaben, `may_complete`-Guard (nur Zuständiger/Autor bei Status/Löschen), 5 `/api/tasks`-Routen hinter `require_session`, Author aus Session, 403-Helper
 - [x] `check_tiles.py` — portal function catalog
+- [x] `check_netns_discipline.py` — namespace-group safety (R1 mutual-exclusion, R2 extra_hosts✕network_mode, R3 passenger alias coverage)
 - [x] `compose_config.py` — overlay matrix
 - [x] `scan_secrets.py` — secret scan
 - [x] `yaml_lint.py` — YAML syntax lint

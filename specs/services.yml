@@ -114,21 +114,25 @@ services:
       memory: 256M
 
   synapse:
-    image: matrixdotorg/synapse:v1.136.0
-    compose_file: services/synapse.yml
+    # service key kept as `synapse`; runtime is Tuwunel (Rust homeserver,
+    # rocksdb backend — the postgres dep and synapse config envs died with
+    # the migration; spec caught up 2026-12-11)
+    image: ghcr.io/matrix-construct/tuwunel:v2.1.0
+    compose_file: services/tuwunel.yml
     required: false
     profiles: [chat]
     host_ports: []
     healthcheck: true
     networks: [opensme-net]
-    depends_on: [postgres]
+    depends_on: []
     volumes:
-      - synapse-data:/data
+      - tuwunel-data:/var/lib/tuwunel
     env:
-      - SYNAPSE_OIDC_CLIENT_SECRET
+      - CHAT_REGISTRATION_TOKEN
     traefik_labels: true
     resource_limits:
-      memory: 384M
+      memory: 256M
+      cpus: "0.50"
 
   element-web:
     image: vectorim/element-web:latest
@@ -137,7 +141,9 @@ services:
     profiles: [element]
     host_ports: []
     healthcheck: true
-    networks: [opensme-net]
+    # netns reduction 2026-12-09: passenger of synapse (network_mode
+    # "service:synapse"); its vhost aliases live on the owner endpoint
+    networks: []
     traefik_labels: true
     resource_limits:
       memory: 48M

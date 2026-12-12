@@ -190,6 +190,11 @@ def check_invariants(result: Result):
             if one_shot:
                 continue
             hc = svc.get("healthcheck")
+            # explicit, reasoned opt-out (`healthcheck: disable: true`) counts
+            # as declared — the WHY belongs in the compose comment (e.g.
+            # dev-agent 2026-12-10: runc exec broken for that image on OpenVZ)
+            if isinstance(hc, dict) and hc.get("disable"):
+                continue
             has_hc = bool(hc) and (len(hc) if isinstance(hc, (list, str)) else
                                    bool(hc.get("test")))
             if not has_hc:

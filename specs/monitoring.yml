@@ -13,7 +13,10 @@ services:
     compose_file: monitoring/dev-agent.yml
     required: false
     host_ports: []  # internal only (accessed via Docker network)
-    healthcheck: true
+    # deliberate opt-out: runc exec probes fail on OpenVZ for this image
+    # (`openat etc/passwd: path escapes from parent`); compose declares
+    # `healthcheck: disable: true`, liveness via log stream + triage agent
+    healthcheck: false
     networks: [opensme-net, docker-daemon-ro]
     volumes:
       - dev-agent-state:/state

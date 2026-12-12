@@ -1,6 +1,5 @@
 """Metrics collection from kubectl (top pods, get pods, logs, node conditions)."""
 
-import json
 import re
 import subprocess
 

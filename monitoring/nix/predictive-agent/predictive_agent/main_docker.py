@@ -129,7 +129,7 @@ def reconcile() -> Dict[str, Any]:
     # ─── Collect metrics ───────────────────────────────────────────────
     container_stats = collect_container_stats()  # {name: {cpu_m, memory_mib, memory_pct}}
     containers = get_containers()  # [{id, name, status, image, state, health}]
-    node_conditions = get_node_conditions()  # {host: {load_1, load_5, ...}}
+    get_node_conditions()  # {host: {load_1, load_5, ...}}
 
     # ─── Update state model ────────────────────────────────────────────
     if _state_model is None:

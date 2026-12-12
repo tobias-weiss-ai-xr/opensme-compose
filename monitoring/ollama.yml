@@ -46,7 +46,7 @@ services:
       OLLAMA_HOST: 0.0.0.0:11434
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
       OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
-      OLLAMA_ORIGINS: ${OLLAMA_ORIGINS:-http://192.168.42.5,http://192.168.42.42,http://192.168.42.20}
+      OLLAMA_ORIGINS: ${OLLAMA_ORIGINS:-http://192.168.42.5,http://192.168.42.42,http://192.168.42.20}  # nosecret
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
       # NOTE: the ollama image ships no curl — probe via the CLI instead

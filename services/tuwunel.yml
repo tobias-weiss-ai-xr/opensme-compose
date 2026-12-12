@@ -36,6 +36,13 @@ services:
     container_name: opensme-tuwunel
     restart: unless-stopped
     profiles: ["chat"]
+    # contract: health.yml requires declared limits for every long-running
+    # service; tuwunel idles ~40M RSS, 256M covers federation bursts
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
     # first boot after an upgrade may run DB migrations that must not be
     # killed halfway (project guidance: generous stop grace)
     stop_grace_period: 3m

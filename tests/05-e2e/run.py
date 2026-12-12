@@ -686,7 +686,7 @@ def _webmail_start(session, webmail_base, uid):
     host = urlparse(webmail_base).hostname or ""
     # SOGo derives the tenant from the USER's login domain, which for this
     # stack is the parent domain of the webmail host (webmail.home.x → home.x)
-    tenant = host.split(".", 1)[1] if host.count(".") >= 2 else domain
+    tenant = host.split(".", 1)[1] if host.count(".") >= 2 else host
     r = session.get(
         webmail_base + "/api/user/v1/auth/mode",
         params={"username": f"{uid}@{tenant}"},

@@ -54,6 +54,7 @@ LAYERS = {
             ("Perf & budgets", "tests/00-static/check_perf.py"),
             ("Boot contracts", "tests/00-static/check_boot.py"),
             ("Compose config gate", "tests/00-static/compose_config.py"),
+            ("Netns discipline (R1–R4)", "tests/00-static/check_netns_discipline.py"),
             ("Platform versions (k3s/docker)", "tests/00-static/check_platform.py"),
             ("Bootstrap seed data (BPMN)", "tests/00-static/check_bootstrap.py"),
             ("BPMN compensation for AI tasks", "tests/00-static/check_bpmn_compensation.py"),
@@ -151,6 +152,14 @@ LAYERS = {
         ],
         "requires_stack": False,
     },
+    9: {
+        "name": "Live fleet mail/DNS contract",
+        "description": "Outside-in: published records, DKIM selector parity, mta-sts, report mailboxes",
+        "scripts": [
+            ("Mail deliverability (live)", "tests/06-live/mail_dns.py"),
+        ],
+        "requires_stack": False,
+    },
     8: {
         "name": "K8s deployment",
         "description": "ArgoCD, pods, deployments, images, ingress, PVC, services, Keycloak",
@@ -223,6 +232,8 @@ def main():
                         help="Run only security audit (layer 6)")
     parser.add_argument("--e2e", action="store_true",
                         help="Run only e2e tests (layer 5, requires running stack)")
+    parser.add_argument("--live-mail", action="store_true",
+                        help="Outside-in deliverability probe against the live fleet (RUN_LIVE=1)")
     parser.add_argument("--k8s", action="store_true",
                         help="Run only k8s deployment tests (layer 8)")
     parser.add_argument("--domain", type=str, default="localhost",
@@ -238,6 +249,8 @@ def main():
         layers_to_run = [6]
     elif args.e2e:
         layers_to_run = [5]
+    elif args.live_mail:
+        layers_to_run = [9]
     elif args.k8s:
         layers_to_run = [8]
     elif args.layer:

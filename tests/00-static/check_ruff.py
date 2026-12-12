@@ -2,7 +2,9 @@
 """Ruff gate for the production Python dirs (intercom-broker/, pipeline/,
 scripts/, tests/06-live/) using the repo ruff.toml. Skips (rc 0, note) when
 no ruff binary is available — CI installs it explicitly."""
-import shutil, subprocess, sys
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 

@@ -28,7 +28,6 @@ Usage: python3 tests/00-static/check_sbom_vex_delta.py
 """
 
 import json
-import re
 import sys
 from datetime import datetime
 from pathlib import Path

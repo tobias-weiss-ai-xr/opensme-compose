@@ -5,7 +5,6 @@ kubectl. This allows the predictive-agent to work in Docker Compose environments
 without Kubernetes.
 """
 
-import json
 import re
 import subprocess
 

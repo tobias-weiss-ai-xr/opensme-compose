@@ -37,7 +37,6 @@ rules:
       - notes-backend
       - notes-frontend
       - notes-y-provider
-      - dev-agent
       - predictive-agent
       - ollama
       - camunda
@@ -50,6 +49,10 @@ rules:
   - type: healthcheck-exempt
     services:
       - traefik    # no built-in healthcheck (uses ping endpoint instead)
+      - dev-agent  # runc exec probes fail on OpenVZ for this image (`openat
+                   # etc/passwd: path escapes from parent`); compose declares
+                   # healthcheck: disable: true, liveness via log stream +
+                   # triage agent (2026-12-10)
       - taskfleet  # on-demand, not a daemon
       - collabora  # collabora/code 26.04 ships no curl/wget/shell — in-
                    # container healthchecks impossible (see opencloud.yml);

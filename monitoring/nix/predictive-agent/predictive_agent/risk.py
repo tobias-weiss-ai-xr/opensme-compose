@@ -1,6 +1,5 @@
 """Bayesian risk scoring combining multiple signals."""
 
-import math
 
 
 def calculate_risk(pod_metrics, markov_state, markov_p_critical, markov_p_failed):

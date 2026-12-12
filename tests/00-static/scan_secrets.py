@@ -205,6 +205,12 @@ def scan_file(filepath: Path, static_ips: set[str] | None = None) -> list[tuple[
                 if stripped.startswith("#"):
                     continue
 
+                # Inline suppression: 'nosecret' (as #nosecret, <!--nosecret-->,
+                # …) exempts ONLY that line. Docs may legitimately show fleet
+                # IPs or placeholder credentials; the rest of the file stays gated.
+                if "nosecret" in line.lower().replace(" ", ""):
+                    continue
+
                 # Check for CHANGEME_ in compose files (not .env.example). This
                 # INCLUDES ${VAR:-CHANGEME_...} inline defaults: those are
                 # universally-known secrets that get rendered into running

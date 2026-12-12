@@ -86,7 +86,7 @@ def main() -> int:
     ext = os.environ.get("MARKETING_RESEARCH_DIR")
     if ext:  # opt-in cross-repo drift test
         src = Path(ext) / "leads" / "leads.yaml"
-        raw = json.loads((ROOT.parent / "pipeline" / "rubric.json").read_text()
+        json.loads((ROOT.parent / "pipeline" / "rubric.json").read_text()
                          if not src.exists() else "{}")
         text = src.read_text() if src.exists() else ""
         for w in V.RUBRIC["weights"].values():

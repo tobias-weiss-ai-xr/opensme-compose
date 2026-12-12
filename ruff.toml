@@ -3,6 +3,9 @@
 # packs statements densely (DSL feel), hence the per-file relaxations.
 line-length = 118
 
+# vendored upstream tree (mailcow fork) — its style is upstream's business
+extend-exclude = ["mail/mailcow-dockerized"]
+
 [lint]
 select = ["E4", "E7", "E9", "F"]
 ignore = ["E501"]
@@ -12,3 +15,8 @@ ignore = ["E501"]
 "intercom-broker/app.py" = ["E402"]
 "intercom-broker/agents.py" = ["E402"]
 "tests/06-live/fleet_journeys.py" = ["E701", "E702", "E731"]
+# test harnesses deliberately pack statements densely (DSL feel)
+"tests/05-e2e/run.py" = ["E702"]
+"tests/05-e2e/stories.py" = ["E702"]
+"tests/00-static/check_predictive_agent.py" = ["E702"]
+"tests/00-static/check_events.py" = ["E402"]

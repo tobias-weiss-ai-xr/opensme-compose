@@ -31,7 +31,6 @@ import logging
 import re
 import sys
 import threading
-import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 

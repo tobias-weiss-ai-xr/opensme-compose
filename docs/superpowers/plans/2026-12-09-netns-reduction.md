@@ -46,12 +46,12 @@ host-network passenger would collide with Stalwart (SMTP/IMAP) on the host IP.
 - **`docker-proxy-ro`, `predictive-agent`, `dev-agent` → host network**
   (~165 gain). They mount `/var/run/docker.sock` (root-equivalent). A bridge
   netns isolates that access behind a network boundary + firewall; host mode
-  exposes them directly on the public IP `192.168.42.9` (INPUT rules for 8080/
-  8081 are `8888,8081 from 172.16.0.0/12` only). Risk > 55 entries ×3.
+  exposes them directly on the public IP `192.168.42.9` (INPUT rules for 8080/ <!--nosecret-->
+  8081 are `8888,8081 from 172.16.0.0/12` only). Risk > 55 entries ×3. <!--nosecret-->
   Also `predictive-agent` hardcodes `127.0.0.1:8081` probes — host mode would
   silently retarget those probes at the host's own services.
 - **`ollama` → host network**: `ollama-vpn.yml` overlay pins
-  `192.168.42.9:11434` (VPN-IP-only bind, ufw-gated). Host mode loses the
+  `192.168.42.9:11434` (VPN-IP-only bind, ufw-gated). Host mode loses the <!--nosecret-->
   per-service bind control and changes the security posture documented in
   `security(ollama): pin OLLAMA_ORIGINS…` (ddb1924). Gain 55; not worth it.
 - **`sogo6-ui` alone without the server merge** — pointless; the merge is

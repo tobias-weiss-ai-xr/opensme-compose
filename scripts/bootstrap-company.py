@@ -17,7 +17,10 @@ What --dry-run does end-to-end today (no external side effects):
 first (both proven paths today); Element/OpenCloud steps emit TODO and are
 wired in the P1 milestone proper. Exit 0 = executed/plan-only success.
 """
-import argparse, json, re, sys, urllib.parse
+import argparse
+import json
+import re
+import sys
 try:
     import yaml
 except ImportError:
@@ -27,17 +30,21 @@ REQUIRED = ["company", "subdomain", "admins"]
 EMAIL_RE = re.compile(r"^[^@\s]+@([^@\s]+)$")
 
 def die(msg, code=2):
-    print(f"[bootstrap] x {msg}", file=sys.stderr); sys.exit(code)
+    print(f"[bootstrap] x {msg}", file=sys.stderr)
+    sys.exit(code)
 
 def load(path):
     d = yaml.safe_load(open(path))
-    if not isinstance(d, dict): die("manifest is not a mapping")
+    if not isinstance(d, dict):
+        die("manifest is not a mapping")
     for k in REQUIRED:
-        if k not in d: die(f"missing required key: {k}")
+        if k not in d:
+            die(f"missing required key: {k}")
     if not re.match(r"^[a-z0-9][a-z0-9-]*$", d["subdomain"]):
         die("subdomain must be lowercase hostname-safe")
     for a in d["admins"]:
-        if not EMAIL_RE.match(a.get("email", "")): die(f"admin email invalid: {a}")
+        if not EMAIL_RE.match(a.get("email", "")):
+            die(f"admin email invalid: {a}")
     return d
 
 def sogo_sql(m):

@@ -52,3 +52,4 @@ rules:
       traefik: [80, 443]
       stalwart: [25, 143, 465, 587, 993]
       litellm: [4000]   # loopback-only in services/litellm.yml
+      umami-oauth2-proxy: [4180]  # analytics dashboard on the LAN side

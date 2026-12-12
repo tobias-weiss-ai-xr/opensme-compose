@@ -149,7 +149,8 @@ def main() -> int:
         # change the reported age — a regression to file-mtime timing (the old
         # bug: 0h on a fresh checkout, machine-history-dependent elsewhere)
         # would move the number.
-        import os, time as _t
+        import os
+        import time as _t
         for _p in (ROOT / "docs" / "sbom").rglob("*"):
             if _p.is_file():
                 os.utime(_p, (_t.time() - 90 * 86400, _t.time() - 90 * 86400))

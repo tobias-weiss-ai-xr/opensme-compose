@@ -88,7 +88,7 @@ per-domain directory selection; see mail/stalwart/provision.sh comments from the
 * Port availability fixed today: mail ports (25/143/465/587/993) were never in the
   ufw allowlist — only intra-docker mail worked. Now opened (host_vars firewall_rules,
   role applied, verified: submission banner + DNAT path from LAN IP; note host-local
-  dials must use 192.168.42.9, not 127.0.0.1 — ufw excludes loopback from Docker DNAT).
+  dials must use 192.168.42.9, not 127.0.0.1 — ufw excludes loopback from Docker DNAT). <!--nosecret-->
 
 ## Published 2026-12-10 08:2x UTC (IONOS hosting API, api.hosting.ionos.com X-API-Key)
 
@@ -115,4 +115,4 @@ reachability for that domain separately); ed25519 selector optional.
 
 API base: `https://api.hosting.ionos.com/dns/v1` (the hosting product — NOT
 `api.ionos.com/dns/v1`, which is Cloud DNS and 404s these keys). Record
-`name` values must be FQDNs; auth header `X-API-Key: <prefix>.<secret>`.
+`name` values must be FQDNs; auth header `X-API-Key: <prefix>.<secret>`. <!--nosecret-->

@@ -241,7 +241,7 @@ services:
       # SOGo (mail/sogo.yml) connects as sogo_user, not as the superuser —
       # its DB password is generated separately from POSTGRES_PASSWORD.
       SOGO_DB_PASSWORD: ${SOGO_DB_PASSWORD:?SOGO_DB_PASSWORD must be set in .env}
-      UMAMI_DB_PASSWORD: ${UMAMI_DB_PASSWORD:-CHANGEME_umami}
+      UMAMI_DB_PASSWORD: ${UMAMI_DB_PASSWORD:-}
     # Production tuning for up to 500 users (via CLI args)
     command:
       - "-c"

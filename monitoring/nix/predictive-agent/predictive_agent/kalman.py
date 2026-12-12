@@ -119,7 +119,7 @@ class KalmanTrend:
             return max_steps, 0.0
 
         _, pred_sigma = self.predict(steps)
-        z = (pred_level_at_threshold := self.x[0] + self.x[1] * steps) - threshold
+        z = (_pred_level_at_threshold := self.x[0] + self.x[1] * steps) - threshold
         z = z / (pred_sigma + 1e-9)
         confidence = 0.5 * (1 + math.erf(z / math.sqrt(2)))
         return int(steps), confidence

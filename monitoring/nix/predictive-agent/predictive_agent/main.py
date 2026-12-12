@@ -18,9 +18,7 @@ endpoints.
 
 import json
 import logging
-import os
 import signal
-import subprocess
 import threading
 import time
 from datetime import datetime, timezone
@@ -32,7 +30,6 @@ from predictive_agent.collector import (
     collect_top_nodes,
     count_log_errors,
     get_node_conditions,
-    get_pod_resources,
     run_cmd,
 )
 from predictive_agent.persistence import StateStore
@@ -146,7 +143,7 @@ def reconcile() -> Dict[str, Any]:
     rc_nodes, nodes_output, _ = run_cmd(
         ["kubectl", "top", "nodes", "--no-headers"], timeout=10
     )
-    node_metrics = collect_top_nodes(nodes_output) if rc_nodes == 0 else {}
+    collect_top_nodes(nodes_output) if rc_nodes == 0 else {}
 
     pods_json = _get_pods_json()
     pod_items = pods_json.get("items", [])

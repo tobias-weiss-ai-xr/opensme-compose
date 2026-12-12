@@ -320,7 +320,7 @@ def main() -> int:
             print(f"  ❌ {e}")
         print("❌ dev-maintenance-bot static check: FAILED")
         return 1
-    print(f"  ✅ compose wiring (M12 socket proxy, no ports, one-shot)")
+    print("  ✅ compose wiring (M12 socket proxy, no ports, one-shot)")
     print(f"  ✅ knowledge base: {len(list(KB.glob('*.json')))} services incl. all {len(CORE_SERVICES)} core services (versioned, source duty, PII-free)")
     n_agents = len((yaml.safe_load(AGENTS_CONTRACT.read_text()) or {}).get("agents") or [])
     print(f"  ✅ agents contract: {n_agents} agents under guardrails (write modes, consent, privacy, invariants)")
