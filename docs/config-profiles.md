@@ -1,4 +1,98 @@
-# config_profiles
+# Client config profiles (P1-3 onboarding)
 
-> Placeholder — filled by the sme-backlog-5 campaign (scaffold + first
-> implementation live below). See docs/superpowers/plans/2026-12-10-sme-launch-campaign.md.
+`scripts/config_profiles.py` turns a company bootstrap manifest into
+**downloadable client profiles** — the "day 1" artifact set of the
+[sme-launch campaign](superpowers/plans/2026-12-10-sme-launch-campaign.md)
+(P1-3): a new employee gets working Mail, Contacts, Calendar and Chat on
+phone and desktop without touching a service UI.
+
+## Generate profiles
+
+```sh
+# manifest = same schema as scripts/company.example.yml (P1-1)
+scripts/config_profiles.py company-anequado.yml \
+    --domain opensme.graphwiz.ai \
+    --outdir ./profiles-anequado \
+    [--user max@anequado.opensme.graphwiz.ai]
+```
+
+| Flag | Meaning |
+|------|---------|
+| `manifest` | company YAML (`company`, `subdomain`, `tenant_parent`, `admins`, optional `users`/`mail_domain`) |
+| `--domain` | fleet domain = `tenant_parent` override; defaults to the manifest value, else `opensme.graphwiz.ai` |
+| `--outdir` | target directory, created on demand |
+| `--user` | mailbox/DAV identity stamped into the profiles; defaults to the first manifest admin |
+
+Output is **deterministic** (uuid5 payload IDs, sorted keys) — re-runs are
+diffable and safe to regenerate on every bootstrap run. Exit 0 = profiles
+written:
+
+```
+profiles-anequado/anequado.mobileconfig
+profiles-anequado/anequado-element-config.json
+profiles-anequado/anequado-thunderbird-autoconfig.xml
+```
+
+## What each profile is for
+
+| Artifact | Client | Contents |
+|----------|--------|----------|
+| `<sub>.mobileconfig` | Apple Mail/Calendar/Contacts (iOS, macOS) | One signed-free configuration payload with **CalDAV** (calendar), **CardDAV** (contacts) and an **IMAP/SMTP mail account**. Install via AirDrop/Safari download or an MDM push. |
+| `<sub>-element-config.json` | Element Desktop | `default_server_config` pins the tenant homeserver, so the server-picker never shows; plus brand and room-directory defaults. Drop it into the Element user config directory. |
+| `<sub>-thunderbird-autoconfig.xml` | Thunderbird | ISPDB autoconfig: IMAP/SMTP host, ports, SSL and the `%EMAILADDRESS%` username placeholder — the account wizard fills itself. |
+
+## Host mapping (single source of truth)
+
+The profiles must never disagree with the deployed routes. The tile hosts
+are therefore **imported from `scripts/bootstrap-company.py`**
+(`tile_overlay`) — the same mapping the bootstrap renders into the
+`TILE_*_URL` env overlay. For a tenant with `subdomain: anequado` and
+`tenant_parent: opensme.graphwiz.ai`:
+
+| Endpoint | Host | Source |
+|----------|------|--------|
+| Fleet calendar/contacts (SOGo DAV) | `webmail.anequado.opensme.graphwiz.ai`, principal `/SOGo/dav/<user>/` | `MAIL` tile |
+| Element homeserver | `chat.anequado.opensme.graphwiz.ai` | `CHAT` tile |
+| IMAP (993, SSL) / SMTP (465, SSL) | `mail.anequado.opensme.graphwiz.ai` | `mail.<mail_domain>` (the hostname the fleet certificate is synced to, `scripts/sync-mail-cert.py`; MX record, see [mail-deliverability.md](mail-deliverability.md)) |
+
+Layer 0 pins this: `tests/00-static/check_config_profiles.py` generates
+from a fixture manifest and asserts every artifact parses and carries the
+exact hostnames; the mutation tooth `config-profiles-mail-host-flip`
+proves the asserts bite.
+
+## Credentials — app passwords, not SSO
+
+DAV (`/SOGo/dav/`) and direct IMAP/SMTP accept **HTTP Basic / password
+auth only** — the SSO session cookie is rejected there by design (the
+identity contract: Zitadel e-mail = `sogo.mail_users.c_uid` = Stalwart
+principal). Generate a per-device app password with
+`scripts/stalwart-app-password.sh <email> <label>` and hand it to the user
+together with the profile; the profiles carry only usernames, never
+secrets. Webmail itself keeps logging in via SSO/XOAUTH2.
+
+## Publishing
+
+* **mobileconfig**: serve from the tenant web (`https://home.<sub>.<fleet>`
+  download tile, P1-2 wizard) or push via MDM. iOS walks the user through
+  each account after install — one wizard, done in under three minutes.
+* **autoconfig**: publish at
+  `https://<mail_domain>/.well-known/autoconfig/mail/config-v1.1.xml`
+  so Thunderbird's ISPDB lookup finds it (the generator prints the exact
+  URL). Any static host with the mail domain's certificate works.
+* **Element config**: ship alongside the desktop installer or drop into
+  `%APPDATA%/Element` / `~/.config/Element` per workstation.
+
+## Mobile rollout sheet (P3-2 preview)
+
+The per-device rollout sheet for a new team — print or paste into the
+onboarding ticket:
+
+| Device | Calendar/Contacts | Mail | Chat | Notes |
+|--------|-------------------|------|------|-------|
+| iPhone/iPad | `.mobileconfig` (CalDAV) | `.mobileconfig` (mail account) | Element iOS, homeserver `chat.<sub>.<fleet>` | One install prompt per account; app password on first sync |
+| macOS | `.mobileconfig` (CalDAV + CardDAV) | `.mobileconfig` (mail account) | Element Desktop + `element-config.json` | System Preferences → Profiles shows all three |
+| Android | DAVx5 against `https://webmail.<sub>.<fleet>/SOGo/dav/<user>/` | any IMAP app, autoconfig values from the XML | Element Android | DAVx5 profile is the P3-2 follow-up — same endpoints |
+| Thunderbird | calendar via SOGo DAV | autoconfig XML (zero-click wizard) | — | Host the XML at the `.well-known` URL |
+
+Outlook (EAS) and Android intent-URL profiles stay a follow-up of P1-3;
+the manifest and host mapping already carry everything they need.
