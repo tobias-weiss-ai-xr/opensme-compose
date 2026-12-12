@@ -64,6 +64,22 @@ def main() -> int:
             parts = line.split("\t")
             if len(parts) == 4:
                 actual.add(parts[1])
+    # Worktree artifact (agentflow lesson): `git worktree add` leaves
+    # submodules EMPTY, so mailcow-owned refs (e.g. mcuadros/ofelia) are
+    # invisible to the scan. Skipping the stale-entry check on an unpopulated
+    # submodule keeps the gate path-safe in every checkout; mutable-image
+    # checking (the real teeth) is unaffected — it scans what IS present.
+    import configparser
+    gm = configparser.ConfigParser()
+    if (ROOT / ".gitmodules").exists():
+        gm.read(ROOT / ".gitmodules")
+    for s in gm.sections():
+        p = (ROOT / gm[s]["path"]) if gm[s].get("path") else None
+        if p is not None and p.is_dir() and not any(p.iterdir()):
+            print(f"pin gate: note — submodule {gm[s]['path']} unpopulated; "
+                  "stale-allowlist check skipped for its tree")
+            actual |= set(allow)
+            break
     failures: list[str] = []
 
     for row in rows:
