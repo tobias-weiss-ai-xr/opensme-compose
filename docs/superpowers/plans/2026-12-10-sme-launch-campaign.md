@@ -101,7 +101,8 @@ Half-finished ⛔ (the "full promise" tiles)
   the ceiling returns quietly otherwise.)
 
 ### P1 — One-day launch (M–L; the product heart)
-- **P1-1 Company bootstrap manifest**: `company.yml` (name, admin email(s), seats, org
+- **P1-1 Company bootstrap manifest** — **--online EXECUTION merged af/sme-backlog-5 T-106 2026-12-12** (Zitadel org create + invite + branding fields, idempotent query-then-create, stubbed-transport test)
+  (original scope): `company.yml` (name, admin email(s), seats, org
   domain/subdomain, IBAN/branding for invoice, locale) → idempotent script: creates
   Zitadel org + users (invite flow) + groups, SOGo users/mail domain, OpenCloud tenants,
   Element homespace + channels (#all #it), portal tile set, umami website, limesurvey
@@ -111,7 +112,7 @@ Half-finished ⛔ (the "full promise" tiles)
 - **P1-2 Portal-first onboarding wizard** (portal-web): brand fields → subdomain pick →
   admin invite → MFA-enforced first login → tile grid with setup-progress badges (drives
   the same bootstrap manifest). Stretch: public sign-up + Zitadel self-service org creation.
-- **P1-3 Config-profile generator**: downloadable IMAP/SMTP/CalDAV/CardDAV/EAS profiles
+- **P1-3 Config-profile generator** — **merged T-101 2026-12-12** (.mobileconfig CalDAV/CardDAV/mail, Element config, Thunderbird autoconfig; docs/config-profiles.md): downloadable IMAP/SMTP/CalDAV/CardDAV/EAS profiles
   (Apple mobileconfig, Outlook XML, Android intent URL) per user from the portal.
   Acceptance: iPhone wizard done from the webmail tile in < 3 min.
 - **P1-4 Branding/white-label v1**: portal logo/company name/primary color + ACME on
@@ -121,7 +122,7 @@ Half-finished ⛔ (the "full promise" tiles)
   (owner-side). Both short, tied to the wizard's vocabulary.
 
 ### P2 — The money loop (M; legal must-have for DE SMEs)
-- **P2-1 E-Rechnung in InvoiceNinja**: enable/validate built-in EN16931 profile
+- **P2-1 E-Rechnung in InvoiceNinja** — **enablement + validation runbook merged T-102 2026-12-12** (docs/e-invoice.md; live pilot smoke still open): enable/validate built-in EN16931 profile
   (ZUGFeRD mixed + XRechnung XML) against the Peppol/FTS-ax checks; ship the format
   selection in company bootstrap (default ZUGFeRD). Acceptance: test invoice passes
   the xRechnung validator (id_19 style) and renders in the stack's own viewer.
@@ -165,7 +166,7 @@ Half-finished ⛔ (the "full promise" tiles)
   harden, tile-flip, or move to "recipes" (documented add-on, not core promise).
 - **P4-3 Surveys/feedback**: limesurvey already green; add public template (customer
   satisfaction after booking/calrs) — closes marketing loop with website tile.
-- **P4-4 Status page**: kuvasz probes wired to suite-monitor results (C1–C9 → status
+- **P4-4 Status page** — **feed generator merged T-104 2026-12-12** (scripts/status_page.py --prom/--fixture; timer unit documented, not yet installed): kuvasz probes wired to suite-monitor results (C1–C9 → status
   API) so customers see our own health; includes maintenance-window announcement.
 
 ### P5 — Many customers (L; business model reality)
