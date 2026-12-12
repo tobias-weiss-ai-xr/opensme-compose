@@ -80,7 +80,12 @@ CI step or on its documented allowlist.
 - [x] `check_backup.py` — every stateful volume is in backup.sh (drift guard)
 - [x] `check_backup_restore.py` — backup/restore contract
 - [x] `check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries
-- [x] `check_bootstrap.py` — bootstrap seed data (BPMN)
+- [x] `check_bootstrap.py` — bootstrap seed data (BPMN) + `bootstrap-company.py --online`
+      (P1-1): dry-run unchanged, stubbed-transport Zitadel call sequence
+      (query-then-create, admin invite, optional P1-4 branding via the org
+      label-policy PUT), idempotent rerun skips an existing org, unknown
+      manifest keys fail fast; tooth `company-online-idempotence-guard` proves
+      the query-then-create guard bites
 - [x] `check_config_profiles.py` — P1-3 config-profile generator: generates from an
       inline fixture manifest and asserts every artifact parses (plistlib/xml.etree/json)
       and pins the bootstrap-company host mapping (webmail tile = SOGo DAV fleet

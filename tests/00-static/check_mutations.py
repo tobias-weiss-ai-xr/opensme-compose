@@ -1133,6 +1133,18 @@ MUTATIONS = [
                "Thunderbird a host with neither cert nor MX and the profiles "
                "silently stop working on day one",
     },
+    {
+        "name": "company-online-idempotence-guard",
+        "file": "scripts/bootstrap-company.py",
+        "old": "    existing = _org_by_domain(base, token, dom)  # IDEMPOTENCE GUARD: query-then-create",
+        "new": "    existing = None  # mutation: idempotence guard deleted",
+        "check": "tests/00-static/check_bootstrap.py",
+        "why": "P1-1 --online — the org must be queried by domain BEFORE it is "
+               "created (query-then-create): deleting the guard makes every "
+               "rerun re-create the company org in Zitadel and the call "
+               "sequence in check_bootstrap.py goes red (idempotent rerun "
+               "must skip the existing org)",
+    },
 ]
 
 

@@ -96,3 +96,36 @@ onboarding ticket:
 
 Outlook (EAS) and Android intent-URL profiles stay a follow-up of P1-3;
 the manifest and host mapping already carry everything they need.
+
+## Bootstrap execution
+
+The profile generator renders **client** artifacts; the company **server-side**
+provisioning lives in [`scripts/bootstrap-company.py`](../scripts/bootstrap-company.py).
+`--online` executes the Zitadel side of the bootstrap (P1-1) against the
+management REST API — the same manifest these profiles are generated from:
+
+```sh
+ZITADEL_PAT="$(cat /machinekey/pat)" scripts/bootstrap-company.py company-anequado.yml \
+    --online --skip sogo --skip element
+```
+
+The idp step is one authenticated, **idempotent** sequence:
+
+1. **Query** (`POST /v2/organizations/_search`, by company domain) — an
+   existing org is skipped, exactly the query-then-create guard the mutation
+   tooth `company-online-idempotence-guard` pins;
+2. **Create** (`POST /v2/organizations`) when absent, honouring the rendered
+   `orgName`;
+3. **Admin invite** (`POST /v2/users/human`, one per `admins` entry — a 409
+   "already present" is an idempotent skip);
+4. **Branding** (P1-4, optional): manifest `logo_url` / `company_color` →
+   `PUT /management/v1/policies/label` (org private-label policy). Tolerant
+   of 4xx — a refused theme prints a clear stderr error but does not abort
+   the org + admin bootstrap.
+
+All HTTP flows through the single module-level `_http()` seam (nothing else
+talks to the network), which is what lets Layer 0
+(`tests/00-static/check_bootstrap.py`) pin the call sequence with a stubbed
+transport. Endpoints resolve from `IDP_URL`/`ZITADEL_API`/`ZITADEL_DOMAIN`,
+credentials from `ZITADEL_PAT`/`E2E_ZITADEL_PAT` (see
+[`scripts/zitadel-client.sh`](../scripts/zitadel-client.sh) token minting).
