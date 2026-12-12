@@ -86,6 +86,9 @@ directories:
 | [registry-mirror.md](registry-mirror.md) | Local registry mirror / pull-through cache setup |
 | [nix.md](nix.md) | Nix-built replacement images, local tags and CI publication to ghcr.io |
 
+- [Config Profiles](config-profiles.md) — generated IMAP/SMTP/CalDAV/CardDAV/EAS profiles for one-day onboarding (P1-3)
+- [E-Rechnung](e-invoice.md) — ZUGFeRD/XRechnung (EN16931) via the InvoiceNinja fork (P2-1)
+- [Status Page](status-page.md) — customer-facing honesty: probes → status.json (P4-4)
 - [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules
 - [Mail deliverability](mail-deliverability.md) — SPF/DKIM/DMARC/MTA-STS record sheet, Stalwart auth model, IONOS hosting-API publishing
 - [Events gateway](EVENTS-GATEWAY.md) — opt-in read-only SSE gateway runbook
