@@ -109,7 +109,7 @@ COMPOSE_CANDIDATES = [
     "opencloud/opencloud.yml",
     "services/ticketing.yml",
     "services/notes.yml",
-    "services/synapse.yml",
+    "services/tuwunel.yml",
     "services/paperless.yml",
     "services/intercom-broker.yml",
 ]

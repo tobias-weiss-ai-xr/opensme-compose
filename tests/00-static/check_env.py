@@ -72,7 +72,7 @@ def main():
             ROOT / "services/invoice-ninja.yml",
             ROOT / "services/paperless.yml",
             ROOT / "services/cryptpad.yml",
-            ROOT / "services/synapse.yml",
+            ROOT / "services/tuwunel.yml",
             ROOT / "services/element.yml",
             ROOT / "services/notes.yml",
             ROOT / "services/camunda.yml",
