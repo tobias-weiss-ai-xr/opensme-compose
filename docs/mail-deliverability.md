@@ -143,3 +143,49 @@ reachability for that domain separately); ed25519 selector optional.
 API base: `https://api.hosting.ionos.com/dns/v1` (the hosting product — NOT
 `api.ionos.com/dns/v1`, which is Cloud DNS and 404s these keys). Record
 `name` values must be FQDNs; auth header `X-API-Key: <prefix>.<secret>`. <!--nosecret-->
+
+## Administration — Stalwart webadmin SPA (added 2026-12-12)
+
+The management SPA gets its own host instead of piggy-backing on the mail
+host: `mail/stalwart.yml` now declares a `stalwart-webadmin` service, a
+**netns passenger of `stalwart`** (one netns, no extra port publishes; the
+SPA reaches the management API at `127.0.0.1:8080` inside the shared
+namespace). Edge surface:
+
+| what | value |
+|---|---|
+| Router | `Host(\`${STALWART_ADMIN_DOMAIN}\`)` on `websecure`, TLS `certresolver=mytlschallenge` (fleet resolver — the file's own mail router stays on `letsencrypt` for the in-repo edge) |
+| Auth | basic-auth middleware `stalwart-webadmin-auth` fed by `TRAEFIK_BASICAUTH_USERS` (htpasswd format, `$$`-escaped in `.env`) |
+| Routes | ONE router — the SPA calls same-origin `/api`, which the container proxies to the co-located server; no extra path routes |
+| Enable | `docker compose --profile mail-admin up -d stalwart-webadmin` (profile-gated, see registry status below) |
+
+**Domain provenance.** `STALWART_ADMIN_DOMAIN` (new in `.env.example`,
+default `mail-admin.opensme.graphwiz.ai`) follows the repo-wide service-domain
+convention — `<role>.<zone>`, same family as `cloud.`/`webmail.`/`auth.`. It
+is NOT a published DNS record yet: on the fleet set it to
+`mail-admin.home.opensme.graphwiz.ai` and publish an A record →
+`195.90.216.140` at IONOS (ui-dns) next to the mail host's, then set the
+variable in the fleet `.env`. Until that record exists the router has no
+valid vhost and traefik answers 404 for the name.
+
+**Registry status (verified live 2026-12-12).** Upstream does not publish the
+SPA as a container image: the docker hub org `stalwartlabs` has no
+`webadmin` repository (hub API org listing + tags endpoint), `quay.io/stalwartlabs`
+has zero public repositories, `ghcr.io/stalwartlabs/webadmin` does not exist,
+and the GitHub repo `stalwartlabs/webadmin` is archived — superseded by
+`stalwartlabs/webui`, whose releases ship the SPA as static `webui.zip`
+assets (the server image bundles it since v1.2.4). The compose pin therefore
+stays on the task's ref (`stalwartlabs/webadmin:v1.2.4`, same tag as the
+server's in-file default) but is overridable via `STALWART_WEBADMIN_IMAGE`
+and the whole service is profile-gated so a plain `compose up` never trips
+over the un-pullable ref. To actually boot the SPA before upstream publishes
+an image: build the static assets from `stalwartlabs/webui` (release
+`v2.2.0` — the version the v1.2.4 server bundles), put them behind any
+static file server image that proxies `/api` → `127.0.0.1:8080`, and point
+`STALWART_WEBADMIN_IMAGE` at it.
+
+**Server-side `password` identity property.** With the v1.2.4 server the
+identity `password` property is manageable outside the webadmin (admin REST/
+JMAP identity update), so mail-identity password resets no longer require
+the SPA — scripts and the provisioner can rotate them directly; the webadmin
+remains the human-facing surface for everything else.

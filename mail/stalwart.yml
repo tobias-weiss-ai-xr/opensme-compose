@@ -106,6 +106,12 @@ services:
           # dotted, derived from the configured mail domain — strict relays
           # accept an FQDN HELO, a bare container name gets 550'd
           - helo.${MAIL_DOMAIN:-mail.opensme.graphwiz.ai}
+          # netns-passenger names (stalwart-webadmin below): container-mode
+          # services get NO automatic DNS names, so the owner endpoint must
+          # carry every hostname consumers/the edge stand-ins dial
+          # (sogo6-server/invoiceninja pattern, R3 of the netns discipline)
+          - opensme-stalwart-webadmin
+          - stalwart-webadmin
     labels:
       - "traefik.enable=true"
       # 2026-12-10 window: edge (host netns) cannot dial opensme-net endpoints
@@ -119,6 +125,27 @@ services:
       - "traefik.http.routers.stalwart.tls.certresolver=letsencrypt"
       - "traefik.http.routers.stalwart.entrypoints=websecure"
       - "traefik.http.services.stalwart.loadbalancer.server.port=8080"
+      # Explicit service links: traefik refuses auto-linking once a container
+      # defines MULTIPLE services (notesapi/notesapp precedent) — this
+      # container now also carries the webadmin SPA router below.
+      - "traefik.http.routers.stalwart.service=stalwart"
+      # ── webadmin SPA router (netns passenger stalwart-webadmin) ──
+      # The passenger's labels moved HERE: container-mode services have no
+      # networks of their own, so traefik can only reach the shared netns
+      # through THIS container's endpoint (notes-frontend/portal-web
+      # precedent) — port 8090 is the SPA listener inside that namespace.
+      # Same-origin /api: ONE Host router covers the SPA assets and the
+      # /api calls its container proxies to the co-located server, so no
+      # extra path routes. The admin surface on the public edge MUST be
+      # authenticated (basic-auth, TRAEFIK_BASICAUTH_USERS).
+      - "traefik.http.routers.stalwart-webadmin.rule=Host(`${STALWART_ADMIN_DOMAIN:?STALWART_ADMIN_DOMAIN must be set in .env}`)"
+      - "traefik.http.routers.stalwart-webadmin.entrypoints=websecure"
+      - "traefik.http.routers.stalwart-webadmin.tls=true"
+      - "traefik.http.routers.stalwart-webadmin.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.stalwart-webadmin.middlewares=stalwart-webadmin-auth"
+      - "traefik.http.middlewares.stalwart-webadmin-auth.basicauth.users=${TRAEFIK_BASICAUTH_USERS:?TRAEFIK_BASICAUTH_USERS must be set in .env (htpasswd -nb user pass)}"
+      - "traefik.http.routers.stalwart-webadmin.service=stalwart-webadmin"
+      - "traefik.http.services.stalwart-webadmin.loadbalancer.server.port=8090"
     deploy:
       resources:
         limits:
@@ -127,6 +154,68 @@ services:
         reservations:
           cpus: "0.5"
           memory: 512M
+
+  # ── Stalwart webadmin SPA (management UI) ────────────────────────────
+  # Decoupled management SPA on its own host. Serves ONLY static assets +
+  # the same-origin /api proxy to the server's management API, so ONE
+  # traefik Host router covers both — no extra path routes needed. Runs as
+  # a netns PASSENGER of stalwart: numiptent reduction (sogo6/umami
+  # precedent) AND the only way it reaches the API without publishing a
+  # port — inside the shared namespace the server IS 127.0.0.1:8080.
+  #
+  # Passenger consequences (netns discipline R1–R4): NO networks:,
+  # extra_hosts: or ports: here — the OWNER carries the DNS aliases
+  # (opensme-stalwart-webadmin / stalwart-webadmin, see above) and every
+  # port publish; owner recreates MUST drag the passenger
+  # (depends_on...restart: true) or the SPA stays pinned to a deleted
+  # sandbox.
+  #
+  # REGISTRY STATUS (verified 2026-12-12 against the live registries +
+  # GitHub): upstream publishes NO standalone webadmin image — the docker
+  # hub org stalwartlabs has no webadmin repository, quay.io/stalwartlabs
+  # is empty, ghcr.io/stalwartlabs/webadmin does not exist, and the GitHub
+  # repo is archived (superseded by stalwartlabs/webui, which releases the
+  # SPA as static assets; the server image bundles it since v1.2.4). The
+  # pin keeps the task's tag (same as the server's in-file default) and is
+  # overridable the moment a mirror/self-build exists:
+  #   STALWART_WEBADMIN_IMAGE=ghcr.io/<you>/stalwart-webadmin:v1.2.4
+  # Until then the service is profile-gated (mail-admin) so a plain
+  # `compose up` never trips over the un-pullable ref. Enable with:
+  #   docker compose --profile mail-admin up -d stalwart-webadmin
+  # See docs/mail-deliverability.md §Administration.
+  stalwart-webadmin:
+    <<: *service-defaults
+    image: ${STALWART_WEBADMIN_IMAGE:-stalwartlabs/webadmin:v1.2.4}
+    container_name: opensme-stalwart-webadmin
+    restart: unless-stopped
+    profiles: ["mail-admin"]
+    # no healthcheck probes: the static file server ships no binaries we
+    # could rely on (no official image exists to inspect — REGISTRY STATUS
+    # above). Declared opt-out per the healthcheck contract; a dead SPA
+    # surfaces as a Traefik 502 on the admin host.
+    healthcheck:
+      disable: true
+    depends_on:
+      stalwart:
+        condition: service_healthy
+        # an owner recreate MUST drag the passenger along, or it stays
+        # pinned to the old (deleted) sandbox — a silent netns split
+        restart: true
+    network_mode: "service:stalwart"
+    # Router labels live on the OWNER (stalwart) — see the webadmin block
+    # there; a container-mode service has no network for traefik to dial.
+    # 8080 is the SERVER inside this shared netns — the SPA must bind its
+    # own listener (8090) or the router would silently hit the server API.
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
 
 volumes:
   stalwart-etc:
