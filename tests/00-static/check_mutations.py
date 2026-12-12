@@ -1145,6 +1145,19 @@ MUTATIONS = [
                "sequence in check_bootstrap.py goes red (idempotent rerun "
                "must skip the existing org)",
     },
+    {
+        "name": "xoauth-sidecar-login-bridged-as-plain",
+        "file": "scripts/paperless_xoauth_sidecar.py",
+        "old": '                     + b" AUTHENTICATE XOAUTH2 " + b64.encode("ascii") + CRLF)',
+        "new": '                     + b" AUTHENTICATE PLAIN " + b64.encode("ascii") + CRLF)',
+        "check": "tests/00-static/check_xoauth_sidecar.py",
+        "why": "P2-2 unblock — the whole point of the sidecar is that the "
+               "client's clear-text LOGIN is answered with SASL XOAUTH2 "
+               "(Stalwart's OIDC directory answers plain auth with "
+               "454 4.7.0); if the rewrite stops using the XOAUTH2 mechanism "
+               "the paperless inbox is dead again and the offline journey "
+               "must go red",
+    },
 ]
 
 

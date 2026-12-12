@@ -223,6 +223,102 @@ services:
           cpus: "0.25"
           memory: 128M
 
+  # ── XOAUTH2 sidecar: plain IMAP LOGIN → SASL XOAUTH2 (P2-2 unblock) ──────
+  # Stalwart's community build authenticates ONLY via OIDC (single global
+  # directory), so paperless' plain IMAP LOGIN dies with
+  # `454 4.7.0 Temporary authentication failure` — and this fork's MailAccount
+  # model has no auth-mechanism/OAuth fields to fix that in the app.
+  # scripts/paperless_xoauth_sidecar.py closes the gap: paperless dials
+  # 127.0.0.1:11143 with any username + SIDECAR_PASSWORD, the sidecar answers
+  # with SASL XOAUTH2 using a Zitadel client-credentials token (cached until
+  # ~60s before expiry) and then relays the session byte for byte.
+  # MailAccount recipe (apply in the paperless admin UI during pilot
+  # onboarding): host 127.0.0.1, port 11143, security NONE, enabled=true — see
+  # docs/mail-deliverability.md § "Auth model reality".
+  paperless-xoauth-sidecar:
+    <<: *service-defaults
+    # Reuses the owner's image on purpose: it already ships python3 (see
+    # scripts/provision-paperless-perms.sh) AND the lab CA bundle that the
+    # verified TLS dial to stalwart:993 needs. A stock python:*-slim image
+    # would add a supply-chain item and fail that handshake on the lab host.
+    # Separate override var so the bridge can pin a different build than the
+    # app (same owned-namespace default either way).
+    image: ${PAPERLESS_XOAUTH_SIDECAR_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc}
+    container_name: opensme-paperless-xoauth
+    restart: unless-stopped
+    profiles: ["paperless"]
+    # s6-overlay never runs here (entrypoint is overridden), so python3 is
+    # PID 1 — it spawns threads only, never children, hence no reaping duty.
+    init: false
+    entrypoint: ["python3", "/usr/local/bin/paperless_xoauth_sidecar.py"]
+    # Drop the image's CMD (its s6 app launcher) — the entrypoint takes no args.
+    command: []
+    # The bridge holds the client secret and the mailbox token in memory; it
+    # needs no privilege at all (numeric uid needs no /etc/passwd entry).
+    user: "1000:1000"
+    environment:
+      # Shared secret paperless sends as the IMAP "password" (username is
+      # ignored — the mailbox comes from XOAUTH_USER). Fail-closed: without it
+      # the bridge would accept any caller on the netns loopback.
+      SIDECAR_PASSWORD: ${PAPERLESS_XOAUTH_SIDECAR_PASSWORD:?PAPERLESS_XOAUTH_SIDECAR_PASSWORD must be set in .env}
+      SIDECAR_LISTEN_HOST: "127.0.0.1"
+      SIDECAR_LISTEN_PORT: "11143"
+      STALWART_HOST: ${PAPERLESS_XOAUTH_STALWART_HOST:-stalwart}
+      STALWART_IMAP_PORT: ${PAPERLESS_XOAUTH_STALWART_PORT:-993}
+      # Optional extra CA bundle (PEM). Empty = the image's system bundle,
+      # which already trusts the lab wildcard (images/paperless-oidc).
+      SIDECAR_TLS_CAFILE: ${PAPERLESS_XOAUTH_TLS_CAFILE:-}
+      # Zitadel client_credentials — the token is minted per handshake and
+      # cached until ~60s before expiry, so a poll cycle costs one POST.
+      TOKEN_URL: ${PAPERLESS_XOAUTH_TOKEN_URL:-https://${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}/oauth/v2/token}
+      TOKEN_CLIENT_ID: ${PAPERLESS_XOAUTH_OIDC_CLIENT_ID:?PAPERLESS_XOAUTH_OIDC_CLIENT_ID must be set in .env}
+      TOKEN_CLIENT_SECRET: ${PAPERLESS_XOAUTH_OIDC_CLIENT_SECRET:?PAPERLESS_XOAUTH_OIDC_CLIENT_SECRET must be set in .env}
+      TOKEN_SCOPE: ${PAPERLESS_XOAUTH_SCOPE:-openid profile email}
+      XOAUTH_USER: ${PAPERLESS_XOAUTH_USER:?PAPERLESS_XOAUTH_USER must be set in .env (the invoice mailbox)}
+      TOKEN_REFRESH_SKEW: ${PAPERLESS_XOAUTH_REFRESH_SKEW:-60}
+      SIDECAR_CONNECT_TIMEOUT: "30"
+      # Docker injects the host proxy into containers; the token endpoint and
+      # stalwart are internal (host-gateway / compose DNS) — bypass it, same
+      # NO_PROXY set the owner uses for its own IdP backchannel.
+      NO_PROXY: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.17,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg,stalwart}
+      no_proxy: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.17,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg,stalwart}
+    volumes:
+      - ./scripts/paperless_xoauth_sidecar.py:/usr/local/bin/paperless_xoauth_sidecar.py:ro
+    # netns discipline: PASSENGER of paperless-ngx. No networks/extra_hosts/
+    # ports here — the owner carries the aliases, the IdP host-gateway pin and
+    # any publish. The listener deliberately binds the netns LOOPBACK only: a
+    # 0.0.0.0 bind would offer the invoice mailbox to every container on
+    # opensme-net for the price of SIDECAR_PASSWORD (and a docker publish
+    # DNATs to the container IP, so it could not reach a loopback listener
+    # anyway — probe from inside the container instead). Hence NO 11143
+    # publish anywhere: it would be unreachable, and contracts/ports.yml
+    # lists paperless-ngx as a no-host-ports service.
+    network_mode: "service:paperless-ngx"
+    # An owner recreate MUST drag the passenger along, or it stays pinned to
+    # the old (deleted) sandbox — a silent netns split. Recreate as a GROUP:
+    # `docker compose --profile paperless up -d --force-recreate paperless-ngx
+    # paperless-xoauth-sidecar`.
+    depends_on:
+      paperless-ngx:
+        condition: service_started
+        restart: true
+    healthcheck:
+      # Only the loopback listener matters (no HTTP surface): prove the IMAP
+      # port accepts a TCP connection inside the shared netns.
+      test: ["CMD", "python3", "-c", "import socket;socket.create_connection(('127.0.0.1',11143),5).close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.10"
+          memory: 64M
+        reservations:
+          cpus: "0.02"
+          memory: 8M
+
   # ── OpenCloud document archive (opt-in) ─────────────────────────
   # Mirrors Paperless' export directory into the `Dokumente/Paperless`
   # WebDAV folder. The export volume is mounted read-only: the archive is

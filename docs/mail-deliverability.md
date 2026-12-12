@@ -77,14 +77,41 @@ per-domain directory selection; see mail/stalwart/provision.sh comments from the
 * IMAP/SMTP AUTH with plain passwords returns `454 4.7.0 Temporary authentication
   failure` — mail accounts must authenticate via **XOAUTH2/OAUTHBEARER with Zitadel
   tokens**. Thunderbird/Apple Mail OAuth2 support covers humans; machines need an app.
-* Consequence for the incoming-invoice loop (campaign P2-2): the paperless
-  MailAccount (+rule) is DEPLOYED but `enabled: false` pending auth. Recipe:
-  register a Zitadel app for paperless (`scripts/zitadel-client.sh --app paperless`),
-  mint a service-user token with an `email` claim, switch MailAccount to XOAUTH2 — CAUTION: this fork's
+* Consequence for the incoming-invoice loop (campaign P2-2): **UNBLOCKED** — the
+  paperless MailAccount runs against a local XOAUTH2 sidecar, because this fork's
   MailAccount exposes NO auth-mechanism/oauth fields (verified via Django meta,
-  2026-12-10), so either the upstream oauth option was stripped (add it back in
-  the fork image) or run a small fetch-sidecar that converts client-credentials
-  -> IMAP OAuth2. Then flip enabled=true and re-run the RE-2026-E2E fixture.
+  2026-12-10), so the app itself can never speak XOAUTH2.
+  `scripts/paperless_xoauth_sidecar.py` (stdlib only, deployed as the
+  `paperless-xoauth-sidecar` passenger of `paperless-ngx` in
+  services/paperless.yml) closes the gap:
+  1. paperless dials **127.0.0.1:11143** in clear text and sends
+     `LOGIN <any-user> <SIDECAR_PASSWORD>`;
+  2. the sidecar checks that password against `SIDECAR_PASSWORD`
+     (`PAPERLESS_XOAUTH_SIDECAR_PASSWORD` in `.env`) and authenticates to
+     `stalwart:993` over verified TLS with **SASL XOAUTH2**, using a Zitadel
+     `client_credentials` token (`PAPERLESS_XOAUTH_TOKEN_URL` +
+     `PAPERLESS_XOAUTH_OIDC_CLIENT_ID`/`_SECRET`) for the mailbox in
+     `PAPERLESS_XOAUTH_USER`; the token is cached until ~60s before expiry;
+  3. after the upstream OK the session is a transparent byte pipe — paperless
+     never learns that OAuth happened.
+
+  **MailAccount recipe — apply in the paperless admin UI during pilot onboarding:**
+  `enabled=true`, IMAP host `127.0.0.1`, port `11143`, security **NONE**,
+  username arbitrary (ignored), password `PAPERLESS_XOAUTH_SIDECAR_PASSWORD`.
+  Register the sidecar's Zitadel app manually (console or Management API):
+  an **API** app with the `client_credentials` grant auth method, whose
+  *service user* is named exactly like the invoice mailbox — Stalwart resolves
+  the token's user claim against its OIDC directory, so a service user without
+  that login name authenticates but owns no mailbox. (`scripts/zitadel-client.sh`
+  has no `--app paperless-xoauth` entry yet — worth adding once the pilot
+  confirms the scope set.)
+  No host port is published: the listener binds the netns loopback, so only
+  paperless (the netns owner) can reach it — probe from inside the container
+  (`docker exec opensme-paperless python3 -c "import
+  socket;socket.create_connection(('127.0.0.1',11143),5)"`), then re-run the
+  RE-2026-E2E fixture. Regression cover: `tests/00-static/check_xoauth_sidecar.py`
+  (offline: fake TLS Stalwart + fake token endpoint, full LOGIN+LIST journey).
+
 * Port availability fixed today: mail ports (25/143/465/587/993) were never in the
   ufw allowlist — only intra-docker mail worked. Now opened (host_vars firewall_rules,
   role applied, verified: submission banner + DNAT path from LAN IP; note host-local
