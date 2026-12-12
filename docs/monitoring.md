@@ -57,6 +57,20 @@ in host_vars). Routing there follows the openEduSuite table:
 Synthetic probes `FleetRoutingCritical`/`FleetRoutingWarning` verified both
 legs on 2026-12-12; the critical leg is visible in the incident-bridge log.
 
+## Netns groups (numiptent discipline)
+
+Passengers (`network_mode: service:<owner>`) share the owner's namespace;
+Docker gives them NO DNS names, so the OWNER endpoint must carry their
+`aliases:`, and per-service `extra_hosts:` moves to the owner too (illegal on
+passengers — compose schema). `ports:` likewise belong to the owner (docker
+rejects publishing from container-mode services); the shared netns delivers
+them to the passenger's listener unchanged. Two runtime truths here:
+**static gate** — `tests/00-static/check_netns_discipline.py` (R1–R4, with
+mutation teeth); **runtime proof** — compare `nsenter -t <pid> -n ip -4 addr`
+for owner and passenger (identical interfaces = shared). Do NOT trust
+`stat /proc/<pid>/ns/net` inode numbers: Virtuozzo virtualizes nsfs and shows
+init_net for everything.
+
 ## Verifying
 
 ```bash
@@ -73,8 +87,8 @@ staleness rule present, dashboard provisioned. It replaces hope with a gate.
   `docker restart monitoring-blackbox_exporter-1`, don't trust the fsnotify path.
 * The container's `/etc/hosts` is baked at create time; after adding a DNS
   record, `compose up -d --force-recreate` (a restart keeps the old copy).
-* Newly added DNS labels keep answering NXDOMAIN from the upstream recursor
-  for its negative-TTL (a dated bridge line in the VM's `/etc/hosts` covered
-  the window; remove it once the recursor catches up — ~2026-12-13).
+* Newly added DNS labels answer NXDOMAIN from the upstream recursor for its
+  negative-TTL (a dated bridge line in `/etc/hosts` covered the window; it was
+  removed 2026-12-12 after the recursor caught up — probes stayed green).
 * Prometheus scrapes blackbox at `127.0.0.1:$monitoring_blackbox_port` because
   both run host-network; do not "tidy" that into a service name.

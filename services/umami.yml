@@ -66,8 +66,26 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+    # Carried for the passenger oauth2-proxy: the OIDC issuer must resolve to
+    # the host gateway, not a stale compose-DNS IP (same pattern as
+    # services/openwebui.yml). Service-level because compose allows extra_hosts
+    # ONLY at service level — and passengers may not declare it at all.
+    extra_hosts:
+      - "${ZITADEL_DOMAIN:-auth.home.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
+    # docker forbids ports on container-mode services, so the publish lives on
+    # the owner — the shared netns still delivers it to oauth2-proxy:4180 and
+    # Traefik's forwardAuth URL (127.0.0.1:4180) is unchanged.
+    ports:
+      - "127.0.0.1:4180:4180"
     networks:
-      - opensme-net
+      opensme-net:
+        # netns merge (2026-12-12): umami-oauth2-proxy is a passenger of this
+        # service; Docker registers NO DNS for passengers automatically, so the
+        # owner endpoint carries their names, and the proxy's issuer pin lives
+        # here too (extra_hosts is illegal on network_mode services).
+        aliases:
+          - umami-oauth2-proxy
+          - opensme-umami-oauth2-proxy
     labels:
       # ── PUBLIC tracking (no auth): the cookie-consent script + event ingest ──
       - "traefik.enable=true"
@@ -114,11 +132,8 @@ services:
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.2
     container_name: opensme-umami-oauth2-proxy
     restart: unless-stopped
-    # Host-mode Traefik cannot resolve the compose-network DNS name in
-    # forwardAuth.address, so publish the auth endpoint on loopback only and
-    # point the middleware at 127.0.0.1 (never exposed externally).
-    ports:
-      - "127.0.0.1:4180:4180"
+    # (the loopback publish moved to the owner service — container-mode
+    # services cannot carry ports; the shared netns keeps the endpoint identical)
     command:
       - --provider=oidc
       - --oidc-issuer-url=https://${ZITADEL_DOMAIN:?ZITADEL_DOMAIN required}
@@ -143,15 +158,19 @@ services:
       - --oidc-email-claim=email
       - --scope=openid email profile
     depends_on:
-      - umami
-    networks:
-      - opensme-net
-    # The OIDC issuer is the PUBLIC Zitadel domain; inside the compose network
-    # that name resolves to a stale docker DNS IP. Map it to the host gateway so
-    # oauth2-proxy reaches Zitadel through the host's Traefik (same pattern as
-    # services/openwebui.yml). --ssl-insecure-skip-verify above covers the cert.
-    extra_hosts:
-      - "${ZITADEL_DOMAIN:-auth.home.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
+      umami:
+        condition: service_started
+        # an owner recreate MUST drag the passenger along, or it stays pinned
+        # to the old (deleted) sandbox — a silent netns split
+        restart: true
+    # numiptent merge (2026-12-12, openEduSuite-style netns discipline): shares
+    # the umami owner's namespace instead of paying a full +55-entry bridge
+    # netns for one listener. Consequences: no `networks:`/`extra_hosts:` here —
+    # both moved to the owner (aliases + per-network extra_hosts). The loopback
+    # publish, the /oauth2 router and forwardAuth at 127.0.0.1:4180 are
+    # unaffected; recreate as a GROUP (`up -d --force-recreate umami
+    # umami-oauth2-proxy`), a lone owner recreate strands the passenger.
+    network_mode: "service:umami"
     # The proxy's own /oauth2/* endpoints (login, callback, static) must be
     # reachable WITHOUT the forwardAuth gate (chicken-and-egg). Host-mode
     # Traefik cannot dial the compose-network container, so this router (on the
