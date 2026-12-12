@@ -153,10 +153,11 @@ LAYERS = {
         "requires_stack": False,
     },
     9: {
-        "name": "Live fleet mail/DNS contract",
-        "description": "Outside-in: published records, DKIM selector parity, mta-sts, report mailboxes",
+        "name": "Live fleet observability contract",
+        "description": "Outside-in: published mail records + DKIM parity + the probe layer (blackbox, rules, heartbeat, dashboard)",
         "scripts": [
             ("Mail deliverability (live)", "tests/06-live/mail_dns.py"),
+            ("Probe layer (live)", "tests/06-live/fleet_probes.py"),
         ],
         "requires_stack": False,
     },
