@@ -194,4 +194,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _rv = main()
+    sys.exit(_rv if isinstance(_rv, int) else (0 if _rv else 1))
