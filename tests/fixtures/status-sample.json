@@ -1,0 +1,83 @@
+{
+  "_comment": [
+    "Recorded-shape Prometheus answers for scripts/status_page.py --fixture (P4-4).",
+    "Keys under 'queries' are the QUERIES map of the script; each body is a verbatim",
+    "GET /api/v1/query response payload (status / data.resultType / data.result, with",
+    "value = [unix_ts, \"value\"]). Shapes follow monitoring/blackbox/generate-scrape.py",
+    "(instance = probed URL, job = opensme-blackbox-<module>, group = opensme) and the",
+    "suite-monitor textfile export (scripts/suite-monitor.sh, scraped by job=\"node\").",
+    "Deliberately mixed health so every status is exercised: one failing public probe",
+    "(notes, probe_success=0), one red monitor check (C8), the OpenVZ iptables budget",
+    "at 87.4% of the CT limit (degraded, the OpenVzIptablesEntriesHigh line), everything",
+    "else operational. Timestamps: 1797055200 = 2026-12-12T06:00:00Z."
+  ],
+  "queries": {
+    "probes": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://opensme.graphwiz.ai/", "job": "opensme-blackbox-http_content"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://home.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://home.opensme.graphwiz.ai/health", "job": "opensme-blackbox-http_200"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://auth.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://cloud.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://webmail.opensme.graphwiz.ai/en", "job": "opensme-blackbox-http_200"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://webmail.opensme.graphwiz.ai/api/user/v1/health", "job": "opensme-blackbox-webmail_health"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://notes.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "0"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://chat.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://matrix.opensme.graphwiz.ai/_matrix/client/versions", "job": "opensme-blackbox-matrix_versions"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://docs.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://bpm.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "https://surveys.opensme.graphwiz.ai/", "job": "opensme-blackbox-http_avail"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "mail.opensme.graphwiz.ai:993", "job": "opensme-blackbox-tcp_imap_noop"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "probe_success", "group": "opensme", "instance": "mail.opensme.graphwiz.ai:587", "job": "opensme-blackbox-tcp_smtp_ehlo"}, "value": [1797055200, "1"]}
+        ]
+      }
+    },
+    "monitor": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C1", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C2", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C3", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C4", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C5", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C6", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C7", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C8", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "0"]},
+          {"metric": {"__name__": "suite_monitor_check_status", "check": "C9", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]}
+        ]
+      }
+    },
+    "numiptent_held": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {"metric": {"__name__": "iptables_numiptent_held", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1747"]}
+        ]
+      }
+    },
+    "numiptent_limit": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {"metric": {"__name__": "iptables_numiptent_limit", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "2000"]}
+        ]
+      }
+    },
+    "node_up": {
+      "status": "success",
+      "data": {
+        "resultType": "vector",
+        "result": [
+          {"metric": {"__name__": "up", "instance": "opensme-vm:9100", "job": "node"}, "value": [1797055200, "1"]}
+        ]
+      }
+    }
+  }
+}
