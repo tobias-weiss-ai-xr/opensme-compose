@@ -100,6 +100,7 @@ LAYERS = {
             ("Image audit unit teeth (pin/severity)", "tests/00-static/check_image_audit.py"),
             ("Compliance report contract", "tests/00-static/check_compliance_report.py"),
             ("SSO-check SQL/URL escaping", "tests/00-static/check_sso_check_escaping.py"),
+            ("Stalwart auto-ban hardening", "tests/00-static/check_stalwart_autoban.py"),
             ("SBOM/VEX supply-chain gate", "tests/00-static/check_sbom.py"),
             ("SBOM baseline flip invariant", "tests/00-static/check_sbom_baseline_flip.py"),
             ("SBOM VEX delta regression gate", "tests/00-static/check_sbom_vex_delta.py"),

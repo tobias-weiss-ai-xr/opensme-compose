@@ -634,6 +634,12 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    # 2026-12-15: numeric UID the process runs as (nextjs = 100, Alpine
+    # adduser -S). The Dockerfile sets USER nextjs (a NAME) not resolvable in
+    # the container passwd on runc hosts — the healthcheck can never pass
+    # ("openat etc/passwd") and the web tier 502s. Same class as the zitadel
+    # / sogo6 pins.
+    user: "100"
     # non-root node process — needs no capabilities at all (binds :3000)
     cap_drop:
       - ALL

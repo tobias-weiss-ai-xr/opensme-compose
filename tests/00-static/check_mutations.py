@@ -96,6 +96,27 @@ MUTATIONS = [
               "excludes it from routing (SSO 404s)",
     },
     {
+        "name": "stalwart-ban-periods-dropped",
+        "file": "mail/stalwart/provision.sh",
+        "old": "\\\"scanBanPeriod\\\":3600000,\\\"loiterBanPeriod\\\":3600000,\\\"authBanPeriod\\\":86400000,\\\"abuseBanPeriod\\\":86400000",
+        "new": "",
+        "check": "tests/00-static/check_stalwart_autoban.py",
+        "why": "the 2026-12-15 mail.home 502 fix: without ban periods every "
+              "auto-ban is permanent, so one port-scan of the Docker bridge "
+              "gateway locks out ALL routing until an admin clears it by hand",
+    },
+    {
+        "name": "sogo6-router-rule-unquoted",
+        "file": "mail/sogo6.yml",
+        "old": "traefik.http.routers.sogo6-ui.rule=Host(`${SOGO_DOMAIN:-webmail.home.opensme.graphwiz.ai}`)",
+        "new": "traefik.http.routers.sogo6-ui.rule=Host(${SOGO_DOMAIN:-webmail.home.opensme.graphwiz.ai})",
+        "check": "tests/00-static/check_boot.py",
+        "why": "the 2026-12-15 fix: an unquoted Host(...) rule is parsed by "
+              "traefik as a 'not defined' domain -> the router is created but "
+              "permanently DISABLED and the vhost 404s (sogo6-ui on "
+              "openedusuite.org)",
+    },
+    {
         "name": "traefik-raw-docker-socket",
         "file": "docker-compose.yml",
         "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"

@@ -18,6 +18,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · Image-audit units | `tests/00-static/check_image_audit.py` — unit teeth for the blocking image gate: digest-pinned refs (`repo:tag@sha256:…`) classify OK (the `startswith('sha256:')` bug masked them), `:latest` still FAILs, severity tally buckets NoSeverity/unknown correctly | ✅ |
 | 0 · Compliance report contract | `tests/00-static/check_compliance_report.py` — `compliance.py` records the LAST (suite Total) pass/fail summary, not the first test block, and converts a suite timeout into a readable rc=124 instead of an unhandled traceback | ✅ |
 | 0 · SSO-check escaping | `tests/00-static/check_sso_check_escaping.py` — `sso-check.sh` doubles single quotes in the psql domain literal and percent-encodes the auth-mode probe user before interpolation | ✅ |
+| 0 · Stalwart auto-ban | `tests/00-static/check_stalwart_autoban.py` — provision.sh allowlists the Docker bridge gateways + sets expiring ban periods (a permanent auto-ban of the gateway kills ALL routing: the 2026-12-15 mail.home 502) | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
 | 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
 | 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
@@ -92,6 +93,7 @@ CI step or on its documented allowlist.
 - [x] `check_compliance_report.py` — compliance.py report contract: the LAST (suite-Total) pass/fail summary wins (not the first test block), and a suite timeout surfaces as a readable rc=124 instead of an unhandled traceback
 - [x] `check_image_audit.py` — blocking image gate unit teeth: digest-pinned refs (`repo:tag@sha256:…`) classify OK (the `startswith('sha256:')` bug masked them), `:latest` still FAILs, severity tally buckets NoSeverity/unknown under UNKNOWN
 - [x] `check_sso_check_escaping.py` — sso-check.sh injection/breakage guard: psql domain literal doubles single quotes, the auth-mode probe user is percent-encoded before interpolation, file parses as valid shell
+- [x] `check_stalwart_autoban.py` — provision.sh allowlists Docker bridge gateways + expiring ban periods (permanent auto-ban of the gateway = total routing loss)
 - [x] `check_config_profiles.py` — P1-3 config-profile generator: generates from an
       inline fixture manifest and asserts every artifact parses (plistlib/xml.etree/json)
       and pins the bootstrap-company host mapping (webmail tile = SOGo DAV fleet

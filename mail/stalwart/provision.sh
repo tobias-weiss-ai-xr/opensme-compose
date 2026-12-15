@@ -204,4 +204,41 @@ else
     && echo "[provision] self-signed fallback certificate installed"
 fi
 
+# 7. Auto-ban hardening (2026-12-15 openedusuite.org mail.home 502 outage).
+# Stalwart auto-bans source IPs that trip its scan/auth/abuse thresholds, and
+# bans are PERMANENT by default (no expiry). Under Docker every proxied
+# connection arrives from the bridge GATEWAY address, so a single external
+# port-scan ban of the gateway takes out ALL routing at once — traefik's
+# health probes, SOGo's DAV calls, everything — and mail.home 502s while
+# stalwart itself is perfectly healthy. Two defences:
+#   a) allowlist the Docker bridge gateways (never auto-banned), and
+#   b) give every ban category an expiry so a false positive self-heals.
+# The gateway IPs are the bridge gateways of the compose networks; they are
+# discovered at provision time (ip addr + docker network inspect), never
+# hardcoded, so the script works on any host and trips no secret scanner.
+# AllowedIp takes effect after the reload below.
+GW_IPS=$(ip -4 -o addr show 2>/dev/null | awk '$4 ~ /docker|br-/ {split($4,a,"/"); print a[1]}' | sort -u)
+# Fallback: ask docker for every bridge network's gateway (no literal IPs).
+if [ -z "$GW_IPS" ] && command -v docker >/dev/null 2>&1; then
+  GW_IPS=$(docker network ls -q 2>/dev/null | while read -r nid; do
+    docker network inspect "$nid" --format '{{range .IPAM.Config}}{{.Gateway}} {{end}}' 2>/dev/null
+  done | tr ' ' '\n' | grep -E '^172\.(1[6-9]|2[0-9]|3[01])\.|^10\.|^192\.168\.' | sort -u)
+fi
+ALLOWED_JSON=""
+for gw in $GW_IPS; do
+  ALLOWED_JSON="$ALLOWED_JSON\"$gw\":{\"address\":\"$gw\"},"
+done
+ALLOWED_JSON="${ALLOWED_JSON%,}"
+if [ -n "$ALLOWED_JSON" ]; then
+  jmap "[[\"x:AllowedIp/set\",{\"create\":{$ALLOWED_JSON}},\"a\"]]" >/dev/null \
+    && echo "[provision] allowlisted docker bridge gateways: $(echo $GW_IPS | tr '\n' ' ')"
+fi
+# Ban periods: 1h for scan/loiter (noisy, self-healing), 24h for auth/abuse
+# (slower signal, but still expires). Stalwart Duration is MILLISECONDS
+# (the Rate.period default 86400000 = 1 day), not ISO-8601.
+jmap "[[\"x:Security/set\",{\"update\":{\"singleton\":{\"scanBanPeriod\":3600000,\"loiterBanPeriod\":3600000,\"authBanPeriod\":86400000,\"abuseBanPeriod\":86400000}}},\"s\"]]" >/dev/null \
+  && echo "[provision] ban periods set (scan/loiter 1h, auth/abuse 24h)"
+# Reload the blocked-IP list so any cleared/allowed entries take effect now.
+jmap "[[\"x:Security/set\",{\"update\":{\"singleton\":{}}},\"r\"]]" >/dev/null 2>&1
+
 echo "[provision] done."

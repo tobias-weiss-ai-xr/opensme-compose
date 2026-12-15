@@ -55,6 +55,12 @@ services:
   sogo6-server:
     image: sogo6-server:latest
     container_name: opensme-sogo6-server
+    # 2026-12-15: numeric UID the process runs as (sogo = 1001). The image
+    # declares User: sogo (a NAME) not resolvable in the container passwd on
+    # runc hosts — the healthcheck can never pass ("openat etc/passwd") and
+    # docker restart/recreate fails ("unable to find user sogo"), which also
+    # blocks the sogo6-ui dependency chain. Same class as the zitadel pin.
+    user: "1001"
     restart: unless-stopped
     # OIDC RP (ModuleOIDC) and the external-calendar IcsFetcher both resolve
     # public hostnames via Docker DNS, which returns stale bridge aliases for
@@ -192,7 +198,7 @@ services:
       # Router domain is SOGO_DOMAIN (the tiles-catalog domain_env for
       # webmail — contracts/tiles.yml), matching the legacy sogo stack so
       # either stack can serve the tile without contract drift.
-      - "traefik.http.routers.sogo6-ui.rule=Host(${SOGO_DOMAIN:-webmail.home.opensme.graphwiz.ai})"
+      - "traefik.http.routers.sogo6-ui.rule=Host(`${SOGO_DOMAIN:-webmail.home.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.sogo6-ui.entrypoints=websecure"
       - "traefik.http.routers.sogo6-ui.tls=true"
       - "traefik.http.routers.sogo6-ui.tls.certresolver=mytlschallenge"

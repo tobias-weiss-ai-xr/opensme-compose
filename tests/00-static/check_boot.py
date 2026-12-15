@@ -407,6 +407,8 @@ def main():
     NAME_USER_IMAGES = {
         "zitadel": "1000",
         "zitadel-login": "1001",
+        "sogo6-server": "1001",
+        "portal-web": "100",
     }
     for svc_name, want_uid in NAME_USER_IMAGES.items():
         svc = services.get(svc_name)
@@ -429,6 +431,35 @@ def main():
                 "routing -> SSO 404s). The healthcheck inherits the service user "
                 "(the compose spec forbids user: inside healthcheck:)."
             )
+
+    # ── 11. Traefik router Host() rules are backtick-quoted ────────────
+    # 2026-12-15 (openedusuite.org): sogo6-ui shipped
+    #   rule=Host(${SOGO_DOMAIN:-...})   (no backticks)
+    # Traefik parses an unquoted Host(...) as a bare domain reference that is
+    # "not defined" -> the router is created but permanently DISABLED, and the
+    # vhost 404s (masked here only because a file-provider standin served it).
+    # Every Host() argument MUST be a backtick-quoted string literal.
+    result.info("Check 11: traefik router Host() rules are backtick-quoted")
+    import re as _re
+    bad_rules = []
+    for svc in services.values():
+        for lab in (svc["data"].get("labels") or []):
+            m = _re.search(r"traefik\.http\.routers\.[A-Za-z0-9_-]+\.rule=Host\(([^)]*)\)", lab)
+            if not m:
+                continue
+            arg = m.group(1)
+            # Accept only a backtick-quoted literal: `...` (possibly with a
+            # ${VAR:-default} interpolation INSIDE the backticks).
+            if not (arg.startswith("`") and arg.endswith("`")):
+                bad_rules.append(f"{svc['name']}: {lab.strip()}")
+    if not bad_rules:
+        result.ok("every traefik Host() rule argument is backtick-quoted")
+    else:
+        result.fail(
+            "traefik Host() rules must be backtick-quoted (Host(`domain`)), "
+            "otherwise traefik marks the router 'not defined' and DISABLED "
+            "(the vhost 404s). Unquoted: " + "; ".join(bad_rules)
+        )
 
     return result.summary()
 
