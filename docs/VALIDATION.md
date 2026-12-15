@@ -15,6 +15,9 @@ How the openSME Compose distribution is validated before release.
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
 | 0 · SBOM baseline flip invariant | `tests/00-static/check_sbom_baseline_flip.py` — `SBOM_BASELINE` must equal "0" iff the VEX gate is clean (0 un-triaged CRITICAL/HIGH); forbids deadline-free warn-only drift | ✅ |
 | 0 · SBOM VEX delta gate | `tests/00-static/check_sbom_vex_delta.py` — no NEW untriaged CRITICAL may appear vs the newest `docs/sbom/vex-report-history/` snapshot unless triaged `not_affected`; over the live-attested set, no NEW untriaged HIGH on a running image unless it carries any triage disposition; ledger must be valid + date-ordered (baseline mode can no longer hide a regression) | ✅ |
+| 0 · Image-audit units | `tests/00-static/check_image_audit.py` — unit teeth for the blocking image gate: digest-pinned refs (`repo:tag@sha256:…`) classify OK (the `startswith('sha256:')` bug masked them), `:latest` still FAILs, severity tally buckets NoSeverity/unknown correctly | ✅ |
+| 0 · Compliance report contract | `tests/00-static/check_compliance_report.py` — `compliance.py` records the LAST (suite Total) pass/fail summary, not the first test block, and converts a suite timeout into a readable rc=124 instead of an unhandled traceback | ✅ |
+| 0 · SSO-check escaping | `tests/00-static/check_sso_check_escaping.py` — `sso-check.sh` doubles single quotes in the psql domain literal and percent-encodes the auth-mode probe user before interpolation | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
 | 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
 | 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
@@ -86,6 +89,9 @@ CI step or on its documented allowlist.
       label-policy PUT), idempotent rerun skips an existing org, unknown
       manifest keys fail fast; tooth `company-online-idempotence-guard` proves
       the query-then-create guard bites
+- [x] `check_compliance_report.py` — compliance.py report contract: the LAST (suite-Total) pass/fail summary wins (not the first test block), and a suite timeout surfaces as a readable rc=124 instead of an unhandled traceback
+- [x] `check_image_audit.py` — blocking image gate unit teeth: digest-pinned refs (`repo:tag@sha256:…`) classify OK (the `startswith('sha256:')` bug masked them), `:latest` still FAILs, severity tally buckets NoSeverity/unknown under UNKNOWN
+- [x] `check_sso_check_escaping.py` — sso-check.sh injection/breakage guard: psql domain literal doubles single quotes, the auth-mode probe user is percent-encoded before interpolation, file parses as valid shell
 - [x] `check_config_profiles.py` — P1-3 config-profile generator: generates from an
       inline fixture manifest and asserts every artifact parses (plistlib/xml.etree/json)
       and pins the bootstrap-company host mapping (webmail tile = SOGo DAV fleet

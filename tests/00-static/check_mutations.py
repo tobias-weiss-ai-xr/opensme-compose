@@ -55,6 +55,35 @@ ROOT = Path(__file__).resolve().parents[2]
 # ─────────────────────────────────────────────────────────────────────────────
 MUTATIONS = [
     {
+        "name": "image-audit-digest-pin-reverted",
+        "file": "scripts/image_security_audit.py",
+        "old": '    if "@sha256:" in image:',
+        "new": '    if image.startswith("sha256:"):  # BROKEN: pre-fix form',
+        "check": "tests/00-static/check_image_audit.py",
+        "why": "the 2026-12-05 digest-detection fix: startswith('sha256:') "
+              "never matches repo:tag@sha256:…, so every digest-pinned image "
+              "was reported untagged (FAIL) and the real exposure was masked",
+    },
+    {
+        "name": "compliance-report-first-match",
+        "file": "scripts/compliance.py",
+        "old": "    p = int(passed[-1]) if passed else 0",
+        "new": "    p = int(passed[0]) if passed else 0",
+        "check": "tests/00-static/check_compliance_report.py",
+        "why": "the 2026-12-05 last-summary fix: re.findall([0]) records the "
+              "FIRST test block's count (34), not the suite Total (55) — a "
+              "daily report that under-reports hides regressions",
+    },
+    {
+        "name": "sso-check-sql-quote-doubling-dropped",
+        "file": "scripts/sso-check.sh",
+        "old": "idp_login_domain//\\'/\\'\\'",
+        "new": 'idp_login_domain',
+        "check": "tests/00-static/check_sso_check_escaping.py",
+        "why": "the 2026-12-05 SQL-literal fix: an env-controlled domain with "
+              "a single quote breaks or alters the psql probe query",
+    },
+    {
         "name": "traefik-raw-docker-socket",
         "file": "docker-compose.yml",
         "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"
