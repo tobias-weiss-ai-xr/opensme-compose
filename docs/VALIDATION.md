@@ -8,7 +8,7 @@ How the openSME Compose distribution is validated before release.
 |-------|---------|:---:|
 | 0 · Static | yaml lint, env completeness, secret scan (`tests/00-static/`) | ✅ |
 | 0 · Perf gate | `tests/00-static/check_perf.py` — budgets, limits, log caps, healthchecks | ✅ |
-| 0 · Boot contracts | `tests/00-static/check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries | ✅ |
+| 0 · Boot contracts | `tests/00-static/check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries; **Check 10**: name-User images (zitadel/zitadel-login) must pin numeric UIDs on service + healthcheck (runc hosts can't resolve the name → unrestartable + permanently unhealthy → edge excludes from routing) | ✅ |
 | 0 · BPMN compensation | `tests/00-static/check_bpmn_compensation.py` — every AI ServiceTask has a boundary event + compensation handler | ✅ |
 | 0 · Backup coverage | `tests/00-static/check_backup.py` — every stateful volume the fragments ship is in backup.sh (drift guard) | ✅ |
 | 0 · Ruff production-Python lint | `tests/00-static/check_ruff.py` — E4/E7/E9/F over intercom-broker/, pipeline/, scripts/, tests/06-live/ (ruff.toml; per-file exemptions for B11 import order and journey-runner style) | ✅ |
@@ -82,7 +82,7 @@ CI step or on its documented allowlist.
 - [x] `check_artifacts.py` — committed-artifact hygiene
 - [x] `check_backup.py` — every stateful volume is in backup.sh (drift guard)
 - [x] `check_backup_restore.py` — backup/restore contract
-- [x] `check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries
+- [x] `check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries; Check 10: name-User images pin numeric UIDs (restartable + healthcheckable on runc hosts)
 - [x] `check_bootstrap.py` — bootstrap seed data (BPMN) + `bootstrap-company.py --online`
       (P1-1): dry-run unchanged, stubbed-transport Zitadel call sequence
       (query-then-create, admin invite, optional P1-4 branding via the org

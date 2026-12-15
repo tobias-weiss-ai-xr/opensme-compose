@@ -84,6 +84,18 @@ MUTATIONS = [
               "a single quote breaks or alters the psql probe query",
     },
     {
+        "name": "zitadel-service-user-pin-dropped",
+        "file": "idm/zitadel.yml",
+        "old": "    user: \"1000\"\n    # FQDN hostname: zitadel's SMTP client EHLOs with os.Hostname(); the",
+        "new": "    # FQDN hostname: zitadel's SMTP client EHLOs with os.Hostname(); the",
+        "check": "tests/00-static/check_boot.py",
+        "why": "the 2026-12-15 SSO-outage fix: the zitadel image declares "
+              "User: zitadel (a NAME) unresolvable in the container passwd on "
+              "runc hosts — without the numeric service pin the container is "
+              "unrestartable ('unable to find user zitadel') and the edge "
+              "excludes it from routing (SSO 404s)",
+    },
+    {
         "name": "traefik-raw-docker-socket",
         "file": "docker-compose.yml",
         "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"

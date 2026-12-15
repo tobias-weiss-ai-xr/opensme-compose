@@ -22,6 +22,13 @@ services:
     <<: *service-defaults
     image: ${ZITADEL_IMAGE:-ghcr.io/zitadel/zitadel:v4.20.7}
     container_name: opensme-zitadel
+    # 2026-12-15: pin the numeric UID the process actually runs as. The image
+    # declares User: zitadel (a NAME) that is not resolvable in the container's
+    # /etc/passwd on runc hosts — `docker restart`/recreate then fails with
+    # "unable to find user zitadel" and the healthcheck can never pass. The
+    # process already runs as 1000 (binds only :8080, no elevated caps), so
+    # this is a no-op at runtime and makes the container restartable.
+    user: "1000"
     # FQDN hostname: zitadel's SMTP client EHLOs with os.Hostname(); the
     # container-ID default gets rejected by strict relays (stalwart 550).
     hostname: ${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}
@@ -117,6 +124,16 @@ services:
       # (the server only speaks plain HTTP on :8080).
       - ./idm/zitadel/busybox:/usr/local/bin/busybox:ro
     healthcheck:
+      # 2026-12-15: the image declares User: zitadel (a NAME). On runc hosts
+      # where that name is not resolvable in the container's /etc/passwd, a
+      # healthcheck that runs as the default user fails with
+      # "openat etc/passwd: no such file or directory" — permanently unhealthy
+      # even though the service is fine (observed streak ~2600 on
+      # openedusuite.org), and `docker restart`/recreate fails outright
+      # ("unable to find user zitadel"). The SERVICE pins user: "1000" (the
+      # numeric UID the process runs as); the healthcheck inherits it, so
+      # health + restart survive the missing passwd entry. (The compose spec
+      # does not allow a user: key inside healthcheck: — it inherits.)
       # busybox wget honors the host-injected proxy env and would send the
       # probe through a corporate proxy (403 → permanently unhealthy). The
       # env -u prefix makes the probe immune to docker proxy injection.
@@ -192,6 +209,10 @@ services:
     <<: *service-defaults
     image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/zitadel/zitadel-login:v4.20.7}
     container_name: opensme-zitadel-login
+    # numeric UID the process runs as (nextjs = 1001); the image's name-User
+    # is not resolvable in the container passwd on runc hosts — same class as
+    # the zitadel service above (2026-12-15). Keeps restart + healthcheck alive.
+    user: "1001"
     profiles: ["donotstart"]
     restart: unless-stopped
     environment:
@@ -218,6 +239,10 @@ services:
       zitadel:
         condition: service_healthy
     healthcheck:
+      # inherits the service-level numeric user (nextjs = 1001); the name-User
+      # is not resolvable in the container passwd on runc hosts — same class
+      # as the zitadel healthcheck above (2026-12-15). The compose spec does
+      # not allow user: inside healthcheck: — it inherits from the service.
       test: ["CMD", "node", "/app/healthcheck.mjs", "http://127.0.0.1:3000/ui/v2/login/ready"]
       interval: 30s
       timeout: 10s

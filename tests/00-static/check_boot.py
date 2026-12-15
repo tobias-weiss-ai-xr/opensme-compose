@@ -394,6 +394,42 @@ def main():
                 f"{allowed} (e.g. gotenberg ships curl, not wget)"
             )
 
+    # ── 10. Name-User images pin numeric UIDs (healthcheck + service) ──
+    # 2026-12-15 (openedusuite.org SSO outage): the zitadel/zitadel-login
+    # images declare User: <name> (zitadel/nextjs). On runc hosts where that
+    # name is not resolvable in the container's /etc/passwd, the healthcheck
+    # can NEVER pass ("openat etc/passwd: no such file or directory", streak
+    # ~2600 while the service was healthy) and `docker restart`/recreate fails
+    # outright ("unable to find user zitadel") — an unrestartable IdP plus a
+    # Traefik v2 edge that excludes the "unhealthy" container from routing.
+    # The fix is a numeric-UID pin; this check makes the pin mandatory.
+    result.info("Check 10: name-User images pin numeric UIDs (restartable + healthcheckable)")
+    NAME_USER_IMAGES = {
+        "zitadel": "1000",
+        "zitadel-login": "1001",
+    }
+    for svc_name, want_uid in NAME_USER_IMAGES.items():
+        svc = services.get(svc_name)
+        if not svc:
+            result.skip(f"{svc_name}: not in this compose chain, skipped")
+            continue
+        data = svc["data"]
+        svc_user = str(data.get("user", ""))
+        if svc_user == want_uid:
+            result.ok(f"{svc_name}: service pins numeric user {want_uid} "
+                      "(healthcheck inherits it — restartable + healthcheckable "
+                      "on runc hosts)")
+        else:
+            result.fail(
+                f"{svc_name}: image User is a NAME not resolvable in the container "
+                f"passwd on runc hosts — pin the service user to numeric "
+                f"'{want_uid}' (got '{svc_user or '<image default>'}'). Without the "
+                "pin the container is unrestartable ('unable to find user ...') and "
+                "permanently 'unhealthy' (Traefik v2 then excludes it from "
+                "routing -> SSO 404s). The healthcheck inherits the service user "
+                "(the compose spec forbids user: inside healthcheck:)."
+            )
+
     return result.summary()
 
 
