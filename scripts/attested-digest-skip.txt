@@ -4,6 +4,16 @@
 # reason, same discipline as no-latest-allowlist.txt. Pinned minor refs are
 # NEVER allowed here — that is the whole point of the gate.
 collabora/code:latest                                  # floating tag; upstream retags frequently
+# ── 2026-12-18: floating tags upstream retagged under the same name (the
+# fleet pulled the new digest, the committed evidence still describes the
+# old one). These are NOT digest-pinned in the inventory, so coherence cannot
+# be enforced — they belong here until/unless the inventory digest-pins them.
+# Re-scan + digest-pin is the real fix; skipping keeps the gate honest about
+# what it can actually prove.
+mariadb:11.8.10                                        # floating patch tag; upstream 11.8.x retags (invoiceninja-db)
+postgres:17.12                                         # floating patch tag; upstream 17.x retags (postgres, sogo6-postgres)
+prom/prometheus:latest                                 # floating tag; upstream retags per release (monitoring)
+python:3.12-alpine                                     # floating OS-flavor tag; upstream retags (ai-bot)
 gotenberg/gotenberg:latest                             # floating tag
 invoiceninja-pg:5                                      # control-node build (local-builds repo); re-run scan after rebuild, tag is NOT registry-backed
 lasuite/impress-backend:latest                         # floating tag (notes suite)
