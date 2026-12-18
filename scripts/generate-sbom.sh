@@ -96,10 +96,15 @@ if [ "$failed" -gt 0 ] && [ "$ALLOW_MISSING" -ne 1 ]; then
 fi
 
 mkdir -p "$(dirname "${AGG_OUT}")"
+# The aggregate covers the FULL inventory (with --allow-missing placeholders for
+# every image that has no per-image SBOM), NOT just the --images scan list. CI
+# passes a restricted scan list to avoid syft pulling unresolvable local builds,
+# but the aggregate only reads existing cdx files + inventory rows — it pulls
+# nothing — so restricting it would drop the local-build/unpullable images from
+# fleet.cdx.json and trip the hygiene gate's inventory-coverage check.
 python3 "$ROOT/scripts/aggregate_sbom.py" \
   --dir "$OUT_DIR" \
   --inventory "$INVENTORY" \
-  --images "${images[@]}" \
   --allow-missing \
   --out "${AGG_OUT}"
 
