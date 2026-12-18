@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:f2fb3060-6e6b-408f-bc70-fa8aea7da56e",
+  "serialNumber": "urn:uuid:b00da6e4-0c54-4a54-ae8a-2187c6601d9b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-18T14:10:03.996983+00:00",
+    "timestamp": "2026-12-18T15:53:57.929543+00:00",
     "tools": [
       {
         "type": "application",
@@ -591,12 +591,12 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
+      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc"
         },
         {
           "name": "openSME:digest",

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-18T14:20:33.013294+00:00",
-  "inventory_digest": "56919e85fd2147e8c728b2463ea3f0d0e3c294e055b15772beee89d8455c5a97",
+  "generated_at": "2026-12-18T15:54:24.645882+00:00",
+  "inventory_digest": "b56356874d1e2795b9b48fc8939f4b701106743d618145176af89d84e98c9beb",
   "summary": {
     "total_images": 77,
     "scanned": 76,
@@ -15,11 +15,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 137,
-    "HIGH": 4293,
-    "MEDIUM": 11279,
-    "LOW": 7946,
-    "UNKNOWN": 757
+    "CRITICAL": 129,
+    "HIGH": 4123,
+    "MEDIUM": 11292,
+    "LOW": 7937,
+    "UNKNOWN": 850
   },
   "images": {
     "apache/tika:latest": {
@@ -404,18 +404,18 @@
         "LOW": 13
       }
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc": {
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
       "source": "owned",
       "cve_tally": {
-        "HIGH": 482,
-        "LOW": 508,
-        "MEDIUM": 932,
-        "UNKNOWN": 52,
-        "CRITICAL": 15
+        "LOW": 499,
+        "HIGH": 312,
+        "MEDIUM": 945,
+        "UNKNOWN": 145,
+        "CRITICAL": 7
       }
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0": {
@@ -1013,7 +1013,7 @@
   ],
   "vex_justified_review": [
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc: 15 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc: 7 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed"
   ],
   "owned_critical_gate": {

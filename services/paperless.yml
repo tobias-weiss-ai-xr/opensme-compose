@@ -27,7 +27,7 @@ services:
     # Patched image (images/paperless-oidc) — enables the allauth generic OIDC
     # provider app; stock paperless-ngx never loads it (allauth ≥65 providers
     # come from INSTALLED_APPS). Override for upstream/own builds.
-    image: ${PAPERLESS_NGX_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc}
+    image: ${PAPERLESS_NGX_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc}
     container_name: opensme-paperless
     restart: unless-stopped
     # s6-overlay must be PID 1; the shared anchor's `init: true` (tini) breaks it
@@ -243,7 +243,7 @@ services:
     # would add a supply-chain item and fail that handshake on the lab host.
     # Separate override var so the bridge can pin a different build than the
     # app (same owned-namespace default either way).
-    image: ${PAPERLESS_XOAUTH_SIDECAR_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc}
+    image: ${PAPERLESS_XOAUTH_SIDECAR_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc}
     container_name: opensme-paperless-xoauth
     restart: unless-stopped
     profiles: ["paperless"]

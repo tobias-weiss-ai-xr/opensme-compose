@@ -41,9 +41,9 @@ opencloud	registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix	-	owned
 openwebui	ghcr.io/open-webui/open-webui:v0.13.5	-	upstream
 paperless-cloud-sync	rclone/rclone:latest	-	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	-	upstream
-paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc	-	owned
+paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc	-	owned
 paperless-tika	apache/tika:latest	-	upstream
-paperless-xoauth-sidecar	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc	-	owned
+paperless-xoauth-sidecar	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc	-	owned
 pgbouncer	edoburu/pgbouncer:v1.26.1-p0	-	upstream
 php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.36-1	-	upstream
 pipeline	ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0	-	owned

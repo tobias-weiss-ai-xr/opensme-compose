@@ -764,8 +764,8 @@ MUTATIONS = [
     {
         "name": "owned-local-build-namespace",
         "file": "services/paperless.yml",
-        "old": "image: ${PAPERLESS_NGX_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc}",
-        "new": "image: ${PAPERLESS_NGX_IMAGE:-opensme/paperless-ngx:3.5.1-oidc}",
+        "old": "image: ${PAPERLESS_NGX_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc}",
+        "new": "image: ${PAPERLESS_NGX_IMAGE:-opensme/paperless-ngx:3.6.2-oidc}",
         "check": "tests/00-static/check_monitoring.py",
         "why": "M11 — repo-built images must default to owned versioned "
               "refs (a local tag is unpullable by deploys and keeps the "
