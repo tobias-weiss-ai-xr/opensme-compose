@@ -247,6 +247,16 @@ if [[ "$TU_VAL" != *:* ]]; then
   ok "Regenerated TRAEFIK_USERS with user:hash prefix (dashboard auth fixed)"
 fi
 
+# The stalwart-webadmin router label requires TRAEFIK_BASICAUTH_USERS (the
+# basic-auth guard on the public admin surface). It is the SAME htpasswd value
+# as TRAEFIK_USERS — mirror it so the mail profile boots without a manual env
+# edit (the CI mail job went red when the webadmin label landed).
+if ! grep -q '^TRAEFIK_BASICAUTH_USERS=' .env; then
+  TB_VAL=$(grep -m1 '^TRAEFIK_USERS=' .env | cut -d= -f2-)
+  printf '\nTRAEFIK_BASICAUTH_USERS=%s\n' "$TB_VAL" >> .env
+  ok "Appended TRAEFIK_BASICAUTH_USERS to .env (webadmin auth)"
+fi
+
 # Zitadel login v2 UI: older .env files predate the cookie signer — append
 # one so upgrading a demo does not fall back to the PAT-derived key.
 if ! grep -q '^LOGIN_SESSION_COOKIE_SECRET=' .env; then

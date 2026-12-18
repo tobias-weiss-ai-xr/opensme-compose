@@ -6,11 +6,11 @@ hardening in mail/stalwart/provision.sh.
 2026-12-15 openedusuite.org mail.home 502 outage: stalwart auto-bans source
 IPs that trip its scan/auth/abuse thresholds, and bans are PERMANENT by
 default (no expiry). Under Docker every proxied connection arrives from the
-bridge GATEWAY address, so a single external port-scan ban of the gateway
-(172.19.0.1 / 172.18.0.1) took out ALL routing at once — traefik's probes,
-SOGo's DAV calls, everything — and mail.home 502'd while stalwart itself was
-perfectly healthy (the :8080 listener accepted TCP then closed with zero
-bytes, the exact auto-ban signature).
+bridge GATEWAY address, so a single external port-scan ban of the compose
+bridge gateways took out ALL routing at once — traefik's probes, SOGo's DAV
+calls, everything — and mail.home 502'd while stalwart itself was perfectly
+healthy (the :8080 listener accepted TCP then closed with zero bytes, the
+exact auto-ban signature).
 
 The durable fix lives in provision.sh and has three parts, all pinned here so
 a future edit cannot silently drop one:

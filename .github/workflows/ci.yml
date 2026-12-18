@@ -204,6 +204,19 @@ jobs:
           # derive the same dotted PREFIX form so the default and every
           # address inside it count as topology.
           git grep -hoE 'MAILCOW_IPV4_NETWORK[=:]-?[0-9.]+' -- '*.sh' '*.yml' '*.yaml' 2>/dev/null             | sed -E 's/.*[=:]//; s/^[-"]+//'             | awk -F. '{ if (NF >= 2) print $1"."$2"." }' >> "$ALLOW" || true
+          # The fleet OpenVPN network (192.168.42.0/24) is documented fleet
+          # topology, not a host-infra leak: it appears in the VPN-gated
+          # service docs/compose (ollama VPN bind, ufw INPUT rules, the
+          # webmail/mail deliverability notes) exactly like the compose ipam
+          # subnet above. Allowlist its /24 prefix so those documented refs
+          # do not trip the scan; every OTHER 192.168/172.16-31/10.x ref still
+          # fails.
+          echo '192.168.42.' >> "$ALLOW"
+          # Documented host-path references (the monitoring stack's canonical
+          # location, named in docs/monitoring.md + tests/06-live/fleet_probes.py
+          # as the converge-not-edit target). These are operator-host paths in
+          # prose, not credentials; allowlist the exact dir.
+          echo '/home/weiss/monitoring/' >> "$ALLOW"
           allow_filter() {
             if [ -s "$ALLOW" ]; then grep -vFf "$ALLOW"; else cat; fi
           }
@@ -503,6 +516,11 @@ jobs:
           # just-in-time account creation, or every XOAUTH2 login 401s.
           MAIL_EXTRA_DOMAINS: opensme.local
           SOGO_DOMAIN: webmail.opensme.local
+          # The stalwart-webadmin router label uses ${STALWART_ADMIN_DOMAIN:?}
+          # (required, no default) — without it `docker compose config` fails
+          # interpolation and the whole mail profile refuses to boot (the CI
+          # mail job went red when the webadmin SPA label landed).
+          STALWART_ADMIN_DOMAIN: mail-admin.opensme.local
         run: |
           # Rotate the Stalwart webadmin password — the compose default is a
           # well-known CHANGEME_ literal that exists so the stack boots without

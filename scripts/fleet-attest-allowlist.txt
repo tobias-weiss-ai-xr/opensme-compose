@@ -14,6 +14,15 @@ redis:alpine                               # shared cache for host services (sui
 memcached:alpine                           # collaborative-backend cache (host-run twin)
 rclone/rclone:latest                       # cloud-sync sidecar (compose pins via RCLONE_TAG; host drifted twin allowed until converge)
 
+# ── neighbouring stacks sharing the host (NOT openSME suite services) ────────
+# The kuvasz + monitoring compose projects run on the same host as the openSME
+# suite but are owned by other teams / the host monitoring stack. fleet-attest
+# scans every RUNNING image on the host, so these must be allowlisted or the
+# daily attestation fails on images openSME neither declares nor scans.
+kuvaszmonitoring/kuvasz:*                  # kuvasz app (proj=kuvasz, own team)
+prom/blackbox-exporter:*                   # host monitoring blackbox prober (proj=monitoring)
+postgres:17                                # kuvasz-db floating tag (proj=kuvasz); openSME suite pins postgres:17.12 in the inventory — this bare tag is only the kuvasz db
+
 # ── host-only suite components ────────────────────────────────────────────────
 tomsquest/docker-radicale:*                # CalDAV backend behind calrs (see .pi/skills/opensme-calrs)
 livekit/livekit-server:*                   # SFU for calendar video rooms (host-managed until profile lands)
