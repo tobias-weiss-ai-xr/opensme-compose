@@ -242,9 +242,12 @@ jobs:
             # Host filesystem paths (require a component after the username so
             # container home dirs like /home/opensme are not flagged).
             # /srv/etc is the SOGo container's config dir on its volume, not
-            # a host path (mail/sogo/sogo-entrypoint.sh).
+            # a host path (mail/sogo/sogo-entrypoint.sh). Documented operator
+            # host paths (the monitoring stack location) are allowlisted via
+            # the same $ALLOW filter the IP checks use.
             if grep -E '(/home|/Users|/srv)/[a-zA-Z0-9_.-]+/' "$f" 2>/dev/null \
               | grep -v '/srv/etc/' 2>/dev/null \
+              | allow_filter 2>/dev/null \
               | grep -q .; then
               echo "::error::host filesystem path in $f"; FAIL=1
             fi
