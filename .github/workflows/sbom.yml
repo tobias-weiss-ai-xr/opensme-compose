@@ -136,25 +136,76 @@ jobs:
           trivy --version
 
       - name: Canonical inventory + live-subset gate
-        run: scripts/fleet-inventory.sh --live
+        # --resolve-local: compose_images.py fills in the sha256 digest for
+        # images present in the runner's docker store. On the stock
+        # ubuntu-latest runner nothing local exists (digests stay "-" for
+        # local builds); on self-hosted / build-host runners a local-build
+        # row (e.g. invoiceninja-pg:5) gets a real digest and stays in the
+        # CI-scan set below instead of being skipped.
+        run: scripts/fleet-inventory.sh --live --resolve-local
 
       - name: No-latest / digest-pin gate
         run: python3 scripts/check_no_latest.py
 
+      - name: CI-scan image list (skip unresolvable local builds)
+        # tobias-weiss-ai-xr/opensme-compose#44: invoiceninja-pg:5 is a LOCAL
+        # build (source=local-build in docs/sbom/fleet-inventory.tsv; see also
+        # edge/invoices-standin.yml and services/invoice-ninja.yml) that exists
+        # on NO registry. CI cannot build it, so syft/trivy fall through to a
+        # docker.io pull and die with UNAUTHORIZED. Build the scan list here by
+        # skipping such rows and RECORDING the reason (the file lands in the
+        # sbom-vex artifact via docs/sbom/). Registry-backed local builds
+        # (owned ghcr, pullable with the packages:read token) and locally
+        # resolved rows (digest != "-" from the --resolve-local step above)
+        # stay in the scan set.
+        run: |
+          mkdir -p docs/sbom/artifacts
+          printf 'service\timage\treason\n' > docs/sbom/artifacts/local-build-skipped.tsv
+          # stdout of the awk below is the scan list ONLY (one image per line);
+          # skipped rows go to the recorded-reason TSV file, never to stdout.
+          awk -F'\t' 'NR > 1 && $2 != "" {
+            if ($4 == "local-build" && $3 == "-") {
+              reg = 0
+              if (index($2, "/") > 0) {
+                first = substr($2, 1, index($2, "/") - 1)
+                if (first ~ /\./ || first ~ /:/) reg = 1
+              }
+              if (!reg) {
+                reason = "local build, not registry-backed and not present in the CI docker store — cannot build in CI (tobias-weiss-ai-xr/opensme-compose#44); scan on the build host"
+                printf "%s\t%s\t%s\n", $1, $2, reason >> "docs/sbom/artifacts/local-build-skipped.tsv"
+                next
+              }
+            }
+            print $2
+          }' docs/sbom/fleet-inventory.tsv | sort -u > /tmp/sbom-scan-images.txt
+          # One log annotation per skipped row so the trip is visible in the
+          # workflow log next to the recorded-reason file.
+          awk -F'\t' 'NR > 1 { printf "::warning::skipping unresolvable local-build image %s (%s): %s\n", $2, $1, $3 }' docs/sbom/artifacts/local-build-skipped.tsv
+          SBOM_SCAN_IMAGES="$(paste -sd, /tmp/sbom-scan-images.txt)"
+          printf 'SBOM_SCAN_IMAGES=%s\n' "$SBOM_SCAN_IMAGES" >> "$GITHUB_ENV"
+          echo "CI scan list: $(wc -l < /tmp/sbom-scan-images.txt) image(s); local-build rows skipped: $(($(wc -l < docs/sbom/artifacts/local-build-skipped.tsv) - 1)) — see docs/sbom/artifacts/local-build-skipped.tsv"
+
       - name: Generate per-image and aggregate SBOMs
+        # --images = the CI-scan list computed above (inventory minus
+        # unresolvable local builds). Without it syft would try to PULL
+        # invoiceninja-pg:5 from Docker Hub and die UNAUTHORIZED
+        # (tobias-weiss-ai-xr/opensme-compose#44).
         run: |
           if [ "${SBOM_BASELINE}" = "1" ]; then
-            scripts/generate-sbom.sh --allow-missing
+            scripts/generate-sbom.sh --allow-missing --images "$SBOM_SCAN_IMAGES"
           else
-            scripts/generate-sbom.sh
+            scripts/generate-sbom.sh --images "$SBOM_SCAN_IMAGES"
           fi
 
       - name: Vulnerability scan
+        # Same CI-scan list as the SBOM step — trivy would otherwise pull the
+        # same unresolvable local builds and fail (--allow-missing would paper
+        # over it; skipping removes the retry-with-UNAUTHORIZED churn).
         run: |
           if [ "${SBOM_BASELINE}" = "1" ]; then
-            scripts/scan-sbom.sh --allow-missing
+            scripts/scan-sbom.sh --allow-missing --images "$SBOM_SCAN_IMAGES"
           else
-            scripts/scan-sbom.sh
+            scripts/scan-sbom.sh --images "$SBOM_SCAN_IMAGES"
           fi
 
       - name: Fleet digest attestation (live host)
