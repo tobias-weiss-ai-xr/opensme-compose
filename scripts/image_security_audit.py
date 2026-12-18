@@ -11,7 +11,12 @@ Produces an actionable report covering:
 - Pinning status (mutable tag / digest / allowlist)
 - CVEs by severity per image
 - Images without SBOM/scan evidence
+- Local-build images CI cannot resolve (skipped with a recorded reason —
+  see tobias-weiss-ai-xr/opensme-compose#44)
 - Recommendations (prefer digest-pin via pinned-images.env, then semantic tag)
+
+The owned-image CRITICAL gate (live-block semantics) is unchanged: CRITICALs
+on registry-owned images still fail this script regardless of baseline mode.
 """
 
 import argparse
@@ -38,6 +43,32 @@ def inventory_images(inventory_path):
             if len(parts) >= 2 and parts[1]:
                 images.append(parts[1])
     return sorted(set(images))
+
+
+def inventory_sources(inventory_path) -> dict[str, str]:
+    """Map each canonical image to its fleet-inventory.tsv source column
+    ('local-build', 'owned', 'upstream', 'host-infra'). Last row wins, which
+    matches how the inventory is generated (host-infra rows are appended)."""
+    sources: dict[str, str] = {}
+    with open(inventory_path) as f:
+        next(f)  # skip header
+        for line in f:
+            parts = line.strip().split("\t")
+            if len(parts) >= 4 and parts[1]:
+                sources[parts[1]] = parts[3]
+    return sources
+
+
+def registry_qualified(image: str) -> bool:
+    """True when the reference names a registry host — the first path
+    component carries a dot or a port (ghcr.io/…, registry.openedusuite.org/…,
+    localhost:5000/…). Bare names (invoiceninja-pg:5, raisfast:0.4.2) default
+    to docker.io and are NOT registry-resolvable for local-build images."""
+    if "/" not in image:
+        return False
+    first = image.split("/", 1)[0]
+    return "." in first or ":" in first
+
 
 def pin_status(image, allowlist):
     """Classify image: digest-pinned, tagged, mutable-allowlisted, or FAIL."""
@@ -137,6 +168,7 @@ def main() -> int:
                 allowlist.append(line.rstrip("\n"))
 
     images = inventory_images(inventory_path)
+    sources = inventory_sources(inventory_path)
     # Digest coverage: rows whose reference (or digest column) carries a
     # sha256 pin are counted as digest-pinned.
     digest_rows = 0
@@ -157,7 +189,7 @@ def main() -> int:
         "schema": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "inventory_digest": hashlib.sha256("\n".join(images).encode()).hexdigest(),
-        "summary": {"total_images": len(images), "scanned": 0, "unscanned": 0},
+        "summary": {"total_images": len(images), "scanned": 0, "unscanned": 0, "local_build_skipped": 0},
         "pinning": {"digest_pinned": digest_rows, "tagged": 0, "allowlisted": 0, "fail": 0},
         "cve_totals": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "UNKNOWN": 0},
         "images": {},
@@ -184,6 +216,7 @@ def main() -> int:
             or scans.get(img_bare)
             or scans.get(img_bare.lower())
         )
+        skip_reason = ""
         if scan:
             report["summary"]["scanned"] += 1
             scan_docs[img] = scan
@@ -193,19 +226,41 @@ def main() -> int:
                 report["cve_totals"][sev] = report["cve_totals"].get(sev, 0) + cnt
         else:
             report["summary"]["unscanned"] += 1
-            # Relative path in committed evidence: an absolute build-host path
-            # (e.g. /home/<user>/git/…) is a host-filesystem leak that the CI
-            # internal-ref scan correctly rejects.
-            scan_rel = Path(args.scan_dir).resolve().relative_to(ROOT) if Path(args.scan_dir).resolve().is_relative_to(ROOT) else Path(args.scan_dir)
-            report["recommendations"].append(
-                f"{img}: no Trivy scan found in {scan_rel}"
-            )
+            if sources.get(img) == "local-build" and not registry_qualified(img):
+                # tobias-weiss-ai-xr/opensme-compose#44: a bare local-build
+                # (no registry host, e.g. invoiceninja-pg:5) cannot be pulled
+                # in CI — syft falls through to a docker.io pull and dies
+                # UNAUTHORIZED. The CI SBOM/scan steps skip it by design, so
+                # record WHY it is unscanned instead of reporting a plain
+                # gap. The scan evidence for it comes from the build host,
+                # where the image exists locally. Registry-backed local builds
+                # (owned ghcr) stay on the normal "no scan" path: CI CAN pull
+                # them, so a missing scan there is a real gap.
+                skip_reason = (
+                    "local build, not registry-backed — cannot be pulled or "
+                    "built in CI (tobias-weiss-ai-xr/opensme-compose#44); "
+                    "scan evidence must come from the build host"
+                )
+                report["summary"]["local_build_skipped"] += 1
+                report["recommendations"].append(
+                    f"{img}: SKIPPED — {skip_reason}"
+                )
+            else:
+                # Relative path in committed evidence: an absolute build-host
+                # path (e.g. /home/<user>/git/…) is a host-filesystem leak
+                # that the CI internal-ref scan correctly rejects.
+                scan_rel = Path(args.scan_dir).resolve().relative_to(ROOT) if Path(args.scan_dir).resolve().is_relative_to(ROOT) else Path(args.scan_dir)
+                report["recommendations"].append(
+                    f"{img}: no Trivy scan found in {scan_rel}"
+                )
 
         report["images"][img] = {
             "pin": pin_status_val,
             "pin_ok": pin_ok == "OK",
             "has_scan": scan is not None,
             "owned": img.startswith("ghcr.io/tobias-weiss-ai-xr/"),
+            "source": sources.get(img, ""),
+            **({"skip_reason": skip_reason} if skip_reason else {}),
             "cve_tally": severity_tally(vulns_for(scan)) if scan else {},
         }
 
@@ -297,6 +352,9 @@ def main() -> int:
     print(f"Pinning: {pin.get('digest_pinned', 0)} digest / {pin.get('tagged', 0)} tagged / "
           f"{pin.get('allowlisted', 0)} allowlisted / {ml} mutable-latest FAIL / {unt} untagged FAIL")
     print(f"Scanned: {report['summary']['scanned']}/{report['summary']['total_images']}")
+    if report["summary"]["local_build_skipped"]:
+        print(f"Local-build skipped (not resolvable in CI): "
+              f"{report['summary']['local_build_skipped']}")
     print(f"CVEs: {report['cve_totals']}")
     if report["recommendations"]:
         print(f"\nRecommendations ({len(report['recommendations'])}):")
