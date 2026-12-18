@@ -43,7 +43,12 @@ services:
       PAPERLESS_DBNAME: paperless_db
       PAPERLESS_DBUSER: paperless_user
       PAPERLESS_DBPASS: ${PAPERLESS_DB_PASSWORD:?PAPERLESS_DB_PASSWORD must be set in .env}
-      PAPERLESS_URL: https://paperless.${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+      # single domain knob like every other service host (MAIL_DOMAIN, the
+      # pattern of MATRIX_DOMAIN/NOTES_DOMAIN): the fleet runs paperless on
+      # paperless.home.<apex>, and the apex-derivation was the live-miss —
+      # paperless >=3.5 derives ALLOWED_HOSTS from PAPERLESS_URL only, so a
+      # mismatched host is a Django DisallowedHost 400 on every request.
+      PAPERLESS_URL: https://${PAPERLESS_DOMAIN:-paperless.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}
       # ── SSO via the central IdP (optional — register the client with
       #    scripts/zitadel-client.sh --app paperless; issuer defaults to the
       #    auth.<domain> discovery URL) ──
@@ -137,7 +142,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "com.centurylinklabs.watchtower.enable=false"
-      - "traefik.http.routers.paperless.rule=Host(`paperless.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.paperless.rule=Host(`${PAPERLESS_DOMAIN:-paperless.home.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)"
       - "traefik.http.routers.paperless.tls=true"
       - "traefik.http.routers.paperless.tls.certresolver=letsencrypt"
       - "traefik.http.routers.paperless.entrypoints=websecure"
