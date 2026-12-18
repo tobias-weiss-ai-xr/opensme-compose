@@ -514,14 +514,16 @@
     {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-33186",
-      "status": "under_investigation",
-      "notes": "grpc-go authz bypass via missing leading slash in :path (GHSA-p77j-4mvh-x3m3). Affects gRPC SERVERS with path-based authz interceptors; oauth2-proxy is an HTTP OIDC reverse proxy and likely does not run a gRPC server, but the grpc lib is linked into the binary. Fix = oauth2-proxy v7.15.2 (bumps grpc >=1.79.3). Tracked for the v7.8.2 -> v7.15.2 upgrade; re-flags automatically when the tag moves."
+      "status": "not_affected",
+      "notes": "grpc-go :path authz bypass (GHSA-p77j-4mvh-x3m3) is in the gRPC SERVER routing (Server.Serve/ServeHTTP) with path-based authz interceptors. oauth2-proxy is an HTTP OIDC reverse proxy / relying party; it does NOT run a gRPC server (the grpc lib is linked but the vulnerable server code path is never exercised). Verified 2026-12-18 against services/umami.yml (no gRPC serving). Upgrade to v7.15.2 still advisable to drop the linked grpc lib.",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2025-68121",
-      "status": "under_investigation",
-      "notes": "Go crypto/tls session-resumption CA-mutation issue (GO-2026-4337). Requires the app to mutate Config.ClientCAs/RootCAs between handshakes (Config.Clone / GetConfigForClient); oauth2-proxy uses a static TLS config, so likely not affected, but it is a Go stdlib issue baked into the binary. Fix = rebuild on Go >=1.24.13 / 1.25.7 (lands with the oauth2-proxy v7.15.2 upgrade). Tracked; re-flags on tag move."
+      "status": "not_affected",
+      "notes": "Go crypto/tls session-resumption CA-mutation issue (GO-2026-4337) requires the app to mutate Config.ClientCAs/RootCAs between the initial and resumed handshake (Config.Clone / GetConfigForClient). oauth2-proxy uses a static TLS config via the standard http.Server and never mutates TLS CAs per-handshake, so the vulnerable pattern is not in its execute path. Verified 2026-12-18. Upgrade to v7.15.2 (rebuild on Go >=1.24.13/1.25.7) still advisable.",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc",

@@ -1,24 +1,25 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-05T06:28:03.243477+00:00",
-  "inventory_digest": "3bb4b427161356bf13ff70d3e49b94d7090d29f2ddeceee52c33116e035d57d0",
+  "generated_at": "2026-12-18T14:20:33.013294+00:00",
+  "inventory_digest": "56919e85fd2147e8c728b2463ea3f0d0e3c294e055b15772beee89d8455c5a97",
   "summary": {
-    "total_images": 74,
-    "scanned": 74,
-    "unscanned": 0
+    "total_images": 77,
+    "scanned": 76,
+    "unscanned": 1,
+    "local_build_skipped": 1
   },
   "pinning": {
     "digest_pinned": 6,
-    "tagged": 51,
+    "tagged": 54,
     "allowlisted": 20,
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 132,
-    "HIGH": 4187,
-    "MEDIUM": 11169,
-    "LOW": 7924,
-    "UNKNOWN": 746
+    "CRITICAL": 137,
+    "HIGH": 4293,
+    "MEDIUM": 11279,
+    "LOW": 7946,
+    "UNKNOWN": 757
   },
   "images": {
     "apache/tika:latest": {
@@ -26,6 +27,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 2,
         "MEDIUM": 125,
@@ -37,6 +39,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 12,
         "MEDIUM": 27,
@@ -50,6 +53,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 5
       }
@@ -59,6 +63,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 206,
         "HIGH": 103,
@@ -71,6 +76,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 86,
         "MEDIUM": 35,
@@ -83,6 +89,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "MEDIUM": 8,
         "LOW": 4
@@ -93,6 +100,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 2
       }
@@ -102,6 +110,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 5,
         "MEDIUM": 1043,
@@ -113,6 +122,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 48,
         "MEDIUM": 53,
@@ -125,6 +135,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 14,
         "MEDIUM": 13,
@@ -137,6 +148,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 10,
         "MEDIUM": 22,
@@ -149,6 +161,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 178,
         "CRITICAL": 11,
@@ -162,6 +175,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 17,
         "MEDIUM": 18,
@@ -174,6 +188,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 15,
         "MEDIUM": 20,
@@ -186,6 +201,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 18,
         "MEDIUM": 23,
@@ -198,6 +214,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 25,
         "MEDIUM": 42,
@@ -210,6 +227,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 160,
         "HIGH": 161,
@@ -223,6 +241,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 240,
         "HIGH": 222,
@@ -236,6 +255,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 365,
         "HIGH": 130,
@@ -249,6 +269,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 241,
         "HIGH": 190,
@@ -262,6 +283,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 33,
         "MEDIUM": 27,
@@ -274,6 +296,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 46,
         "MEDIUM": 60,
@@ -287,6 +310,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {}
     },
     "ghcr.io/nosdesk/nosdesk:1.0.12": {
@@ -294,6 +318,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 163,
         "LOW": 181,
@@ -307,6 +332,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 1454,
         "HIGH": 498,
@@ -320,6 +346,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "MEDIUM": 23,
         "LOW": 10,
@@ -332,6 +359,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "owned",
       "cve_tally": {
         "MEDIUM": 7,
         "CRITICAL": 1,
@@ -344,6 +372,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "local-build",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 12,
@@ -355,6 +384,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "local-build",
       "cve_tally": {
         "HIGH": 11,
         "MEDIUM": 21,
@@ -367,6 +397,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "local-build",
       "cve_tally": {
         "HIGH": 12,
         "MEDIUM": 13,
@@ -378,6 +409,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "owned",
       "cve_tally": {
         "HIGH": 482,
         "LOW": 508,
@@ -391,6 +423,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "owned",
       "cve_tally": {
         "LOW": 90,
         "HIGH": 60,
@@ -403,6 +436,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "owned",
       "cve_tally": {
         "MEDIUM": 57,
         "UNKNOWN": 7,
@@ -415,6 +449,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "owned",
       "cve_tally": {
         "MEDIUM": 70,
         "HIGH": 55,
@@ -428,13 +463,27 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": true,
+      "source": "local-build",
       "cve_tally": {}
+    },
+    "ghcr.io/umami-software/umami:postgresql-latest": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "source": "upstream",
+      "cve_tally": {
+        "HIGH": 40,
+        "MEDIUM": 22,
+        "LOW": 14
+      }
     },
     "ghcr.io/zitadel/zitadel-login:v4.20.7": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 30,
         "MEDIUM": 26,
@@ -447,6 +496,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "MEDIUM": 4,
         "UNKNOWN": 1,
@@ -458,6 +508,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 406,
         "HIGH": 99,
@@ -471,6 +522,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "CRITICAL": 10,
         "HIGH": 158,
@@ -484,6 +536,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "MEDIUM": 88,
         "HIGH": 62,
@@ -497,6 +550,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "HIGH": 236,
         "LOW": 198,
@@ -510,6 +564,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "local-build",
       "cve_tally": {
         "HIGH": 18,
         "MEDIUM": 9,
@@ -522,6 +577,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 5,
@@ -534,6 +590,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 4,
@@ -546,6 +603,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 4,
@@ -558,6 +616,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 9,
         "MEDIUM": 18,
@@ -570,6 +629,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "MEDIUM": 197,
         "LOW": 24,
@@ -583,6 +643,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "MEDIUM": 86,
         "LOW": 11,
@@ -596,6 +657,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 1115,
         "HIGH": 295,
@@ -609,6 +671,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 11,
         "MEDIUM": 14,
@@ -621,6 +684,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 11,
@@ -633,6 +697,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 13,
         "MEDIUM": 11,
@@ -645,6 +710,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "MEDIUM": 56,
         "LOW": 6,
@@ -657,6 +723,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 17,
         "MEDIUM": 20,
@@ -669,6 +736,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 173,
         "HIGH": 98,
@@ -682,6 +750,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "UNKNOWN": 1
       }
@@ -691,6 +760,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "UNKNOWN": 2,
         "HIGH": 2,
@@ -702,6 +772,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 23,
         "MEDIUM": 21,
@@ -709,11 +780,26 @@
         "UNKNOWN": 2
       }
     },
+    "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": false,
+      "source": "upstream",
+      "cve_tally": {
+        "UNKNOWN": 4,
+        "HIGH": 62,
+        "MEDIUM": 62,
+        "CRITICAL": 5,
+        "LOW": 4
+      }
+    },
     "raisfast:0.4.2": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "local-build",
       "cve_tally": {
         "HIGH": 2
       }
@@ -723,6 +809,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 13,
@@ -735,6 +822,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 11,
@@ -747,6 +835,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 10,
@@ -759,6 +848,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 4,
@@ -771,6 +861,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "owned",
       "cve_tally": {
         "HIGH": 1,
         "MEDIUM": 3,
@@ -782,6 +873,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 782,
         "HIGH": 72,
@@ -795,6 +887,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "LOW": 1018,
         "HIGH": 158,
@@ -808,6 +901,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 18,
@@ -815,23 +909,34 @@
         "UNKNOWN": 2
       }
     },
-    "stalwartlabs/stalwart:v1.2.1": {
+    "stalwartlabs/stalwart:v1.2.4": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
-        "LOW": 166,
-        "HIGH": 57,
-        "MEDIUM": 113,
-        "UNKNOWN": 12
+        "LOW": 170,
+        "HIGH": 61,
+        "MEDIUM": 139,
+        "UNKNOWN": 19
       }
+    },
+    "stalwartlabs/webadmin:v1.2.4": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": false,
+      "owned": false,
+      "source": "local-build",
+      "skip_reason": "local build, not registry-backed \u2014 cannot be pulled or built in CI (tobias-weiss-ai-xr/opensme-compose#44); scan evidence must come from the build host",
+      "cve_tally": {}
     },
     "tecnativa/docker-socket-proxy:0.3.0": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "MEDIUM": 2,
         "HIGH": 2
@@ -842,6 +947,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "HIGH": 26,
         "MEDIUM": 36,
@@ -854,6 +960,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 12,
         "MEDIUM": 18,
@@ -866,6 +973,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "host-infra",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 11,
@@ -878,6 +986,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 18,
         "MEDIUM": 34,
@@ -890,6 +999,7 @@
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
+      "source": "upstream",
       "cve_tally": {
         "HIGH": 7,
         "MEDIUM": 11,
@@ -898,7 +1008,9 @@
       }
     }
   },
-  "recommendations": [],
+  "recommendations": [
+    "stalwartlabs/webadmin:v1.2.4: SKIPPED \u2014 local build, not registry-backed \u2014 cannot be pulled or built in CI (tobias-weiss-ai-xr/opensme-compose#44); scan evidence must come from the build host"
+  ],
   "vex_justified_review": [
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME: 1 CRITICAL justified via VEX \u2014 keep exceptions reviewed",
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc: 15 CRITICAL justified via VEX \u2014 keep exceptions reviewed",

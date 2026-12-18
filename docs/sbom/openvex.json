@@ -1,7 +1,7 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "id": "urn:uuid:1d6169e7-7331-4df3-85ea-4b2e151f27c1",
-  "timestamp": "2026-12-05T06:28:02.508301+00:00",
+  "id": "urn:uuid:15aee956-9a5b-446a-af95-d50798af242c",
+  "timestamp": "2026-12-18T14:17:07.021779+00:00",
   "author": "openSME supply-chain gate",
   "statements": [
     {
@@ -354,6 +354,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2005-2541",
+        "description": "tar: does not properly warn the user when extracting setuid or setgid files"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2005-3660",
         "description": "Linux kernel 2.4 and 2.6 allows attackers to cause a denial of service ..."
       },
@@ -684,6 +696,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2007-5686",
+        "description": "initscripts in rPath Linux 1 sets insecure permissions for the /var/lo ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -1098,6 +1122,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2010-4756",
+        "description": "glibc: glob implementation can cause excessive CPU and memory consumption due to crafted glob expressions"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2010-5321",
         "description": "kernel: v4l: videobuf: hotfix a bug on multiple calls to mmap()"
       },
@@ -1326,6 +1362,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2011-3374",
+        "description": "It was found that apt-key in apt, all versions, do not correctly valid ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2011-3389",
         "description": "HTTPS: block-wise chosen-plaintext attack against SSL/TLS (BEAST)"
       },
@@ -1500,6 +1548,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-3389",
+        "description": "HTTPS: block-wise chosen-plaintext attack against SSL/TLS (BEAST)"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -1692,6 +1752,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-4116",
+        "description": "perl: File:: Temp insecure temporary file handling"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -2154,6 +2226,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2013-4392",
+        "description": "systemd: TOCTOU race condition when updating file permissions and SELinux security contexts"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2013-4472",
         "description": "xpdf: insecure temporary file"
       },
@@ -2508,6 +2592,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2015-3276",
+        "description": "openldap: incorrect multi-keyword mode cipherstring parsing"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -3492,6 +3588,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2017-14159",
+        "description": "openldap: Privilege escalation via PID file manipulation"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -3738,6 +3846,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2017-17740",
+        "description": "openldap: contrib/slapd-modules/nops/nops.c attempts to free stack buffer allowing remote attackers to cause a denial of service"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2017-18018",
         "description": "coreutils: race condition vulnerability in chown and chgrp"
       },
@@ -3924,6 +4044,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2017-18018",
+        "description": "coreutils: race condition vulnerability in chown and chgrp"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -4830,6 +4962,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2018-20796",
+        "description": "glibc: uncontrolled recursion in function check_dst_limits_calc_pos_1 in posix/regexec.c"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2018-21232",
         "description": "re2c: uncontrolled recursion that causes stack consumption in find_fixed_tags"
       },
@@ -5022,6 +5166,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2018-5709",
+        "description": "krb5: integer overflow in dbentry->n_key_data in kadmin/dbutil/dump.c"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2018-6829",
         "description": "libgcrypt: ElGamal implementation doesn't have semantic security due to incorrectly encoded plaintexts possibly allowing to obtain sensitive information"
       },
@@ -5526,6 +5682,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2019-1010022",
+        "description": "glibc: stack guard protection bypass"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2019-1010023",
         "description": "glibc: running ldd on malicious ELF leads to code execution because of wrong size computation"
       },
@@ -5730,6 +5898,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2019-1010023",
+        "description": "glibc: running ldd on malicious ELF leads to code execution because of wrong size computation"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2019-1010024",
         "description": "glibc: ASLR bypass using cache of thread stack and heap"
       },
@@ -5934,6 +6114,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2019-1010024",
+        "description": "glibc: ASLR bypass using cache of thread stack and heap"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2019-1010025",
         "description": "glibc: information disclosure of heap addresses of pthread_created thread"
       },
@@ -6132,6 +6324,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2019-1010025",
+        "description": "glibc: information disclosure of heap addresses of pthread_created thread"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -7386,6 +7590,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2019-9192",
+        "description": "glibc: uncontrolled recursion in function check_dst_limits_calc_pos_1 in posix/regexec.c"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2019-9543",
         "description": "poppler: recursive function call in JBIG2Stream::readGenericBitmap() in JBIG2Stream.cc causing denial of service"
       },
@@ -7680,6 +7896,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2020-15719",
+        "description": "openldap: Certificate validation incorrectly matches name against CN-ID"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -8430,6 +8658,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2021-45346",
+        "description": "sqlite: crafted SQL query allows a malicious user to obtain sensitive information"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2022-0400",
         "description": "kernel: Out of bounds read in the smc protocol stack"
       },
@@ -8652,6 +8892,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563",
+        "description": "util-linux: partial disclosure of arbitrary files in chfn and chsh when compiled with libreadline"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -10062,6 +10314,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2023-31437",
+        "description": "An issue was discovered in systemd 253. An attacker can modify a seale ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2023-31438",
         "description": "An issue was discovered in systemd 253. An attacker can truncate a sea ..."
       },
@@ -10254,6 +10518,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2023-31438",
+        "description": "An issue was discovered in systemd 253. An attacker can truncate a sea ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2023-31439",
         "description": "An issue was discovered in systemd 253. An attacker can modify the con ..."
       },
@@ -10440,6 +10716,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2023-31439",
+        "description": "An issue was discovered in systemd 253. An attacker can modify the con ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -12750,6 +13038,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2024-26458",
+        "description": "krb5: Memory leak at /krb5/src/lib/rpc/pmap_rmt.c"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2024-26461",
         "description": "krb5: Memory leak at /krb5/src/lib/gssapi/krb5/k5sealv3.c"
       },
@@ -12924,6 +13224,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-26461",
+        "description": "krb5: Memory leak at /krb5/src/lib/gssapi/krb5/k5sealv3.c"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -14838,6 +15150,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2024-56433",
+        "description": "shadow-utils: Default subordinate ID configuration in /etc/login.defs could lead to compromise"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2024-56544",
         "description": "kernel: udmabuf: change folios array from kmalloc to kvmalloc"
       },
@@ -15306,6 +15630,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-0913",
+        "description": "Inconsistent handling of O_CREATE|O_EXCL on Unix and Windows in os in syscall"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-10148",
         "description": "curl: predictable WebSocket mask"
       },
@@ -15540,6 +15876,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-10966",
+        "description": "curl: Curl missing SFTP host verification with wolfSSH backend"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -17358,6 +17706,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-14017",
+        "description": "curl: curl: Security bypass due to global TLS option changes in multi-threaded LDAPS transfers"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-14104",
         "description": "util-linux: util-linux: Heap buffer overread in setpwnam() when processing 256-byte usernames"
       },
@@ -17574,6 +17934,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-15079",
+        "description": "curl: Host verification bypass during SSH transfers"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-15224",
         "description": "curl: libssh key passphrase bypass without agent set"
       },
@@ -17700,6 +18072,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-15224",
+        "description": "curl: libssh key passphrase bypass without agent set"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -18246,6 +18630,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-22871",
+        "description": "net/http: Request smuggling due to acceptance of invalid chunked data in net/http"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-22872",
         "description": "golang.org/x/net/html: Incorrect Neutralization of Input During Web Page Generation in x/net in golang.org/x/net"
       },
@@ -18282,6 +18678,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-22872",
+        "description": "golang.org/x/net/html: Incorrect Neutralization of Input During Web Page Generation in x/net in golang.org/x/net"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-22873",
         "description": "os: os: Information disclosure via path traversal using specially crafted filenames"
       },
@@ -18312,6 +18720,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-22873",
+        "description": "os: os: Information disclosure via path traversal using specially crafted filenames"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -19842,6 +20262,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-4673",
+        "description": "net/http: Sensitive headers not cleared on cross-origin redirect in net/http"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-47268",
         "description": "iputils: Signed Integer Overflow in Timestamp Multiplication in iputils ping"
       },
@@ -20022,6 +20454,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-47906",
+        "description": "os/exec: Unexpected paths returned from LookPath in os/exec"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-47907",
         "description": "database/sql: Postgres Scan Race Condition"
       },
@@ -20052,6 +20496,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47907",
+        "description": "database/sql: Postgres Scan Race Condition"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -20124,6 +20580,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47911",
+        "description": "golang.org/x/net/html: Quadratic parsing complexity in golang.org/x/net/html"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -20226,6 +20694,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-47912",
+        "description": "net/url: Insufficient validation of bracketed IPv6 hostnames in net/url"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-47913",
         "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: SSH client panic due to unexpected SSH_AGENT_SUCCESS"
       },
@@ -20262,6 +20742,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-47913",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: SSH client panic due to unexpected SSH_AGENT_SUCCESS"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-47914",
         "description": "golang.org/x/crypto/ssh/agent: SSH Agent servers: Denial of Service due to malformed messages"
       },
@@ -20292,6 +20784,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47914",
+        "description": "golang.org/x/crypto/ssh/agent: SSH Agent servers: Denial of Service due to malformed messages"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -20862,6 +21366,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-5278",
+        "description": "coreutils: Heap Buffer Under-Read in GNU Coreutils sort via Key Specification"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-52968",
         "description": "xdg-utils: xdg-open bypassing SameSite=Strict"
       },
@@ -20895,6 +21411,19 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-54576",
+        "description": "github.com/oauth2-proxy/oauth2-proxy: OAuth2-Proxy authentication bypass"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present"
     },
     {
       "vulnerability": {
@@ -20958,6 +21487,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-58181",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via unbounded memory consumption in GSSAPI authentication"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-58183",
         "description": "golang: archive/tar: Unbounded allocation when parsing GNU sparse map"
       },
@@ -21054,6 +21595,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-58183",
+        "description": "golang: archive/tar: Unbounded allocation when parsing GNU sparse map"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-58185",
         "description": "encoding/asn1: Parsing DER payload can cause memory exhaustion in encoding/asn1"
       },
@@ -21150,6 +21703,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-58185",
+        "description": "encoding/asn1: Parsing DER payload can cause memory exhaustion in encoding/asn1"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-58186",
         "description": "golang.org/net/http: Lack of limit when parsing cookies can cause memory exhaustion in net/http"
       },
@@ -21246,6 +21811,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-58186",
+        "description": "golang.org/net/http: Lack of limit when parsing cookies can cause memory exhaustion in net/http"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-58187",
         "description": "crypto/x509: Quadratic complexity when checking name constraints in crypto/x509"
       },
@@ -21342,6 +21919,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-58187",
+        "description": "crypto/x509: Quadratic complexity when checking name constraints in crypto/x509"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-58188",
         "description": "crypto/x509: golang: Panic when validating certificates with DSA public keys in crypto/x509"
       },
@@ -21438,6 +22027,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-58188",
+        "description": "crypto/x509: golang: Panic when validating certificates with DSA public keys in crypto/x509"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-58189",
         "description": "crypto/tls: go crypto/tls ALPN negotiation error contains attacker controlled information"
       },
@@ -21528,6 +22129,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-58189",
+        "description": "crypto/tls: go crypto/tls ALPN negotiation error contains attacker controlled information"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -21588,6 +22201,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-58190",
+        "description": "golang.org/x/net/html: Infinite parsing loop in golang.org/x/net"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -21840,6 +22465,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-60876",
+        "description": "busybox: BusyBox wget: HTTP request-target allows header injection"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -22158,6 +22795,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-6141",
+        "description": "gnu-ncurses: ncurses Stack Buffer Overflow"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61524",
         "description": "Casdoor is vulnerable to Improper Authorization"
       },
@@ -22266,6 +22915,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61723",
+        "description": "encoding/pem: Quadratic complexity when parsing some invalid inputs in encoding/pem"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61724",
         "description": "net/textproto: Excessive CPU consumption in Reader.ReadResponse in net/textproto"
       },
@@ -22362,6 +23023,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61724",
+        "description": "net/textproto: Excessive CPU consumption in Reader.ReadResponse in net/textproto"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61725",
         "description": "net/mail: Excessive CPU consumption in ParseAddress in net/mail"
       },
@@ -22458,6 +23131,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61725",
+        "description": "net/mail: Excessive CPU consumption in ParseAddress in net/mail"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61726",
         "description": "golang: net/url: Memory exhaustion in query parameter parsing in net/url"
       },
@@ -22554,6 +23239,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61726",
+        "description": "golang: net/url: Memory exhaustion in query parameter parsing in net/url"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61727",
         "description": "golang: crypto/x509: excluded subdomain constraint does not restrict wildcard SANs"
       },
@@ -22650,6 +23347,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61727",
+        "description": "golang: crypto/x509: excluded subdomain constraint does not restrict wildcard SANs"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61728",
         "description": "golang: archive/zip: Excessive CPU consumption when building archive index in archive/zip"
       },
@@ -22746,6 +23455,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61728",
+        "description": "golang: archive/zip: Excessive CPU consumption when building archive index in archive/zip"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61729",
         "description": "crypto/x509: golang: Denial of Service due to excessive resource consumption via crafted certificate"
       },
@@ -22842,6 +23563,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-61729",
+        "description": "crypto/x509: golang: Denial of Service due to excessive resource consumption via crafted certificate"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-61730",
         "description": "crypto/tls: Handshake messages may be processed at the incorrect encryption level in crypto/tls"
       },
@@ -22932,6 +23665,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-61730",
+        "description": "crypto/tls: Handshake messages may be processed at the incorrect encryption level in crypto/tls"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -23007,6 +23752,18 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-64484",
+        "description": "oauth2-proxy: OAuth2-Proxy vulnerable to header smuggling via underscore, leading to potential privilege escalation"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -23693,6 +24450,19 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-68121",
+        "description": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "vulnerability": {
@@ -24944,6 +25714,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2025-69720",
+        "description": "ncurses: ncurses: Buffer overflow vulnerability may lead to arbitrary code execution."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2025-70873",
         "description": "sqlite: SQLite: Information Disclosure via Crafted ZIP File"
       },
@@ -25106,6 +25888,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-70873",
+        "description": "sqlite: SQLite: Information Disclosure via Crafted ZIP File"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -27404,6 +28198,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-100290",
+        "description": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-100347",
         "description": "github.com/getkin/kin-openapi: kin-openapi: Denial of Service via unsupported HTTP methods on static paths"
       },
@@ -28592,6 +29398,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-102010",
+        "description": "gcc-toolset-15-gcc: gcc: gcc-toolset-16: gcc: Denial of Service via use-after-free in binary heap erase_if"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-102265",
         "description": "pyjwt: pyjwt: Denial of Service via deeply nested token headers"
       },
@@ -29096,6 +29914,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-102473",
+        "description": "dash: dash: Super-polynomial backtracking in pmatch when libc fnmatch is disabled"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-102474",
         "description": "dash: dash: Heap out-of-bounds write in conv_escape via undersized Unicode escape reservation"
       },
@@ -29342,6 +30172,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102474",
+        "description": "dash: dash: Heap out-of-bounds write in conv_escape via undersized Unicode escape reservation"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -29822,6 +30664,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-10536",
+        "description": "libcurl: libcurl: Use-after-free vulnerability leading to Denial of Service"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -30536,6 +31390,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107161",
+        "description": "cyrus-sasl: Heap buffer overflow in cyrus-sasl add_to_challenge() allows malicious server to crash or compromise DIGEST-MD5 clients"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-107189",
         "description": "GNU m4 contains an integer overflow vulnerability in reload_frozen_sta ..."
       },
@@ -31034,6 +31900,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493",
+        "description": "openssl: openssl: Denial of Service via malformed PEM data in PEM_X509_INFO_read_bio_ex"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -31681,6 +32559,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494",
+        "description": "openssl: OpenSSL: Denial of Service via unbounded QUIC frame queueing"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -32281,6 +33171,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496",
+        "description": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -33020,6 +33922,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107708",
+        "description": "krb5: krb5: Denial of Service via malformed PAC in S4U2Proxy requests"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-107778",
         "description": "krb5: krb5: Denial of Service via crafted forwarded credentials"
       },
@@ -33266,6 +34180,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107778",
+        "description": "krb5: krb5: Denial of Service via crafted forwarded credentials"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -33944,6 +34870,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-107928",
+        "description": "curl: curl: info leak uploading over WebSockets with GnuTLS"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-107929",
         "description": "curl: curl: local interface connection reuse mixup"
       },
@@ -34034,6 +34972,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107929",
+        "description": "curl: curl: local interface connection reuse mixup"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -34165,6 +35115,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-109383",
+        "description": "undici: undici: Certificate validation bypass via dropped TLS options in Agent"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -34285,6 +35247,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-109869",
+        "description": "undici: undici: Denial of Service via unhandled stream error on excessive content encodings"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -34333,6 +35307,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-109924",
+        "description": "undici: undici: Denial of Service via memory exhaustion in EventSource client"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -34346,6 +35332,18 @@
       "products": [
         {
           "@id": "cryptpad/cryptpad:latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-109932",
+        "description": "undici: undici: Denial of Service via unbounded WebSocket PONG buffering"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -34676,6 +35674,42 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-111480",
+        "description": "curl: curl_easy_pause UAF from within callback - #653"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111481",
+        "description": "curl: server-set cookie still aborts cookie jar load - #654"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111482",
+        "description": "curl: libssh2 known hosts prefix match"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-111497",
         "description": "brotli: Out-of-Bounds Write in Google Brotli Decoder"
       },
@@ -34769,6 +35803,18 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111878",
+        "description": "curl: OpenSSL provider UAF on TLS shutdown"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -34885,10 +35931,70 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111943",
+        "description": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111950",
+        "description": "curl: TLS session cache diff scheme reuse"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111951",
+        "description": "curl: curl -OJ truncate without filename"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111952",
+        "description": "curl: OpenSSL provider use-after-free again"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111954",
+        "description": "curl: upload reader failed redirect UAF"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -37712,6 +38818,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-114690",
+        "description": "gcc: Confirmed out-of-bounds read/write in libstdc++ parallel `std"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-114691",
         "description": "gcc: Integer wrap in `std"
       },
@@ -37892,6 +39010,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-114691",
+        "description": "gcc: Integer wrap in `std"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-115207",
         "description": "patch: Filename validation bypass in reversal fallback allows file creation outside the working directory"
       },
@@ -38054,6 +39184,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115455",
+        "description": "gcc: Stack overflow in std::bitset on libstdc++"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -38234,6 +39376,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115456",
+        "description": "gcc: Out-of-bounds read in std::from_chars"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -38490,6 +39644,18 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115528",
+        "description": "curl: wolfSSL TLS connect without cert"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -38907,6 +40073,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115819",
+        "description": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -40023,6 +41201,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116585",
+        "description": "github.com/go-jose/go-jose: go-jose: Denial of Service via empty ciphertext buffer during JWE decryption"
+      },
+      "products": [
+        {
           "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
         }
       ],
@@ -40060,6 +41250,18 @@
       "products": [
         {
           "@id": "grafana/grafana:11.6.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116586",
+        "description": "github.com/go-jose/go-jose: go-jose: Denial of Service via deeply nested JSON parsing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -40143,6 +41345,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116587",
+        "description": "github.com/go-jose/go-jose: go-jose: Denial of Service via crafted RSA parameters in JWKs"
+      },
+      "products": [
+        {
           "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
         }
       ],
@@ -40156,6 +41370,18 @@
       "products": [
         {
           "@id": "traefik:v3.7.13"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116591",
+        "description": "github.com/klauspost/compress/zstd: klauspost/compress: Denial of Service via crafted zstd compressed input"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -41038,6 +42264,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-11856",
+        "description": "curl: curl: Information disclosure via incorrect Digest authentication header reuse"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-118764",
         "description": "minimatch: minimatch: Denial of Service via crafted glob pattern expansion"
       },
@@ -41782,6 +43020,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119371",
+        "description": "sqlite: sqlite: Denial of Service via stack exhaustion from deeply nested Common Table Expressions"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119372",
         "description": "sqlite: sqlite: Denial of Service via use-after-free in full-text search"
       },
@@ -41998,6 +43248,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119372",
+        "description": "sqlite: sqlite: Denial of Service via use-after-free in full-text search"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119373",
         "description": "sqlite: sqlite: Denial of service via heap-based buffer overflow in FTS5"
       },
@@ -42214,6 +43476,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119373",
+        "description": "sqlite: sqlite: Denial of service via heap-based buffer overflow in FTS5"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119374",
         "description": "sqlite: sqlite: Arbitrary code execution via corrupted FTS5 index"
       },
@@ -42412,6 +43686,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119374",
+        "description": "sqlite: sqlite: Arbitrary code execution via corrupted FTS5 index"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "affected"
@@ -42634,6 +43920,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119375",
+        "description": "sqlite: sqlite: Information disclosure via undersized WAL page size"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119376",
         "description": "sqlite: sqlite: Denial of Service via stack exhaustion from chained COLLATE operators"
       },
@@ -42850,6 +44148,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119376",
+        "description": "sqlite: sqlite: Denial of Service via stack exhaustion from chained COLLATE operators"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119377",
         "description": "sqlite: sqlite: Authorization bypass via USING clause in JOIN queries"
       },
@@ -43048,6 +44358,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119377",
+        "description": "sqlite: sqlite: Authorization bypass via USING clause in JOIN queries"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -43270,6 +44592,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119378",
+        "description": "sqlite: sqlite: Denial of Service via use-after-free in R-Tree extension"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119379",
         "description": "sqlite: sqlite: Arbitrary code execution via crafted session changesets"
       },
@@ -43480,6 +44814,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119379",
+        "description": "sqlite: sqlite: Arbitrary code execution via crafted session changesets"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "affected"
@@ -43510,6 +44856,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-119586",
+        "description": "sqlite: sqlite: Arbitrary command execution via .recover command"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-119591",
         "description": "sqlite: sqlite: Denial of Service via stack exhaustion in countOfViewOptimization()"
       },
@@ -43708,6 +45066,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119591",
+        "description": "sqlite: sqlite: Denial of Service via stack exhaustion in countOfViewOptimization()"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -44854,6 +46224,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-12064",
+        "description": "curl: curl: SSH host verification bypass when using schemeless URLs with SFTP/SCP"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-120665",
         "description": "[ECH Server Name Verification Bypass after HelloRetryRequest]"
       },
@@ -45136,6 +46518,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666",
+        "description": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -45934,6 +47328,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-121481",
+        "description": "openssl: openssl: Out-of-bounds write via integer overflow in EVP_EncodeBlock()"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-121482",
         "description": "openssl: openssl: Denial of Service via crafted CMS or PKCS#7 SignedData message"
       },
@@ -46192,6 +47598,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482",
+        "description": "openssl: openssl: Denial of Service via crafted CMS or PKCS#7 SignedData message"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -46522,6 +47940,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-121707",
+        "description": "Effect: ReDoS in Schema.TemplateLiteral compiled regex"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-121757",
         "description": "glibc: glibc: Denial of Service via out-of-bounds read in CP949 character conversion"
       },
@@ -46786,6 +48216,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-121757",
+        "description": "glibc: glibc: Denial of Service via out-of-bounds read in CP949 character conversion"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-121758",
         "description": "Converting crafted ISO-2022-CN-EXT input in the GNU C Library version  ..."
       },
@@ -47032,6 +48474,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121758",
+        "description": "glibc: glibc: Denial of Service via out-of-bounds read in ISO-2022-CN-EXT decoder"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -47446,6 +48900,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-124024",
+        "description": "glibc: glibc: Denial of Service via buffer over-read during character conversion"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-124249",
         "description": "python: Python: Unauthorized cross-domain cookie deletion via expired Set-Cookie headers"
       },
@@ -47746,6 +49212,42 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-124333",
+        "description": "curl: pinning bypass with TLS early data"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124334",
+        "description": "curl: SCP upload failure ignored"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124335",
+        "description": "curl: HTTP/2 proxy CONNECT leaks auth to HTTP/3 origin - #683"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-124709",
         "description": "openssl: openssl: Denial of Service via memory leak in QUIC stream handling"
       },
@@ -48004,6 +49506,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709",
+        "description": "openssl: openssl: Denial of Service via memory leak in QUIC stream handling"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -48334,6 +49848,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-124747",
+        "description": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-124851",
         "description": "zstd: Zstandard Information Disclosure via Uninitialized Buffer"
       },
@@ -48544,6 +50070,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124851",
+        "description": "zstd: Zstandard Information Disclosure via Uninitialized Buffer"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "affected"
@@ -51322,6 +52860,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-125700",
+        "description": "curl: borrowed header list duphandle UAF"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-125704",
         "description": "gstreamer: gstreamer: Use-after-free in GStreamer core buffer value deserialization"
       },
@@ -51508,6 +53058,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-125709",
+        "description": "libstdc++: overflow leaves streambuf in inconsistent state on I/O error."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -51814,6 +53376,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-126765",
+        "description": "glibc: glibc: Denial of Service via double free in glob functions"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-127039",
         "description": "The certificate authentication info handling in gnutls from 2.5.9 up t ..."
       },
@@ -52042,6 +53616,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-127039",
+        "description": "The certificate authentication info handling in gnutls from 2.5.9 up t ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-127040",
         "description": "The RSA-PSK ClientKeyExchange handler in gnutls before 3.8.14 does not ..."
       },
@@ -52258,6 +53844,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-127040",
+        "description": "The RSA-PSK ClientKeyExchange handler in gnutls before 3.8.14 does not ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-12706",
         "description": "ffmpeg: ffmpeg: heap use-after-free read in RASC decoder decode_move()"
       },
@@ -52444,6 +54042,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-127231",
+        "description": "A double free in the X.509 name constraints enforcement of GnuTLS 3.8. ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -53242,6 +54852,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-129483",
+        "description": "cyrus-sasl: Cyrus SASL through 2.1.28 SRP Authentication Bypass via plugins/srp.c"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-129939",
         "description": "The MongoDB C Driver places a submitted connection-string option value ..."
       },
@@ -53299,6 +54921,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-131917",
+        "description": "krb5: krb5: Denial of Service via password-change service ping-pong loop"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-131918",
+        "description": "krb5: krb5: Unauthorized ticket parameter modification via skipped authenticator checksum validation"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -55151,6 +56797,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-135901",
+        "description": "shadow-utils: shadow-utils: newgidmap and newuidmap improperly validate file descriptor location, allowing local file corruption via bind mount"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-13595",
         "description": "util-linux: util-linux: heap use-after-free in libblkid nested partition probing"
       },
@@ -55328,6 +56986,30 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-13608",
+        "description": "curl: curl: Authentication bypass in OpenLDAP SASL negotiation via Man-in-the-Middle (MITM) attack"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-136270",
+        "description": "glibc: Privilege escalation in AT_SECURE programs using OUTPUT_CHARSET environment variable"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -56604,6 +58286,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-137201",
+        "description": "node-semver is the semver parser for node. Prior to versions 5.7.3, 6. ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-13757",
         "description": "p11-kit: Stack exhaustion via unbounded recursion in RPC attribute parsing"
       },
@@ -56781,6 +58475,30 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-13757",
+        "description": "p11-kit: Stack exhaustion via unbounded recursion in RPC attribute parsing"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137717",
+        "description": "krb5: krb5: Denial of Service via KDC stack exhaustion"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -56970,6 +58688,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137898",
+        "description": "pam: Linux-PAM pam_econf local privilege escalation via relative \"(null)\" config directory from empty vendor directory handling"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -57402,6 +59132,18 @@
       "products": [
         {
           "@id": "sogo6-server:latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-138338",
+        "description": "krb5: krb5: Account lockout bypass via multiple PA-DATA elements"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -77244,12 +78986,60 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-139841",
+        "description": "File::Path versions before 2.21 for Perl change the mode or owner of a ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842",
+        "description": "File::Path versions before 2.21 for Perl allow CPU and memory exhausti ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843",
+        "description": "File::Path versions before 2.21 for Perl allow memory exhaustion via a ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-139844",
         "description": "glib2: glib2: Denial of Service via file descriptor exhaustion in GDBus"
       },
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845",
+        "description": "File::Path versions from 2.12_008 before 2.21 for Perl block indefinit ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -77633,6 +79423,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044",
+        "description": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -77988,6 +79790,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-140118",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140119",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-140124",
         "description": "glib2: Unbounded authentication line read in GDBus client enables memory exhaustion denial of service"
       },
@@ -78084,6 +79910,42 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-140229",
+        "description": "tar: node-tar: Denial of Service via unbounded memory allocation during archive decompression"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140230",
+        "description": "tar: node-tar: Denial of Service via deeply nested symbolic link path"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140231",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-140234",
         "description": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes"
       },
@@ -78102,6 +79964,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140234",
+        "description": "tar: node-tar: Denial of Service via improper NUL byte handling in archive names"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78145,6 +80019,18 @@
     {
       "vulnerability": {
         "name": "CVE-2026-140235",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.0 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140235",
         "description": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection"
       },
       "products": [
@@ -78174,6 +80060,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140236",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78210,6 +80108,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140237",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.0.0 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -78246,6 +80156,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140238",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78282,6 +80204,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140239",
+        "description": "tar: node-tar: Arbitrary file read or write via improper PAX header linkpath validation"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78318,6 +80252,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140240",
+        "description": "tar: node-tar: Denial of Service via crafted archive path handling"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78354,6 +80300,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140241",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.2 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78390,6 +80348,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140242",
+        "description": "tar: node-tar: Denial of Service via non-finite PAX header size"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78426,6 +80396,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140244",
+        "description": "tar: node-tar: Information disclosure via improper symbolic link path resolution"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78462,6 +80444,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140245",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78498,6 +80492,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140246",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78534,6 +80540,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140247",
+        "description": "node-tar is a tar archive manipulation library for Node.js. Prior to 8 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78570,6 +80588,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140248",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.2 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78606,6 +80636,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140249",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78642,6 +80684,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140250",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78678,6 +80732,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140251",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.2 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78714,6 +80780,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140252",
+        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.2 ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -78840,6 +80918,78 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-144713",
+        "description": "In MIT krb5 (aka Kerberos 5) 1.8 through 1.22.x before 1.22.4, an atta ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144714",
+        "description": "krb5: krb5: Denial of service via excessive memory consumption during cross-realm principal lookup"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144716",
+        "description": "krb5: krb5: Information disclosure via principal impersonation in iprop service"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145112",
+        "description": "The regcomp and regexec functions in the GNU C Library version 2.3 onw ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145576",
+        "description": "SQLite 3.23.0 before 3.53.2 contains a heap buffer over-read vulnerabi ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145577",
+        "description": "SQLite before 3.54.0 contains an authorizer bypass vulnerability in xf ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-14661",
         "description": "postgresql: postgresql: Persistent Denial of Service via arbitrary file append in sslkeylogfile parameter"
       },
@@ -78876,6 +81026,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-146837",
+        "description": "The catopen function in the GNU C Library version 2.0 and later accept ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838",
+        "description": "MB_CUR_MAX is incorrectly set to 1 for the CP1255 character set, due t ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-14739",
         "description": "DBI: DBI: Heap overflow when preparsing SQL statements with excessive placeholders"
       },
@@ -78894,6 +81068,30 @@
       "products": [
         {
           "@id": "mariadb:10.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636",
+        "description": "CPAN::Meta::YAML versions before 0.021 for Perl take quadratic time to ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148716",
+        "description": "glibc: glibc: Denial of Service via malformed DNS response handling"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -78957,6 +81155,18 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246",
+        "description": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -79188,6 +81398,42 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-15059",
+        "description": "systemd: systemd-oomd: Unprivileged users can terminate arbitrary processes via IPC API"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128",
+        "description": "Module::Load versions before 0.40 for Perl allow code injection throug ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129",
+        "description": "Module::Load versions from 0.22 before 0.40 for Perl allow files outsi ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-15146",
         "description": "wget: Wget: Server-Side Request Forgery via FTP PASV response IP address validation bypass"
       },
@@ -79218,6 +81464,18 @@
       "products": [
         {
           "@id": "ghcr.io/nosdesk/nosdesk:1.0.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-152923",
+        "description": "SQLite through 3.55.0 contains a use-after-free vulnerability in the F ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -79482,6 +81740,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-15534",
+        "description": "perl: Perl: Arbitrary code execution via out-of-bounds memory access in regular expression engine."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -79926,6 +82196,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-16742",
+        "description": "systemd: systemd-homed: Local privilege escalation via missing home-record signature verification"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "affected"
@@ -80772,6 +83054,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-18477",
+        "description": "tar: tar: TOCTOU in incremental dumpdir 'X' rename handling allows restore path escape"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-18495",
         "description": "libtiff: libtiff: heap-buffer overflow via numeric truncation in the JPEG raw passthrough"
       },
@@ -81084,12 +83378,36 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-18508",
+        "description": "tar: tar: --one-top-level hardlink targets not confined to top-level directory enabling arbitrary file overwrite"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-18540",
         "description": "undici: undici: HTTP response splitting via retry interceptor"
       },
       "products": [
         {
           "@id": "cryptpad/cryptpad:latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18540",
+        "description": "undici: undici: HTTP response splitting via retry interceptor"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -81336,6 +83654,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-18924",
+        "description": "curl: libcurl: Use-after-free in HTTP/2 Server Push with shared connections"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-18938",
         "description": "p11-kit: Integer overflow in RPC attribute-array length calculation can under-allocate nested attribute storage on 32 bit systems"
       },
@@ -81510,6 +83840,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18938",
+        "description": "p11-kit: Integer overflow in RPC attribute-array length calculation can under-allocate nested attribute storage on 32 bit systems"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -81702,6 +84044,18 @@
       "products": [
         {
           "@id": "cryptpad/cryptpad:latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-19534",
+        "description": "undici: undici: Denial of Service via unrequested WebSocket subprotocol"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "affected"
@@ -82176,6 +84530,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-19931",
+        "description": "curl: libcurl: Information disclosure via incorrect connection reuse with Negotiate authentication"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-21726",
         "description": "Loki: Loki: Information disclosure via path traversal vulnerability"
       },
@@ -82398,6 +84764,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-22185",
+        "description": "OpenLDAP: OpenLDAP LMDB: Denial of Service and Information Disclosure via Heap Buffer Underflow"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -83040,6 +85418,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-25679",
+        "description": "net/url: Incorrect parsing of IPv6 host literals in net/url"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-25680",
         "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service due to excessive HTML parsing"
       },
@@ -83100,6 +85490,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-25680",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service due to excessive HTML parsing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-25681",
         "description": "golang.org/x/net/html: golang.org/x/net/html: Arbitrary code execution via Cross-Site Scripting"
       },
@@ -83154,6 +85556,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-25681",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Arbitrary code execution via Cross-Site Scripting"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -83292,6 +85706,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-27136",
+        "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via HTML parsing bypass"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-27139",
         "description": "os: FileInfo can escape from a Root in golang os module"
       },
@@ -83388,6 +85814,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-27139",
+        "description": "os: FileInfo can escape from a Root in golang os module"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-27142",
         "description": "html/template: URLs in meta content attribute actions are not escaped in html/template"
       },
@@ -83484,6 +85922,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-27142",
+        "description": "html/template: URLs in meta content attribute actions are not escaped in html/template"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-27145",
         "description": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries"
       },
@@ -83574,6 +86024,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27145",
+        "description": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -84649,6 +87111,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-3184",
+        "description": "util-linux: util-linux: Access control bypass due to improper hostname canonicalization"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-3219",
         "description": "pip: pip: Incorrect file installation due to improper archive handling"
       },
@@ -84769,6 +87243,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-32280",
+        "description": "crypto/x509: crypto/tls: golang: Go: Denial of Service vulnerability in certificate chain building"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-32281",
         "description": "crypto/x509: golang: Go crypto/x509: Denial of Service via inefficient certificate chain validation"
       },
@@ -84865,6 +87351,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-32281",
+        "description": "crypto/x509: golang: Go crypto/x509: Denial of Service via inefficient certificate chain validation"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-32282",
         "description": "golang: internal/syscall/unix: Root.Chmod can follow symlinks out of the root"
       },
@@ -84961,6 +87459,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-32282",
+        "description": "golang: internal/syscall/unix: Root.Chmod can follow symlinks out of the root"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-32283",
         "description": "crypto/tls: golang: Go crypto/tls: Denial of Service via multiple TLS 1.3 key update messages"
       },
@@ -85051,6 +87561,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32283",
+        "description": "crypto/tls: golang: Go crypto/tls: Denial of Service via multiple TLS 1.3 key update messages"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -85165,6 +87687,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-32288",
+        "description": "archive/tar: golang: Go's archive/tar package: Denial of Service via maliciously-crafted archive"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-32289",
         "description": "html/template: golang: html/template: Cross-Site Scripting (XSS) via improper context and brace depth tracking in JS template literals"
       },
@@ -85261,6 +87795,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-32289",
+        "description": "html/template: golang: html/template: Cross-Site Scripting (XSS) via improper context and brace depth tracking in JS template literals"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-32952",
         "description": "go-ntlmssp: go-ntlmssp: Denial of Service via malicious NTLM challenge"
       },
@@ -85306,6 +87852,19 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33186",
+        "description": "google.golang.org/grpc/grpc-go: google.golang.org/grpc/authz: gRPC-Go: Authorization bypass due to improper HTTP/2 path validation"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "vulnerability": {
@@ -85537,6 +88096,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-33811",
+        "description": "net: golang: Go net package: Denial of Service via long CNAME response in LookupCNAME"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-33814",
         "description": "net/http/internal/http2: golang: golang.org/x/net: Go HTTP/2: Denial of Service via malformed SETTINGS_MAX_FRAME_SIZE frame"
       },
@@ -85657,6 +88228,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-33814",
+        "description": "net/http/internal/http2: golang: golang.org/x/net: Go HTTP/2: Denial of Service via malformed SETTINGS_MAX_FRAME_SIZE frame"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-33815",
         "description": "github.com/jackc/pgx/v5: github.com/jackc/pgx: Memory-safety vulnerability"
       },
@@ -85771,6 +88354,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33818",
+        "description": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -86038,6 +88633,19 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-34457",
+        "description": " OAuth2 Proxy's Health Check User-Agent Matching Bypasses Authentication in auth_request Mode"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "vulnerability": {
@@ -86311,6 +88919,18 @@
       "products": [
         {
           "@id": "grafana/grafana:11.6.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-34986",
+        "description": "github.com/go-jose/go-jose/v3: github.com/go-jose/go-jose/v4: Go JOSE: Denial of Service via crafted JSON Web Encryption (JWE) object"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -86905,6 +89525,42 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-38753",
+        "description": "busybox: Busybox: Denial of Service via crafted AWK script in awk_sub() function"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-38754",
+        "description": "busybox: Busybox: Denial of Service via heap overflow in ifsbreakup() function"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-38755",
+        "description": "busybox: Busybox: Denial of Service via heap overflow in evalcommand() function"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39314",
         "description": "cups: CUPS: Denial of Service via integer underflow in IPP attribute handling"
       },
@@ -87043,6 +89699,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39820",
+        "description": "net/mail: golang: Go net/mail: Denial of Service via crafted email inputs"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -87169,6 +89837,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39821",
+        "description": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39822",
         "description": "golang: Go os.Root: Symlink following vulnerability allows directory traversal"
       },
@@ -87265,6 +89945,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39822",
+        "description": "golang: Go os.Root: Symlink following vulnerability allows directory traversal"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39823",
         "description": "html/template: golang: Go html/template: Cross-Site Scripting via improper URL escaping in meta tag content"
       },
@@ -87355,6 +90047,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39823",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via improper URL escaping in meta tag content"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -87493,6 +90197,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39824",
+        "description": "golang.org/x/sys/windows: golang: golang.org/x/sys/windows: Data integrity issue due to string length overflow"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39825",
         "description": "net/http/httputil: golang: net/http/httputil: ReverseProxy forwards hidden query parameters, potentially bypassing security controls"
       },
@@ -87589,6 +90305,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39825",
+        "description": "net/http/httputil: golang: net/http/httputil: ReverseProxy forwards hidden query parameters, potentially bypassing security controls"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39826",
         "description": "html/template: golang: html/template: Cross-site scripting due to incorrect script tag escaping"
       },
@@ -87685,6 +90413,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39826",
+        "description": "html/template: golang: html/template: Cross-site scripting due to incorrect script tag escaping"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39827",
         "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via repeated rejected channel openings"
       },
@@ -87715,6 +90455,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39827",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via repeated rejected channel openings"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -87757,6 +90509,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39828",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Unauthorized command execution via discarded SSH permissions"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39829",
         "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted public key with excessive parameters"
       },
@@ -87787,6 +90551,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39829",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted public key with excessive parameters"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -87829,6 +90605,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39830",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via resource leak from unsolicited SSH responses"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39831",
         "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Security key bypass due to missing user presence check"
       },
@@ -87859,6 +90647,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39831",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Security key bypass due to missing user presence check"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -87901,6 +90701,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39832",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to improper handling of key restrictions"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39833",
         "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to unenforced key confirmation"
       },
@@ -87937,6 +90749,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-39833",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to unenforced key confirmation"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-39834",
         "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service due to integer overflow in SSH channel write"
       },
@@ -87967,6 +90791,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39834",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service due to integer overflow in SSH channel write"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -88003,6 +90839,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39835",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via crafted SSH certificate"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -88099,6 +90947,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39836",
+        "description": "net: golang: Go net package: Denial of Service via NUL byte in Dial and LookupPort on Windows"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -88753,6 +91613,43 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-40558",
+        "description": "Net::FTP versions before 3.17 for Perl connect the passive data channe ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40574",
+        "description": "github.com/oauth2-proxy/oauth2-proxy: OAuth2 Proxy: Authorization Bypass via malicious email claim"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40575",
+        "description": "oauth2-proxy: github.com/oauth2-proxy/oauth2-proxy: OAuth2 Proxy: Authentication bypass due to spoofed X-Forwarded-Uri header"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-40962",
         "description": "FFmpeg: FFmpeg: Integer overflow and out-of-bounds write via CENC subsample data"
       },
@@ -88774,6 +91671,18 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-41059",
+        "description": "github.com/oauth2-proxy/oauth2-proxy: OAuth2 Proxy: Authentication bypass via crafted request path leading to unauthorized access"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -89497,6 +92406,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-42250",
+        "description": "bzip2: bzip2: Denial of Service in bzip2recover via a specially crafted file"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-42306",
         "description": "github.com/docker/docker: github.com/moby/moby: Moby container framework: Host file overwrite via race condition in docker cp mount setup"
       },
@@ -89785,6 +92706,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-42499",
+        "description": "net/mail: golang: net/mail: Denial of Service via pathological email address parsing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-42502",
         "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via unexpected HTML tree rendering"
       },
@@ -89845,6 +92778,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-42502",
+        "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via unexpected HTML tree rendering"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-42504",
         "description": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header"
       },
@@ -89941,6 +92886,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-42504",
+        "description": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-42505",
         "description": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello"
       },
@@ -90031,6 +92988,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42505",
+        "description": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -90097,6 +93066,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-42506",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting (XSS) via arbitrary HTML parsing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-42507",
         "description": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection"
       },
@@ -90193,6 +93174,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-42507",
+        "description": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-42508",
         "description": "golang.org/x/crypto/ssh/knownhosts: golang: golang.org/x/crypto/ssh/knownhosts: Revocation bypass via unchecked SignatureKey"
       },
@@ -90223,6 +93216,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42508",
+        "description": "golang.org/x/crypto/ssh/knownhosts: golang: golang.org/x/crypto/ssh/knownhosts: Revocation bypass via unchecked SignatureKey"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -91371,6 +94376,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-46597",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted AES-GCM packet decoder inputs"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-46598",
         "description": "golang.org/x/crypto/ssh/agent: golang: golang.org/x/crypto/ssh/agent: Denial of Service via malformed input"
       },
@@ -91401,6 +94418,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46598",
+        "description": "golang.org/x/crypto/ssh/agent: golang: golang.org/x/crypto/ssh/agent: Denial of Service via malformed input"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -91461,6 +94490,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46600",
+        "description": "golang.org/x/net/dns/dnsmessage: golang.org/x/net/dns/dnsmessage: Denial of Service via invalid DNS record parsing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -91629,6 +94670,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-4738",
+        "description": "Improper Restriction of Operations within the Bounds of a Memory Buffe ..."
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -92728,6 +95781,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-50812",
+        "description": "sqlite: SQLite: Denial of Service via malformed changeset in Session Extension"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-50813",
         "description": "sqlite: SQLite: Information disclosure via Session Extension changeset merge path"
       },
@@ -92890,6 +95955,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-50813",
+        "description": "sqlite: SQLite: Information disclosure via Session Extension changeset merge path"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -94144,6 +97221,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-53910",
+        "description": "diffutils: heap\u2011based buffer overflow due to multiple signed integer overflows in line\u2011mapping calculations"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-5435",
         "description": "glibc: glibc: Out-of-bounds write via TSIG record processing"
       },
@@ -94444,6 +97533,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-54369",
+        "description": "acl: Symlink traversal privilege escalation via libacl functions"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-54370",
         "description": "acl: TOCTOU Symlink Traversal via getfacl/setfacl"
       },
@@ -94636,6 +97737,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-54370",
+        "description": "acl: TOCTOU Symlink Traversal via getfacl/setfacl"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-54371",
         "description": "attr: attr: Symlink Traversal Privilege Escalation via getfattr and setfattr"
       },
@@ -94828,6 +97941,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-54371",
+        "description": "attr: attr: Symlink Traversal Privilege Escalation via getfattr and setfattr"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-54411",
         "description": "linux-pam: Plaintext password recovery via timing discrepancy in pam_userdb module"
       },
@@ -95014,6 +98139,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-54411",
+        "description": "linux-pam: Plaintext password recovery via timing discrepancy in pam_userdb module"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -95716,6 +98853,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56391",
+        "description": "coreutils: GNU coreutils uniq: Denial of Service and information disclosure via out-of-bounds read with multibyte input"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56392",
         "description": "coreutils: GNU coreutils unexpand: Denial of Service via crafted tab stop values"
       },
@@ -95902,6 +99051,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56392",
+        "description": "coreutils: GNU coreutils unexpand: Denial of Service via crafted tab stop values"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -96004,6 +99165,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56851",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via out-of-bounds slice error in Nickname profile"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56852",
         "description": "golang.org/x/text: golang.org/x/text: Denial of Service via invalid UTF-8 input"
       },
@@ -96034,6 +99207,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56852",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via invalid UTF-8 input"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -96136,6 +99321,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56853",
+        "description": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56854",
         "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions"
       },
@@ -96172,6 +99369,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56854",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56855",
         "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages"
       },
@@ -96202,6 +99411,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56855",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -96310,6 +99531,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56857",
+        "description": "os: golang: golang: Directory traversal via Windows junction handling"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -96424,6 +99657,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56858",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56859",
         "description": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue"
       },
@@ -96520,6 +99765,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56859",
+        "description": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56860",
         "description": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution"
       },
@@ -96616,6 +99873,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-56860",
+        "description": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-56862",
         "description": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages"
       },
@@ -96706,6 +99975,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56862",
+        "description": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -96814,6 +100095,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56866",
+        "description": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -97018,6 +100311,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-5704",
+        "description": "tar: tar: Hidden file injection via crafted archives"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -98398,6 +101703,18 @@
       "products": [
         {
           "@id": "mcuadros/ofelia:latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-63209",
+        "description": "github.com/klauspost/compress: klauspost/compress: Denial of Service via integer overflow in dictionary processing"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -100128,6 +103445,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-67693",
+        "description": "gnutls: gnutls: Information disclosure via contradictory Key Usage and Extended Key Usage extensions"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -103122,6 +106451,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-76642",
+        "description": "util-linux: util-linux: failed external mount helper still runs privileged X-mount post-hooks"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-76781",
         "description": "libxml2: libxml2: NULL pointer dereference parsing nextCatalog without catalog attribute"
       },
@@ -103626,6 +106967,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-78408",
+        "description": "util-linux: util-linux: nsenter --join-cgroup leaks root cgroup migration authority"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-78409",
         "description": "util-linux: util-linux: X-mount.subdir detached-tree resolution can escape via intermediate symlinks"
       },
@@ -103776,6 +107129,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409",
+        "description": "util-linux: util-linux: X-mount.subdir detached-tree resolution can escape via intermediate symlinks"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "affected"
@@ -103986,6 +107351,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-78410",
+        "description": "util-linux: util-linux: restricted bind mounts do not pin the source, allowing X-mount.owner/group/mode redirection"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-78659",
         "description": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion"
       },
@@ -104136,6 +107513,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78659",
+        "description": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -104304,6 +107693,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78660",
+        "description": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -104459,6 +107860,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service via crafted HTML input"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
@@ -104496,6 +107909,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78662",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via channel request flooding"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -104663,6 +108088,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78663",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
@@ -104772,6 +108209,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667",
+        "description": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -104940,6 +108389,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669",
+        "description": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -105060,6 +108521,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-80229",
+        "description": "curl: libcurl: Memory corruption vulnerability via OpenSSL 3 provider use-after-free"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -105198,6 +108671,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-80230",
+        "description": "curl: curl: Public key pinning bypass allows unauthenticated connections"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-80255",
         "description": "curl: curl: Information disclosure due to secure cookie attribute bypass"
       },
@@ -105288,6 +108773,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-80255",
+        "description": "curl: curl: Information disclosure due to secure cookie attribute bypass"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -105990,6 +109487,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-82208",
+        "description": "curl: libcurl: Improper certificate validation when using wolfSSL CA cache"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-82209",
         "description": "curl: libcurl: Information disclosure via improper Public Suffix List boundary check"
       },
@@ -106116,6 +109625,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-82209",
+        "description": "curl: libcurl: Information disclosure via improper Public Suffix List boundary check"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -106392,6 +109913,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-82560",
+        "description": "Pod::Text versions before 6.1.1 for Perl allow CPU and memory exhausti ..."
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -106794,6 +110327,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-84243",
+        "description": "glibc: glibc: Arbitrary code execution via directory traversal in LANGUAGE environment variable"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-84303",
         "description": "github.com/grpc/grpc-go: gRPC-Go: RBAC policy bypass and validation evasion via mixed-case header matching"
       },
@@ -106824,6 +110369,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84303",
+        "description": "github.com/grpc/grpc-go: gRPC-Go: RBAC policy bypass and validation evasion via mixed-case header matching"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -106866,6 +110423,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-84304",
+        "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via HTTP/2 DATA Frame Fragmentation"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-84445",
         "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via malformed RPC requests"
       },
@@ -106896,6 +110465,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84445",
+        "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via malformed RPC requests"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -107028,6 +110609,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-8458",
+        "description": "curl: libcurl: Unauthorized connection reuse due to a logical error"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "affected"
@@ -107364,6 +110957,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785",
+        "description": "openssl: OpenSSL: Denial of Service via unbounded out-of-order QUIC stream fragment buffering"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -107976,6 +111581,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786",
+        "description": "openssl: OpenSSL: Denial of Service via NULL pointer dereference during DANE TLSA record processing"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -108528,6 +112145,18 @@
       "products": [
         {
           "@id": "cryptpad/cryptpad:latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-85024",
+        "description": "undici: undici: Denial of Service via unhandled error in WebSocket permessage-deflate decompression"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -110898,6 +114527,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-86409",
+        "description": "curl: curl: stale SigV4 headers sent unintended"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-86410",
         "description": "curl: curl: redirect to SFTP or SCP bypasses host verification"
       },
@@ -111024,6 +114665,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-86410",
+        "description": "curl: curl: redirect to SFTP or SCP bypasses host verification"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -111168,6 +114821,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-86414",
+        "description": "curl: curl: leaking host credentials to HTTP proxy"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -111623,6 +115288,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-87018",
+        "description": "undici: undici: Denial of Service via TLS renegotiation with mismatched certificate"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/zitadel/zitadel-login:v4.20.7"
         }
       ],
@@ -111738,6 +115415,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-87862",
+        "description": "curl: curl: HSTS cache import drops longer-lived child"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-87863",
         "description": "curl: curl: Hsts Response Erases Persisted Entries"
       },
@@ -111846,6 +115535,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-87863",
+        "description": "curl: curl: Hsts Response Erases Persisted Entries"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-87864",
         "description": "curl: IMAP APPEND plus CRLF conversion command injection"
       },
@@ -111990,6 +115691,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-87864",
+        "description": "curl: IMAP APPEND plus CRLF conversion command injection"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-87865",
         "description": "curl: curl: knownhost callback mismatches key as missing"
       },
@@ -112122,6 +115835,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-87865",
+        "description": "curl: curl: knownhost callback mismatches key as missing"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-87866",
         "description": "curl: curl: wolfSSL public-key pinning bypass"
       },
@@ -112248,6 +115973,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-87866",
+        "description": "curl: curl: wolfSSL public-key pinning bypass"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -112878,6 +116615,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-88647",
+        "description": "gnutls: gnutls: Information disclosure via hostname verification bypass"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-88648",
         "description": "gnutls: gnutls: Cross-domain certificate restriction bypass via incomplete X.509 validation"
       },
@@ -113100,6 +116849,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88648",
+        "description": "gnutls: gnutls: Cross-domain certificate restriction bypass via incomplete X.509 validation"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -113460,6 +117221,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822",
+        "description": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -113964,6 +117737,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823",
+        "description": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -114678,6 +118463,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-8926",
+        "description": "curl: curl: Information disclosure via incorrect .netrc password lookup"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-8927",
         "description": "curl: Information disclosure due to uncleared proxy authentication state"
       },
@@ -114852,6 +118649,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-8932",
+        "description": "libcurl: libcurl: Security feature bypass due to improper mTLS connection reuse"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -116010,6 +119819,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-9079",
+        "description": "libcurl: libcurl: Information disclosure due to failure to clear proxy authentication credentials"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-9080",
         "description": "libcurl: libcurl: Use-after-free via curl_easy_pause() in CURLMOPT_SOCKETFUNCTION callback"
       },
@@ -116100,6 +119921,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9080",
+        "description": "libcurl: libcurl: Use-after-free via curl_easy_pause() in CURLMOPT_SOCKETFUNCTION callback"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -116814,6 +120647,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-91094",
+        "description": "dpkg: dpkg: Arbitrary file modification or deletion via symlink traversal in quilt packages"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-91779",
         "description": "binutils: GNU Binutils: Denial of Service via null pointer dereference"
       },
@@ -117174,6 +121019,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-92386",
+        "description": "curl: curl: server-set cookie aborts cookie jar load"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-92387",
         "description": "curl: curl: never-ending loop via server response omission"
       },
@@ -117264,6 +121121,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92387",
+        "description": "curl: curl: never-ending loop via server response omission"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -117414,6 +121283,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-92388",
+        "description": "curl: curl: FTP wildcard write callback mixup"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-92389",
         "description": "curl: curl: TFTP direction confusion"
       },
@@ -117558,6 +121439,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-92389",
+        "description": "curl: curl: TFTP direction confusion"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-92390",
         "description": "curl: curl: -J no-clobber guarantee bypassed with 103 early hints"
       },
@@ -117684,6 +121577,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92390",
+        "description": "curl: curl: -J no-clobber guarantee bypassed with 103 early hints"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -117828,6 +121733,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92391",
+        "description": "curl: curl: curl_mime_free stack overflow by recursion"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -119010,6 +122927,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-94266",
+        "description": "curl: curl: password leak in CURLINFO_EFFECTIVE_URL"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-94281",
         "description": "libXi: libXi: Denial of Service via out-of-bounds read in XListInputDevices()"
       },
@@ -119375,6 +123304,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94439",
+        "description": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
@@ -119495,6 +123436,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94440",
+        "description": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
@@ -119604,6 +123557,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448",
+        "description": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -119886,6 +123851,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-95184",
+        "description": "gnutls: gnutls: legitimate user certificates incorrectly rejected causing denial of service"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-95210",
         "description": "gnutls: gnutls: certificates with invalid extensions incorrectly accepted"
       },
@@ -120108,6 +124085,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95210",
+        "description": "gnutls: gnutls: certificates with invalid extensions incorrectly accepted"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -120342,6 +124331,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-9538",
+        "description": "perl-Archive-Tar: perl-Archive-Tar: Denial of Service via crafted tar header with large entry size"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-9545",
         "description": "libcurl: libcurl: Information disclosure via cached SSL session and early data"
       },
@@ -120432,6 +124433,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9545",
+        "description": "libcurl: libcurl: Information disclosure via cached SSL session and early data"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -120564,6 +124577,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9547",
+        "description": "curl: curl: Man-in-the-middle attack via SSH host key bypass"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -120798,6 +124823,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-95619",
+        "description": "gcc: libstdc++ integer overflow in `new` operator"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-95690",
         "description": "openssl: openssl: Denial of service via crafted out-of-sequence DTLS handshake fragments"
       },
@@ -120984,6 +125021,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95690",
+        "description": "openssl: openssl: Denial of service via crafted out-of-sequence DTLS handshake fragments"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -121236,6 +125285,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691",
+        "description": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -121728,6 +125789,18 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692",
+        "description": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
       "status": "under_investigation"
@@ -122447,6 +126520,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030",
+        "description": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
@@ -122556,6 +126641,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031",
+        "description": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -122735,10 +126832,34 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97032",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044",
+        "description": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -122879,10 +127000,70 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97045",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting via improper namespace handling during HTML rendering"
+      },
+      "products": [
+        {
           "@id": "traefik:v3.7.13"
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "description": "A malicious backend returning a very large number of trailers could ca ..."
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048",
+        "description": "A maliciously-crafted Content-Type or Content-Disposition header could ..."
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049",
+        "description": "A Content-Disposition header containing a small field and/or file name ..."
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053",
+        "description": "Under certain circumstances, an HTTPS proxy could observe the content  ..."
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
     },
     {
       "vulnerability": {
@@ -123096,6 +127277,18 @@
       "products": [
         {
           "@id": "prom/prometheus:latest"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97054",
+        "description": "net/http: golang: net/http: Denial of Service via race condition when handling oversized HTTP/1 requests"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -136182,6 +140375,18 @@
     },
     {
       "vulnerability": {
+        "name": "DLA-4792-1",
+        "description": "tzdata - new timezone database"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "DLA-4845-1",
         "description": "ca-certificates - security update"
       },
@@ -136206,6 +140411,18 @@
     },
     {
       "vulnerability": {
+        "name": "DLA-4854-1",
+        "description": "tzdata - new timezone database"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "DLA-4867-1",
         "description": "tzdata - new timezone database"
       },
@@ -136224,6 +140441,18 @@
       "products": [
         {
           "@id": "ghcr.io/nosdesk/nosdesk:1.0.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "DLA-4867-1",
+        "description": "tzdata - new timezone database"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "under_investigation"
@@ -136560,6 +140789,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.0.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-hrxh-6v49-42gf",
+        "description": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities"
+      },
+      "products": [
+        {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
       "status": "affected"
@@ -137027,6 +141268,18 @@
       },
       "products": [
         {
+          "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GO-2026-5932",
+        "description": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues"
+      },
+      "products": [
+        {
           "@id": "rclone/rclone:latest"
         }
       ],
@@ -137082,12 +141335,12 @@
     },
     {
       "vulnerability": {
-        "name": "TEMP-0000000-3F659E",
-        "description": "[GHSA-gj33-wxpv-6fgg: ZDI-CAN-33033: OpenPrinting CUPS Scheduler Configuration Time-Of-Check Time-Of-Use Local Privilege Escalation Vulnerability]"
+        "name": "TEMP-0000000-071C74",
+        "description": "[GHSA-vhhh-g38j-pr8q: LZMA2 encoder data corruption]"
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -137099,6 +141352,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-3F659E",
+        "description": "[GHSA-gj33-wxpv-6fgg: ZDI-CAN-33033: OpenPrinting CUPS Scheduler Configuration Time-Of-Check Time-Of-Use Local Privilege Escalation Vulnerability]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -137298,6 +141563,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-402D17",
+        "description": "[GHSA-4q85-33p6-j5g6: Incorrect 64-bit comparison merge in libseccomp can weaken seccomp filters]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-414660",
         "description": "[GHSA-35x7-vh54-jvqf: Incorrect accumulator reloads when comparing arguments can lead to erroneous actions]"
       },
@@ -137490,6 +141767,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-414660",
+        "description": "[GHSA-35x7-vh54-jvqf: Incorrect accumulator reloads when comparing arguments can lead to erroneous actions]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-43231F",
         "description": "[GHSA-2hqh-5c36-grrm: Oversized seccomp filters can trigger libseccomp heap corruption]"
       },
@@ -137676,6 +141965,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-43231F",
+        "description": "[GHSA-2hqh-5c36-grrm: Oversized seccomp filters can trigger libseccomp heap corruption]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -137718,6 +142019,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-6EAC3E",
+        "description": "[GHSA-6237-3fq8-r2hg: x86 filter deadlock and data corruption]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-71B844",
         "description": "[GHSA-w9hj-hq9p-m7f6: CUPS: malformed IPP attribute names bypass CVE-2026-34980 mitigations]"
       },
@@ -137928,6 +142241,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-AE2C66",
+        "description": "[GHSA-84vx-jqqr-h4f2: Unmatched seccomp transaction rejections can result in a segmentation fault]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -137946,12 +142271,12 @@
     },
     {
       "vulnerability": {
-        "name": "TEMP-0000000-EC06A3",
-        "description": "[GHSA-7j85-5r23-xhvh: Unauthenticated read-only IPP attribute filter bypass in cupsd leads to persistent denial of service (and job-status forgery)]"
+        "name": "TEMP-0000000-BA0480",
+        "description": "[GHSA-jvh7-x64f-69mg: Threaded encoder reinitialization bugs]"
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -137963,6 +142288,18 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-EC06A3",
+        "description": "[GHSA-7j85-5r23-xhvh: Unauthenticated read-only IPP attribute filter bypass in cupsd leads to persistent denial of service (and job-status forgery)]"
+      },
+      "products": [
+        {
           "@id": "gotenberg/gotenberg:latest"
         }
       ],
@@ -138156,6 +142493,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0000000-ED49F3",
+        "description": "[GHSA-q75f-27j4-2h7j: Missing syscall-number load in BPF filter can bypass seccomp restrictions]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"
@@ -138390,6 +142739,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-F88C7E",
+        "description": "[GHSA-qxh5-4cq9-6mjx: Crafted seccomp rules can trigger an infinite loop in libseccomp]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0000000-FCA4C0",
         "description": "[GHSA-46fr-jh49-xvhx: Oversized seccomp filters can trigger libseccomp double free]"
       },
@@ -138582,6 +142943,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0000000-FCA4C0",
+        "description": "[GHSA-46fr-jh49-xvhx: Oversized seccomp filters can trigger libseccomp double free]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0290435-0B57B5",
         "description": "[tar's rmt command may have undesired side effects]"
       },
@@ -138774,6 +143147,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0290435-0B57B5",
+        "description": "[tar's rmt command may have undesired side effects]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0517018-A83CE6",
         "description": "[sysvinit: no-root option in expert installer exposes locally exploitable security flaw]"
       },
@@ -138966,6 +143351,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0517018-A83CE6",
+        "description": "[sysvinit: no-root option in expert installer exposes locally exploitable security flaw]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0628843-DBAD28",
         "description": "[more related to CVE-2005-4890]"
       },
@@ -139158,6 +143555,18 @@
     },
     {
       "vulnerability": {
+        "name": "TEMP-0628843-DBAD28",
+        "description": "[more related to CVE-2005-4890]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "TEMP-0841856-B18BAF",
         "description": "[Privilege escalation possible to other user than root]"
       },
@@ -139344,6 +143753,18 @@
       "products": [
         {
           "@id": "stalwartlabs/stalwart:v1.2.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0841856-B18BAF",
+        "description": "[Privilege escalation possible to other user than root]"
+      },
+      "products": [
+        {
+          "@id": "stalwartlabs/stalwart:v1.2.4"
         }
       ],
       "status": "under_investigation"

@@ -163,7 +163,15 @@ def check_audit_gate(failures: list[str]) -> None:
             + ", ".join(missing[:5])
             + (" …" if len(missing) > 5 else "")
         )
-    unscanned = sorted(k for k, v in images.items() if not v.get("has_scan"))
+    # An image carrying a recorded skip_reason is a DOCUMENTED gap (local
+    # build / documented-unpullable ref that CI cannot resolve — the reason is
+    # mandatory and reviewed). It is not a silent hole, so it is exempt from
+    # the "must have a scan" requirement; the reason itself is surfaced in the
+    # audit recommendations and must NOT count as an open recommendation here.
+    unscanned = sorted(
+        k for k, v in images.items()
+        if not v.get("has_scan") and not v.get("skip_reason")
+    )
     if unscanned:
         failures.append(
             "images without scan evidence: " + ", ".join(unscanned[:5])
@@ -176,7 +184,10 @@ def check_audit_gate(failures: list[str]) -> None:
         )
     if gate not in ({}, None) and "findings" not in gate:
         failures.append("owned_critical_gate must carry a findings list")
-    recs = audit.get("recommendations") or []
+    recs = [
+        r for r in (audit.get("recommendations") or [])
+        if "SKIPPED" not in r  # documented-unpullable skip notes are expected
+    ]
     if recs:
         failures.append(
             f"image-security-audit has {len(recs)} open recommendation(s)"

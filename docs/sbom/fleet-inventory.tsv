@@ -43,6 +43,7 @@ paperless-cloud-sync	rclone/rclone:latest	-	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	-	upstream
 paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc	-	owned
 paperless-tika	apache/tika:latest	-	upstream
+paperless-xoauth-sidecar	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc	-	owned
 pgbouncer	edoburu/pgbouncer:v1.26.1-p0	-	upstream
 php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.36-1	-	upstream
 pipeline	ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0	-	owned
@@ -60,13 +61,16 @@ sogo6-postgres	postgres:17.12	-	upstream
 sogo6-redis	redis:alpine	-	upstream
 sogo6-server	sogo6-server:latest	-	upstream
 sogo6-ui	sogo6-ui:latest	-	upstream
-stalwart	stalwartlabs/stalwart:v1.2.1	-	upstream
+stalwart	stalwartlabs/stalwart:v1.2.4	-	upstream
+stalwart-webadmin	stalwartlabs/webadmin:v1.2.4	-	local-build
 store	raisfast:0.4.2	-	local-build
 synapse	ghcr.io/matrix-construct/tuwunel:v2.1.0	-	upstream
 taskfleet	ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3	266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3	owned
 taskfleet-docker-proxy	tecnativa/docker-socket-proxy:0.3.0	-	upstream
 traefik	traefik:v3.7.13	-	upstream
 traefik-docker-proxy	tecnativa/docker-socket-proxy:0.3.0	-	upstream
+umami	ghcr.io/umami-software/umami:postgresql-latest	-	upstream
+umami-oauth2-proxy	quay.io/oauth2-proxy/oauth2-proxy:v7.8.2	-	upstream
 unbound-mailcow	ghcr.io/mailcow/unbound:1.26.2-1	-	upstream
 vc-livekit	livekit/livekit-server:v1.13.11	-	upstream
 vc-room	ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0	-	local-build

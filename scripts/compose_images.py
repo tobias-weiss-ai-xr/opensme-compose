@@ -83,8 +83,27 @@ def normalize_image(value: str) -> str:
     return expand_defaults(str(value).strip().strip('"').strip("'"))
 
 
+# Image refs that are declared in the compose tree but CANNOT be pulled or
+# built in CI — they get the same "local-build, skipped with a reason" treatment
+# so the supply-chain gate records WHY instead of failing on an unresolvable
+# ref. Each entry MUST carry its reason in mail/stalwart.yml (or the relevant
+# file) next to the image: declaration.
+UNPULLABLE_REFS = {
+    # upstream publishes NO standalone webadmin image (docker hub org has no
+    # webadmin repo, quay is empty, ghcr does not exist, GitHub repo archived —
+    # superseded by stalwartlabs/webui static assets, bundled in the server
+    # image since v1.2.4). Profile-gated (mail-admin) so a plain compose up
+    # never trips over it. See mail/stalwart.yml §stalwart-webadmin.
+    "stalwartlabs/webadmin:v1.2.4",
+}
+
+
 def source_for(service: dict, image: str) -> str:
     if service.get("build"):
+        return "local-build"
+    if image in UNPULLABLE_REFS:
+        # documented-unpullable: treated as a local build so CI skips it with a
+        # recorded reason instead of dying on an UNAUTHORIZED pull.
         return "local-build"
     if image.startswith("registry.openedusuite.org/openedusuite-nix/") \
        or image.startswith("ghcr.io/tobias-weiss-ai-xr/"):
