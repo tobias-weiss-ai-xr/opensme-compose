@@ -88,6 +88,7 @@ directories:
 
 - [Config Profiles](config-profiles.md) — generated IMAP/SMTP/CalDAV/CardDAV/EAS profiles for one-day onboarding (P1-3)
 - [E-Rechnung](e-invoice.md) — ZUGFeRD/XRechnung (EN16931) via the InvoiceNinja fork (P2-1)
+- [Paperless intake](paperless-intake.md) — incoming-invoice GoBD loop: mailbox → classify → consume → archive → retention label (P2-2)
 - [Status Page](status-page.md) — customer-facing honesty: probes → status.json (P4-4)
 - [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules
 - [Mail deliverability](mail-deliverability.md) — SPF/DKIM/DMARC/MTA-STS record sheet, Stalwart auth model, IONOS hosting-API publishing
