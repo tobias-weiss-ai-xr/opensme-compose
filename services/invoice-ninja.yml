@@ -18,6 +18,16 @@ x-service-defaults: &service-defaults
 # Or via profile: docker compose --profile invoice up -d
 #
 # Requires: PostgreSQL (core), Stalwart (for email notifications)
+#
+# ── Payments (P2-3): Stripe ──────────────────────────────────────
+# Stripe credentials deliberately do NOT flow through compose env: the
+# Invoice Ninja image keeps gateway settings per COMPANY in its database
+# (Settings → Online Payments), so a STRIPE_* variable here would be dead
+# config. scripts/bootstrap-company.py pushes the credentials from the
+# operator environment (--push-payments) into the company gateway via the
+# REST API, and the calrs booking-deposit flow (invoice link per booking)
+# reuses exactly that gateway — no second Stripe account, no keys in
+# compose. See docs/payments.md.
 # ═══════════════════════════════════════════════════════════════
 
 services:

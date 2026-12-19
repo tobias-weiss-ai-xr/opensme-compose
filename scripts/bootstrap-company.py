@@ -38,6 +38,16 @@ create). The DKIM TXT value comes from Stalwart's own automatic keygen
 Automatic); it must be handed over via MAIL_DKIM_TXT/MAIL_DKIM_SELECTOR —
 a pending DKIM row is NEVER published (a placeholder TXT would be worse
 than no record: every big receiver hard-fails an unverifiable signature).
+
+Payments (P2-3, campaign milestone "the money loop"): the Stripe payment
+credentials flow from the operator environment (STRIPE_SECRET_KEY /
+STRIPE_PUBLISHABLE_KEY — never the manifest itself) into Invoice Ninja's
+company gateway (Settings → Online Payments) with `--push-payments` or
+manifest `payments.push_payments: true`, the same render-always/push-gated
+discipline as the DNS publish. The push is idempotent (query-then-create by
+gateway_key, drift converged). The calrs booking-deposit flow (invoice link
+per booking) reuses exactly this gateway — calrs holds no payment keys of
+its own (docs/payments.md).
 """
 import argparse
 import json
@@ -63,7 +73,25 @@ ALLOWED = REQUIRED + [
     # zone during --online (CLI equivalent: --push-dns). Default off — the
     # bootstrap must never write the shared zone by accident.
     "publish_dns",
+    # P2-3: payments (Stripe now, SEPA-SSP later) → Invoice Ninja payment
+    # settings, reused by the calrs deposit flow (docs/payments.md).
+    "payments",
 ]
+# Payments sub-schema: provider (Stripe; SEPA-SSP later), the calrs deposit
+# share and the opt-in push of the credentials into Invoice Ninja (CLI
+# equivalent: --push-payments, same gating discipline as publish_dns).
+PAYMENTS_ALLOWED = ["provider", "deposit_percentage", "deposit_currency",
+                    "push_payments"]
+# Invoice Ninja v5 gateway registry keys (GatewaySeeder; the company
+# gateway row references the provider by this key, not by name).
+NINJA_GATEWAY_KEYS = {"stripe": "3b52ac4d1f0d37f5cd1c9feed3e239f7"}
+# Stripe credentials NEVER live in the manifest (a repo-tracked YAML is not
+# a secret store): the bootstrap reads them from the operator environment
+# and pushes only their VALUES into the Ninja company gateway config.
+STRIPE_SECRET_ENV = "STRIPE_SECRET_KEY"
+STRIPE_PUBLISHABLE_ENV = "STRIPE_PUBLISHABLE_KEY"
+DEFAULT_DEPOSIT_PCT = 30
+DEFAULT_DEPOSIT_CURRENCY = "EUR"
 EMAIL_RE = re.compile(r"^[^@\s]+@([^@\s]+)$")
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 URL_RE = re.compile(r"^https?://\S+$")
@@ -93,6 +121,25 @@ def load(path):
         die("logo_url must be an http(s) URL")
     if "company_color" in d and not HEX_COLOR_RE.match(str(d["company_color"])):
         die("company_color must be a hex color (#rrggbb)")
+    pay = d.get("payments")
+    if pay is not None:
+        if not isinstance(pay, dict):
+            die("payments must be a mapping "
+                "(provider/deposit_percentage/deposit_currency/push_payments)")
+        unknown = sorted(set(pay) - set(PAYMENTS_ALLOWED))
+        if unknown:
+            die(f"unknown payments key(s): {', '.join(unknown)}")
+        provider = pay.get("provider", "stripe")
+        if provider not in NINJA_GATEWAY_KEYS:
+            die(f"payments.provider must be one of {sorted(NINJA_GATEWAY_KEYS)} "
+                f"(SEPA-SSP later) — got {provider!r}")
+        pct = pay.get("deposit_percentage", DEFAULT_DEPOSIT_PCT)
+        if not isinstance(pct, int) or isinstance(pct, bool) or not 0 < pct <= 100:
+            die("payments.deposit_percentage must be an integer 1-100 "
+                "(the calrs deposit share of the booking price)")
+        cur = str(pay.get("deposit_currency", DEFAULT_DEPOSIT_CURRENCY))
+        if not re.match(r"^[A-Z]{3}$", cur):
+            die("payments.deposit_currency must be an ISO-4217 code (e.g. EUR)")
     return d
 
 
@@ -561,6 +608,239 @@ def _provision_stalwart_domain_hint(m):
           f"opensme-stalwart sh /provision.sh", file=sys.stderr)
 
 
+# ─────────────────────────────────────────────────────────────────────────
+# Payments (P2-3): Stripe → Invoice Ninja payment settings, reused by the
+# calrs deposit flow (docs/payments.md).
+#
+# The money loop has exactly ONE provider configuration per company: the
+# Stripe credentials are declared for the company bootstrap, pushed ONCE
+# into Invoice Ninja's company gateway (Settings → Online Payments), and
+# EVERYTHING downstream — invoice "Pay Now" buttons AND the calrs booking
+# deposit links — reuses that same gateway. calrs (booking system) holds no
+# payment keys of its own; a second Stripe account per service would split
+# the money trail and break the GoBD/DATEV reconciliation story.
+#
+# Credentials NEVER travel in the manifest (a repo-tracked YAML is not a
+# secret store — the same rule as MAIL_DKIM_TXT and ZITADEL_PAT): the
+# bootstrap reads STRIPE_SECRET_KEY / STRIPE_PUBLISHABLE_KEY from the
+# operator environment. The plan renders only the env var NAMES; the push
+# writes only into Ninja's gateway config, and nothing is printed back.
+#
+# The push is gated exactly like the DNS publish (P3-1): rendering always
+# happens, writing only with `payments.push_payments: true` in the manifest
+# or --push-payments on the CLI, and the Invoice Ninja API token present
+# (X-API-TOKEN). It is idempotent the same way the org and the DNS records
+# are: the company gateway is queried by its provider key first
+# (query-then-create), an equal gateway is skipped, a drifted one is
+# converged in place, a missing one is created.
+#
+# Endpoints (Invoice Ninja v5 REST, base = https://invoices.<tenant>):
+#   GET  /api/v1/gateways?gateway_key=<key>   query-then-create idempotence
+#   POST /api/v1/gateways                     create the company gateway
+#   PUT  /api/v1/gateways/{id}                converge drifted credentials
+#
+# The third module-level transport seam, _ninja_http(), exists because
+# Invoice Ninja authenticates with X-API-TOKEN (not a Bearer token, not the
+# DNS provider's X-API-Key) — tests/00-static/check_payments.py stubs it to
+# pin the idempotent gateway sequence, exactly like check_mail_auth.py
+# stubs _dns_http().
+# ─────────────────────────────────────────────────────────────────────────
+
+
+def payments_plan(m):
+    """The P2-3 payments plan — ALWAYS rendered (auditable, zero side
+    effects) and deliberately secret-free: it names the env vars the
+    credentials come from, never their values."""
+    pay = m.get("payments") or {}
+    provider = pay.get("provider", "stripe")
+    base = _ninja_base(m)
+    return {
+        "provider": provider,
+        "gateway_key": NINJA_GATEWAY_KEYS[provider],
+        "secret_key_env": STRIPE_SECRET_ENV,
+        "publishable_key_env": STRIPE_PUBLISHABLE_ENV,
+        "ninja_base": base,
+        "deposit": {
+            "percentage": pay.get("deposit_percentage", DEFAULT_DEPOSIT_PCT),
+            "currency": pay.get("deposit_currency", DEFAULT_DEPOSIT_CURRENCY),
+            "booking_source": "calrs",
+            # Per-booking deposit invoices live under Ninja's client
+            # invitation links; calrs embeds this link in the confirmation.
+            "invoice_link_base": f"{base}/client/invoice",
+        },
+    }
+
+
+def _ninja_base(m=None):
+    """Invoice Ninja REST base: INVOICENINJA_URL override, else the
+    tenant's invoices vhost (matches the INVOICE tile overlay)."""
+    over = os.getenv("INVOICENINJA_URL", "").strip().rstrip("/")
+    if over:
+        return over
+    if m is not None:
+        host = "invoices." + m["subdomain"] + "." + \
+            m.get("tenant_parent", "opensme.graphwiz.ai")
+        return f"https://{host}"
+    dom = os.getenv("OPENSME_DOMAIN") or "opensme.graphwiz.ai"
+    return f"https://invoices.{dom}"
+
+
+def _ninja_token():
+    """X-API-TOKEN credential for the Invoice Ninja REST API (Settings →
+    Account Management → API Tokens). Fail FAST when a push was requested
+    without it — a silent skip would leave the company believing payments
+    are wired."""
+    tok = os.getenv("INVOICENINJA_API_TOKEN", "").strip()
+    if not tok:
+        die("payment push requested but INVOICENINJA_API_TOKEN is not set "
+            "(mint one in Invoice Ninja → Settings → Account Management → "
+            "API Tokens; it authenticates X-API-TOKEN, see docs/payments.md)")
+    return tok
+
+
+def _stripe_creds():
+    """The Stripe credentials from the operator environment. Both halves
+    are required — a publishable key alone gives the checkout widget no
+    merchant, a secret key alone gives it no identity."""
+    sk = os.getenv(STRIPE_SECRET_ENV, "").strip()
+    pk = os.getenv(STRIPE_PUBLISHABLE_ENV, "").strip()
+    if not (sk and pk):
+        die(f"payment push requested but {STRIPE_SECRET_ENV} and "
+            f"{STRIPE_PUBLISHABLE_ENV} must both be set (test-mode keys "
+            "first — sk_test…/pk_test…, see docs/payments.md)")
+    return sk, pk
+
+
+def _ninja_http(method, url, body=None, api_token=None, timeout=30):
+    """Third small transport: the Invoice Ninja REST API only (Zitadel goes
+    through _http, the DNS provider through _dns_http). Same contract:
+    returns (status:int, payload:dict), HTTP 4xx/5xx are returned not
+    raised, only transport failures raise. Auth is Ninja's X-API-TOKEN
+    header."""
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        url, data=data, method=method,
+        headers={"Content-Type": "application/json",
+                 "X-API-TOKEN": api_token or ""})
+    import ssl
+    try:
+        with urllib.request.urlopen(
+                req, timeout=timeout,
+                context=ssl._create_unverified_context()) as resp:
+            raw = resp.read()
+        code = getattr(resp, "status", 200)
+        return code, (json.loads(raw or b"{}") if raw else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        try:
+            payload = json.loads(raw or b"{}")
+        except Exception:
+            payload = {"message": raw.decode(errors="replace")}
+        return e.code, payload
+
+
+def _gateway_body(provider, sk, pk):
+    """The CompanyGateway payload: provider key (Ninja's gateway registry),
+    the credential config and the card brands the deposit checkout accepts
+    (Ninja bitmap: 1 = Visa, 4 = Mastercard)."""
+    return {
+        "gateway_key": NINJA_GATEWAY_KEYS[provider],
+        "name": f"{provider} (openSME company bootstrap)",
+        "config": {
+            "stripe_publishable_key": pk,
+            "stripe_api_key": sk,
+            "stripe_account_id": "",
+        },
+        "accepted_credit_cards": "1,4",
+    }
+
+
+def _find_gateway(base, token, gw_key):
+    """Idempotence query — find the company gateway by its provider key.
+
+    Invoice Ninja keeps one CompanyGateway row per configured provider;
+    the query keeps a rerun from stacking duplicate Stripe gateways (each
+    duplicate would mint a second payment widget and split the money
+    trail). Tolerant of 4xx/5xx (returns None): a real error still
+    surfaces from the create with a clear message."""
+    status, payload = _ninja_http(
+        "GET", f"{base}/api/v1/gateways?gateway_key={gw_key}",
+        api_token=token)
+    if status not in (200, 201):
+        return None
+    for gw in payload.get("data", []) or []:
+        if gw.get("gateway_key") == gw_key:
+            return gw
+    return None
+
+
+def _ensure_ninja_gateway(base, token, m):
+    """Push the P2-3 Stripe credentials into the Invoice Ninja payment
+    settings, idempotently: the gateway is compared against the company's
+    existing one (query-then-create); an equal gateway is skipped, drifted
+    credentials are converged via PUT, a missing gateway is created.
+    Credential values are NEVER printed."""
+    plan = payments_plan(m)
+    provider, gw_key = plan["provider"], plan["gateway_key"]
+    sk, pk = _stripe_creds()
+    body = _gateway_body(provider, sk, pk)
+    existing = _find_gateway(base, token, gw_key)  # IDEMPOTENCE GUARD: query-then-create
+    if existing:
+        have = existing.get("config") or {}
+        if isinstance(have, str):
+            try:
+                have = json.loads(have)
+            except Exception:
+                have = {}
+        if (have.get("stripe_api_key") == sk
+                and have.get("stripe_publishable_key") == pk):
+            print(f"[bootstrap] = Invoice Ninja gateway {provider!r} already "
+                  f"configured ({existing.get('id')}) — skip")
+            return existing.get("id")
+        status, payload = _ninja_http(
+            "PUT", f"{base}/api/v1/gateways/{existing.get('id')}", body,
+            api_token=token)
+        if status in (200, 201):
+            print(f"[bootstrap] ~ converged Invoice Ninja gateway "
+                  f"{provider!r} credentials ({existing.get('id')})")
+            return existing.get("id")
+        die(f"Invoice Ninja gateway update failed ({status}): "
+            f"{_resp_message(payload)}")
+    status, payload = _ninja_http(
+        "POST", f"{base}/api/v1/gateways", body, api_token=token)
+    if status in (200, 201):
+        data = payload.get("data") or payload or {}
+        gw_id = data.get("id")
+        print(f"[bootstrap] ~ pushed Stripe payment settings into Invoice "
+              f"Ninja (company gateway {gw_id})")
+        return gw_id
+    die(f"Invoice Ninja gateway create failed ({status}): "
+        f"{_resp_message(payload)}")
+
+
+def _payments_push_requested(m, args):
+    """P2-3 gate, same discipline as the DNS publish: the credential push
+    is an EXTERNAL control-plane write into a live service — it only fires
+    when the manifest opts in (`payments.push_payments: true`) or
+    --push-payments is passed."""
+    return bool((m.get("payments") or {}).get("push_payments")) \
+        or args.push_payments
+
+
+def _calrs_deposit_note(plan):
+    """P2-3 second half: the calrs booking deposit reuses the SAME
+    provider. One company gateway means one reconciliation trail: calrs
+    only ever references Invoice Ninja's per-booking client invoice link;
+    it never holds payment keys of its own (docs/payments.md §calrs)."""
+    dep = plan["deposit"]
+    print(f"[bootstrap] ~ calrs deposits: {dep['percentage']}% "
+          f"{dep['currency']} per booking — deposit invoices are created in "
+          f"Invoice Ninja and their client link "
+          f"({dep['invoice_link_base']}/<invitation_key>) is embedded in "
+          f"the booking confirmation; calrs reuses the same "
+          f"{plan['provider']} gateway, no keys of its own")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("manifest")
@@ -571,8 +851,15 @@ def main(argv=None):
                     help="publish the SPF/DMARC/DKIM record set to the DNS API "
                          "(same as manifest publish_dns: true; needs "
                          "IONOS_DNS_API_PREFIX/SECRET)")
+    ap.add_argument("--push-payments", action="store_true",
+                    help="push the Stripe payment credentials into the "
+                         "Invoice Ninja payment settings (same as manifest "
+                         "payments.push_payments: true; needs "
+                         "INVOICENINJA_API_TOKEN + STRIPE_SECRET_KEY/"
+                         "STRIPE_PUBLISHABLE_KEY)")
     ap.add_argument("--skip", action="append", default=[],
-                    choices=["sogo", "idp", "element", "dns"], help="skip a step")
+                    choices=["sogo", "idp", "element", "dns", "payments"],
+                    help="skip a step")
     a = ap.parse_args(argv)
     m = load(a.manifest)
     m.setdefault("mail_domain", m["subdomain"] + "." + m.get("tenant_parent", "opensme.graphwiz.ai"))
@@ -582,9 +869,10 @@ def main(argv=None):
     org, users = zitadel_plan(m)
     overlay = tile_overlay(m)
     dns = dns_records(m)
+    payments = payments_plan(m)
     plan = {"company": m["company"], "sogo_sql": sql,
             "zitadel": {"org": org, "users": users}, "env_overlay": overlay,
-            "element": ["#all", "#it"], "dns": dns}
+            "element": ["#all", "#it"], "dns": dns, "payments": payments}
 
     if not a.online:
         print(json.dumps(plan, indent=2))
@@ -619,6 +907,19 @@ def main(argv=None):
             print("[bootstrap] = DNS publish not requested (manifest "
                   "publish_dns: true or --push-dns) — record set above is "
                   "review-ready", file=sys.stderr)
+    # ── P2-3 payments: render always, push only when gated ──────────────
+    if "payments" not in a.skip:
+        print(f"[bootstrap] ~ payments: provider={payments['provider']} "
+              f"(Invoice Ninja gateway {payments['gateway_key']}); "
+              f"credentials come from {payments['publishable_key_env']} + "
+              f"{payments['secret_key_env']} in the operator environment")
+        _calrs_deposit_note(payments)
+        if _payments_push_requested(m, a):
+            _ensure_ninja_gateway(payments["ninja_base"], _ninja_token(), m)
+        else:
+            print("[bootstrap] = payment push not requested (manifest "
+                  "payments.push_payments: true or --push-payments) — "
+                  "plan above is review-ready", file=sys.stderr)
     return 0
 
 
