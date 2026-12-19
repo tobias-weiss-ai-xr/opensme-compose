@@ -90,6 +90,7 @@ directories:
 - [E-Rechnung](e-invoice.md) — ZUGFeRD/XRechnung (EN16931) via the InvoiceNinja fork (P2-1)
 - [Paperless intake](paperless-intake.md) — incoming-invoice GoBD loop: mailbox → classify → consume → archive → retention label (P2-2)
 - [Payments](payments.md) — Stripe credentials in the company manifest → InvoiceNinja, reused by the calrs deposit flow (P2-3)
+- [Quote→invoice→booking chain](quote-invoice-chain.md) — Angebot numbering aligned with InvoiceNinja (`$year-$counter`, padding 4, yearly reset), calrs bookings reference the customer org, deposit → paid → reminder ladder via Stalwart (P2-5)
 - [DATEV export](datev-export.md) — bookkeeping exit: InvoiceNinja → DATEV Buchungsstapel CSV + paperless journal stub, manual Kanzlei import (P2-4)
 - [Status Page](status-page.md) — customer-facing honesty: probes → status.json (P4-4)
 - [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules

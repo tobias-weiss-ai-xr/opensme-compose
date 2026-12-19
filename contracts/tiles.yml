@@ -18,6 +18,9 @@
 #   webmail     Webmail        sogo              webmail.*   (SOGO_DOMAIN)
 #   workflow    Workflow       camunda           bpm.*       (CAMUNDA_DOMAIN)
 #   invoice     Invoice        invoiceninja-web  invoices.*
+#               (tile also carries the 'Angebot' quote surface — Ninja serves
+#                quotes on the same invoices host; P2-5 chain contract:
+#                docs/quote-invoice-chain.md)
 #   archive     Archive        paperless-ngx     paperless.*
 #   notes       Notes          notes-frontend    notes.*
 #   chat        Chat           element-web       element.*
@@ -74,6 +77,21 @@ catalog:
     host_prefix: invoices
     service: invoiceninja-web # router lives on the nginx front
     router: invoices
+    # P2-5 quote→invoice→booking chain (docs/quote-invoice-chain.md): the
+    # portal 'Angebot' (quote) surface RIDES this tile — Invoice Ninja serves
+    # quotes under the same invoices host/router (the launch plan's
+    # simple-invoice generator stands in on the fleet route), so one tile
+    # carries Rechnung + Angebot (web catalog: "Rechnungen & Angebote"). The
+    # Angebot numbering aligns with Ninja's counters ($year-$counter, padding
+    # 4, yearly reset) and CalRS bookings reference the customer org
+    # (client_id) so the deposit invoice → paid → reminder flow rides Stalwart
+    # (P3-1 DKIM) on the P2-3 company gateway. A separate tile would need a
+    # second portal env + router — same surface, one money trail.
+    angebot_tile: Angebot
+    number_pattern: "$year-$counter"
+    number_padding: 4
+    booking_source: calrs
+    chain_doc: docs/quote-invoice-chain.md
 
   - id: archive
     tile: Archiv

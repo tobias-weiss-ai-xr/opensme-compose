@@ -23,6 +23,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · Paperless intake loop | `tests/00-static/check_paperless_intake.py` — GoBD intake contract (P2-2): `scripts/paperless-intake.sh` keeps the READ-ONLY IMAP select (no store/expunge), classifies attachments (ZUGFeRD/XRechnung CII + UBL parse, factur-x-in-PDF sniff, filename/subject heuristics; vendor/number/date/amount/currency), writes an atomic `.metadata.json` sidecar next to every consumed file and drops invoices into the tag subfolder — paperless tags them `invoice`+`gobd-10y` via `PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS` while `PAPERLESS_CONSUMER_IGNORE_PATTERNS` keeps the sidecar out of the archive; `docs/paperless-intake.md` documents loop, retention label and manual fallback | ✅ |
 | 0 · Payments wiring (P2-3) | `tests/00-static/check_payments.py` — the money loop's provider contract: the company manifest declares `payments:` (provider / calrs deposit share / currency / push gate), `bootstrap-company.py` pushes STRIPE_SECRET_KEY + STRIPE_PUBLISHABLE_KEY (read from the operator environment, never the manifest) into the Invoice Ninja company gateway via `_ninja_http` (X-API-TOKEN) — idempotent query-then-create by `gateway_key`, drift converged via PUT, gate closed by default (zero writes without `--push-payments`/`payments.push_payments`), missing credentials/token fail fast naming the env var, compose declares no dead `STRIPE_*` env, and the calrs deposit flow (invoice link per booking) reuses the same gateway (`booking_source: calrs`, `docs/payments.md`) — stubbed-transport journeys, no network | ✅ |
 | 0 · DATEV-CSV bookkeeping exit (P2-4) | `tests/00-static/check_datev_export.py` — `scripts/datev-export.sh` renders the classic DATEV **Buchungsstapel** CSV (header `DATEV-Format CSV`, 41 fields, semicolon/quoted, decimal **Komma**, cp1252, CRLF, DDMM Belegdatum; Bruttomethode, BU-Schlüssel 3/2, SKR03 4300/8300 · SKR04 4400/4300, deterministic placeholder Debitor in 10000–69999) from the InvoiceNinja `/api/v1/invoices` JSON — exercised OFFLINE via `--from-json`/`--selftest` round-trip — plus the paperless journal stub (Buchungsjournal CSV + `gobd-10y` sidecar, sha256 evidence) and the manual-import path in `docs/datev-export.md` (full connector = P6+); tooth `datev-decimal-comma-dropped` proves the decimal-comma assertion bites | ✅ |
+| 0 · Quote→invoice→booking chain (P2-5) | `tests/00-static/check_quote_chain.py` — `scripts/quote-invoice-chain.sh` pins the chain contract OFFLINE (`--check`/`--render`/`--selftest`, no stack): the portal **Angebot** surface (simple-invoice generator behind the `invoices` router, route-standin) renders InvoiceNinja's exact numbering scheme (`$year-$counter`, `counter_number_padding` 4, yearly reset — one money tile, `contracts/tiles.yml` `angebot_tile`), the invoice keeps its own counter number and carries the `quote_number` reference, and every calrs booking references the customer org (`client_id` join key, `booking_source: calrs`, `deposit_invoice` link) so deposit invoice → paid (`status_id` 4 stops the ladder) → reminder e-mails ride **Stalwart** (DKIM per P3-1) on the P2-3 company gateway; `docs/quote-invoice-chain.md` documents scheme, org reference and flow, `docs/README.md` indexes it; tooth `quote-chain-number-pattern-loosened` proves the numbering pin bites | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
 | 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
 | 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
@@ -197,6 +198,21 @@ CI step or on its documented allowlist.
       docs/datev-export.md the manual import into Kanzlei-Rechnungswesen
       (full DATEV connector = P6+); tooth `datev-decimal-comma-dropped`
       proves the decimal-comma/round-trip assertions bite
+- [x] `check_quote_chain.py` — P2-5 quote→invoice→booking chain: `scripts/quote-invoice-chain.sh`
+      validates chain documents OFFLINE (`--check` file/stdin, `--render`,
+      `--selftest` round-trip): the Angebot surface renders InvoiceNinja's
+      numbering (`$year-$counter`, `counter_number_padding` 4, yearly
+      reset — quote/invoice counters separate per entity, one shared
+      shape), the invoice keeps its own counter number and carries the
+      `quote_number` reference, calrs bookings reference the customer org
+      (`client_id` join, `booking_source: calrs`, `deposit_invoice` link),
+      deposit bounds 1–100 shared with the manifest schema and the reminder
+      ladder rides Stalwart (DKIM P3-1) with paid (status_id 4) stopping it;
+      `contracts/tiles.yml` aligns the invoice tile as the Angebot surface
+      (`angebot_tile`/`number_pattern`/`number_padding`/`booking_source`/
+      `chain_doc`) and `docs/quote-invoice-chain.md` documents scheme +
+      org reference + deposit→paid→reminder flow; tooth
+      `quote-chain-number-pattern-loosened` proves the numbering pin bites
 - [x] `check_caldav_portal.py` — CalDAV/CardDAV integration: SOGo secondary DAV sources, edge routers, env endpoint helpers and tile-based portal calendar/contacts contract
 - [x] `check_engine_rest_guard.py` — Operaton public `/engine-rest` block: security note, high-priority `camunda-rest-block` router with `noop@internal`, ordinary router host-only, bootstrap docs state internal-only access
 - [x] `check_tasks.py` — portal team-tasks backend contract: stores-Pfad `TASKS_DATA_PATH`/Cap `TASKS_MAX_TASKS`, Cap-Eviction nur erledigter Aufgaben, `may_complete`-Guard (nur Zuständiger/Autor bei Status/Löschen), 5 `/api/tasks`-Routen hinter `require_session`, Author aus Session, 403-Helper
