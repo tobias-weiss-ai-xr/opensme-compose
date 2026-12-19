@@ -278,6 +278,19 @@ MUTATIONS = [
               "the 10-year retention contract depends on",
     },
     {
+        "name": "datev-decimal-comma-dropped",
+        "file": "scripts/datev-export.sh",
+        "old": 'dec = f"{gross:.2f}".replace(".", ",")',
+        "new": 'dec = f"{gross:.2f}"  # BROKEN: pre-fix dot-decimal form',
+        "check": "tests/00-static/check_datev_export.py",
+        "why": "the P2-4 bookkeeping exit lives from the DATEV CSV shape: "
+              "classic DATEV Buchungsstapel amounts carry a decimal COMMA "
+              "('1190,00') in a Windows-1252 payload — a dot-decimal export "
+              "is rejected (or worse, mis-posted) by the Kanzlei import, so "
+              "the exporter's own parse-back validation and the offline "
+              "round-trip check must both go red",
+    },
+    {
         "name": "caldav-portal-sogo-dav-disabled",
         "file": "mail/sogo.yml",
         "old": "SOGO_CALDAV_ENABLED: ${SOGO_CALDAV_ENABLED:-true}",

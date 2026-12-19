@@ -28,6 +28,16 @@ x-service-defaults: &service-defaults
 # REST API, and the calrs booking-deposit flow (invoice link per booking)
 # reuses exactly that gateway — no second Stripe account, no keys in
 # compose. See docs/payments.md.
+#
+# ── Bookkeeping exit (P2-4, docs/datev-export.md) ─────────────────
+# The monthly exit into the Steuerkanzlei is a documented MANUAL-ASSIST
+# path, not a service: scripts/datev-export.sh pulls the issued invoices
+# (InvoiceNinja API token + URL as INVOICENINJA_URL / INVOICENINJA_API_TOKEN)
+# and renders the DATEV "Buchungsstapel" CSV (Format 01/1989, decimal comma,
+# cp1252) for the manual import into Kanzlei-Rechnungswesen, plus the
+# paperless journal stub (Buchungsjournal CSV + .metadata.json sidecar with
+# the gobd-10y retention record) dropped into ./services/paperless-consume.
+# No container runs this — the full DATEV connector is a P6+ stretch.
 # ═══════════════════════════════════════════════════════════════
 
 services:
