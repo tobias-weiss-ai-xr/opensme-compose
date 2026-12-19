@@ -11,6 +11,9 @@ What --dry-run does end-to-end today (no external side effects):
   * render the SOGo users-INSERT statements (same table sogo6-users-init.sql uses)
   * render the Zitadel org/user API payloads the machine-user flow would post
   * plan Element #all channel creation
+  * render the DNS deliverability record set for the mail domain (P3-1:
+    SPF authorizing the fleet relay, DMARC starting at p=none, the DKIM
+    TXT row once the Stalwart-generated public key is provided)
   * print the env/tile overlay block (TILE_*_URL additions for company subdomain)
 
 --online execution is deliberately incremental: Zitadel org + admin invite +
@@ -22,6 +25,19 @@ skips an existing org and only re-invites admins / re-applies branding.
 Branding (P1-4 folded in) is tolerant of 4xx with a clear stderr error —
 the org bootstrap must not fail because the label-policy endpoint refused
 an optional theme. Exit 0 = executed/plan-only success.
+
+DNS publish (P3-1, campaign milestone "mail deliverability"): the record
+set is ALWAYS rendered into the plan (auditable, zero side effects), but
+the actual publish into the LIVE zone is gated: it only fires when the
+manifest opts in (`publish_dns: true`) or --push-dns is passed, and the
+IONOS hosting-DNS credentials are present. Publishing is idempotent the
+same way the org is: zone records are read first, equal records are
+skipped, drifted ones are converged, missing ones created (query-then-
+create). The DKIM TXT value comes from Stalwart's own automatic keygen
+(provision.sh provisions every hosted domain with dkimManagement:
+Automatic); it must be handed over via MAIL_DKIM_TXT/MAIL_DKIM_SELECTOR —
+a pending DKIM row is NEVER published (a placeholder TXT would be worse
+than no record: every big receiver hard-fails an unverifiable signature).
 """
 import argparse
 import json
@@ -43,6 +59,10 @@ REQUIRED = ["company", "subdomain", "admins"]
 ALLOWED = REQUIRED + [
     "tenant_parent", "users", "mail_domain", "company_domain",
     "seats", "invoice", "logo_url", "company_color",
+    # P3-1: opt-in publish of the SPF/DMARC/DKIM record set into the live
+    # zone during --online (CLI equivalent: --push-dns). Default off — the
+    # bootstrap must never write the shared zone by accident.
+    "publish_dns",
 ]
 EMAIL_RE = re.compile(r"^[^@\s]+@([^@\s]+)$")
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -111,9 +131,13 @@ def tile_overlay(m):
 # Zitadel management REST (P1-1 --online + P1-4 branding).
 #
 # Every HTTP request of the online bootstrap flows through _http() — the ONE
-# module-level transport seam. tests/00-static/check_bootstrap.py monkey-
+# Zitadel transport seam. tests/00-static/check_bootstrap.py monkey-
 # patches _http into a recording stub to pin the exact call sequence, so
-# no other function may talk to the network directly.
+# no other function may talk to the Zitadel API directly. The DNS provider
+# (P3-1 publish) has its own seam, _dns_http() below: the IONOS hosting DNS
+# API authenticates with an X-API-Key header (not a Bearer token), so it
+# cannot reuse _http() — tests/00-static/check_mail_auth.py stubs it the
+# same way to pin the idempotent record sequence.
 #
 # Endpoints (Zitadel REST, base = https://<ZITADEL_DOMAIN>):
 #   POST  /v2/organizations/_search       query-then-create idempotence
@@ -279,14 +303,276 @@ def _ensure_zitadel_org(base, token, m):
     return _create_org(base, token, m, dom)
 
 
+# ─────────────────────────────────────────────────────────────────────────
+# DNS deliverability (P3-1): SPF + DMARC + DKIM publish for the mail domain.
+#
+# Stalwart generates the DKIM signing key itself — provision.sh provisions
+# every hosted domain with `dkimManagement: Automatic`, and mail/stalwart.yml
+# pins v1.2.4, the first image whose REST `api/dns/records` dump exposes the
+# generated key material. What Stalwart does NOT do is publish the DNS side,
+# and an unsigned/unaligned domain is spam-foldered: DMARC-less senders score
+# as spam (docs/af-int-T3-paperless.txt — test invoices filed to "Junk").
+#
+# bootstrap-company therefore renders the record set for mail_domain and —
+# with the gate open (manifest `publish_dns: true` or --push-dns) and the
+# IONOS DNS credentials present — publishes it through _dns_http(), the
+# second module-level transport seam. Publishing is idempotent: zone records
+# are READ first, equal records are skipped, drifted ones are converged,
+# missing ones are created (query-then-create, same discipline as the org).
+#
+# Endpoints (IONOS hosting DNS, base = https://api.hosting.ionos.com/dns/v1;
+# NOT api.ionos.com — that is Cloud DNS and 404s these keys):
+#   GET  /v1/zones                        → zone list (resolve the zone id)
+#   GET  /v1/zones/{zoneId}               → zone detail incl. all records
+#   POST /v1/zones/{zoneId}               → create one record
+#   PUT  /v1/zones/{zoneId}/records/{id}  → converge a drifted record
+# Record `name` values are FQDNs (API requirement, docs/mail-deliverability.md).
+# ─────────────────────────────────────────────────────────────────────────
+
+DNS_API_BASE = "https://api.hosting.ionos.com/dns/v1"
+# Outbound egress of the fleet relay: everything funnels through Stalwart
+# (submission :587 / internal :25) and it sends directly — so the SPF record
+# authorizes that host IP. Public, documented in docs/mail-deliverability.md.
+DEFAULT_SPF_IP4 = "195.90.216.140"
+DNS_TTL = 3600
+# The DKIM public half is retrieved from the server's DNS-records dump
+# (v1.2.4 REST) and handed to the bootstrap via env — never guessed here.
+DKIM_RETRIEVAL = ("docker exec opensme-stalwart sh -c 'curl -s -u "
+                  "\"admin:$STALWART_ADMIN_PASSWORD\" "
+                  "http://127.0.0.1:8080/api/dns/records'")
+
+
+def spf_value():
+    """SPF for the mail domain: authorize the fleet relay egress (ip4, the
+    only outbound path the stack has) plus any third-party include, then
+    SOFT-fail everything else. `~all` on purpose — `-all` hard-fails mail
+    in flight while forwarders/aliases are still settling, but `+all`
+    authorizes the entire internet and voids the record."""
+    parts = ["v=spf1"]
+    for ip in (os.getenv("MAIL_SPF_IP4") or DEFAULT_SPF_IP4).split(","):
+        ip = ip.strip()
+        if ip:
+            parts.append(f"ip4:{ip}")
+    inc = os.getenv("MAIL_SPF_INCLUDE", "").strip()
+    if inc:
+        parts.append(f"include:{inc}")
+    parts.append("~all")
+    return " ".join(parts)
+
+
+def dmarc_value(mail_domain):
+    """DMARC for the mail domain — starts at p=none (monitor only) and ramps
+    to quarantine/reject once the aggregate reports are clean (the ramp and
+    its preconditions are documented in docs/mail-deliverability.md). The
+    current step is picked with MAIL_DMARC_POLICY (none|quarantine|reject,
+    optional MAIL_DMARC_PCT), so the RAMP ITSELF is a bootstrap rerun: the
+    publish converges the _dmarc record in place. rua lands in the report
+    mailbox that must be provisioned with the domain; adkim/aspf=s strict
+    alignment so only OUR SPF/DKIM can pass."""
+    rua = os.getenv("MAIL_DMARC_RUA", "").strip() or f"dmarc-report@{mail_domain}"
+    policy = os.getenv("MAIL_DMARC_POLICY", "none").strip().lower()
+    if policy not in ("none", "quarantine", "reject"):
+        die(f"MAIL_DMARC_POLICY must be none|quarantine|reject — got {policy!r}")
+    rec = f"v=DMARC1; p={policy}; rua=mailto:{rua}; adkim=s; aspf=s"
+    pct = os.getenv("MAIL_DMARC_PCT", "").strip()
+    if pct:
+        if not pct.isdigit() or not 0 <= int(pct) <= 100:
+            die(f"MAIL_DMARC_PCT must be an integer 0-100 — got {pct!r}")
+        rec += f"; pct={pct}"
+    return rec
+
+
+def dkim_record(mail_domain):
+    """DKIM TXT row for the mail domain. The signing key is generated and
+    rotated by Stalwart (dkimManagement: Automatic); its public half is
+    handed over via MAIL_DKIM_TXT (+ MAIL_DKIM_SELECTOR). Without both the
+    row stays pending and _ensure_dns_records refuses to publish it."""
+    selector = os.getenv("MAIL_DKIM_SELECTOR", "").strip()
+    txt = os.getenv("MAIL_DKIM_TXT", "").strip()
+    if selector and txt:
+        return {"type": "TXT", "name": f"{selector}._domainkey.{mail_domain}",
+                "value": txt, "pending": False,
+                "purpose": "DKIM — Stalwart automatic signing key (public half)"}
+    return {"type": "TXT", "name": f"<selector>._domainkey.{mail_domain}",
+            "value": None, "pending": True, "retrieval": DKIM_RETRIEVAL,
+            "purpose": "DKIM — value pending; never published as a placeholder"}
+
+
+def dns_records(m):
+    """The deliverability record set for the company mail domain (P3-1)."""
+    dom = m["mail_domain"]
+    return [
+        {"type": "TXT", "name": dom, "value": spf_value(), "pending": False,
+         "purpose": "SPF — authorizes the fleet relay egress, soft-fails the rest"},
+        {"type": "TXT", "name": f"_dmarc.{dom}", "value": dmarc_value(dom),
+         "pending": False,
+         "purpose": "DMARC — starts p=none, ramp to quarantine/reject documented"},
+        dkim_record(dom),
+    ]
+
+
+def _dns_api_key():
+    """X-API-Key credential for the hosting DNS API: `prefix.secret`.
+    Fail FAST when a publish was requested but the credentials are missing —
+    a silent skip would leave the domain believing it is protected."""
+    prefix = os.getenv("IONOS_DNS_API_PREFIX", "").strip()
+    secret = os.getenv("IONOS_DNS_API_SECRET", "").strip()
+    if not (prefix and secret):
+        die("DNS publish requested but IONOS_DNS_API_PREFIX/IONOS_DNS_API_SECRET "
+            "are not set (the hosting DNS API authenticates with the API key "
+            "header <prefix>.<secret>, see docs/mail-deliverability.md)")
+    return f"{prefix}.{secret}"
+
+
+def _dns_http(method, url, body=None, api_key=None, timeout=30):
+    """Second small transport: the DNS provider API only (Zitadel goes
+    through _http). Same contract as _http: returns (status:int, payload),
+    HTTP 4xx/5xx are returned not raised, only transport failures raise.
+    Auth is the hosting API's X-API-Key header, not a Bearer token."""
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        url, data=data, method=method,
+        headers={"Content-Type": "application/json", "X-API-Key": api_key or ""})
+    import ssl
+    try:
+        with urllib.request.urlopen(
+                req, timeout=timeout,
+                context=ssl._create_unverified_context()) as resp:
+            raw = resp.read()
+        code = getattr(resp, "status", 200)
+        return code, (json.loads(raw or b"{}") if raw else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        try:
+            payload = json.loads(raw or b"{}")
+        except Exception:
+            payload = {"message": raw.decode(errors="replace")}
+        return e.code, payload
+
+
+def _dns_zone(mail_domain):
+    """The registered zone that holds mail_domain (a subdomain of it):
+    MAIL_DNS_ZONE override, else the last two labels (graphwiz.ai for
+    *.opensme.graphwiz.ai — the ui-dns zone, docs/mail-deliverability.md)."""
+    zone = os.getenv("MAIL_DNS_ZONE", "").strip().rstrip(".")
+    if zone:
+        return zone
+    labels = mail_domain.split(".")
+    return ".".join(labels[-2:]) if len(labels) > 2 else mail_domain
+
+
+def _zone_id(base, key, zone):
+    """Resolve the zone id by name from the zone list (query-before-write)."""
+    status, payload = _dns_http("GET", f"{base}/zones", api_key=key)
+    if status not in (200, 201):
+        die(f"DNS zone list failed ({status}): {_resp_message(payload)}")
+    zones = payload if isinstance(payload, list) else payload.get("zones", []) or []
+    for z in zones:
+        if (z.get("name") or "").rstrip(".").lower() == zone.lower():
+            return z.get("id")
+    die(f"DNS zone {zone!r} not in the API zone list — set MAIL_DNS_ZONE")
+
+
+def _zone_records(base, key, zone_id):
+    """All records of the zone as (name, TYPE, content, id) — the idempotence
+    query for _ensure_dns_records. TXT content is returned unquoted."""
+    status, payload = _dns_http("GET", f"{base}/zones/{zone_id}", api_key=key)
+    if status not in (200, 201):
+        die(f"DNS zone detail failed ({status}): {_resp_message(payload)}")
+    recs = payload.get("records", []) if isinstance(payload, dict) else payload or []
+    return [((r.get("name") or "").rstrip("."),
+             (r.get("type") or "").upper(),
+             (r.get("content") or "").strip().strip('"'),
+             r.get("id")) for r in recs]
+
+
+def _ensure_dns_records(base, key, m, zone_id):
+    """Publish the P3-1 record set, idempotently: every record is compared
+    against the zone (query-then-create); equal records are skipped, drifted
+    ones are converged in place, missing ones are created, and a pending
+    DKIM row is NEVER published (a placeholder TXT is worse than none)."""
+    dom = m["mail_domain"]
+    existing = _zone_records(base, key, zone_id)  # IDEMPOTENCE GUARD: query-then-create
+    created = converged = kept = failed = 0
+    for want in dns_records(m):
+        if want.get("pending"):
+            print(f"[bootstrap] ! DKIM record NOT published — value pending "
+                  f"(set MAIL_DKIM_TXT + MAIL_DKIM_SELECTOR); retrieve with:\n"
+                  f"    {want['retrieval']}", file=sys.stderr)
+            continue
+        body = {"name": want["name"], "type": want["type"],
+                "content": want["value"], "ttl": DNS_TTL}
+        match = next((r for r in existing
+                      if r[0] == want["name"].rstrip(".") and r[1] == want["type"]),
+                     None)
+        if match and match[2] == want["value"]:
+            kept += 1
+            print(f"[bootstrap] = {want['type']} {want['name']} already published (skip)")
+            continue
+        if match:
+            status, payload = _dns_http(
+                "PUT", f"{base}/zones/{zone_id}/records/{match[3]}", body, api_key=key)
+            if status in (200, 201, 204):
+                converged += 1
+                print(f"[bootstrap] ~ converged {want['type']} {want['name']}")
+            else:
+                failed += 1
+                print(f"[bootstrap] ! {want['type']} {want['name']} update failed "
+                      f"({status}): {_resp_message(payload)}", file=sys.stderr)
+            continue
+        status, payload = _dns_http(
+            "POST", f"{base}/zones/{zone_id}", body, api_key=key)
+        if status in (200, 201):
+            created += 1
+            print(f"[bootstrap] ~ published {want['type']} {want['name']}")
+        else:
+            failed += 1
+            print(f"[bootstrap] ! {want['type']} {want['name']} create failed "
+                  f"({status}): {_resp_message(payload)}", file=sys.stderr)
+    print(f"[bootstrap] ~ DNS for {dom!r}: {created} created, {converged} converged, "
+          f"{kept} already correct, {failed} failed "
+          f"(rerun converges — query-then-create)")
+    return failed == 0
+
+
+def _dns_publish_requested(m, args):
+    """P3-1 gate. The DNS publish is an EXTERNAL control-plane write into a
+    LIVE, shared zone — it only fires when the manifest opts in
+    (`publish_dns: true`) or --push-dns is passed. Rendering always happens;
+    the default --online stays read-only for DNS."""
+    return bool(m.get("publish_dns")) or args.push_dns
+
+
+def _provision_stalwart_domain_hint(m):
+    """A NEW mail domain must exist as a Stalwart Domain object (with
+    dkimManagement: Automatic) BEFORE its DKIM key/record can exist. The
+    provisioner consumes MAIL_EXTRA_DOMAINS (mail/stalwart.yml) — print the
+    exact command when the domain is not covered yet."""
+    primary = os.getenv("MAIL_DOMAIN", "").strip().rstrip(".")
+    extras = [d.strip().rstrip(".") for d in
+              os.getenv("MAIL_EXTRA_DOMAINS", "").split(",") if d.strip()]
+    dom = m["mail_domain"].rstrip(".")
+    if dom == primary or dom in extras:
+        return
+    print(f"[bootstrap] ! provision the new mail domain in Stalwart first — "
+          f"its DKIM key is generated by the server (dkimManagement: "
+          f"Automatic), rerun the provisioner with it in MAIL_EXTRA_DOMAINS:\n"
+          f"    docker exec -e MAIL_EXTRA_DOMAINS=\"{','.join(extras + [dom])}\" "
+          f"opensme-stalwart sh /provision.sh", file=sys.stderr)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("manifest")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--online", action="store_true",
                     help="execute sogo+idp writes (default: plan only)")
+    ap.add_argument("--push-dns", action="store_true",
+                    help="publish the SPF/DMARC/DKIM record set to the DNS API "
+                         "(same as manifest publish_dns: true; needs "
+                         "IONOS_DNS_API_PREFIX/SECRET)")
     ap.add_argument("--skip", action="append", default=[],
-                    choices=["sogo", "idp", "element"], help="skip a step")
+                    choices=["sogo", "idp", "element", "dns"], help="skip a step")
     a = ap.parse_args(argv)
     m = load(a.manifest)
     m.setdefault("mail_domain", m["subdomain"] + "." + m.get("tenant_parent", "opensme.graphwiz.ai"))
@@ -295,9 +581,10 @@ def main(argv=None):
     sql = sogo_sql(m)
     org, users = zitadel_plan(m)
     overlay = tile_overlay(m)
+    dns = dns_records(m)
     plan = {"company": m["company"], "sogo_sql": sql,
             "zitadel": {"org": org, "users": users}, "env_overlay": overlay,
-            "element": ["#all", "#it"]}
+            "element": ["#all", "#it"], "dns": dns}
 
     if not a.online:
         print(json.dumps(plan, indent=2))
@@ -315,6 +602,23 @@ def main(argv=None):
         # executor: docker exec opensme-sogo6-postgres psql -U sogo -d sogo (reuse activate-script helpers)
     if "element" not in a.skip:
         print("[bootstrap] ! element channels: TODO(P1)", file=sys.stderr)
+    # ── P3-1 mail deliverability: render always, publish only when gated ──
+    if "dns" not in a.skip:
+        print(f"[bootstrap] ~ {len(dns)} DNS records for {m['mail_domain']} "
+              f"(SPF/DMARC/DKIM):")
+        for row in dns:
+            value = row["value"] if not row.get("pending") else "<pending — not published>"
+            print(f"[bootstrap]     {row['type']:4} {row['name']}")
+            print(f"[bootstrap]         {value}")
+        _provision_stalwart_domain_hint(m)
+        if _dns_publish_requested(m, a):
+            key = _dns_api_key()
+            zone = _dns_zone(m["mail_domain"])
+            _ensure_dns_records(DNS_API_BASE, key, m, _zone_id(DNS_API_BASE, key, zone))
+        else:
+            print("[bootstrap] = DNS publish not requested (manifest "
+                  "publish_dns: true or --push-dns) — record set above is "
+                  "review-ready", file=sys.stderr)
     return 0
 
 

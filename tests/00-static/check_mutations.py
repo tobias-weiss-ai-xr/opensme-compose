@@ -1220,6 +1220,31 @@ MUTATIONS = [
                "the paperless inbox is dead again and the offline journey "
                "must go red",
     },
+    {
+        "name": "mail-auth-spf-softfail-opened-to-all",
+        "file": "scripts/bootstrap-company.py",
+        "old": '    parts.append("~all")',
+        "new": '    parts.append("+all")  # BROKEN: SPF opens the world',
+        "check": "tests/00-static/check_mail_auth.py",
+        "why": "P3-1 — the rendered SPF must soft-fail (~all): +all "
+               "authorizes the ENTIRE internet to send as the company mail "
+               "domain, voiding the record and putting every receiver's "
+               "spam verdict back to IP-reputation luck (invoice mail → "
+               "Junk again); the record-set assertions must catch the flip",
+    },
+    {
+        "name": "mail-auth-dns-publish-gate-removed",
+        "file": "scripts/bootstrap-company.py",
+        "old": "        if _dns_publish_requested(m, a):",
+        "new": "        if True:  # mutation: DNS publish gate deleted",
+        "check": "tests/00-static/check_mail_auth.py",
+        "why": "P3-1 — the DNS publish is an EXTERNAL control-plane write "
+               "into a LIVE shared zone: it must only fire when the manifest "
+               "opts in (publish_dns: true) or --push-dns is passed. "
+               "Deleting the gate makes every plain --online company "
+               "bootstrap write the zone (and, without credentials, die), "
+               "so the gate-closed inertness assertion must go red",
+    },
 ]
 
 

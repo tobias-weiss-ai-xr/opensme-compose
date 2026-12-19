@@ -128,6 +128,98 @@ Follow-ups: PTR ticket (see above); LE renewal failures for *.home.openedusuite.
 (hit 429 during the window — different zone (vault has its id) — verify challenge
 reachability for that domain separately); ed25519 selector optional.
 
+## Company bootstrap publish (P3-1, added 2026-12-14) — new domains get SPF/DMARC/DKIM automatically
+
+The record sheet above is the ONE-OFF for the fleet mail domains. Every NEW
+company mail domain (`<subdomain>.<tenant_parent>`) gets its deliverability
+records through the company bootstrap instead — `scripts/bootstrap-company.py`
+renders the full record set into the plan (also `--dry-run`, zero side
+effects) and publishes it idempotently when the gate is open:
+
+```bash
+# render only (plan JSON carries the `dns` rows; review, then publish):
+scripts/bootstrap-company.py company.yml --dry-run
+# publish into the live zone (needs the IONOS hosting-DNS credentials):
+IONOS_DNS_API_PREFIX=… IONOS_DNS_API_SECRET=… \
+  scripts/bootstrap-company.py company.yml --online --push-dns
+```
+
+The gate is deliberately opt-in (`--push-dns` or `publish_dns: true` in the
+manifest): the publish is an EXTERNAL control-plane write into a LIVE shared
+zone, so a plain `--online` (org + admins + branding) never touches DNS.
+Publishing is query-then-create idempotent — zone records are read first,
+equal records are skipped, drifted ones are converged in place, missing ones
+are created — so every rerun converges instead of thrashing the zone. The
+same publish is how the DMARC ramp below is applied (the record is converged,
+not duplicated).
+
+What is rendered for the new mail domain:
+
+| type | host (relative to the zone) | value | purpose |
+|---|---|---|---|
+| TXT | the mail domain itself | `v=spf1 ip4:195.90.216.140 ~all` | SPF — authorizes the fleet relay egress (everything funnels through Stalwart and it sends directly on :25); `~all` softfail so forwarders survive while the world still fails. A smarthost path can be added with `MAIL_SPF_INCLUDE` |
+| TXT | `_dmarc.<mail_domain>` | `v=DMARC1; p=none; rua=mailto:dmarc-report@<mail_domain>; adkim=s; aspf=s` | DMARC — starts monitor-only; strict alignment (adkim/aspf=s) so only OUR SPF/DKIM can pass |
+| TXT | `<selector>._domainkey.<mail_domain>` | value from Stalwart's `api/dns/records` dump | DKIM — the public half of the key Stalwart generated |
+
+**DKIM keygen happens inside Stalwart, publish is the bootstrap's job.**
+`mail/stalwart/provision.sh` provisions every hosted domain with
+`dkimManagement: Automatic` (mail/stalwart.yml pins v1.2.4 — the first image
+whose REST `api/dns/records` dump exposes the generated public key; 1.2.1
+could not serve it, see the blockers above). A company mail domain must be
+provisioned FIRST (the bootstrap prints the command):
+
+```bash
+docker exec -e MAIL_EXTRA_DOMAINS="<previous>,<new-mail-domain>" \
+  opensme-stalwart sh /provision.sh
+docker exec opensme-stalwart sh -c \
+  'curl -s -u "admin:$STALWART_ADMIN_PASSWORD" http://127.0.0.1:8080/api/dns/records'
+```
+
+Hand the dump's DKIM TXT to the publish step via `MAIL_DKIM_TXT` +
+`MAIL_DKIM_SELECTOR` (the selector Stalwart signs with, e.g.
+`v1-rsa-20261201`; publish the RSA one — ed25519 is not widely verifiable).
+Without them the DKIM row stays **pending** and the bootstrap REFUSES to
+publish it — a placeholder TXT would be worse than no record (every big
+receiver hard-fails an unverifiable signature, turning the current
+none → fail anyway).
+
+**Why all three, in one window (the spam-score rationale).** The live
+evidence is in `docs/af-int-T3-paperless.txt`: DMARC-less senders score as
+spam, and a sender whose DMARC evaluation fails got Stalwart to file test
+invoices to "Junk Mail" — the incoming-invoice loop (P2-2) misfiling real
+invoices is the failure mode. Each record alone does not fix it: DKIM-signed
+mail without a published TXT hard-fails the lookup (worse than unsigned),
+SPF without aligned DKIM/DMARC still lands in spam at Gmail/Outlook, and
+DMARC without SPF/DKIM has nothing to evaluate. P3 KPI: <5 % spam-folder on
+the Gmail/Outlook seed list once all three are live.
+
+**The DMARC ramp (none → quarantine → reject).** `p=none` only observes —
+it is the safe START, not the goal. Ramp one step at a time and let the
+aggregate reports (rua) drive:
+
+1. `p=none` — ≥ 2 weeks of clean reports; confirm `dmarc-report@<mail_domain>`
+   actually receives them (report-mailbox provisioning is the P3 checklist
+   item — rua traffic must not bounce);
+2. `MAIL_DMARC_POLICY=quarantine MAIL_DMARC_PCT=20` + `--push-dns` — 20 % of
+   failing mail to spam; raise to `PCT=100` after another clean stretch;
+3. `MAIL_DMARC_POLICY=reject` — only when reports show no legitimate source
+   failing alignment. An invalid `MAIL_DMARC_POLICY` value fails fast instead
+   of rendering an unparsable record.
+
+**Credentials:** the same IONOS hosting-DNS pair as above —
+`IONOS_DNS_API_PREFIX`/`IONOS_DNS_API_SECRET` (both sent together in the
+API key header, `<prefix>.<secret>`); the values live in the ansible vault
+(see Credentials below). The zone is resolved from the API zone list
+(`MAIL_DNS_ZONE` override; default = last two labels of the mail domain,
+i.e. the `graphwiz.ai` ui-dns zone). Verification per record:
+
+```bash
+dig +short TXT <mail_domain>
+dig +short TXT _dmarc.<mail_domain>
+dig +short TXT <selector>._domainkey.<mail_domain>
+```
+
+
 ## Credentials — three homes (2026-12-10)
 
 1. **ansible-private** `inventory/group_vars/all/vault.yml` (gitignored by

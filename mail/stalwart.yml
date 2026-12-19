@@ -71,6 +71,20 @@ services:
       # provisioner (comma-separated). Demo/CI pass 'opensme.local' so the
       # users' email identities (@opensme.local from bootstrap/demo-users.json)
       # exist as hosted domains for OIDC just-in-time account creation.
+      #
+      # P3-1 mail deliverability — every domain listed here (and MAIL_DOMAIN)
+      # is provisioned with `dkimManagement: Automatic`, so Stalwart itself
+      # GENERATES the DKIM signing key per domain and signs outbound mail.
+      # A company bootstrapped by scripts/bootstrap-company.py gets its
+      # mail_domain provisioned exactly this way (the bootstrap prints the
+      # docker exec command). The publish side is NOT automatic in the
+      # server: the public half must reach DNS — dump it from the v1.2.4
+      # REST `api/dns/records` and feed it to the bootstrap's publish step
+      # (MAIL_DKIM_TXT + MAIL_DKIM_SELECTOR), which renders SPF/DMARC/DKIM
+      # and pushes them idempotently (query-then-create) with --push-dns.
+      # Until the DKIM TXT is published, receivers hard-fail the signature
+      # and DMARC-less senders score as spam (invoice mail → Junk, see
+      # docs/mail-deliverability.md §P3-1).
       MAIL_EXTRA_DOMAINS: ${MAIL_EXTRA_DOMAINS:-}
       STALWART_PUBLIC_URL: https://${MAIL_DOMAIN:-mail.opensme.graphwiz.ai}
       STALWART_ADMIN_PASSWORD: ${STALWART_ADMIN_PASSWORD:?STALWART_ADMIN_PASSWORD must be set in .env}

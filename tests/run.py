@@ -82,6 +82,7 @@ LAYERS = {
             ("Zitadel OIDC client registration", "tests/00-static/check_oidc.py"),
             ("Webmail SSO backchannel (stalwart)", "tests/00-static/check_webmail_sso.py"),
             ("XOAUTH2 sidecar (paperless inbox)", "tests/00-static/check_xoauth_sidecar.py"),
+            ("Mail auth records (DKIM/SPF/DMARC, P3-1)", "tests/00-static/check_mail_auth.py"),
             ("Outbound LLM payload patterns", "tests/00-static/check_outbound_patterns.py"),
             ("Notes celery broker auth", "tests/00-static/check_notes_broker.py"),
             ("Intercom API broker contract", "tests/00-static/check_intercom_broker.py"),
