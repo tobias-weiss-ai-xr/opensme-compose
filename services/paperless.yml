@@ -81,6 +81,17 @@ services:
       # the consumer polls the image default /usr/src/paperless/consume (an
       # anonymous volume) and the host bind is silently ignored.
       PAPERLESS_CONSUMPTION_DIR: /consume
+      # ── classify→tag intake loop (scripts/paperless-intake.sh, contract in
+      #    docs/paperless-intake.md): the intake script drops invoice-shaped
+      #    mail attachments into subfolders of /consume (default invoice/)
+      #    and writes a .metadata.json sidecar next to each file. Recursive
+      #    consumption + SUBDIRS_AS_TAGS turn the subfolder name into tags on
+      #    the ingested document (invoice + the GoBD retention label
+      #    gobd-10y — see the doc); the ignore patterns keep the sidecar
+      #    evidence JSON itself out of the document archive.
+      PAPERLESS_CONSUMER_RECURSIVE: "true"
+      PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS: "true"
+      PAPERLESS_CONSUMER_IGNORE_PATTERNS: '[".+_thumb.[^.]+$", "(?:^|/)\\._.+%@", ".*_fitz_input[.]pdf$", "(?:^|/)[.]DS_Store$", "[.]metadata[.]json$"]'
       PAPERLESS_FILENAME_FORMAT: "{created_year}/{created_month}/{created_day}/{correspondent}/{title}"
       PAPERLESS_CONVERT_MEMORY_LIMIT: 256
       PAPERLESS_GOTENBERG_ENDPOINT: http://paperless-gotenberg:3000

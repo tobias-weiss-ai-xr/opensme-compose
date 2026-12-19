@@ -267,6 +267,17 @@ MUTATIONS = [
               "overwrite Paperless' own export directory",
     },
     {
+        "name": "paperless-intake-readonly-select-dropped",
+        "file": "scripts/paperless-intake.sh",
+        "old": "typ, data = m.select(mailbox, readonly=True)",
+        "new": "typ, data = m.select(mailbox, readonly_MUTATED=True)",
+        "check": "tests/00-static/check_paperless_intake.py",
+        "why": "the P2-2 GoBD intake loop lives from copy semantics: losing "
+              "the READ-ONLY select lets the consumer flag/delete mail in "
+              "the INvoices mailbox and destroys the mail-side audit trail "
+              "the 10-year retention contract depends on",
+    },
+    {
         "name": "caldav-portal-sogo-dav-disabled",
         "file": "mail/sogo.yml",
         "old": "SOGO_CALDAV_ENABLED: ${SOGO_CALDAV_ENABLED:-true}",

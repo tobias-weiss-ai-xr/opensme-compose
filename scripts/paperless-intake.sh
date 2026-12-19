@@ -4,10 +4,24 @@
 # WHY: openSME invoices arrive as e-mail attachments. Paperless' consumer
 #      watches the host bind ./services/paperless-consume (services/
 #      paperless.yml, PAPERLESS_CONSUMPTION_DIR=/consume) and ingests every
-#      file dropped there. This script is the mail→consume bridge for NOW:
-#      it fetches attachments from a Stalwart mailbox over IMAP and drops
-#      them into the consume dir. Copy semantics only — nothing is ever
-#      deleted or flagged in the mailbox (READ-ONLY IMAP select).
+#      file dropped there. This script is the mail→consume CLASSIFYING
+#      bridge of the P2-2 GoBD intake loop (contract:
+#      docs/paperless-intake.md):
+#
+#        mailbox → classify → consume dir → paperless archive → retention
+#
+#      For every attachment it (a) detects invoice shape and extracts
+#      ZUGFeRD/XRechnung metadata (vendor/number/date/amount/currency —
+#      CII or UBL XML parsed with the stdlib, ZUGFeRD-in-PDF/A-3 sniffed,
+#      filename/subject heuristics as the last tier), (b) writes a
+#      `<file>.metadata.json` sidecar NEXT to the consumed file (the
+#      GoBD evidence record; kept out of the archive via
+#      PAPERLESS_CONSUMER_IGNORE_PATTERNS) and (c) drops invoice-shaped
+#      files into <consume>/<tag>/ so paperless
+#      (PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS) tags the ingested document
+#      `invoice` + the GoBD retention label `gobd-10y`.
+#      Mailbox side stays COPY semantics only — nothing is ever deleted or
+#      flagged in the mailbox (READ-ONLY IMAP select).
 #
 # The SIEVE side (filing invoice mail into the dedicated mailbox) is
 # server-managed in Stalwart 0.15 — there is no filesystem automount for
@@ -43,6 +57,10 @@
 #   PAPERLESS_INTAKE_STATE_FILE    <repo>/scripts/.paperless-intake.state.json
 #                                    (remembers processed UIDs + attachment
 #                                     hashes so nothing is re-dropped)
+#   PAPERLESS_INTAKE_INVOICE_TAG   invoice            (consume subfolder that
+#                                    becomes the paperless tag of every
+#                                    invoice-shaped drop; see
+#                                    docs/paperless-intake.md)
 #
 # Exit codes: 0 ok · 2 usage · 3 auth/IMAP failure · 4 consume dir unusable
 set -euo pipefail
@@ -58,6 +76,11 @@ CONSUME_DIR="${PAPERLESS_INTAKE_CONSUME_DIR:-/opt/opensme-compose/compose/servic
 # state lives under scripts/ (not data/ — repo has no data/ scope) and is
 # gitignored; override via PAPERLESS_INTAKE_STATE_FILE
 STATE_FILE="${PAPERLESS_INTAKE_STATE_FILE:-${REPO_ROOT}/scripts/.paperless-intake.state.json}"
+# classification loop (docs/paperless-intake.md): invoice-shaped drops land in
+# this subfolder of the consume dir; PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS in
+# services/paperless.yml turns the folder name into tags on the ingested
+# document. Filesystem-safe slug enforced in the python stage.
+INVOICE_TAG="${PAPERLESS_INTAKE_INVOICE_TAG:-invoice}"
 
 MAILBOX="INvoices"
 MODE="once"
@@ -174,7 +197,8 @@ run_pass() {
     [[ $DRY_RUN == true ]] && pi_dry=1
     export PI_HOST="$IMAP_HOST" PI_PORT="$IMAP_PORT" PI_USER="$IMAP_USER" \
            PI_MAILBOX="$MAILBOX" PI_CONSUME_DIR="$CONSUME_DIR" \
-           PI_STATE_FILE="$STATE_FILE" PI_DRY_RUN="$pi_dry"
+           PI_STATE_FILE="$STATE_FILE" PI_DRY_RUN="$pi_dry" \
+           PI_INVOICE_TAG="$INVOICE_TAG"
     if [[ -n "$TOKEN_FILE" ]]; then
         local pi_token
         pi_token="$(cat "$TOKEN_FILE")"
@@ -186,6 +210,8 @@ run_pass() {
 
     python3 <<'PY'
 import email, hashlib, imaplib, json, os, re, sys, time
+import xml.etree.ElementTree as ET
+from email.header import decode_header
 
 def die(code, msg):
     print(f"paperless-intake: {msg}", file=sys.stderr)
@@ -196,6 +222,219 @@ user, mailbox = os.environ["PI_USER"], os.environ["PI_MAILBOX"]
 consume, statef = os.environ["PI_CONSUME_DIR"], os.environ["PI_STATE_FILE"]
 dry = os.environ["PI_DRY_RUN"] == "1"
 token, password = os.environ.get("PI_TOKEN", ""), os.environ.get("PI_PASSWORD", "")
+
+# ── classification — P2-2 GoBD intake loop (docs/paperless-intake.md) ──────
+# Invoice-shape detection + ZUGFeRD/XRechnung metadata extraction, stdlib
+# only. Tiers: (1) parsed CII/UBL e-invoice XML, (2) ZUGFeRD-in-PDF/A-3
+# byte sniff, (3) filename/subject heuristics. Every drop gets a sidecar;
+# invoice-shaped drops also land in the tag subfolder.
+RETENTION_TAG = "gobd-10y"         # GoBD retention label (10 years, §147 AO)
+RETENTION_YEARS = 10
+SIDECAR_SUFFIX = ".metadata.json"  # excluded from consumption via
+                                   # PAPERLESS_CONSUMER_IGNORE_PATTERNS
+INVOICE_TAG_SLUG = re.sub(r"[^A-Za-z0-9._-]", "-",
+                          os.environ.get("PI_INVOICE_TAG", "invoice")) \
+                   or "invoice"
+INVOICE_HINT_RE = re.compile(
+    r"(rechnung|invoice|inv[-_ ]?[0-9]|factur[-_]?x|zugferd|e[-_]?rechnung"
+    r"|gutschrift|credit[-_ ]?note)", re.IGNORECASE)
+FORMAT_TAGS = {"cii": "zugferd", "ubl": "xrechnung", "pdf-zugferd": "zugferd"}
+
+
+def _local(tag):
+    """namespace-free local name of an ElementTree tag."""
+    return tag.rsplit("}", 1)[-1]
+
+
+def _descendant(el, name):
+    """first descendant with the given LOCAL tag name (depth-first)."""
+    for child in el.iter():
+        if child is not el and _local(child.tag) == name:
+            return child
+    return None
+
+
+def _child(el, name):
+    if el is None:
+        return None
+    for c in el:
+        if _local(c.tag) == name:
+            return c
+    return None
+
+
+def _text(el):
+    return el.text.strip() if el is not None and el.text else None
+
+
+def _amount(el):
+    """(float, currencyID) of a CII/UBL amount element."""
+    if el is None:
+        return None, None
+    cur = next((v for k, v in el.attrib.items() if _local(k) == "currencyID"),
+               None)
+    txt = _text(el)
+    try:
+        return (float(txt.replace(",", ".")) if txt else None), cur
+    except ValueError:
+        return None, cur
+
+
+def _iso_date(txt):
+    """normalize CII format-102 (YYYYMMDD) or UBL (YYYY-MM-DD) to ISO."""
+    if not txt:
+        return None
+    t = txt.strip()
+    if re.fullmatch(r"[0-9]{8}", t):
+        return f"{t[0:4]}-{t[4:6]}-{t[6:8]}"
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", t):
+        return t
+    return None
+
+
+def _cii_meta(root):
+    """UN/CEFACT CII: ZUGFeRD 2.x / Factur-X and XRechnung-CII payloads."""
+    m = {}
+    seller = _descendant(root, "SellerTradeParty")
+    if seller is not None:
+        m["vendor"] = _text(_descendant(seller, "Name"))
+    doc = _descendant(root, "ExchangedDocument")
+    if doc is not None:
+        m["number"] = _text(_child(doc, "ID"))
+        m["date"] = _iso_date(_text(_descendant(doc, "DateTimeString")))
+    sums = _descendant(root, "SpecifiedTradeSettlementHeaderMonetarySummation")
+    if sums is not None:
+        m["amount"], m["currency"] = _amount(
+            _child(sums, "GrandTotalAmount"))
+    return m
+
+
+def _ubl_meta(root):
+    """OASIS UBL Invoice-2 (XRechnung UBL CIUS)."""
+    m = {}
+    supplier = _descendant(root, "AccountingSupplierParty")
+    if supplier is not None:
+        m["vendor"] = _text(_descendant(supplier, "Name"))
+    m["number"] = _text(_child(root, "ID"))
+    m["date"] = _iso_date(_text(_descendant(root, "IssueDate")))
+    totals = _descendant(root, "LegalMonetaryTotal")
+    if totals is not None:
+        m["amount"], m["currency"] = _amount(_child(totals, "PayableAmount"))
+    return m
+
+
+def _retention(iso_date):
+    """GoBD retention record: 10 years from the document (issue) date."""
+    rec = {"label": RETENTION_TAG, "years": RETENTION_YEARS,
+           "retain_until": None}
+    if iso_date:
+        try:
+            y, mo, d = (int(p) for p in iso_date.split("-"))
+            ry = y + RETENTION_YEARS
+            if (mo, d) == (2, 29) and not (
+                    ry % 4 == 0 and (ry % 100 != 0 or ry % 400 == 0)):
+                d = 28
+            rec["retain_until"] = f"{ry:04d}-{mo:02d}-{d:02d}"
+        except ValueError:
+            pass
+    return rec
+
+
+def classify(filename, subject, payload):
+    """Invoice-shape + e-invoice metadata for one attachment (stdlib only).
+
+    Returns the dict stored under `classification` in the sidecar JSON —
+    the schema contract is docs/paperless-intake.md.
+    """
+    name = (filename or "").lower()
+    subj = subject or ""
+    meta = {"invoice": False, "format": None, "confidence": "none",
+            "vendor": None, "number": None, "date": None, "amount": None,
+            "currency": None}
+    root = None
+    probe = payload[:1048576]
+    looks_xml = (name.endswith(".xml") or probe.lstrip()[:5] == b"<?xml"
+                 or b"<CrossIndustryInvoice" in probe or b"<Invoice" in probe)
+    if looks_xml and len(payload) <= 8 * 1024 * 1024:
+        try:
+            root = ET.fromstring(payload)
+        except ET.ParseError:
+            root = None
+    if root is not None and _local(root.tag) == "CrossIndustryInvoice":
+        meta.update(_cii_meta(root))
+        meta["format"], meta["confidence"] = "cii", "parsed"
+    elif root is not None and _local(root.tag) == "Invoice":
+        meta.update(_ubl_meta(root))
+        meta["format"], meta["confidence"] = "ubl", "parsed"
+    else:
+        blob = probe.lower()
+        if name.endswith(".pdf") and (b"factur-x" in blob or b"zugferd" in blob
+                                      or b"/zf" in blob):
+            # ZUGFeRD 2.x embeds the CII sidecar (factur-x.xml) in a PDF/A-3;
+            # deep extraction would need a PDF lib — sniff + document it.
+            meta["format"], meta["confidence"] = "pdf-zugferd", "sniffed"
+        else:
+            hinted_name = bool(INVOICE_HINT_RE.search(name))
+            # the SUBJECT tier only counts for document-like attachments:
+            # image parts are inline logos in nine of ten invoice mails —
+            # tagging every PNG of an invoice mail as an invoice would
+            # pollute the archive (found in the offline e2e rig).
+            doc_like = name.endswith((".pdf", ".xml"))
+            if hinted_name or (doc_like and INVOICE_HINT_RE.search(subj)):
+                meta["confidence"] = "heuristic"
+    meta["invoice"] = meta["format"] is not None \
+        or meta["confidence"] == "heuristic"
+    if meta["invoice"]:
+        meta["retention"] = _retention(meta["date"])
+    return meta
+
+
+def tags_for(meta):
+    """paperless tags for a classified drop (folder name = tag upstream)."""
+    if not meta.get("invoice"):
+        return []
+    tags = [INVOICE_TAG_SLUG]
+    fmt = FORMAT_TAGS.get(meta.get("format"))
+    if fmt:
+        tags.append(fmt)
+    tags.append(RETENTION_TAG)
+    return tags
+
+
+def _decode_hdr(value):
+    if not value:
+        return ""
+    out = []
+    for chunk, enc in decode_header(str(value)):
+        out.append(chunk.decode(enc or "utf-8", "replace")
+                   if isinstance(chunk, bytes) else chunk)
+    return "".join(out).strip()
+
+
+def write_sidecar(final, mailbox, uid, msg, fn, payload, sha, meta, tags,
+                  consume):
+    """drop the GoBD evidence record NEXT to the consumed file (atomic)."""
+    sidecar = {
+        "schema": "opensme.paperless-intake/1",
+        "classify_version": 1,
+        "source": {
+            "mailbox": mailbox,
+            "uid": uid,
+            "message_id": _decode_hdr(msg.get("Message-ID")),
+            "subject": _decode_hdr(msg.get("Subject")),
+            "from": _decode_hdr(msg.get("From")),
+            "mail_date": _decode_hdr(msg.get("Date")),
+        },
+        "file": {"name": fn, "bytes": len(payload), "sha256": sha},
+        "classification": meta,
+        "tags": tags,
+        "consumed_as": os.path.relpath(final, consume),
+    }
+    tmp = final + SIDECAR_SUFFIX + ".part"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(sidecar, fh, indent=1, ensure_ascii=False)
+    os.replace(tmp, final + SIDECAR_SUFFIX)
+
 
 try:
     m = imaplib.IMAP4(host, port, timeout=30)
@@ -247,6 +486,7 @@ done = set(state["done"].get(mailbox, []))
 seen_sha = set(state["seen_sha"])
 
 dropped, skipped = 0, 0
+classified = 0
 for uid in uids:
     if uid in done:
         skipped += 1
@@ -256,6 +496,7 @@ for uid in uids:
         print(f"paperless-intake: fetch failed for uid {uid} — skipping")
         continue
     msg = email.message_from_bytes(data[0][1])
+    subject = _decode_hdr(msg.get("Subject"))
     for part in msg.walk():
         fn = part.get_filename()
         if not fn or part.get_content_maintype() == "multipart":
@@ -269,18 +510,34 @@ for uid in uids:
             continue
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", fn).lstrip(".") or "attachment.bin"
         ts = time.strftime("%Y%m%d-%H%M%S")
-        final = os.path.join(consume, f"{ts}-uid{uid}-{safe}")
+        meta = classify(fn, subject, payload)
+        tags = tags_for(meta)
+        # invoice-shaped drops land in the tag subfolder — paperless' mode
+        # PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS (services/paperless.yml) turns
+        # the folder name into tags on the ingested document. Everything else
+        # stays in the consume root, untagged (behavior unchanged).
+        target_dir = os.path.join(consume, INVOICE_TAG_SLUG) \
+            if meta["invoice"] else consume
+        final = os.path.join(target_dir, f"{ts}-uid{uid}-{safe}")
         if dry:
             print(f"  [dry-run] would drop uid {uid}: {fn} "
-                  f"({len(payload)} bytes) -> {final}")
+                  f"({len(payload)} bytes) -> {final} "
+                  f"[invoice={meta['invoice']} fmt={meta['format']} "
+                  f"tags={','.join(tags) or '-'}]")
             continue
+        os.makedirs(target_dir, exist_ok=True)
         tmp = final + ".part"
         with open(tmp, "wb") as fh:
             fh.write(payload)
         os.replace(tmp, final)  # atomic: paperless never sees a partial file
+        write_sidecar(final, mailbox, uid, msg, fn, payload, sha, meta, tags,
+                      consume)
         seen_sha.add(sha)
         dropped += 1
-        print(f"  uid {uid}: dropped {fn} ({len(payload)} bytes) -> {final}")
+        if meta["invoice"]:
+            classified += 1
+        print(f"  uid {uid}: dropped {fn} ({len(payload)} bytes) -> {final} "
+              f"tags={','.join(tags) or '-'} sidecar={fn}.metadata.json")
     if not dry:
         done.add(uid)
 
@@ -295,7 +552,9 @@ if not dry:
 m.logout()
 print(f"paperless-intake: {mailbox}@{user} — {len(uids)} message(s), "
       f"{skipped} already handled, {dropped} attachment(s) "
-      f"{'would be dropped' if dry else 'dropped'}"
+      f"{'would be dropped' if dry else 'dropped'} "
+      f"({classified} invoice-shaped → {INVOICE_TAG_SLUG}/, "
+      f"{'sidecars planned' if dry else 'sidecars written'})"
       f"{' [dry-run]' if dry else ''}")
 PY
 }
