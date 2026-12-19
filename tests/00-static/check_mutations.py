@@ -1256,6 +1256,20 @@ MUTATIONS = [
                "bootstrap write the zone (and, without credentials, die), "
                "so the gate-closed inertness assertion must go red",
     },
+    {
+        "name": "payments-ninja-gateway-idempotence-guard",
+        "file": "scripts/bootstrap-company.py",
+        "old": "    existing = _find_gateway(base, token, gw_key)  # IDEMPOTENCE GUARD: query-then-create",
+        "new": "    existing = None  # mutation: idempotence guard deleted",
+        "check": "tests/00-static/check_payments.py",
+        "why": "P2-3 — the Stripe credential push must query the Invoice "
+               "Ninja company gateway by its provider key BEFORE it "
+               "creates (query-then-create): deleting the guard makes "
+               "every rerun stack a duplicate Stripe gateway (each "
+               "duplicate mints a second payment widget and splits the "
+               "GoBD/DATEV money trail) and the idempotent-rerun journey "
+               "in check_payments.py goes red",
+    },
 ]
 
 
