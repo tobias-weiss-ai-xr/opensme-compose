@@ -291,6 +291,19 @@ MUTATIONS = [
               "round-trip check must both go red",
     },
     {
+        "name": "quote-chain-number-pattern-loosened",
+        "file": "scripts/quote-invoice-chain.sh",
+        "old": 'NUMBER_RE = re.compile(r"^\\d{4}-\\d{4}$")  # the rendered form both surfaces share',
+        "new": 'NUMBER_RE = re.compile(r"^\\d{3,4}-\\d{1,4}$")  # BROKEN: unaligned numbering',
+        "check": "tests/00-static/check_quote_chain.py",
+        "why": "the P2-5 chain lives from the InvoiceNinja-aligned numbering: "
+              "the Angebot surface must render exactly Ninja's "
+              "$year-$counter with a 4-digit counter and yearly reset — a "
+              "loosened shape (3-digit counters accepted) lets quotes and "
+              "invoices drift apart, so the static pattern pin AND the "
+              "offline selftest (its '2026-042' reject case) must both go red",
+    },
+    {
         "name": "caldav-portal-sogo-dav-disabled",
         "file": "mail/sogo.yml",
         "old": "SOGO_CALDAV_ENABLED: ${SOGO_CALDAV_ENABLED:-true}",
