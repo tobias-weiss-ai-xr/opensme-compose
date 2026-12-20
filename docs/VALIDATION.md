@@ -25,6 +25,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · DATEV-CSV bookkeeping exit (P2-4) | `tests/00-static/check_datev_export.py` — `scripts/datev-export.sh` renders the classic DATEV **Buchungsstapel** CSV (header `DATEV-Format CSV`, 41 fields, semicolon/quoted, decimal **Komma**, cp1252, CRLF, DDMM Belegdatum; Bruttomethode, BU-Schlüssel 3/2, SKR03 4300/8300 · SKR04 4400/4300, deterministic placeholder Debitor in 10000–69999) from the InvoiceNinja `/api/v1/invoices` JSON — exercised OFFLINE via `--from-json`/`--selftest` round-trip — plus the paperless journal stub (Buchungsjournal CSV + `gobd-10y` sidecar, sha256 evidence) and the manual-import path in `docs/datev-export.md` (full connector = P6+); tooth `datev-decimal-comma-dropped` proves the decimal-comma assertion bites | ✅ |
 | 0 · Quote→invoice→booking chain (P2-5) | `tests/00-static/check_quote_chain.py` — `scripts/quote-invoice-chain.sh` pins the chain contract OFFLINE (`--check`/`--render`/`--selftest`, no stack): the portal **Angebot** surface (simple-invoice generator behind the `invoices` router, route-standin) renders InvoiceNinja's exact numbering scheme (`$year-$counter`, `counter_number_padding` 4, yearly reset — one money tile, `contracts/tiles.yml` `angebot_tile`), the invoice keeps its own counter number and carries the `quote_number` reference, and every calrs booking references the customer org (`client_id` join key, `booking_source: calrs`, `deposit_invoice` link) so deposit invoice → paid (`status_id` 4 stops the ladder) → reminder e-mails ride **Stalwart** (DKIM per P3-1) on the P2-3 company gateway; `docs/quote-invoice-chain.md` documents scheme, org reference and flow, `docs/README.md` indexes it; tooth `quote-chain-number-pattern-loosened` proves the numbering pin bites | ✅ |
 | 0 · Video meetings gate (P3-4) | `tests/00-static/check_vc_meetings.py` — the `vc` profile renders both services (`vc-livekit` host-net + sanctioned `traefik.enable=false`, `vc-room` on `opensme-net` with the docker-provider labels incl. the **backtick-quoted** `Host(\`${VC_DOMAIN:-…}\`)` rule — unquoted Host() leaves the router permanently disabled), `contracts/tiles.yml` keeps the **Meet** tile resolving `VC_URL`/`VC_DOMAIN` via service/router `vc-room` with `vc-livekit` excluded from the catalog, portal/portal-web receive `VC_URL`, `CALRS_VC_URL` is declared in `.env.example` + consumed by the calendar service and calrs patch 0003 (`{uid}` → one room per booking) is present; `docs/meetings.md` documents the feature and is indexed in `docs/README.md`; tooth `vc-room-host-rule-unquoted` proves the Host-quoting assertion bites | ✅ |
+| 0 · Daily ops digest (P3-5) | `tests/00-static/check_notify_digest.py` — `scripts/notify-digest.sh` folds the day's alert sources into ONE mail (grouped by source: suite-monitor `ALERT`/`RECOVERED` spool/log, fail2ban `Ban` lines per jail with `Unban`/`Restore Ban`/`Found` noise filtered, free-form incoming spool archived under `processed/`) and stays idempotent under a timer (cursor advances only on a successful send, `--dry-run` renders without state, a re-run with nothing new sends nothing, a failed send retries instead of dropping the day) while `suite-monitor.sh DIGEST_MODE=1` spools the stanza and returns BEFORE the per-alert `mail` pipe (suppression proof; `DIGEST_MODE=0` keeps the legacy mail); shared `<spool>.lock` flock, agreed spool defaults, systemd unit+timer wiring in `docs/monitoring.md`; tooth `notify-digest-per-alert-mail-restored` proves the suppression assertion bites | ✅ |
 | 0 · Compose matrix | `tests/00-static/compose_config.py` — every overlay combination renders | ✅ |
 | 0 · Agent lint | `tests/00-static/check_agent.py` — dev-maintenance-bot knowledge/spec parity; docker-readonly = RO socket proxy (M12) | ✅ |
 | 0 · Realtime SSE gate windows | `tests/00-static/check_realtime_gate.py` — synthetic proof that gated collection windows survive slow POSTs (CI 2026-11-30 flake guard) | ✅ |
@@ -227,6 +228,29 @@ CI step or on its documented allowlist.
       `docs/meetings.md` documents the feature and docs/README.md indexes
       it; tooth `vc-room-host-rule-unquoted` proves the Host-quoting
       assertion bites
+- [x] `check_notify_digest.py` — P3-5 unified notification digest: `scripts/notify-digest.sh`
+      (executable, `set -uo pipefail`, exactly ONE `mail -r` per run) renders ONE
+      grouped digest from a fixture — suite-monitor section (spool stanzas plus the
+      still-failing gauge state), fail2ban section grouped per jail with the banned
+      IPs (`Unban`/`Restore Ban`/`Found` lines stay out), incoming spool carried
+      verbatim — with a subject naming the digest day and per-source counts;
+      idempotent under a systemd timer (cursor advances only after a successful
+      send, `--dry-run` renders without touching state, a re-run with nothing new
+      sends nothing, a failed send exits non-zero and leaves cursor/spool/incoming
+      intact so the retry re-sends the same day, `--force` sends when quiet) and
+      archives consumed spool stanzas under `processed/` (never re-sent);
+      `suite-monitor.sh` gains the `DIGEST_MODE` switch (default off): `maybe_alert`
+      spools the stanza and returns BEFORE the `mail` pipe (no per-alert mail — the
+      daily digest owns delivery; `RECOVERED` notices spool the same way), while
+      `DIGEST_MODE=0` keeps the legacy per-alert mail and spools nothing (no double
+      delivery); both scripts declare agreeing default spool paths and share the
+      `<spool>.lock` flock (a stanza appended while the digest consumes waits and
+      lands in the fresh spool); `docs/monitoring.md` documents the digest, the
+      `DIGEST_MODE` switch and the systemd unit+timer wiring (OnCalendar +
+      Persistent, no RFC1918 literals) with fail2ban named as a source, and
+      `docs/README.md` keeps indexing it; tooth
+      `notify-digest-per-alert-mail-restored` drops the digest-mode return and
+      proves the suppression assertion bites
 - [x] `check_caldav_portal.py` — CalDAV/CardDAV integration: SOGo secondary DAV sources, edge routers, env endpoint helpers and tile-based portal calendar/contacts contract
 - [x] `check_engine_rest_guard.py` — Operaton public `/engine-rest` block: security note, high-priority `camunda-rest-block` router with `noop@internal`, ordinary router host-only, bootstrap docs state internal-only access
 - [x] `check_tasks.py` — portal team-tasks backend contract: stores-Pfad `TASKS_DATA_PATH`/Cap `TASKS_MAX_TASKS`, Cap-Eviction nur erledigter Aufgaben, `may_complete`-Guard (nur Zuständiger/Autor bei Status/Löschen), 5 `/api/tasks`-Routen hinter `require_session`, Author aus Session, 403-Helper
