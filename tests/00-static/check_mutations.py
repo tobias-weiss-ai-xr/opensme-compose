@@ -142,6 +142,19 @@ MUTATIONS = [
               "quoted form must stay pinned",
     },
     {
+        "name": "calendar-radicale-resourcetype-dropped",
+        "file": "services/radicale.yml",
+        "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
+        "new": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{}'",
+        "check": "tests/00-static/check_calendar_depth.py",
+        "why": "the P3-3 calendar gate: the predefined-collections VCALENDAR "
+              "bootstrap is what gives every NEW rooms/org principal a "
+              "usable calendar collection (RESOURCETYPE calendar) without a "
+              "client-side MKCALENDAR — dropping the resourcetype config "
+              "leaves freshly created org-<org>/rooms principals with an "
+              "empty, unusable home, so the depth gate must go red",
+    },
+    {
         "name": "traefik-raw-docker-socket",
         "file": "docker-compose.yml",
         "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"
