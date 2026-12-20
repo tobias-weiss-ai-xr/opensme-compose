@@ -148,6 +148,77 @@ If a deployment ever needs to *show* real staff availability on the
 booking page, that is a new, separate feature — not "just point calrs at
 SOGo" — and must preserve the free/busy-only contract above.
 
+## Calendar depth: resource rooms + per-org group calendars (P3-3)
+
+The dedicated store does more than hold bookings: the overlay
+[`services/radicale.yml`](../services/radicale.yml) turns `calendar-radicale`
+into a shared calendar backend for **resource rooms** and **per-org group
+calendars** — consumed by calendar clients (the sogo6 external-calendar
+source, DAVx5, Thunderbird), never rendered through the public booking page
+and never a portal tile of their own. Merge it with
+`COMPOSE_FILE=docker-compose.yml:services/radicale.yml` (it only adds
+config keys — netns, healthcheck and volumes are inherited from the base
+`calendar-radicale` service). It adds exactly two things:
+
+1. **An explicit rights file** (`rights.type = from_file`, compose config
+   mounted at `/config/rights`). Radicale 3 evaluates the rules **top-down,
+   FIRST match wins, and no match means access is DENIED** — default-deny,
+   with `user: ^(.+)$` only ever matching a logged-in identity (anonymous
+   requests match nothing, so the htpasswd gate stays the outer lock). The
+   shipped rules:
+
+   | Rule | Grants | Why |
+   |---|---|---|
+   | `[root-discovery]` | `R` on the store root | authenticated users may LIST collection hrefs (calrs walks the root with PROPFIND depth:1 — no event data) |
+   | `[calrs-booking]` | `RrwW` on `${RADICALE_USER}`'s tree | the booking principal keeps full control: source discovery, write-back (`PUT/DELETE /booking/main/*.ics`), `calendar-setup.sh` MKCALENDAR |
+   | `[own-principal]` | `RrwW` on the caller's own tree | every principal manages its own collections — this is what makes `rooms/<room-id>/calendar` and `org-<org>/calendar` provisionable via plain CalDAV |
+   | `[shared-rooms-and-orgs]` | `r` on `rooms/…` and `org-<org>/…` | the two shared trees are readable (events + free/busy) by every authenticated user; writes stay with the owning principal |
+
+   Privacy contract unchanged: the shared rule grants read `r` only — no
+   write, no escalation — and the store still holds ONLY public bookings
+   plus deliberately shared rooms/org calendars, never staff/SOGo calendars.
+
+2. **Predefined collections**
+   (`storage.predefined_collections = {"calendar": {"tag": "VCALENDAR"}}`):
+   every NEWLY created principal starts with a real VCALENDAR collection —
+   a fresh `org-<org>` or `rooms/<room-id>` principal gets a usable calendar
+   (calendar `RESOURCETYPE`) without a client-side MKCALENDAR. Existing
+   principals (the booking tree) are never touched: predefined collections
+   apply only at principal creation.
+
+Clients that read these trees depend on calrs' Radicale resourcetype
+compatibility: Radicale renders the calendar resourcetype as
+`<C:calendar />` (space before the self-closing slash) and stock calrs
+v1.6.0's substring match misses it — calrs patch
+`images/calrs/patches/0002-caldav-radicale-resourcetype.patch` (backport of
+upstream PR #135) fixes the parser so calendar discovery, sync and
+write-back keep working on this store (see step 1 in *Deploy*).
+
+The sogo6 side of the store stays the CalDAV mirror of the booking tree:
+`scripts/provision-sogo-caldav.sh` subscribes the testuser to the
+`/dav/booking/main/` **collection** href as a `caldav` (REPORT) source with
+the Radicale booking credentials — the same subscription picks up the
+shared rooms/org calendars by pointing at their collection hrefs, since
+the `[shared-rooms-and-orgs]` rule lets any authenticated principal read
+them.
+
+### The gate
+
+`tests/00-static/check_calendar_depth.py` (Layer 0, offline) pins the
+contract above: the overlay's rights file + `/config/rights` mount, the
+predefined-collection VCALENDAR bootstrap, the read-only shared
+rooms/org rule, calrs patch 0002 present and referenced, the sogo6 CalDAV
+source shape, and the untouched calendar tile
+(`calendar` routes calrs, `calendar-radicale` stays catalog-excluded) —
+plus this documentation staying indexed in
+[docs/README.md](README.md). The mutation tooth
+`calendar-radicale-resourcetype-dropped` proves the resourcetype assertion
+bites (dropping the predefined-collections config must fail Layer 0).
+
+```bash
+python3 tests/00-static/check_calendar_depth.py
+```
+
 ## SOGo6 ↔ calrs: testuser's groupware calendar connected to the booking store
 
 `scripts/provision-sogo-caldav.sh` (idempotent) connects the demo user's SOGo6
