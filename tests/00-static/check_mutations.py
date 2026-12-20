@@ -117,6 +117,18 @@ MUTATIONS = [
               "openedusuite.org)",
     },
     {
+        "name": "vc-room-host-rule-unquoted",
+        "file": "docker-compose.yml",
+        "old": "traefik.http.routers.vc-room.rule=Host(`${VC_DOMAIN:-vc.opensme.graphwiz.ai}`)",
+        "new": "traefik.http.routers.vc-room.rule=Host(${VC_DOMAIN:-vc.opensme.graphwiz.ai})",
+        "check": "tests/00-static/check_vc_meetings.py",
+        "why": "the P3-4 vc gate: an unquoted Host(...) rule is parsed by "
+              "traefik v2 as a 'not defined' domain -> the vc-room router "
+              "is created but permanently DISABLED and the Meet tile/booking "
+              "room links 404 (same failure class as sogo6-router-rule-"
+              "unquoted); the backtick-quoted form must stay pinned",
+    },
+    {
         "name": "traefik-raw-docker-socket",
         "file": "docker-compose.yml",
         "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"

@@ -87,6 +87,7 @@ LAYERS = {
             ("Payments wiring (Stripe → InvoiceNinja + calrs deposit)", "tests/00-static/check_payments.py"),
             ("DATEV-CSV bookkeeping exit (InvoiceNinja → Kanzlei, P2-4)", "tests/00-static/check_datev_export.py"),
             ("Quote→invoice→booking chain (Angebot numbering + CalRS org ref, P2-5)", "tests/00-static/check_quote_chain.py"),
+            ("Video meetings gate (vc profile + Meet tile + calrs room URL, P3-4)", "tests/00-static/check_vc_meetings.py"),
             ("Outbound LLM payload patterns", "tests/00-static/check_outbound_patterns.py"),
             ("Notes celery broker auth", "tests/00-static/check_notes_broker.py"),
             ("Intercom API broker contract", "tests/00-static/check_intercom_broker.py"),
