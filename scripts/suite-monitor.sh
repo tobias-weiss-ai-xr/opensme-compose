@@ -51,6 +51,16 @@
 #   STATE_DIR        cooldown state dir (default /var/lib/opensme-monitor)
 #   MONITOR_LOG      log file (default /var/log/opensme-suite-monitor.log)
 #   SUPPRESS_MAIL    set to 1 for dry-runs (log only, no mail)
+#   DIGEST_MODE      set to 1 to spool alerts for scripts/notify-digest.sh
+#                    (P3-5) instead of mailing each state change: the
+#                    monitor writes ALERT/RECOVERED stanzas to the spool
+#                    and ONE daily digest mail (suite-monitor events +
+#                    fail2ban bans, grouped by source) goes out instead of
+#                    a mail per failing check per run. Default 0 = the
+#                    legacy per-alert mail below (see docs/monitoring.md,
+#                    'The daily digest').
+#   DIGEST_SPOOL_DIR digest spool dir (default $STATE_DIR/digest-spool;
+#                    consumed — and truncated — by notify-digest.sh)
 #   LOKI_URL         central Loki base URL for C8 (default: the front door
 #                    http://contextual-intelligence.graphwiz.ai:3101 — the
 #                    fleet host must point this at the VPN-internal twin,
@@ -99,6 +109,25 @@ log()  { echo "$(date '+%F %T') $*"; }
 # ── alert plumbing: mail with per-failure cooldown ──────────────────
 mkdir -p "$STATE_DIR" 2>/dev/null || true
 
+# ── digest spool (P3-5): ONE daily digest instead of a mail per state change ──
+# In DIGEST_MODE=1 every alert/recovery lands as a tab-separated stanza in
+# $DIGEST_SPOOL_DIR/alerts.log and scripts/notify-digest.sh folds them (plus
+# fail2ban bans and any spool file) into a single daily digest mail. The
+# append holds the same flock the digest consumer takes on
+# <spool>.lock, so a stanza written while the digest reads waits and lands
+# in the fresh spool — never lost, never doubled.
+DIGEST_MODE="${DIGEST_MODE:-0}"
+DIGEST_SPOOL_DIR="${DIGEST_SPOOL_DIR:-${STATE_DIR}/digest-spool}"
+
+spool_alert() {
+    local key="$1" status="$2" msg="$3"
+    mkdir -p "$DIGEST_SPOOL_DIR" 2>/dev/null || return 0
+    (
+        flock 8 2>/dev/null || true
+        printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$(date -Is)" "$key" "$status" "$msg"
+    ) 8>> "$DIGEST_SPOOL_DIR/alerts.log.lock" >> "$DIGEST_SPOOL_DIR/alerts.log"
+}
+
 maybe_alert() {
     local key="$1" msg="$2"
     local fp="$STATE_DIR/${key}.alert"
@@ -113,6 +142,11 @@ maybe_alert() {
     echo "$now" > "$fp"
     log "ALERT: $key — $msg"
     if [[ "${SUPPRESS_MAIL:-0}" == "1" ]]; then
+        return
+    fi
+    if [[ "$DIGEST_MODE" == "1" ]]; then
+        spool_alert "$key" "ALERT" "$msg"
+        log "ALERT spooled for the daily digest (per-alert mail suppressed): $key"
         return
     fi
     echo -e "openSME suite-monitor failure on $(hostname -f 2>/dev/null || hostname)\n\n$key\n$msg\n\nCheck: $MONITOR_LOG\nTime: $(date -Is)" \
@@ -421,7 +455,11 @@ for fp in "$STATE_DIR"/*.alert; do
     key=$(basename "$fp" .alert)
     rm -f "$fp"
     log "RECOVERED: $key"
-    if [[ "${SUPPRESS_MAIL:-0}" != "1" ]]; then
+    if [[ "${SUPPRESS_MAIL:-0}" == "1" ]]; then
+        :
+    elif [[ "$DIGEST_MODE" == "1" ]]; then
+        spool_alert "$key" "RECOVERED" "check recovered (daily digest)"
+    else
         echo -e "openSME suite-monitor check '$key' recovered on $(hostname)\n\nTime: $(date -Is)" \
             | mail -r "$MAIL_FROM" -s "[openSME] suite-monitor RECOVERED: $key" "$ALERT_TO" || true
     fi

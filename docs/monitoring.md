@@ -6,7 +6,7 @@ above it (adopted from the openEduSuite observability stack, 2026-12-12):
 | Layer | Where | Cadence | Catches |
 |:------|:------|:--------|:--------|
 | Container `healthcheck:` | every compose service (gate: `check_perf.py`; documented opt-outs live in `contracts/health.yml` → exempt) | 30s | a process that is up but not serving |
-| Smoke suite `suite-monitor.sh` (C1–C9) | systemd timer on the fleet VM, mail on state change | 15min | cross-service journeys: edge routes, OIDC token types, auth errors, broker login, matrix versions, Loki stream inventory, refresh chain |
+| Smoke suite `suite-monitor.sh` (C1–C9) | systemd timer on the fleet VM, mail on state change — or `DIGEST_MODE=1` spools alerts for the [daily digest](#the-daily-digest-p3-5) instead | 15min | cross-service journeys: edge routes, OIDC token types, auth errors, broker login, matrix versions, Loki stream inventory, refresh chain |
 | Probe layer (blackbox + rules) | containerized exporter scraped by the host Prometheus | 15s | vhost liveness/content, **mail endpoint reachability**, TLS horizon |
 
 ## The probe layer
@@ -56,6 +56,86 @@ in host_vars). Routing there follows the openEduSuite table:
 
 Synthetic probes `FleetRoutingCritical`/`FleetRoutingWarning` verified both
 legs on 2026-12-12; the critical leg is visible in the incident-bridge log.
+
+## The daily digest (P3-5)
+
+Before P3-5 every alert source notified on its own: the suite monitor
+mailed **per failing check per run** (a mail storm exactly when the fleet
+is unhealthy) and fail2ban only wrote its log, so ban events surfaced
+nowhere. Since P3-5 there is ONE daily ops digest, grouped by source:
+
+```bash
+scripts/notify-digest.sh             # one mail: suite-monitor + fail2ban + spool
+scripts/notify-digest.sh --dry-run   # render to stdout (no mail, no state)
+scripts/notify-digest.sh --force     # send even when everything is quiet
+```
+
+| Source | Read from |
+|:-------|:----------|
+| suite-monitor events (`ALERT`/`RECOVERED`) | the digest spool `suite-monitor.sh` appends to in `DIGEST_MODE=1` (`$STATE_DIR/digest-spool/alerts.log`, default `/var/lib/opensme-monitor/digest-spool/alerts.log`); an empty spool falls back to the `ALERT:`/`RECOVERED:` lines of the monitor log, so the digest works before the monitor is flipped to digest mode |
+| fail2ban bans | `NOTICE [jail] Ban <ip>` lines of `/var/log/fail2ban.log` (+ its `.1` neighbour), grouped per jail with the banned IPs — `Unban`/`Restore Ban`/`Found` lines stay out |
+| free-form stanzas | every file dropped into `/var/lib/opensme-notify/incoming/`, archived under `processed/` after the send (never re-sent) |
+
+The body also reports the monitor's current state from the exported
+gauges (`suite_monitor_*` node_exporter textfile), so a check that is
+STILL failing surfaces in every digest even when its alert line is older
+than the window.
+
+**Switching the per-alert mail off** is a monitor flag, not a code change:
+
+```bash
+DIGEST_MODE=1 suite-monitor.sh      # spool alerts instead of mailing per run
+```
+
+In digest mode `maybe_alert` writes the stanza and returns BEFORE the
+`mail` pipe; recovery notices are spooled the same way. The append and
+the digest's consume both take a flock on `<spool>.lock`, so a stanza
+written while the digest reads waits and lands in the fresh spool —
+nothing lost, nothing doubled. `DIGEST_MODE=0` (the default) keeps the
+legacy per-alert mail, e.g. while the timer below is not installed yet.
+
+The digest is idempotent, so a timer that fires twice cannot double-send:
+
+* a cursor file (`/var/lib/opensme-notify/last-digest.epoch`) records what
+  was already sent — a re-run with nothing new sends NOTHING (no "all
+  quiet" spam);
+* a failed send exits non-zero and leaves cursor, spool and incoming dir
+  untouched — the next run retries the same content instead of dropping
+  the day;
+* `--dry-run` renders without touching any state (repeatable).
+
+Wire it on the fleet VM as a systemd timer (operator install — the repo
+ships no units; a cron `0 18 * * *` line is equivalent):
+
+```ini
+# /etc/systemd/system/opensme-notify-digest.service
+[Unit]
+Description=openSME daily ops digest (suite-monitor + fail2ban, P3-5)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/opensme-compose/compose/scripts/notify-digest.sh
+
+# /etc/systemd/system/opensme-notify-digest.timer
+[Unit]
+Description=Daily openSME ops digest
+
+[Timer]
+OnCalendar=*-*-* 18:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+`systemctl enable --now opensme-notify-digest.timer`, then prove the leg
+with `scripts/notify-digest.sh --dry-run`. The contract is pinned
+statically by `tests/00-static/check_notify_digest.py` (wired into
+`tests/run.py --layer 0`): the digest exists/executable, renders from a
+fixture, sends exactly one mail and stays silent on re-runs, and
+`DIGEST_MODE=1` really suppresses the individual per-alert mails (the
+`notify-digest-per-alert-mail-restored` mutation proves that assertion
+bites — see docs/VALIDATION.md).
 
 ## Netns groups (numiptent discipline)
 

@@ -583,6 +583,22 @@ MUTATIONS = [
               "JWKS-validating backend (ocis: 'invalid number of segments')",
     },
     {
+        "name": "notify-digest-per-alert-mail-restored",
+        "file": "scripts/suite-monitor.sh",
+        "old": '        spool_alert "$key" "ALERT" "$msg"\n'
+               '        log "ALERT spooled for the daily digest (per-alert mail '
+               'suppressed): $key"\n'
+               '        return\n',
+        "new": '        log "ALERT spooled for the daily digest"\n',
+        "check": "tests/00-static/check_notify_digest.py",
+        "why": "P3-5 — dropping the return in the DIGEST_MODE branch falls "
+               "through to the per-alert `mail` pipe: one mail per failing "
+               "check per run again (a mail storm exactly when the fleet is "
+               "unhealthy) on top of the digest, so the check's suppression "
+               "proof (DIGEST_MODE=1 must send NO individual alert mail) "
+               "must go red",
+    },
+    {
         "name": "suite-c3-event-store-regression",
         "file": "scripts/suite-monitor.sh",
         "old": 'JWT_APPS="${MONITOR_JWT_APPS:-${OC_OIDC_CLIENT_ID:-}}"',
