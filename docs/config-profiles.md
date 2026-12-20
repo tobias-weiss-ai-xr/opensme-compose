@@ -82,19 +82,70 @@ secrets. Webmail itself keeps logging in via SSO/XOAUTH2.
 * **Element config**: ship alongside the desktop installer or drop into
   `%APPDATA%/Element` / `~/.config/Element` per workstation.
 
-## Mobile rollout sheet (P3-2 preview)
+## Mobile rollout sheet + QR codes (P3-2)
 
-The per-device rollout sheet for a new team — print or paste into the
-onboarding ticket:
+The profiles are only half of onboarding — the phone in the new employee's
+hand is the other half. `scripts/mobile-rollout.py` reuses the P1-3 builders
+(it imports `config_profiles.py`, which imports the bootstrap-company tile
+mapping, so the sheet can never disagree with the deployed routes) and
+renders a per-user, printable **mobile rollout sheet** next to the profiles:
+
+```sh
+scripts/mobile-rollout.py company-anequado.yml \
+    --domain opensme.graphwiz.ai \
+    --outdir ./profiles-anequado \
+    [--user max@anequado.opensme.graphwiz.ai] [--base-url https://home.…]
+```
+
+Output is deterministic (re-runs are diffable); exit 0 = profiles + sheet
+written:
+
+```
+profiles-anequado/anequado.mobileconfig                 P1-3
+profiles-anequado/anequado-element-config.json          P1-3
+profiles-anequado/anequado-thunderbird-autoconfig.xml   P1-3
+profiles-anequado/anequado-davx5-setup.txt              P3-2 Android paste card
+profiles-anequado/mobile-rollout.html                   P3-2 the rollout sheet
+```
+
+The sheet carries **one QR code per profile**, each encoding the tenant-web
+download URL the PORTAL tile serves (`https://home.<sub>.<fleet>/profiles/
+<artifact>`): the `.mobileconfig` (iOS Mail/Calendar/Contacts in one
+payload), the DAVx5 setup card (Android calendar/contacts) and the Element
+config. Scan → download opens → install wizard. Every platform card is
+1-tap: iOS profile install (Settings → Profile → Install), DAVx5
+"login URL" flow with the SOGo DAV endpoint pre-printed, Element mobile with
+the homeserver pinned to `chat.<sub>.<fleet>`. The DAVx5 card also names the
+IMAP/SMTP host (`mail.<mail_domain>`, 993/465 SSL) for the optional mail app.
+
+Per-device summary:
 
 | Device | Calendar/Contacts | Mail | Chat | Notes |
 |--------|-------------------|------|------|-------|
-| iPhone/iPad | `.mobileconfig` (CalDAV) | `.mobileconfig` (mail account) | Element iOS, homeserver `chat.<sub>.<fleet>` | One install prompt per account; app password on first sync |
-| macOS | `.mobileconfig` (CalDAV + CardDAV) | `.mobileconfig` (mail account) | Element Desktop + `element-config.json` | System Preferences → Profiles shows all three |
-| Android | DAVx5 against `https://webmail.<sub>.<fleet>/SOGo/dav/<user>/` | any IMAP app, autoconfig values from the XML | Element Android | DAVx5 profile is the P3-2 follow-up — same endpoints |
+| iPhone/iPad | `.mobileconfig` QR (CalDAV + CardDAV) | `.mobileconfig` QR (IMAP/SMTP) | Element iOS, homeserver `chat.<sub>.<fleet>` | One install prompt per account; app password on first sync |
+| macOS | `.mobileconfig` QR | `.mobileconfig` QR | Element Desktop + `element-config.json` | System Settings → Profiles shows all three |
+| Android | DAVx5 setup-card QR → `https://webmail.<sub>.<fleet>/SOGo/dav/<user>/` | any IMAP app, host from the card | Element Android | App password typed, never scanned |
 | Thunderbird | calendar via SOGo DAV | autoconfig XML (zero-click wizard) | — | Host the XML at the `.well-known` URL |
 
-Outlook (EAS) and Android intent-URL profiles stay a follow-up of P1-3;
+**QRs carry URLs only — never secrets.** DAV and IMAP accept per-device app
+passwords (`scripts/stalwart-app-password.sh`), which are typed, not
+scanned. QR payloads are bare https URLs: no userinfo, no query string, no
+credential-looking token, and the profiles themselves stay username-only.
+
+The pixels are proven, not trusted: `tests/00-static/check_mobile_profiles.py`
+renders from a fixture manifest and DECODES every embedded QR with its own
+stdlib decoder (format-info BCH check, mask recovery, zigzag read,
+de-interleave, Reed–Solomon syndrome check), asserting each QR decodes to
+exactly the expected download URL of the profile in its card and matches the
+`data-qr-payload` attribute. The mutation tooth
+`mobile-rollout-qr-download-path-flipped` flips the served path and requires
+the check to go red — a wrong URL inside the pixels fails even when the
+sheet text still looks plausible. The QR encoder itself (byte mode, EC level
+L, versions 1–10, all eight masks scored) is ~120 lines of auditable
+stdlib-only Python — no new dependency — and is verified bit-exact against a
+reference QR library across versions and masks.
+
+Outlook (EAS) and Android intent-URL profiles stay a follow-up;
 the manifest and host mapping already carry everything they need.
 
 ## Bootstrap execution

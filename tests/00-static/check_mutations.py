@@ -1287,6 +1287,19 @@ MUTATIONS = [
                "silently stop working on day one",
     },
     {
+        "name": "mobile-rollout-qr-download-path-flipped",
+        "file": "scripts/mobile-rollout.py",
+        "old": 'DOWNLOAD_PATH = "profiles"',
+        "new": 'DOWNLOAD_PATH = "profilesx"  # BROKEN: QR points at a dead path',
+        "check": "tests/00-static/check_mobile_profiles.py",
+        "why": "P3-2 mobile first-class — every QR on the rollout sheet must encode "
+               "the tenant-web download URL the portal actually serves "
+               "(https://home.<sub>.<fleet>/profiles/<artifact>, DOWNLOAD_PATH); a "
+               "flipped path sends every phone scan to a 404 while the sheet text "
+               "still looks plausible, so the pixel-decode asserts (independent "
+               "stdlib QR decoder) must go red",
+    },
+    {
         "name": "company-online-idempotence-guard",
         "file": "scripts/bootstrap-company.py",
         "old": "    existing = _org_by_domain(base, token, dom)  # IDEMPOTENCE GUARD: query-then-create",
