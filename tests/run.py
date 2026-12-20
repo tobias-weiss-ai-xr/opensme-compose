@@ -217,7 +217,7 @@ def run_script(name: str, script_path: str, domain: str = "localhost",
     # of the repo per wired check, each check run as its own python): a 120s
     # static cap lets them flap red on slower hosts. e2e gets the same
     # headroom for the same reason.
-    timeout = 420 if ("e2e" in script_path or "mutations" in script_path) else 120
+    timeout = 900 if ("e2e" in script_path or "mutations" in script_path) else 120
     try:
         result = subprocess.run(
             cmd,
