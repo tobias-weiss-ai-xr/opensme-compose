@@ -68,6 +68,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -112,6 +113,61 @@ MONITOR_CHECK_DETAILS = {
 }
 
 STATUS_RANK = {"operational": 0, "degraded": 1, "down": 2}
+
+# --selftest renders with this fixed timestamp, so the selftest output is
+# byte-deterministic (diff-able, greppable in gate logs).
+SELFTEST_NOW = "2026-12-12T06:00:00Z"
+
+# Embedded offline sample for --selftest: verbatim /api/v1/query response
+# shapes (same contract as tests/fixtures/status-sample.json), shrunk to
+# one series per response class. It deliberately contains all three
+# statuses — a down public probe (notes), a red monitor check (C8) and the
+# iptables budget at the alert line, everything else green — so the
+# selftest proves the full vocabulary renders, not just the happy path.
+SELFTEST_FIXTURE: dict[str, dict] = {
+    "probes": {
+        "status": "success",
+        "data": {"result": [
+            {"metric": {"instance": "https://notes.opensme.graphwiz.ai/",
+                        "job": "opensme-blackbox-http_fleet"},
+             "value": [1765519200, "0"]},
+            {"metric": {"instance": "https://www.opensme.graphwiz.ai/",
+                        "job": "opensme-blackbox-http_fleet"},
+             "value": [1765519200, "1"]},
+            {"metric": {"instance": "mail.opensme.graphwiz.ai:993",
+                        "job": "opensme-blackbox-imap"},
+             "value": [1765519200, "1"]},
+        ]},
+    },
+    "monitor": {
+        "status": "success",
+        "data": {"result": [
+            {"metric": {"check": "C1"}, "value": [1765519200, "1"]},
+            {"metric": {"check": "C8"}, "value": [1765519200, "0"]},
+        ]},
+    },
+    "numiptent_held": {
+        "status": "success",
+        "data": {"result": [
+            {"metric": {"instance": "opensme-vm:9100"},
+             "value": [1765519200, "1747"]},
+        ]},
+    },
+    "numiptent_limit": {
+        "status": "success",
+        "data": {"result": [
+            {"metric": {"instance": "opensme-vm:9100"},
+             "value": [1765519200, "2000"]},
+        ]},
+    },
+    "node_up": {
+        "status": "success",
+        "data": {"result": [
+            {"metric": {"instance": "opensme-vm:9100", "job": "node"},
+             "value": [1765519200, "1"]},
+        ]},
+    },
+}
 
 
 # ── inputs ────────────────────────────────────────────────────────────────
@@ -399,6 +455,69 @@ def parse_now(raw: str) -> dt.datetime:
     return moment
 
 
+# ── selftest ──────────────────────────────────────────────────────────────
+def validate_feed(feed: dict) -> list[str]:
+    """Contract checks the renderer promises — violations mean a broken
+    feed would have been published (that is what exit 1 must prevent)."""
+    problems: list[str] = []
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z",
+                        feed.get("generated", "")):
+        problems.append(f"generated not UTC ISO-8601 Z: {feed.get('generated')!r}")
+    names = [c.get("name") for c in feed.get("components", [])]
+    if names != sorted(names):
+        problems.append(f"components not sorted by name: {names}")
+    if not names:
+        problems.append("no components rendered — an empty feed would read "
+                        "as 'everything fine'")
+    seen: set[str] = set()
+    for comp in feed.get("components", []):
+        status = comp.get("status")
+        if status not in STATUS_RANK:
+            problems.append(f"component {comp.get('name')!r}: status "
+                            f"{status!r} outside the vocabulary")
+        else:
+            seen.add(status)
+        check_names = [c.get("name") for c in comp.get("checks", [])]
+        if check_names != sorted(check_names):
+            problems.append(f"component {comp.get('name')!r}: checks not sorted")
+        for chk in comp.get("checks", []):
+            if chk.get("status") not in STATUS_RANK:
+                problems.append(f"component {comp.get('name')!r}: check "
+                                f"{chk.get('name')!r} status "
+                                f"{chk.get('status')!r} outside vocabulary")
+        if comp.get("checks"):
+            if comp.get("status") != worst(comp["checks"]):
+                problems.append(f"component {comp.get('name')!r}: status is "
+                                "not the worst of its checks")
+    if seen != set(STATUS_RANK):
+        problems.append("selftest sample must exercise the full vocabulary "
+                        f"(operational/degraded/down); rendered only {sorted(seen)}")
+    return problems
+
+
+def run_selftest() -> int:
+    """--selftest: replay the embedded sample through the REAL pipeline
+    (collect → build → validate) and exit 0 only if the feed contract
+    holds. The wiring gate (tests/00-static/check_status_page.py) runs
+    this before trusting anything else."""
+    data = {key: SELFTEST_FIXTURE.get(key) or {} for key in QUERIES}
+    try:
+        feed = build_feed(data, parse_now(SELFTEST_NOW))
+    except SystemExit as exc:
+        print(f"status_page selftest: pipeline refused the sample: {exc}",
+              file=sys.stderr)
+        return 1
+    text = json.dumps(feed, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    problems = validate_feed(feed)
+    if problems:
+        for problem in problems:
+            print(f"status_page selftest: FAIL {problem}", file=sys.stderr)
+        return 1
+    sys.stdout.write(text)
+    print(f"status_page selftest: OK — {summarize(feed)}", file=sys.stderr)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -408,6 +527,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="replay a recorded Prometheus answer (JSON, see "
                          "tests/fixtures/status-sample.json) instead of "
                          "querying --prom")
+    ap.add_argument("--selftest", action="store_true",
+                    help="replay the embedded offline sample through the "
+                         "real pipeline and exit 0 only if the feed "
+                         "contract holds (no fleet contact — the wiring "
+                         "gate runs this first)")
     ap.add_argument("--out", help="write status.json here (default: stdout)")
     ap.add_argument("--timeout", type=float, default=10.0,
                     help="per-query HTTP timeout in seconds (default: %(default)s)")
@@ -415,6 +539,20 @@ def main(argv: list[str] | None = None) -> int:
                     help="ISO-8601 override of the generation timestamp "
                          "(deterministic output for tests)")
     args = ap.parse_args(argv)
+
+    if args.selftest:
+        rc = run_selftest()
+        if rc == 0 and args.out:
+            # same atomic-ish write path as a live run, so the gate can
+            # exercise --out without touching a fleet
+            feed = build_feed({k: SELFTEST_FIXTURE.get(k) or {} for k in QUERIES},
+                              parse_now(SELFTEST_NOW))
+            target = Path(args.out)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps(feed, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                encoding="utf-8")
+        return rc
 
     feed = build_feed(collect_data(args), parse_now(args.now))
     text = json.dumps(feed, indent=2, sort_keys=True, ensure_ascii=False) + "\n"

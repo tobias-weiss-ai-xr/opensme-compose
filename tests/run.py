@@ -95,6 +95,7 @@ LAYERS = {
             ("Tenant proof page contract", "tests/00-static/check_proof_page.py"),
             ("Chat: Tuwunel cutover contract", "tests/00-static/check_chat_tuwunel.py"),
             ("Suite-monitor guards (M1–M9)", "tests/00-static/check_monitoring.py"),
+            ("Status page LIVE wiring (timer, vhost, tile — P4-4)", "tests/00-static/check_status_page.py"),
             ("Dev-maintenance-bot agent lint", "tests/00-static/check_agent.py"),
             ("Realtime SSE gate windows (flake guard)", "tests/00-static/check_realtime_gate.py"),
             ("Ruff lint for production Python dirs", "tests/00-static/check_ruff.py"),
