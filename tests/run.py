@@ -102,6 +102,7 @@ LAYERS = {
             ("Realtime SSE gate windows (flake guard)", "tests/00-static/check_realtime_gate.py"),
             ("Ruff lint for production Python dirs", "tests/00-static/check_ruff.py"),
             ("Config-profile generator (P1-3 onboarding)", "tests/00-static/check_config_profiles.py"),
+            ("Mobile rollout sheet + QR codes (P3-2 mobile first-class)", "tests/00-static/check_mobile_profiles.py"),
             ("Predictive-agent privacy/parse gate", "tests/00-static/check_predictive_agent.py"),
             ("Portal AI outbound privacy gate", "tests/00-static/check_portal_ai_privacy.py"),
             ("Backup drift guard", "tests/00-static/check_backup.py"),
