@@ -76,7 +76,7 @@ directories:
 | [sbom.md](sbom.md) | SBOM/VEX supply-chain gate: canonical inventory, pin allowlist, Syft/Trivy evidence, freshness, VEX delta/regression gate + history ledger, gate-trip issue reaction, and rollback |
 | [security-hardening.md](security-hardening.md) | Implemented security fixes: portal RBAC, loopback monitoring, broker origin/body/session hardening, OpenWebUI bootstrap, AI bot allowlist, remaining risks |
 | [mail.md](mail.md) | Mail scope: closed system by design — why no MX/SPF/DKIM/DMARC are published, what still works, and the checklist for opening it later |
-| [calendar.md](calendar.md) | Public calendar (calrs + Radicale): booking pages, free/busy-only privacy contract, deploy steps |
+| [calendar.md](calendar.md) | Public calendar (calrs + Radicale): booking pages, free/busy-only privacy contract, resource rooms + per-org group calendars via the radicale rights file (P3-3), deploy steps |
 | [COMPLIANCE.md](COMPLIANCE.md) | Compliance reporting (`make compliance`), report formats, scheduling |
 | [ROADMAP.md](ROADMAP.md) | Current scope, in-flight work, backlog, perf-budget targets |
 | [opencloud.md](opencloud.md) | OpenCloud deployment: OIDC, DAV, Office integration and the production S3 overlay |
