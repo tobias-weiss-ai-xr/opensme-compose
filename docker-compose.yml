@@ -939,11 +939,16 @@ services:
       NODE_IP: ${VC_PUBLIC_IP:?set VC_PUBLIC_IP}
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
-      # NO traefik docker labels on purpose: host-networked containers
-      # are routed from the fleet edge via a static file service
-      # (dynamic/routers.yml -> http://127.0.0.1:7880), same file-router
-      # pattern as the calendar/vc edge. Repo-local traefik users: point
-      # your edge at 127.0.0.1:${VC_TCP_PORT... port 7880} similarly.
+      # traefik.enable=false on purpose (the only sanctioned DISABLE in the
+      # stack): a host-networked container has no opensme-net IP for the
+      # docker provider to target. Signaling (/rtc, /twirp) is routed from
+      # the fleet edge via a static file service (dynamic/routers.yml ->
+      # http://127.0.0.1:7880), same file-router pattern as the calendar
+      # edge. The explicit disable keeps a future exposedByDefault=true
+      # flip from minting a Host(`opensme-vc-livekit`) router to nowhere.
+      # Repo-local traefik users: point your edge at
+      # 127.0.0.1:${VC_TCP_PORT... port 7880} similarly.
+      - "traefik.enable=false"
     healthcheck:
       # image ships busybox/wget; the signaling port answers a plain
       # `GET /` with 200 "OK" — no auth, no special route needed
@@ -994,7 +999,13 @@ services:
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
       - "traefik.enable=true"
+      # pin the docker-provider network: the edge is attached to several
+      # networks (opensme-net, traefik-web in coexist/system-traefik
+      # setups) — without this it may resolve vc-room's IP on the wrong
+      # one and route to nowhere (same label as sogo6/umami)
+      - "traefik.docker.network=opensme-net"
       - "traefik.http.services.vc-room.loadbalancer.server.port=8090"
+      # Host() MUST stay backtick-quoted — unquoted Host() crashes traefik v2
       - "traefik.http.routers.vc-room.rule=Host(`${VC_DOMAIN:-vc.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.vc-room.entrypoints=websecure"
       - "traefik.http.routers.vc-room.tls=true"

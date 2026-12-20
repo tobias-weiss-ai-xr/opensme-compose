@@ -177,6 +177,8 @@ catalog:
     url_env: VC_URL
     domain_env: VC_DOMAIN
     host_prefix: vc
+    # router labels live on vc-room (opensme-net); the vc-livekit SFU is
+    # file-routed by the edge and excluded below — never a router target
     service: vc-room
     router: vc-room
 
