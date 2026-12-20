@@ -1,0 +1,106 @@
+# ── Radicale rights + resource/group-calendar wiring (P3-3 calendar depth) ──
+# Overlay for the core-stack `calendar-radicale` service (docker-compose.yml,
+# INTERNAL-ONLY CalDAV store on opensme-net — calrs reaches it at
+# http://calendar-radicale:5232/, the /dav edge route + htpasswd stay as-is):
+#
+#   COMPOSE_FILE=docker-compose.yml:services/radicale.yml \
+#     docker compose --profile calendar up -d calendar calendar-radicale
+#
+# What it adds:
+#   1. an explicit RIGHTS FILE (rights.type = from_file, content mounted at
+#      /config/rights) — default-deny with rules that keep the calrs
+#      booking-store contract intact and add two shared trees: RESOURCE
+#      ROOMS (calendars under the `rooms` principal) and PER-ORG GROUP
+#      CALENDARS (trees under `org-<org>` principals), readable by every
+#      authenticated user;
+#   2. predefined collections — every NEWLY created principal starts with a
+#      real VCALENDAR collection (a fresh org/room principal gets a usable
+#      calendar without a client-side MKCALENDAR). The existing booking
+#      principal is untouched: predefined collections only apply at
+#      principal creation.
+# The calendar tile contract is untouched (contracts/tiles.yml): calrs still
+# points ONLY at its own booking tree and the portal Calendar tile still
+# routes the calrs booking surface; rooms/org calendars are consumed by
+# calendar clients (sogo6 external-calendar source, DAVx5) — never a tile of
+# their own. Privacy contract unchanged: this store holds ONLY public
+# bookings + deliberately shared rooms/org calendars — never staff/SOGo
+# calendars (docs/calendar.md).
+services:
+  calendar-radicale:
+    # merge keys only: the image entrypoint rewrites /config/config from
+    # every RADICALE_CONFIG_<SECTION>_<KEY> var at start (same mechanism the
+    # base service uses for its auth/storage block) — netns, healthcheck,
+    # resources and the radicale-config/radicale-data volumes are inherited
+    # unchanged from docker-compose.yml.
+    environment:
+      # rights backend: explicit rules file (default-deny) instead of the
+      # radicale-default owner_only — owner_only cannot express shared
+      # rooms/org trees (it grants rw only to the owning principal)
+      RADICALE_CONFIG_RIGHTS_TYPE: from_file
+      RADICALE_CONFIG_RIGHTS_FILE: /config/rights
+      # auto-bootstrap a usable VCALENDAR for every new principal
+      # (org-<org>/calendar, rooms/<room-id>/calendar). json_str — radicale
+      # validates it at config load; existing principals are never touched.
+      RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{"calendar": {"tag": "VCALENDAR"}}'
+    # the rights file rides compose's native config mechanism (content-
+    # defined, no repo-side bind file): target /config/rights nests INSIDE
+    # the existing radicale-config volume mount, next to the image's config
+    configs:
+      - source: radicale-rights
+        target: /config/rights
+
+configs:
+  radicale-rights:
+    # Radicale 3 rights/from_file semantics: rules are evaluated TOP-DOWN,
+    # the FIRST matching rule decides, and NO match means access is DENIED
+    # (default-deny). `user: ^(.+)$` only matches a LOGGED-IN identity —
+    # anonymous requests match nothing, the htpasswd gate stays the outer
+    # lock. `{0}` interpolates the (escaped) matched user into the
+    # collection regex. Permission letters (radicale 3.9): R read plain
+    # collections · r read calendar/addressbook collections (r implies the
+    # free-busy read f) · W write plain collections (MKCOL/MKCALENDAR on the
+    # principal home) · w write calendar/addressbook collections (PUT/
+    # DELETE/PROPPATCH). Compose interpolates ${RADICALE_USER} so the
+    # pinned booking rule follows the .env value (scripts/calendar-setup.sh
+    # seeds the htpasswd login from the same var).
+    content: |
+      # ── openSME Radicale rights (P3-3: resource rooms + org group calendars)
+      # Evaluated top-down; FIRST match wins; no match ⇒ denied.
+
+      # Discovery: authenticated users may LIST the store root. calrs walks
+      # the root with PROPFIND depth:1 to discover calendar collections
+      # (same visibility the previous owner_only default granted) —
+      # collection hrefs only, no event data.
+      [root-discovery]
+      user: ^(.+)$
+      collection: ^$
+      permissions: R
+
+      # calrs booking store: the booking principal keeps FULL control of its
+      # whole tree — CalDAV source discovery, booking write-back (PUT/DELETE
+      # on /booking/main/*.ics) and the calendar-setup.sh MKCALENDAR keep
+      # working exactly as before this overlay (superset of the owner_only
+      # grants).
+      [calrs-booking]
+      user: ^(${RADICALE_USER:-booking})$
+      collection: ^{0}(/.*)?$
+      permissions: RrwW
+
+      # Every authenticated principal manages its own tree — this is what
+      # makes resource rooms and org group calendars provisionable: the
+      # `rooms` principal and `org-<org>` principals create their own
+      # calendar collections (RESOURCETYPE calendar) via plain CalDAV
+      # MKCALENDAR, no local config change needed.
+      [own-principal]
+      user: ^(.+)$
+      collection: ^{0}(/.*)?$
+      permissions: RrwW
+
+      # Shared trees — RESOURCE ROOMS (calendars under `rooms/…`) and
+      # PER-ORG GROUP CALENDARS (trees under `org-<org>/…`) are readable —
+      # events + free/busy — by every authenticated user; writes stay with
+      # the owning principal (rule above).
+      [shared-rooms-and-orgs]
+      user: ^(.+)$
+      collection: ^((rooms)|(org-[^/]+))(/.*)?$
+      permissions: r
