@@ -209,3 +209,7 @@ excluded:
   # portal build (campaign P4/P5 candidate). oauth2-proxy is its auth-gate infra.
   - id: umami
   - id: umami-oauth2-proxy
+  - id: status-page   # status.json feed vhost (P4-4, LIVE): a customer
+                      # surface, but linked from docs/README.md + the
+                      # marketing page — never a signed-in portal tile
+                      # (services/status-page.yml, docs/monitoring.md)

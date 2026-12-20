@@ -129,6 +129,19 @@ MUTATIONS = [
               "unquoted); the backtick-quoted form must stay pinned",
     },
     {
+        "name": "status-vhost-host-rule-unquoted",
+        "file": "services/status-page.yml",
+        "old": "traefik.http.routers.status.rule=Host(`status.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)",
+        "new": "traefik.http.routers.status.rule=Host(${OPENSME_DOMAIN:-opensme.graphwiz.ai})",
+        "check": "tests/00-static/check_status_page.py",
+        "why": "the P4-4 status gate: an unquoted Host(...) rule is parsed by "
+              "traefik v2 as a 'not defined' domain -> the status router is "
+              "created but permanently DISABLED and the customer-facing "
+              "status feed vhost 404s (same failure class as sogo6-router-"
+              "rule-unquoted / vc-room-host-rule-unquoted); the backtick-"
+              "quoted form must stay pinned",
+    },
+    {
         "name": "traefik-raw-docker-socket",
         "file": "docker-compose.yml",
         "old": "      # M12: socket access via traefik-docker-proxy (see provider endpoint)\n"

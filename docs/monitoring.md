@@ -92,3 +92,55 @@ staleness rule present, dashboard provisioned. It replaces hope with a gate.
   removed 2026-12-12 after the recursor caught up — probes stayed green).
 * Prometheus scrapes blackbox at `127.0.0.1:$monitoring_blackbox_port` because
   both run host-network; do not "tidy" that into a service name.
+
+## Status page feed (P4-4 — LIVE)
+
+The customer-facing feed (`scripts/status_page.py` → `status.json`,
+honesty rules in [status-page.md](status-page.md)) re-renders every
+**5 minutes** on the fleet VM and is served at
+`https://status.${OPENSME_DOMAIN}/status.json`. Both halves of the wiring
+— the schedule AND the vhost that serves the rendered file — live in one
+file, [`services/status-page.yml`](../services/status-page.yml):
+
+* **Schedule (systemd, replaces status-page.md §4's "not installed"
+  example).** The `x-status-page-systemd` block in that file declares the
+  pair; the ansible role converges the same two units onto the VM:
+
+  ```sh
+  sudo cp opensme-status-page.service opensme-status-page.timer /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now opensme-status-page.timer
+  ```
+
+  `opensme-status-page.timer` runs `OnCalendar=*:0/5` (the same cadence as
+  the cron monitor the feed mirrors), `Persistent=true` (catch-up after
+  downtime), into `opensme-status-page.service` — a `Type=oneshot` run of
+  `status_page.py` that publishes `/var/www/status/status.json`. The
+  script's exit contract keeps the page honest on failure: unusable
+  inputs → exit 1, nothing written, the **last good feed stays served**
+  and the journal carries the reason. Equivalent cron (the suite-monitor
+  shape): `*/5 * * * * /usr/bin/python3 /opt/opensme-compose/compose/scripts/status_page.py --out /var/www/status/status.json >> /var/log/opensme-status-page.log 2>&1`.
+
+* **Serve.** The `status-page` compose service mounts the publish dir
+  READ-ONLY into the nginx docroot (`STATUS_PUBLISH_DIR`, default
+  `/var/www/status` — the web tier never writes the feed) and carries the
+  edge router: **backtick-quoted** ``Host(`status.${OPENSME_DOMAIN:-…}`)``
+  (unquoted `Host()` = permanently disabled router — the sogo6/vc-room
+  incident class), `websecure` + letsencrypt, a 60 s `Cache-Control`
+  (freshness is part of the payload), and
+  `traefik.docker.network=opensme-net`. Its healthcheck probes
+  `/status.json` itself — an up nginx serving an empty directory is still
+  a broken status host. The raw Prometheus API is never proxied here
+  (status-page.md honesty rule 5).
+
+* **Gate.** `tests/00-static/check_status_page.py` (layer 0,
+  `tests/run.py`) pins all of it offline: `status_page.py --selftest`
+  replays an embedded sample through the real pipeline and asserts the
+  feed contract (sorted components, the full
+  operational/degraded/down vocabulary, worst-of-checks, UTC
+  `generated`); `--fixture` renders the recorded fleet shape; the timer
+  pair, the quoted vhost rule, the opensme-net pin, the docs/README.md
+  Status Page tile link and the catalog exclusion are checked on the
+  files. Tooth `status-vhost-host-rule-unquoted` proves the quoting
+  assertion bites. The renderer contract (what the page behind
+  `status.json` must obey) stays in status-page.md §5.
