@@ -93,6 +93,7 @@ directories:
 - [Quote→invoice→booking chain](quote-invoice-chain.md) — Angebot numbering aligned with InvoiceNinja (`$year-$counter`, padding 4, yearly reset), calrs bookings reference the customer org, deposit → paid → reminder ladder via Stalwart (P2-5)
 - [DATEV export](datev-export.md) — bookkeeping exit: InvoiceNinja → DATEV Buchungsstapel CSV + paperless journal stub, manual Kanzlei import (P2-4)
 - [Video meetings](meetings.md) — vc profile (LiveKit SFU + vc-room): portal "Meet" tile, one room per CalRS booking via the `{uid}` template (patch 0003), backtick-quoted edge contract on opensme-net (P3-4)
+- [Support ticketing](ticketing.md) — ticketing profile (nosdesk helpdesk): portal "Support" tile via TICKETING_URL, help.* vhost with the backtick-quoted edge contract, Postgres nosdesk_db/nosdesk_user provisioning and Zitadel OIDC SSO (`--app ticketing`), BSL 1.1 license note (P4-1)
 - [Status Page](status-page.md) — customer-facing honesty: probes → status.json (P4-4), timer + status vhost LIVE (services/status-page.yml)
 - [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules; the daily ops digest (P3-5) folding suite-monitor + fail2ban alerts into ONE mail
 - [Mail deliverability](mail-deliverability.md) — SPF/DKIM/DMARC/MTA-STS record sheet, Stalwart auth model, IONOS hosting-API publishing
