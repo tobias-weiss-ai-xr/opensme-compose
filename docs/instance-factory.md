@@ -1,10 +1,15 @@
 # Instance factory — one compose project per customer (P5-1)
 
-Status: core adopted (`scripts/instance-factory.py`). The factory renders
-per-customer deployment bundles offline; the routing/cert glue on the
-fleet edge and the tenant deploy automation are later P5 tasks. The gate
-that pins the core offline is `tests/00-static/check_factory_core.py`
-(Layer 0).
+Status: core adopted (`scripts/instance-factory.py`) — the factory
+renders per-customer deployment bundles offline — and, as of the P5-1
+cert+DNS glue, so is the edge half: `scripts/factory-dns.py` renders
+(and, gated, publishes) the per-customer DNS record set, and the
+rendered tenant compose pins `tls.certresolver=mytlschallenge` on the
+tenant routers, so the fleet edge issues the TLS certificate
+automatically. The gates pinning this offline are
+`tests/00-static/check_factory_core.py`,
+`tests/00-static/check_factory_isolation.py` and
+`tests/00-static/check_factory_dns.py` (all Layer 0).
 
 ## The model: project-level isolation, not one CT per customer
 
@@ -179,3 +184,176 @@ would have to hand-write the tenant env, i.e. a manual file the factory
 was supposed to produce) and `factory-dns-cert-glue-dropped` (points the
 rendered DNS rows at any resolver but `mytlschallenge` — every new vhost
 would ship without a certificate) each force the e2e acceptance to fail.
+
+Campaign P5-1 ("one small CT per customer, stand-up in < 1 working day,
+no steps outside the playbooks") has exactly two glue steps that are not
+already playbooked: **DNS** for the customer domain and **TLS** for the
+customer vhost. Both are covered below — `scripts/factory-dns.py` is the
+executable counterpart of the DNS half, the rendered
+`docker-compose.tenant.yml` carries the TLS half.
+
+The good news first: **the TLS half is already automatic.** The fleet
+edge traefik runs ACME HTTP-01 via
+`--certificatesresolvers.mytlschallenge` (roles/traefik template; the
+in-repo counterpart is `profiles/system-traefik.yml`, which pins
+`certresolver=mytlschallenge` on every host-traefik router). Once the
+customer's DNS record points at the fleet edge, traefik obtains and
+renews the certificate for the tenant vhost on its own — no cert CSV,
+no manual `acme.sh`, no secrets in the factory. What remains is the DNS
+record set below and the resolver pin on the tenant router.
+
+> Tenant routers must **never** carry the in-repo `letsencrypt` resolver:
+> that resolver exists only under the built-in traefik profile, not on
+> the fleet edge. A router referencing a nonexistent resolver is created
+> but never serves (permanent 404) — the failure class documented in
+> `profiles/system-traefik.yml` and enforced by
+> `tests/00-static/check_factory_dns.py`.
+## The record set per customer
+
+`scripts/factory-dns.py company.yml` reads the same manifest schema as
+`scripts/bootstrap-company.py` (`scripts/company.example.yml`) and
+renders exactly four rows for the customer:
+
+| # | Type | Name | Value | Purpose |
+|---|------|------|-------|---------|
+| 1 | CNAME | `<sub>.<tenant_parent>` | fleet edge host | routing glue — the ACME HTTP-01 challenge is answered on the edge and the certificate is issued automatically |
+| 2 | TXT | `<mail_domain>` | `v=spf1 ip4:<fleet-relay> ~all` | SPF — authorizes the fleet relay egress, soft-fails the rest (never `+all`) |
+| 3 | TXT | `_dmarc.<mail_domain>` | `v=DMARC1; p=none; …` | DMARC — `p=none` ramp start (see [mail deliverability](mail-deliverability.md)) |
+| 4 | TXT | `<selector>._domainkey.<mail_domain>` | DKIM public half | stays **pending** until `MAIL_DKIM_TXT` + `MAIL_DKIM_SELECTOR` are set — a placeholder is never rendered |
+
+A customer **own-domain** (not under `tenant_parent` — the P5-3 shape)
+gets an **A record to `FLEET_EDGE_IP`** instead of the CNAME: a CNAME
+into a zone we do not control is exactly the drift the factory exists to
+prevent. Without `FLEET_EDGE_IP` the script dies loudly rather than
+inventing an address. The mail rows land on the own domain the same way
+(`mail_domain` defaults to `company_domain`).
+
+The SPF/DMARC/DKIM **values** are imported from the P3-1 builders in
+`scripts/bootstrap-company.py` (`spf_value()` / `dmarc_value()` /
+`dkim_record()`) — one source of truth, so a factory tenant can never
+drift from a bootstrap tenant. The same ramp semantics apply
+(`MAIL_DMARC_POLICY`, `MAIL_DMARC_RUA`, …).
+
+## Render-always, publish-gated
+
+The P3-1 discipline, unchanged:
+
+- **Default invocation is render-only.**
+  `scripts/factory-dns.py company.yml` prints the review-ready record
+  sheet; `--json` emits it machine-readable (plus the cert-glue labels
+  below); `--dry-run` says the same thing explicitly. Zero side effects,
+  no credentials read, no network touched — proven offline by
+  `tests/00-static/check_factory_dns.py` against an exploding transport
+  stub.
+- **Publishing needs BOTH the flag and the credentials:**
+  `scripts/factory-dns.py company.yml --push-dns` with
+  `IONOS_DNS_API_PREFIX`/`IONOS_DNS_API_SECRET` set (IONOS hosting-DNS
+  API, `X-API-Key` — see [mail deliverability](mail-deliverability.md)
+  for the endpoint contract). Without the credentials it **dies loudly
+  naming the variables** — a silent skip would leave the tenant
+  believing it is reachable.
+- **The publish is idempotent (query-then-create):** zone records are
+  read first; equal records are skipped, drifted ones converged (PUT),
+  missing ones created (POST). A rerun is a no-op; a DMARC ramp
+  (`p=none` → `quarantine` → `reject` via `MAIL_DMARC_POLICY`) converges
+  the `_dmarc` record in place. A pending DKIM row is **never**
+  published.
+
+## The cert glue: tenant-router labels
+
+The compose labels the factory renders onto **every** tenant vhost
+router (the DNS rows above are the other half of the same glue):
+
+```yaml
+labels:
+  - "traefik.enable=true"
+  - "traefik.http.routers.tenant-<sub>.rule=Host(`<customer-domain>`)"
+  - "traefik.http.routers.tenant-<sub>.entrypoints=websecure"
+  - "traefik.http.routers.tenant-<sub>.tls=true"
+  - "traefik.http.routers.tenant-<sub>.tls.certresolver=mytlschallenge"
+  - "traefik.docker.network=traefik-web"
+```
+
+Two details are load-bearing and asserted by the gate:
+
+1. The `Host(...)` rule is **backtick-quoted** — an unquoted rule is
+   parsed by traefik v2 as "not defined", the router is created but
+   permanently disabled and the vhost 404s (the same failure class as
+   sogo6/vc/surveys).
+2. The resolver is `mytlschallenge` — the fleet edge's ACME HTTP-01
+   resolver. With it, the certificate for `<customer-domain>` is issued
+   automatically as soon as row 1 of the record set resolves.
+
+`scripts/factory-dns.py company.yml --labels` prints the customer-domain
+router block for a manifest, so the factory pipeline and an operator
+always agree on the exact router shape.
+
+The same contract is rendered by the FACTORY itself:
+`scripts/instance-factory.py` attaches the fleet-edge label set to every
+tenant service the edge fronts (`portal` — `EDGE_SERVICES`), with the
+tenant's own router names (`<sub>-portal`, `<sub>-portal-http`), the
+tenant's portal vhost `home.<sub>.<tenant_parent>` AND the customer
+domain `<sub>.<tenant_parent>` (the name the CNAME row routes) as the
+Host rule:
+
+```yaml
+labels:
+  - "traefik.enable=true"
+  - "traefik.docker.network=traefik-web"
+  - "traefik.http.routers.<sub>-portal-http.rule=Host(`home.<sub>.<tenant_parent>`) || Host(`<sub>.<tenant_parent>`)"
+  - "traefik.http.routers.<sub>-portal-http.entrypoints=web"
+  - "traefik.http.routers.<sub>-portal-http.middlewares=https-redirect@file"
+  - "traefik.http.routers.<sub>-portal-http.service=<sub>-portal"
+  - "traefik.http.routers.<sub>-portal.rule=Host(`home.<sub>.<tenant_parent>`) || Host(`<sub>.<tenant_parent>`)"
+  - "traefik.http.routers.<sub>-portal.entrypoints=websecure"
+  - "traefik.http.routers.<sub>-portal.tls.certresolver=mytlschallenge"
+  - "traefik.http.routers.<sub>-portal.service=<sub>-portal"
+  - "traefik.http.services.<sub>-portal.loadbalancer.server.port=8080"
+```
+
+The `<sub>-` router prefix is load-bearing like every other factory
+prefix: two tenants on one fleet edge MUST NOT define the same router
+name (two containers defining router `portal` would fight over one
+route). `check_factory_dns.py` asserts the rendered tenant compose
+carries `tls.certresolver=mytlschallenge` on the tenant router.
+
+
+
+## Operator one-liners
+
+```sh
+# review what WOULD be published (default; no credentials needed)
+scripts/factory-dns.py company-musterfirma.yml
+
+# machine-readable plan + cert-glue labels (factory pipeline)
+scripts/factory-dns.py company-musterfirma.yml --json
+scripts/factory-dns.py company-musterfirma.yml --labels
+
+# publish into the live zone — idempotent, gated, rerun-safe
+IONOS_DNS_API_PREFIX=… IONOS_DNS_API_SECRET=… \
+  scripts/factory-dns.py company-musterfirma.yml --push-dns
+```
+
+## What enforces this
+
+- `tests/00-static/check_factory_dns.py` — Layer 0 gate: the 4-row record
+  set for a fixture tenant, own-domain A-record handling, the
+  `certresolver=mytlschallenge` label contract (on the factory-dns
+  router block AND on the RENDERED tenant compose from
+  `scripts/instance-factory.py` — resolver name imported from ONE
+  source, router names `<sub>-`-prefixed, no `letsencrypt`), render-only
+  dry run (zero transport calls), fail-fast publish gating, and publish
+  idempotence against an in-memory zone stub (create → no-op rerun →
+  one-PUT drift convergence, pending DKIM never written). No stack, no
+  network.
+- The mutation tooth `factory-dns-dmarc-dropped`
+  (`tests/00-static/check_mutations.py`) drops the DMARC row from
+  `plan()` and requires the gate to go red — the record set cannot
+  silently lose a deliverability row.
+- `tests/00-static/check_mail_auth.py` — pins the same SPF/DKIM/DMARC
+  values at the bootstrap source; the factory reuses those builders.
+
+Scope note: `scripts/factory-dns.py` is intentionally standalone (one
+manifest in, one record sheet out) so it runs before and after any
+provisioner — the surrounding factory core (project isolation, env,
+host_vars) is documented above.
