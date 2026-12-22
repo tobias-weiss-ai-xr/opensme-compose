@@ -224,3 +224,82 @@ file, [`services/status-page.yml`](../services/status-page.yml):
   files. Tooth `status-vhost-host-rule-unquoted` proves the quoting
   assertion bites. The renderer contract (what the page behind
   `status.json` must obey) stays in status-page.md §5.
+
+## Audit-log tier (P6 — 14 d hot in Loki → 6 months cold in restic)
+
+Audit-relevant streams — identity, authorization, admin actions — are
+**personal data**, not just telemetry. Two DSGVO articles shape their
+retention, and this is written into the data-processing agreement (DPA)
+language we operate under:
+
+* **Art. 28(3) DSGVO** — the processor erases personal data once the
+  processing purpose ends; keeping audit trails "just in case" forever is
+  not covered by the processing purpose.
+* **Art. 5(1)(e) DSGVO** (storage limitation) — personal data is kept in a
+  form permitting identification no longer than necessary.
+
+The agreed tier, enforced by
+[`scripts/audit-archive.py`](../scripts/audit-archive.py) as ONE idempotent
+command (not a runbook nobody executes):
+
+| Tier | System | Retention | What happens |
+|:-----|:-------|:----------|:-------------|
+| hot | **Loki** | **14 days** | audit streams (`audit: true` selectors: zitadel, portal, traefik, opencloud, paperless) older than 14 d are exported ONCE, then the hot copy is deleted from Loki |
+| cold | **restic snapshot archive** | **6 months (180 d)** | the export lands as a `tier=audit-cold` snapshot labelled `selector` + `through` (+ the policy in every label) |
+| gone | — | after 180 d | the snapshot is `restic forget --prune`d — the data is gone for good |
+
+Total exposure is therefore ≤ 14 d hot + ≤ 180 d cold, and the purge is
+part of the same command — an archive without a purge is just a second
+copy. The tool only ever deletes snapshots **it** labelled `tier=audit-cold`;
+foreign snapshots in the repository are never purge candidates. Ordinary
+(non-audit) logs follow Loki's own retention and are never moved by this
+tool.
+
+### Operating it
+
+```sh
+# plan only — lists what WOULD be archived/purged, touches nothing
+scripts/audit-archive.py --state fixture.json --dry-run
+
+# real run against the fixture (offline proof of the whole tier)
+scripts/audit-archive.py --state fixture.json --yes --out-state after.json
+
+# live: LOKI_URL + RESTIC_REPOSITORY/RESTIC_PASSWORD from the environment
+scripts/audit-archive.py --yes
+```
+
+A real run **refuses to start without `--yes`** (it deletes hot copies in
+Loki and prunes the cold repository). It is idempotent: a stream the
+snapshot ledger already covers (same `selector`, `through` ≥ the stream's
+newest entry) is reported `already_archived`, never snapshotted twice, and
+its leftover hot copy is purged — so the ≤ 14 d hot window holds even after
+a half-finished run. Every emitted JSON (plan and log) carries the `policy`
+block it ran under, so an auditor can diff the DPA wording against what
+actually happened.
+
+The offline `--state` fixture (schema pinned by
+`tests/00-static/check_audit_tier.py`) looks like:
+
+```json
+{
+  "now": "2026-12-22T00:00:00Z",
+  "loki": {"streams": [
+    {"selector": "{service=\"zitadel\"}", "audit": true,
+     "newest_entry": "2026-12-07T00:00:00Z", "entries": 120, "bytes": 45000}
+  ]},
+  "restic": {"snapshots": [
+    {"id": "audit-00-service--zitadel-20261221T000000Z",
+     "created": "2026-12-21T00:00:00Z",
+     "labels": {"tier": "audit-cold", "selector": "{service=\"zitadel\"}",
+                "through": "2026-12-08T00:00:00Z"}}
+  ]}
+}
+```
+
+* **Gate.** `tests/00-static/check_audit_tier.py` (layer 0, `tests/run.py`)
+  proves the boundaries offline: a 15 d-old stream is archived, a 13 d-old
+  one is not (exactly 14 d stays hot), the 7-month-old cold snapshot is
+  purged while the 90 d-old one survives, `--dry-run` leaves the state
+  byte-identical, and the retention is documented in DPA language in
+  [backup-restore.md](backup-restore.md) too. Tooth
+  `audit-cold-purge-boundary-1d` proves the purge-boundary assertion bites.

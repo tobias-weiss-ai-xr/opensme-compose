@@ -1543,6 +1543,19 @@ MUTATIONS = [
                "other tenant on the shared host CT, so the per-service-class "
                "limits assertion must go red when the cap silently drops",
     },
+    {
+        "name": "audit-cold-purge-boundary-1d",
+        "file": "scripts/audit-archive.py",
+        "old": "COLD_RETENTION_DAYS = 180",
+        "new": "COLD_RETENTION_DAYS = 1  # BROKEN: purge boundary moved to 1d",
+        "check": "tests/00-static/check_audit_tier.py",
+        "why": "the P6 audit tier (check_audit_tier.py): cold audit "
+               "snapshots must survive the FULL 6-month DPA retention "
+               "window (Art. 28(3) DSGVO) before the purge — a boundary of "
+               "1 d destroys audit evidence after one day, so the "
+               "kept-cold assertion (the 90 d-old snapshot survives, the "
+               "7-month-old one alone is purged) must go red",
+    },
 ]
 
 

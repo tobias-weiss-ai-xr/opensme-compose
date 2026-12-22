@@ -260,6 +260,42 @@ host that failed is not a number. The static gate
 contract, the JSON shape and this timer documentation; the mutation tooth
 `restore-drill-allows-production` proves the production refusal bites.
 
+## Audit-log cold tier (restic snapshot archive, P6)
+
+Audit trails are personal data with a bounded life (DPA language: the
+processor duty of Art. 28(3) DSGVO + the storage-limitation principle of
+Art. 5(1)(e) DSGVO — personal data is not kept longer than the processing
+purpose needs). The audit tier therefore does not end at "ship it
+somewhere": audit streams live **14 days hot in Loki**, are exported once
+into a **restic snapshot archive** where they are kept **6 months (180 d)
+cold**, and are then **purged for good** — the archive tier is finite, not
+"another forever copy".
+
+[`scripts/audit-archive.py`](../scripts/audit-archive.py) runs the whole
+tier as one idempotent command: export the 14 d+-old Loki audit streams to
+a `tier=audit-cold` restic snapshot (labelled `selector` + `through` + the
+retention policy), delete the hot copy, and `restic forget --prune
+--keep-within 180d` the cold tier in the same run. Real runs are gated
+behind `--yes`; `--dry-run` lists the plan and touches nothing. The purge
+only ever touches snapshots labelled `tier=audit-cold` — the nightly
+backup sets and any foreign snapshot in the repository are not purge
+candidates (they follow [rotate-backups.md](rotate-backups.md) and the
+retention below, not the DPA window).
+
+```sh
+scripts/audit-archive.py --state fixture.json --dry-run   # plan, offline
+scripts/audit-archive.py --yes   # live: LOKI_URL + RESTIC_REPOSITORY env
+```
+
+* **Gate.** `tests/00-static/check_audit_tier.py` (layer 0) proves the
+  boundaries offline against a fixture state: 15 d-old stream archived /
+  13 d-old kept hot / exactly-14 d-old kept hot / 7-month-old snapshot
+  purged / 90 d-old snapshot survives / foreign snapshots untouched /
+  reruns idempotent (a covered stream is never snapshotted twice) /
+  refusal without `--yes`. Tooth `audit-cold-purge-boundary-1d` proves the
+  6-month purge boundary bites. The hot half (what qualifies as an audit
+  stream) is documented in [monitoring.md](monitoring.md).
+
 ## Scheduling
 
 ```cron
