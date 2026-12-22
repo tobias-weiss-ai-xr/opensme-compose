@@ -7,6 +7,19 @@
 #
 # Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:services/paperless.yml:profiles/small.yml"
 # ═══════════════════════════════════════════════════════════════
+#
+# P5-2 quota sizing (scripts/factory-quota.py is the ONLY consumer): the
+# x-quota extension carries the ONE seat ceiling and the disk quotas for
+# the heavyweight data volumes of a small-tier tenant. instance-factory.py
+# renders the deploy.resources.limits below into every tenant compose and
+# the quota block into host_vars — never resize one side without the other.
+
+x-quota:
+  tier: small
+  seat_max: 25          # (10-25 users) — seats above map to medium
+  disk:
+    postgres-data: 20G
+    opencloud-data: 50G
 
 services:
   postgres:
