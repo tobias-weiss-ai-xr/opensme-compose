@@ -231,6 +231,9 @@ def main() -> int:
           and '"tokenanswerspersistence": "N"' in script,
           "the participant-table knobs stay closed "
           "(allowpublicregistration/tokenanswerspersistence = N)")
+    check('"anonymized": "Y"' in script,
+          "the template strips respondent IPs at source (anonymized=Y) — "
+          "a PUBLIC survey must not log IPs it never needs (DSGVO)")
     q_then_c = script.find("list_surveys")
     create = script.find('"add_survey"')
     check(0 < q_then_c < create,
@@ -265,6 +268,11 @@ def main() -> int:
                   and doc.get("access", {}).get("sso") is False,
                   "--render output is the public feedback definition "
                   f"({TEMPLATE_ID}, public, no SSO)")
+            check(doc is not None
+                  and (doc.get("access", {}).get("properties") or {}).get(
+                      "anonymized") == "Y",
+                  "--render carries anonymized=Y (respondent IPs are never "
+                  "stored on the public survey)")
             good = Path(tmp) / "good.json"
             good.write_text(doc_text, encoding="utf-8")
             rc, log = run_script("--check", str(good), cwd=tmp)
@@ -300,6 +308,9 @@ def main() -> int:
         check("surveys.<OPENSME_DOMAIN>" in doc,
               "the doc names the public respondent link shape "
               "(surveys.<OPENSME_DOMAIN>)")
+        check("anonymized" in doc and "IP" in doc,
+              "the doc documents IP anonymization (anonymized=Y — no "
+              "respondent IPs stored on the public surface)")
     index = DOC_INDEX.read_text() if DOC_INDEX.exists() else ""
     check("[Surveys](surveys.md)" in index,
           "docs/README.md indexes docs/surveys.md ([Surveys](surveys.md))")

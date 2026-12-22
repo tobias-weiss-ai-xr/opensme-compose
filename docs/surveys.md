@@ -23,7 +23,8 @@ it offline is `tests/00-static/check_surveys.py` (Layer 0).
    --apply` creates the template `customer-feedback-v1`
    ("Ihr Feedback zur openSME Suite", 2 groups, 6 questions, 5-point /
    yes-no / long-text) and **activates** it, so the respondent link is
-   immediately shareable.
+   immediately shareable — with `anonymized=Y` set before activation, so
+   respondent IPs are never stored.
 
 ## Public vs. internal — who needs what
 
@@ -32,7 +33,7 @@ This is the one surface of the suite whose *end-user* side is deliberately
 
 | Surface | Who | Authentication |
 |---|---|---|
-| Respondent link `surveys.<OPENSME_DOMAIN>/index.php/<sid>` | anyone the link is shared with (customers, workshop attendees) | **PUBLIC — no login and no SSO, no participant tokens.** Anonymous responses; `allowpublicregistration`/`tokenanswerspersistence` stay `N` so no half-enabled token mode re-gates the link |
+| Respondent link `surveys.<OPENSME_DOMAIN>/index.php/<sid>` | anyone the link is shared with (customers, workshop attendees) | **PUBLIC — no login and no SSO, no participant tokens.** Anonymous **and IP-free** responses: the template sets `anonymized=Y` before activation, so LimeSurvey drops the respondent's IP address at source — a public form that logged IPs would collect personal data it never needs (DSGVO). `allowpublicregistration`/`tokenanswerspersistence` stay `N` so no half-enabled token mode re-gates the link |
 | Admin UI (authoring, results, export) | the operator/team | **INTERNAL** — LimeSurvey's own login, provisioned from `SURVEYS_ADMIN_USER`/`SURVEYS_ADMIN_PASSWORD` (suite-local credentials, only effective on first start) |
 | RemoteControl JSON-RPC API (`/admin/remotecontrol`) | scripts (`scripts/limesurvey-rpc.sh`, `surveys-template.sh`) | **INTERNAL** — admin credentials; the JSON RPC interface is **disabled by default** in the community image. Enable per deployment with `scripts/limesurvey-rpc.sh enable-rpc` (patches `config.php` — lost on container recreate, re-run after upgrades/recreates) |
 
@@ -74,12 +75,14 @@ scripts/surveys-template.sh --selftest                  # contract green, every 
 
 `--check` enforces the template contract: identity (pinned id + title —
 the idempotence key), public access (anonymous, no tokens, no SSO,
-participant-table knobs closed), internal admin (env-referenced
-credentials only — the definition never carries a credential value),
-and the question set (LS types `5`/`Y`/`T` — creatable via RemoteControl
-without `.lsq` imports — unique codes, at least one mandatory question).
-To fork the survey, fork the template id with it; the title stays the
-lookup key of the stock template.
+participant-table knobs closed, respondent IPs stripped via
+`anonymized=Y` — togglable only before activation, which the apply order
+`set_survey_properties → activate_survey` guarantees), internal admin
+(env-referenced credentials only — the definition never carries a
+credential value), and the question set (LS types `5`/`Y`/`T` —
+creatable via RemoteControl without `.lsq` imports — unique codes, at
+least one mandatory question). To fork the survey, fork the template id
+with it; the title stays the lookup key of the stock template.
 
 ## Data & ops
 
@@ -113,6 +116,8 @@ sidecar), the labels incl. the Host quoting, healthcheck/volume/limits,
 the fail-closed DB password, the tiles.yml `Umfragen` entry, the
 template script (public/no-token/no-SSO contract, query-then-create
 idempotence, offline `--selftest`/`--render`/`--check` runs), the
-docs wiring (this file + docs/README.md + the VALIDATION inventory) and
-the mutation tooth. Tooth `surveys-host-rule-unquoted` in
-`tests/00-static/check_mutations.py` proves the quoting assertion bites.
+docs wiring (this file + docs/README.md + the VALIDATION inventory), the
+DSGVO anonymization (`anonymized=Y` pinned in script, rendered
+definition and this doc) and the mutation tooth. Tooth
+`surveys-host-rule-unquoted` in `tests/00-static/check_mutations.py`
+proves the quoting assertion bites.
