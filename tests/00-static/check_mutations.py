@@ -1601,6 +1601,15 @@ MUTATIONS = [
         "old": "      - \"traefik.http.routers.element.middlewares=security-headers@docker\"\n",
         "new": "",
         "check": "tests/00-static/check_security_headers.py",
+        "why": "the P6 edge security gate (check_security_headers.py): "
+              "dropping the security-headers chain from ONE public vhost "
+              "leaves element.* answering without Content-Security-Policy, "
+              "X-Frame-Options or X-Content-Type-Options — exactly the gap "
+              "this gate closes (before P6 the repo shipped exactly ONE "
+              "CSP, services/invoice-ninja/nginx.conf); the per-router "
+              "chaining assertion must go red when a vhost silently loses "
+              "its headers",
+    },
     {
         "name": "pricing-license-tier-inserted",
         "file": "docs/pricing.md",

@@ -176,10 +176,13 @@ python3 scripts/bump-images.py --manifest bump-manifest.json \
     --write-patch /tmp/bump.patch --write-pr-body /tmp/pr.md
 # human review: digest-pinned proposals, never auto-merged
 git apply /tmp/bump.patch && make test-static   # gates green on the new pins
-scripts/canary-deploy.sh --all                  # pilot → suite-monitor green gate → fleet
+# canary-first rollout — pilot host → suite-monitor green gate → fleet:
+# the exact rollout line is pinned in bump-images.py and prescribed
+# verbatim in every bump PR body (see [upgrade.md](upgrade.md))
 scripts/upgrade.sh --all                        # pre-flight static suite, then pull + rolling up
 scripts/upgrade.sh --service opencloud          # single service, same pre-flight
-scripts/canary-deploy.sh --rollback             # roll-forward rollback + restic note
+# rollback after a bad roll: tag/commit swap back + restic note,
+# paired with the restore path in [backup-restore.md](backup-restore.md)
 ```
 
 Non-negotiables (each pinned by a Layer-0 check):
