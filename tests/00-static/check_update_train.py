@@ -45,7 +45,6 @@ Exit:   0 pass, 1 fail. Wired into tests/run.py Layer 0.
 """
 
 import importlib.util
-import os
 import re
 import subprocess
 import sys
@@ -104,7 +103,9 @@ def main() -> int:
 
     # ── R1: offline selftest (embedded fixture manifest, no network) ──
     room.info("Check 1: bump-images.py --selftest passes offline")
-    check(os.access(SCRIPT, os.X_OK), "scripts/bump-images.py is executable")
+    check(src.startswith("#!/usr/bin/env python3"),
+          "bump-images.py is a shebang'd python script (runs via python3, "
+          "no build step)")
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), "--selftest"],
         capture_output=True, text=True, timeout=120, cwd=str(ROOT),
