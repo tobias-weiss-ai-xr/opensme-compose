@@ -171,6 +171,95 @@ restore the latest off-site set, run `make test`, log the timings and any
 surprises in the team runbook. Anything you had to do by hand belongs in
 `scripts/restore.sh`, not in a wiki page.
 
+#### Automated monthly drill (`scripts/restore-drill.sh`, P6)
+
+The quarterly manual drill is honest but expensive — it takes the live stack
+down, so it never actually happens monthly. `scripts/restore-drill.sh`
+automates the same proof into a **scratch** Compose project, safe to run
+from a timer on the production host:
+
+```sh
+./scripts/restore-drill.sh --plant          # ONCE, idempotent: plant the marker row
+./scripts/restore-drill.sh                  # drill the newest set in ./backups
+./scripts/restore-drill.sh --backup-prefix 20250815_143022   # drill a chosen set
+./scripts/restore-drill.sh --pg-only        # databases only (skip volume extraction)
+./scripts/restore-drill.sh --keep           # debug: leave the scratch project running
+./scripts/restore-drill.sh --check-target   # offline: print the scratch/production guard verdict
+./scripts/restore-drill.sh --selftest       # offline: emit the JSON contract, no docker
+```
+
+How it stays out of production's way:
+
+- **Scratch target, guarded.** The drill restores into
+  `RESTORE_DRILL_PROJECT` (default `opensme-restore-drill`) and *refuses*
+  the production project name (`opensme-compose`) — a drill that could take
+  the production project is the disaster itself. `--check-target` exposes
+  just the guard, offline.
+- **Real isolation, not nominal.** Two Compose projects cannot both own the
+  pinned `opensme-postgres` container name, and a second postgres joining
+  the fleet network `opensme-net` would hijack the
+  `postgres`/`pgbouncer`/`redis`/`memcached` DNS aliases. The drill
+  generates a throwaway compose overlay (never committed) that renames the
+  container and `!override`-detaches postgres onto a project-scoped
+  `drill-scratch-net` bridge (needs docker compose ≥ 2.24). Every volume it
+  creates is `${DRILL_PROJECT}_…` and is deleted afterwards.
+- **Data, not boot.** restore.sh runs with `RESTORE_NO_START=1`: the dump
+  and volume archives are applied to the scratch project, but no second
+  full stack fights the live one for container names or host ports.
+- **The marker row is the verdict.** `--plant` (run once) creates the
+  one-row database `restore_drill` (table `drill`) in the live postgres and
+  records the value in `backups/restore-drill-marker.txt`; that row then
+  rides *inside* every backup set. After the scratch restore the drill
+  `SELECT`s it back and compares byte-for-byte — the same proof the e2e
+  drill makes interactively. "Whether the restore WORKED is data, not exit
+  codes."
+
+**RTO/RPO.** The run is timed and emitted as JSON — `rto_seconds`
+(restore start → marker verified) and `rpo_seconds` (drill start − backup
+timestamp = the data-loss window that would have been real), plus the
+status-page vocabulary (`components` → `checks`,
+`operational`/`degraded`/`down`, worst-of-checks, UTC `generated`) so the
+report is directly consumable by
+[`scripts/status_page.py`](status-page.md) and can be published next to
+`status.json`. Default output: `backups/restore-drill.json` (override with
+`--json PATH` or `RESTORE_DRILL_JSON`). Exit code 0 only when the drill is
+`operational` (marker byte-for-byte), so the timer's mail/alert chain fires
+on anything else.
+
+**Schedule (operator-installed timer).** The nightly backup runs 02:15, so
+the drill runs monthly against the freshest set, one hour later:
+
+```ini
+# /etc/systemd/system/opensme-restore-drill.service
+[Unit]
+Description=openSME monthly restore drill (restore-to-scratch, P6)
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/opensme-compose
+ExecStart=/opt/opensme-compose/scripts/restore-drill.sh
+
+# /etc/systemd/system/opensme-restore-drill.timer
+[Unit]
+Description=Monthly openSME restore drill (P6)
+[Timer]
+OnCalendar=*-*-02 03:30:00
+Persistent=true
+Unit=opensme-restore-drill.service
+[Install]
+WantedBy=timers.target
+```
+
+```sh
+systemctl enable --now opensme-restore-drill.timer
+```
+
+Ship the JSON off-host like any other telemetry (or copy it next to the
+status feed's publish dir) — an RTO/RPO number that only exists on the
+host that failed is not a number. The static gate
+(`tests/00-static/check_restore_drill.py`) pins the guard, the marker
+contract, the JSON shape and this timer documentation; the mutation tooth
+`restore-drill-allows-production` proves the production refusal bites.
+
 ## Scheduling
 
 ```cron
