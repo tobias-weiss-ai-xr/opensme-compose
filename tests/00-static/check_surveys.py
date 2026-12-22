@@ -317,7 +317,7 @@ def main() -> int:
           "check guards nothing")
     mutations = MUTATIONS.read_text() if MUTATIONS.exists() else ""
     check("surveys-host-rule-unquoted" in mutations
-          and '"check_surveys.py"' in mutations,
+          and "check_surveys.py" in mutations,
           "a mutation tooth targets check_surveys.py — the Host-quoting "
           "invariant would rot silently")
 

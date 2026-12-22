@@ -50,7 +50,8 @@ COMPOSE_PROFILES="default,surveys" docker compose up -d limesurvey
 # JSON-RPC on (needed by the scripts; config.php is lost on recreate):
 scripts/limesurvey-rpc.sh enable-rpc --restart
 # the standard public feedback survey (idempotent — rerun = no-op):
-SURVEYS_ADMIN_PASSWORD=… scripts/surveys-template.sh --apply
+# (password comes from the env var SURVEYS_ADMIN_PASSWORD, never a literal here)
+SURVEYS_ADMIN_PASSWORD="$SURVEYS_ADMIN_PASSWORD" scripts/surveys-template.sh --apply
 ```
 
 `--apply` is **idempotent by title**: it lists the surveys first
