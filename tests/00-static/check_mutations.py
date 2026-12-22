@@ -1569,6 +1569,20 @@ MUTATIONS = [
                "kept-cold assertion (the 90 d-old snapshot survives, the "
                "7-month-old one alone is purged) must go red",
     },
+    {
+        "name": "update-train-green-gate-dropped",
+        "file": "scripts/bump-images.py",
+        "old": "# pilot host → suite-monitor green gate → fleet",
+        "new": "# pilot host → fleet  # BROKEN: green gate dropped",
+        "check": "tests/00-static/check_update_train.py",
+        "why": "the P5-4 update train (check_update_train.py): the rollout "
+               "ORDER is the safety property — the canary pilot host runs "
+               "first, then suite-monitor must be GREEN before the fleet "
+               "is touched; a bump PR whose rollout line deploys straight "
+               "to the fleet (green gate dropped) lets one broken image "
+               "bump reach every tenant at once, so the rollout-order "
+               "assertion must go red when the gate silently disappears",
+    },
 ]
 
 

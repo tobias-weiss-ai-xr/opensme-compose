@@ -23,6 +23,7 @@ start live in the [README](../README.md); this folder holds the deep dives.
 | Understand how the pieces fit | [ARC42.md](ARC42.md) |
 | Size a host / understand the memory budget | [PERFORMANCE.md](PERFORMANCE.md), [perf/baselines.md](perf/baselines.md) |
 | Update an existing deployment | [UPGRADE.md](UPGRADE.md) |
+| Ride the automated update train (bump proposals → canary → fleet) | [upgrade.md](upgrade.md) |
 | Diagnose a failing service | [troubleshooting.md](troubleshooting.md) |
 | Back up, restore, encrypt, ship off-site | [backup-restore.md](backup-restore.md), [rotate-backups.md](rotate-backups.md) |
 | Make deploys byte-for-byte reproducible | [pin-images.md](pin-images.md) |
@@ -69,6 +70,7 @@ directories:
 | [perf/baselines.md](perf/baselines.md) | Measured resource numbers per tier |
 | [perf/benchmark-run.md](perf/benchmark-run.md) | How a benchmark run is recorded (`make bench`) |
 | [UPGRADE.md](UPGRADE.md) | Helm-free upgrade: pre-flight checks, modes, rolling restart, single-service upgrades, rollback |
+| [upgrade.md](upgrade.md) | The update train (P5-4): `scripts/bump-images.py` digest-pinned bump proposals (never auto-merges), review/apply recipe, canary-first rollout (pilot host → suite-monitor green gate → fleet), roll-forward rollback via `scripts/canary-deploy.sh --rollback` + restic note |
 | [troubleshooting.md](troubleshooting.md) | Common failure modes and fixes: ports in use, Stalwart IPv6, Let's Encrypt limits, Zitadel/Postgres/OpenCloud startup |
 | [backup-restore.md](backup-restore.md) | Encrypted (AES-256-CBC) backup sets, S3/rclone upload, restore incl. `--passphrase`; the P6 audit-log cold tier: audit streams → 6-month restic snapshot archive → purge |
 | [rotate-backups.md](rotate-backups.md) | Off-site retention policy via `rclone` |
