@@ -340,8 +340,10 @@ def selftest() -> int:
               and plan1["seat_cap"] == seat_max("small")
               and plan1["seats_fit"] is True)
         over = quota_plan(dict(m1, seats=10 ** 6))
-        check("manifest over the tier cap is flagged, never clipped",
-              over["seats_fit"] is False and over["seat_cap"] == seat_max("small"))
+        check("manifest over every cap is flagged, never clipped or stretched",
+              over["seats_fit"] is False and
+              over["tier"] == list(TIERS)[-1] and
+              over["seat_cap"] == seat_max(list(TIERS)[-1]))
         bare = quota_plan({"company": "Bare", "subdomain": "bare"})
         check("manifest without seats defaults to the small tier",
               bare["seats"] == 0 and bare["tier"] == DEFAULT_TIER)

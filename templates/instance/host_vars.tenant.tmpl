@@ -24,6 +24,12 @@ opensme_edge_network: @@EDGE_NETWORK@@
 
 # Commercial facts from the manifest (seats drive quota/metering, P5-2).
 opensme_seats: @@SEATS@@
+
+# Quota (P5-2): tier ladder + seat cap + disk quotas per TENANT volume
+# name — computed by scripts/factory-quota.py from the manifest seats and
+# the tier profile; the opensme_suite role provisions loop/LVM from it.
+@@QUOTA@@
+
 @@ADMINS@@
 @@INVOICE_FOOTER@@
 @@BRANDING@@

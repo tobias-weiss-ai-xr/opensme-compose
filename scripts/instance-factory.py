@@ -447,13 +447,14 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY,
                                       "driver": base_net.get("driver", "bridge")}
     if EDGE_KEY in used_nets:
         networks[EDGE_KEY] = {"external": True, "name": edge_network}
-    return {"name": sub, "services": services, "networks": networks,
-            "volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)},
-            # P5-2 quota provenance (compose-spec x- extension): which tier
-            # sized this render — the factory-quota sheet asserts it matches.
-            "x-quota": {"tenant": sub, "tier": tier,
-                        "seats": int(m.get("seats") or 0),
-                        "seat_cap": fq.seat_max(tier)}}
+    # P5-2 quota provenance rides along as a compose-spec x- extension: the
+    # factory-quota sheet asserts the rendered compose matches the tier.
+    doc = {"name": sub, "services": services, "networks": networks,
+           "volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)}}
+    doc["x-quota"] = {"tenant": sub, "tier": tier,
+                      "seats": int(m.get("seats") or 0),
+                      "seat_cap": fq.seat_max(tier)}
+    return doc
 
 
 def compose_text(doc: dict) -> str:
