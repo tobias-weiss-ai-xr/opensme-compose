@@ -266,8 +266,14 @@ def render_env(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str:
 
 
 def _y(value) -> str:
-    return yaml.safe_dump(value, default_flow_style=False, sort_keys=False,
-                          allow_unicode=True, width=100).rstrip("\n")
+    """yaml-embed a scalar/collection. PyYAML appends a `...` document-end
+    marker to scalar documents — strip it or every following host_vars key
+    would land past the end of the document (unparseable)."""
+    out = yaml.safe_dump(value, default_flow_style=False, sort_keys=False,
+                         allow_unicode=True, width=100).rstrip("\n")
+    if out == "...":
+        return ""
+    return out[:-4] if out.endswith("\n...") else out
 
 
 def _y_block(key: str, value) -> str:
@@ -320,8 +326,8 @@ def render(out: Path, manifest: str, tenant_parent: str | None = None,
     print(f"[factory] ~ rendered tenant {sub!r} -> {tdir}")
     print(f"[factory] = run: docker compose --project-directory {tdir} "
           f"--env-file .env.{sub} -f {tdir / 'docker-compose.tenant.yml'} up -d")
-    print(f"[factory] ! secrets are NOT rendered — provide them in the "
-          f"environment of that command")
+    print("[factory] ! secrets are NOT rendered — provide them in the "
+          "environment of that command")
     return tdir
 
 
