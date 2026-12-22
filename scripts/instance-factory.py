@@ -134,8 +134,11 @@ def _load_factory_dns():
 
 # THE fleet ACME resolver (roles/traefik:
 # --certificatesresolvers.mytlschallenge...). Reused from factory-dns.py —
-# never invent a second name.
-CERT_RESOLVER = _load_factory_dns().CERT_RESOLVER
+# never invent a second name. The module handle is kept: P5-3 reuses its
+# own_domain() helper so the DNS half and the compose half of the glue
+# cannot disagree on what an own-domain tenant is.
+_FACTORY_DNS = _load_factory_dns()
+CERT_RESOLVER = _FACTORY_DNS.CERT_RESOLVER
 
 
 def _load_bootstrap():
@@ -168,8 +171,14 @@ def effective_manifest(m: dict, tenant_parent: str | None) -> dict:
     if tenant_parent:
         m["tenant_parent"] = tenant_parent
     m.setdefault("tenant_parent", "opensme.graphwiz.ai")
-    m.setdefault("mail_domain", m["subdomain"] + "." + m["tenant_parent"])
-    m.setdefault("company_domain", m["mail_domain"])
+    # P5-3: an own_domain manifest serves the customer's OWN domain — it
+    # defaults company_domain AND mail_domain (explicit keys still win);
+    # the <sub>.<tenant_parent> base keeps working alongside it (the
+    # per-service vhosts stay on the fleet-managed parent zone).
+    default_dom = _FACTORY_DNS.own_domain(m) \
+        or (m["subdomain"] + "." + m["tenant_parent"])
+    m.setdefault("mail_domain", default_dom)
+    m.setdefault("company_domain", default_dom)
     return m
 
 
@@ -215,6 +224,13 @@ def dns_plan(m: dict, edge_ip: str | None = None) -> dict:
                or EDGE_IP_DEFAULT)
     sub, base = m["subdomain"], m["subdomain"] + "." + m["tenant_parent"]
     hosts = {"base (zone apex)": base, "wildcard catch-all": f"*.{base}"}
+    # P5-3: a customer own-domain rides the edge too — the A row the
+    # customer points their zone at (the TXT rows incl. the per-org DKIM
+    # selector are owned by scripts/factory-dns.py, one DNS table per
+    # discipline).
+    own = _FACTORY_DNS.own_domain(m)
+    if own:
+        hosts["customer own-domain (P5-3)"] = own
     hosts.update({var: host for var, host in tenant_domains(m).items()
                   if host != base})
     tile = tile_hosts(m)
@@ -303,7 +319,9 @@ def edge_labels(m: dict, name: str, edge_network: str = EDGE_KEY) -> list:
         fleet edge (nonexistent-resolver → permanent 404),
       * the tenant PORTAL rule also serves the customer domain (the name
         the factory-dns CNAME/A record routes — DNS and router rule
-        cover each other),
+        cover each other) and, when the manifest carries `own_domain`
+        (P5-3), the customer's own domain on the same backtick-quoted
+        rule,
       * `<sub>-`-prefixed router/service names — two tenants on one edge
         must never define the same router name,
       * explicit docker network pin so the edge resolves the container.
@@ -320,6 +338,12 @@ def edge_labels(m: dict, name: str, edge_network: str = EDGE_KEY) -> list:
         base = str(m.get("company_domain") or "").strip().rstrip(".") \
             or tenant_base(m)
         rule += f" || Host(`{base}`)"
+        # P5-3: the customer's own domain rides the SAME portal router —
+        # BACKTICK-QUOTED like every Host() (an unquoted Host(...) is
+        # parsed as 'not defined' → router permanently disabled → 404).
+        own = _FACTORY_DNS.own_domain(m)
+        if own and own != base:
+            rule += f" || Host(`{own}`)"
     return [
         "traefik.enable=true",
         f"traefik.docker.network={edge_network}",
@@ -563,7 +587,10 @@ def render(out: Path, manifest: str, tenant_parent: str | None = None,
            edge_network: str = EDGE_KEY) -> Path:
     """Render the tenant bundle for `manifest` into <out>/<sub>/ (offline)."""
     bc = _load_bootstrap()
-    m = effective_manifest(bc.load(manifest), tenant_parent)
+    # The manifest is loaded through the factory-dns loader — the SAME
+    # fail-fast validation AND the P5-3 own_domain key it allows (the
+    # raw bootstrap-company load instance does not know the key).
+    m = effective_manifest(_FACTORY_DNS.load_manifest(manifest), tenant_parent)
     sub = m["subdomain"]
     tdir = out / sub
     (tdir / "host_vars").mkdir(parents=True, exist_ok=True)
@@ -601,7 +628,7 @@ def selftest() -> int:
 
     fixture = ROOT / "scripts" / "company.example.yml"
     bc = _load_bootstrap()
-    m1 = effective_manifest(bc.load(str(fixture)), None)
+    m1 = effective_manifest(_FACTORY_DNS.load_manifest(str(fixture)), None)
     sub1 = m1["subdomain"]
     with tempfile.TemporaryDirectory(prefix="factory-selftest-") as td:
         root = Path(td)

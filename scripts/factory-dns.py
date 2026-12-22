@@ -13,12 +13,16 @@ The record set (render-always, publish-gated — the P3-1 discipline):
 
   * CNAME `<sub>.<tenant_parent>` → the fleet edge host (routing glue;
     a customer own-domain gets an A record to FLEET_EDGE_IP instead —
-    P5-3 prep, the record shape the manifest will carry).
+    a CNAME at a foreign zone apex is not allowed and a CNAME into a
+    zone we do not control is the drift this factory exists to prevent).
   * TXT SPF / DMARC / DKIM for the customer mail domain — the SAME values
     bootstrap-company.py renders for P3-1 deliverability. This module
     imports those value builders, so there is exactly ONE source of truth
     for what an openSME mail domain publishes (a factory tenant must never
-    drift from the bootstrap tenant).
+    drift from the bootstrap tenant). An OWN-DOMAIN record set (P5-3,
+    manifest key `own_domain`) names the DKIM row with the PER-ORG
+    selector (the manifest subdomain), so the instruction sheet shows the
+    concrete row the operator must create in the customer's zone.
 
 Idempotence and gating:
 
@@ -73,6 +77,15 @@ def _load_bootstrap():
 
 
 _bc = _load_bootstrap()
+# P5-3: the factory manifest gains the optional `own_domain` key (the
+# customer brings their own domain, e.g. kanzlei-beispiel.de). The shared
+# loader's ALLOWED gate is extended HERE — one line, one owner: the factory
+# consumes the key, and extending it in factory-dns.py keeps
+# scripts/bootstrap-company.py untouched while the manifest is still
+# validated by the SAME fail-fast load() (guarded, so a loader that learns
+# the key itself later stays compatible).
+if "own_domain" not in _bc.ALLOWED:
+    _bc.ALLOWED.append("own_domain")
 load_manifest = _bc.load          # same manifest schema, same fail-fast validation
 DNS_API_BASE = _bc.DNS_API_BASE
 
@@ -98,18 +111,29 @@ def fleet_edge():
     return f"home.{fleet}"
 
 
+def own_domain(m):
+    """The customer's OWN domain (P5-3, optional manifest key): the domain
+    the customer registered themselves and wants the tenant served from —
+    e.g. `kanzlei-beispiel.de`, NOT a subdomain of tenant_parent. Empty
+    when the manifest does not carry the key (the default
+    `<sub>.<tenant_parent>` shape applies)."""
+    return str(m.get("own_domain") or "").strip().rstrip(".").lower()
+
+
 def company_domain(m):
-    """The customer's routing domain: manifest company_domain, else
-    `<subdomain>.<tenant_parent>` (the P5-1 default shape)."""
-    dom = m.get("company_domain") or (
+    """The customer's routing domain: manifest company_domain, else the
+    own_domain (P5-3), else `<subdomain>.<tenant_parent>` (the P5-1
+    default shape)."""
+    dom = m.get("company_domain") or own_domain(m) or (
         m["subdomain"] + "." + (m.get("tenant_parent") or DEFAULT_TENANT_PARENT))
     return str(dom).strip().rstrip(".")
 
 
 def mail_domain(m):
-    """The customer's mail domain: manifest mail_domain, else the routing
-    domain (same default bootstrap-company.py applies)."""
-    dom = m.get("mail_domain") or company_domain(m)
+    """The customer's mail domain: manifest mail_domain, else the own
+    domain (P5-3 — the customer's mail rides their own zone), else the
+    routing domain (same default bootstrap-company.py applies)."""
+    dom = m.get("mail_domain") or own_domain(m) or company_domain(m)
     return str(dom).strip().rstrip(".")
 
 
@@ -143,9 +167,26 @@ def edge_record(m):
                        "certificate once this record resolves"}
 
 
+def dkim_row(m, dom):
+    """The DKIM row for `dom` — the P3-1 builder's row (one source of
+    truth), with the PER-ORG selector default for a customer own-domain
+    (P5-3): the zone the customer controls signs under the org's own
+    selector (the manifest subdomain) instead of a literal `<selector>`
+    placeholder name, so the instruction sheet names the concrete DNS row
+    the operator must create. An explicit MAIL_DKIM_SELECTOR still wins
+    (bootstrap semantics), and without MAIL_DKIM_TXT the row stays
+    PENDING — never published as a placeholder."""
+    row = dict(_bc.dkim_record(dom))
+    org = str(m.get("subdomain") or "").strip().strip(".")
+    if org and own_domain(m) and not os.getenv("MAIL_DKIM_SELECTOR", "").strip():
+        row["name"] = f"{org}._domainkey.{dom}"
+    return row
+
+
 def plan(m):
     """The full per-customer record set: routing glue (CNAME/A) plus the
-    P3-1 deliverability rows with the bootstrap-company values."""
+    P3-1 deliverability rows with the bootstrap-company values — for the
+    fleet subdomain shape AND for a customer own_domain (P5-3) alike."""
     dom = mail_domain(m)
     spf = {"type": "TXT", "name": dom, "value": _bc.spf_value(),
            "pending": False, "ttl": DNS_TTL,
@@ -156,7 +197,7 @@ def plan(m):
              "pending": False, "ttl": DNS_TTL,
              "purpose": "DMARC — p=none ramp start "
                         "(docs/mail-deliverability.md)"}
-    return [edge_record(m), spf, dmarc, _bc.dkim_record(dom)]
+    return [edge_record(m), spf, dmarc, dkim_row(m, dom)]
 
 
 # The cert glue, in one name: the fleet edge traefik runs ACME HTTP-01 via
@@ -348,9 +389,12 @@ def main(argv=None):
                          "idempotent — query-then-create)")
     a = ap.parse_args(argv)
     m = load_manifest(a.manifest)
-    m.setdefault("mail_domain", m["subdomain"] + "." +
-                 (m.get("tenant_parent") or DEFAULT_TENANT_PARENT))
-    m.setdefault("company_domain", m["mail_domain"])
+    # P5-3: an own_domain manifest defaults BOTH domains to the customer's
+    # own domain (explicit mail_domain/company_domain keys still win).
+    default_dom = own_domain(m) or (
+        m["subdomain"] + "." + (m.get("tenant_parent") or DEFAULT_TENANT_PARENT))
+    m.setdefault("mail_domain", default_dom)
+    m.setdefault("company_domain", default_dom)
     rows = plan(m)
     if a.json:
         print(json.dumps({"zone": _bc._dns_zone(mail_domain(m)),
