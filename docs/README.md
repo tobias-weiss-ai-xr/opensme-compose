@@ -94,6 +94,7 @@ directories:
 - [DATEV export](datev-export.md) — bookkeeping exit: InvoiceNinja → DATEV Buchungsstapel CSV + paperless journal stub, manual Kanzlei import (P2-4)
 - [Video meetings](meetings.md) — vc profile (LiveKit SFU + vc-room): portal "Meet" tile, one room per CalRS booking via the `{uid}` template (patch 0003), backtick-quoted edge contract on opensme-net (P3-4)
 - [Support ticketing](ticketing.md) — ticketing profile (nosdesk helpdesk): portal "Support" tile via TICKETING_URL, help.* vhost with the backtick-quoted edge contract, Postgres nosdesk_db/nosdesk_user provisioning and Zitadel OIDC SSO (`--app ticketing`), BSL 1.1 license note (P4-1)
+- [Shop](shop.md) — store profile (RaisFast e-commerce + blog CMS, embedded SQLite): portal "Shop" tile via SHOP_URL, shop.* vhost with the backtick-quoted edge contract, local build from the sha256-verified pinned artifact (v0.4.2, watchtower opt-out), store-data volume + upgrade note, admin bootstrap (P4-2, spec-level)
 - [Status Page](status-page.md) — customer-facing honesty: probes → status.json (P4-4), timer + status vhost LIVE (services/status-page.yml)
 - [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules; the daily ops digest (P3-5) folding suite-monitor + fail2ban alerts into ONE mail
 - [Mail deliverability](mail-deliverability.md) — SPF/DKIM/DMARC/MTA-STS record sheet, Stalwart auth model, IONOS hosting-API publishing

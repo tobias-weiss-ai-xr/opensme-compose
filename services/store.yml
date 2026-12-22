@@ -50,6 +50,10 @@ services:
       # local build — watchtower must not clobber it
       - "com.centurylinklabs.watchtower.enable=false"
       - "traefik.enable=true"
+      # Pin the router's network explicitly (fleet convention, cf.
+      # ticketing/status-page): traefik's docker provider must resolve
+      # the store backend IP on opensme-net, not any other net.
+      - "traefik.docker.network=opensme-net"
       - "traefik.http.routers.store.rule=Host(`shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.store.tls=true"
       - "traefik.http.routers.store.entrypoints=websecure"
