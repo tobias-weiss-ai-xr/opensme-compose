@@ -95,6 +95,7 @@ LAYERS = {
             ("Surveys gate (surveys profile + Umfragen tile + PUBLIC feedback template, P4-3)", "tests/00-static/check_surveys.py"),
             ("Instance factory gate (per-customer compose projects + <sub> prefixing + secretless env, P5-1)", "tests/00-static/check_factory_core.py"),
             ("Instance factory isolation guard (two tenants share zero mutable state — networks/volumes/ports, P5-1)", "tests/00-static/check_factory_isolation.py"),
+            ("Instance factory e2e acceptance (second company in <1 day: offline dry-run render + plan + DNS + cert glue, no manual steps, P5-1)", "tests/00-static/check_factory_e2e.py"),
             ("Outbound LLM payload patterns", "tests/00-static/check_outbound_patterns.py"),
             ("Notes celery broker auth", "tests/00-static/check_notes_broker.py"),
             ("Intercom API broker contract", "tests/00-static/check_intercom_broker.py"),
