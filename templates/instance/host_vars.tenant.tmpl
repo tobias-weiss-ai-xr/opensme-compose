@@ -1,0 +1,33 @@
+# host_vars/@@SUB@@.yaml — ansible stub for the opensme_suite role (P5-1).
+# Rendered by scripts/instance-factory.py from the company manifest.
+# Secrets are NEVER rendered into ansible files: the role reads them from
+# its operator environment / vault at deploy time (opensme_secrets_required
+# names what must be present).
+
+opensme_instance_company: @@COMPANY@@
+opensme_instance_subdomain: @@SUB@@
+opensme_tenant_parent: @@TENANT_PARENT@@
+opensme_tenant_base: @@TENANT_BASE@@
+opensme_mail_domain: @@MAIL_DOMAIN@@
+
+# Compose deployment (one project per customer — isolation lives at the
+# compose-project level: project name, <sub>- networks, <sub>- volumes,
+# <sub>- container names; customers may share a host CT).
+opensme_compose_project: @@SUB@@
+opensme_compose_dir: /srv/opensme/tenants/@@SUB@@
+opensme_compose_file: docker-compose.tenant.yml
+opensme_compose_env_file: .env.@@SUB@@
+opensme_edge_network: @@EDGE_NETWORK@@
+
+# Public tile hosts (bootstrap-company tile_overlay — single source).
+@@TILE_HOSTS@@
+
+# Commercial facts from the manifest (seats drive quota/metering, P5-2).
+opensme_seats: @@SEATS@@
+@@ADMINS@@
+@@INVOICE_FOOTER@@
+@@BRANDING@@
+
+# Secrets the tenant deploy needs from the operator environment — names
+# only, never values (rendered from the <VAR>:? guards in the tenant compose).
+@@SECRETS@@

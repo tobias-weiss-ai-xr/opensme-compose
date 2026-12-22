@@ -1,4 +1,7 @@
 # openSME company bootstrap manifest — copy to company-<name>.yml (campaign P1-1)
+# The SAME manifest drives the whole tenant lifecycle: company bootstrap
+# (scripts/bootstrap-company.py), client profiles (scripts/config_profiles.py)
+# and the per-customer compose project (scripts/instance-factory.py, P5-1).
 company: Anequado GmbH
 subdomain: anequado            # -> anequado.opensme.graphwiz.ai (tenant_parent)
 tenant_parent: opensme.graphwiz.ai

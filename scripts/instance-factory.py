@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 openSME Contributors
+"""instance-factory.py — P5-1 factory core: one compose project per customer.
+
+MODEL (product decision, do NOT change): one DOCKER-COMPOSE DEPLOYMENT per
+customer, NOT one LXC CT per customer. Isolation lives at the compose-project
+level; customers may share a host CT:
+
+  * COMPOSE_PROJECT_NAME = <subdomain>            (project-level isolation)
+  * tenant-owned docker networks named <sub>-*    (tenants on one host cannot
+    address each other's containers)
+  * tenant-owned named volumes named <sub>-*      (no storage crosstalk)
+  * container_name prefix <sub>-                  (unique on a shared host)
+
+The suite (repo docker-compose.yml) stays the single source: the factory
+loads it, drops the services the FLEET edge owns (the built-in traefik pair —
+the fleet traefik fronts every tenant with its mytlschallenge ACME HTTP-01;
+routing/cert glue is its own task), prefixes everything per tenant and
+renders a self-contained tenant directory:
+
+    <out>/<sub>/
+      docker-compose.tenant.yml   derived from the suite compose
+      .env.<sub>                  tenant env (domains, tiles) — secrets are
+                                  NEVER embedded, only referenced
+      host_vars/<sub>.yaml        ansible stub for the opensme_suite role
+      postgres-init/              copied so the tenant dir boots standalone
+
+Usage:
+    scripts/instance-factory.py --render company.yml --out tenants/
+    scripts/instance-factory.py --selftest
+
+The manifest schema (scripts/company.example.yml) is loaded through
+bootstrap-company.load() and the tile hosts through its tile_overlay() —
+the factory never re-implements them (the same seam config_profiles.py
+uses). Deterministic: rendering one manifest twice yields byte-identical
+files, so re-runs are diffable and CI can pin artifacts.
+
+`--selftest` renders a fixture tenant fully offline and validates every
+isolation invariant above (plus a second tenant to prove name disjointness).
+"""
+import argparse
+import importlib.util
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urlparse
+
+import yaml
+
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
+SUITE_COMPOSE = ROOT / "docker-compose.yml"
+TEMPLATE_DIR = ROOT / "templates" / "instance"
+FLEET_ZONE = "opensme.graphwiz.ai"   # leak detector: fleet-default zone
+EDGE_KEY = "traefik-web"             # fleet traefik network (fleet-owned, shared)
+EDGE_SERVICES = {"portal"}           # tenant services the fleet edge reaches
+INTERNAL_NET_KEY = "opensme-net"
+SOURCE_DIR_VAR = "OPENSME_SOURCE_DIR"
+# Services the FLEET edge owns; a tenant project never runs them (the fleet
+# traefik owns ports 80/443 on the shared host CT).
+EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy"}
+# Tenant service domains mirror the fleet .env.example convention
+# (<role>.<OPENSME_DOMAIN>), i.e. here <role>.<sub>.<tenant_parent>.
+# MAIL_DOMAIN comes from the manifest itself (the customer's mail domain).
+SERVICE_DOMAIN_PREFIX = {
+    "PORTAL_DOMAIN": "home",
+    "OPENCLOUD_DOMAIN": "cloud",
+    "SOGO_DOMAIN": "webmail",
+    "COLLABORA_DOMAIN": "collabora",
+    "ZITADEL_DOMAIN": "auth",
+    "CALENDAR_DOMAIN": "calendar",
+    "VC_DOMAIN": "vc",
+}
+DOMAIN_ORDER = ["OPENSME_DOMAIN", "PORTAL_DOMAIN", "OPENCLOUD_DOMAIN",
+                "MAIL_DOMAIN", "SOGO_DOMAIN", "COLLABORA_DOMAIN",
+                "ZITADEL_DOMAIN", "CALENDAR_DOMAIN", "VC_DOMAIN"]
+INTERP_DEFAULT_RE = re.compile(r"\$\{([A-Z_][A-Z0-9_]*):-([^}]*)\}")
+REQUIRED_SECRET_RE = re.compile(r"\$\{([A-Z_][A-Z0-9_]*):\?")
+
+
+def die(msg, code=2):
+    print(f"[factory] x {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def _load_bootstrap():
+    """Import scripts/bootstrap-company.py (dash-named, hence importlib)."""
+    spec = importlib.util.spec_from_file_location(
+        "bootstrap_company", str(SCRIPTS / "bootstrap-company.py"))
+    if spec is None or spec.loader is None:  # pragma: no cover - layout change
+        raise RuntimeError("bootstrap-company.py not found next to instance-factory.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def effective_manifest(m: dict, tenant_parent: str | None) -> dict:
+    """Same defaults bootstrap-company/config_profiles apply to a manifest."""
+    if tenant_parent:
+        m["tenant_parent"] = tenant_parent
+    m.setdefault("tenant_parent", "opensme.graphwiz.ai")
+    m.setdefault("mail_domain", m["subdomain"] + "." + m["tenant_parent"])
+    m.setdefault("company_domain", m["mail_domain"])
+    return m
+
+
+def tenant_domains(m: dict) -> dict:
+    """{VAR: host} — the per-tenant service domain set (see prefix table)."""
+    base = m["subdomain"] + "." + m["tenant_parent"]
+    doms = {"OPENSME_DOMAIN": base, "MAIL_DOMAIN": m["mail_domain"]}
+    for var, role in SERVICE_DOMAIN_PREFIX.items():
+        doms[var] = f"{role}.{base}"
+    return doms
+
+
+def tile_hosts(m: dict) -> dict:
+    """{PORTAL: host, MAIL: host, ...} — bootstrap-company.tile_overlay parsed
+    back out: exactly the seam config_profiles.py uses (one tile table only)."""
+    hosts = {}
+    for kv in _load_bootstrap().tile_overlay(m):
+        key, url = kv.split("=", 1)
+        hosts[key.removesuffix("_URL")] = urlparse(url).hostname
+    return hosts
+
+
+# ── compose derivation ────────────────────────────────────────────────
+
+
+def _source_rel(host: str) -> str:
+    """Repo-relative host path → suite-checkout-relative (${VAR:-.}/...)."""
+    if host == ".":
+        return f"${{{SOURCE_DIR_VAR}:-.}}"
+    if host.startswith("./"):
+        return f"${{{SOURCE_DIR_VAR}:-.}}{host[1:]}"
+    return host
+
+
+def _source_rel_mount(spec):
+    """Rewrite repo-relative bind mounts in a volume spec (short or long)."""
+    if isinstance(spec, str):
+        parts = spec.split(":")
+        parts[0] = _source_rel(parts[0])
+        return ":".join(parts)
+    if isinstance(spec, dict) and isinstance(spec.get("source"), str):
+        spec = dict(spec)
+        spec["source"] = _source_rel(spec["source"])
+    return spec
+
+
+def _named_volumes(mounts) -> set:
+    """Top-level volume keys a service references (short syntax strings)."""
+    refs = set()
+    for spec in mounts:
+        host = spec.split(":")[0] if isinstance(spec, str) else str(spec.get("source", ""))
+        if host and not host.startswith(("/", ".", "$")):
+            refs.add(host)
+    return refs
+
+
+def render_compose(m: dict, edge_network: str = EDGE_KEY) -> dict:
+    """Suite docker-compose.yml → per-tenant compose project (dict)."""
+    sub = m["subdomain"]
+    suite = yaml.safe_load(SUITE_COMPOSE.read_text())
+    services, used_nets, used_vols = {}, set(), set()
+    for name, svc in (suite.get("services") or {}).items():
+        if name in EXCLUDED_SERVICES:
+            continue
+        svc = dict(svc or {})
+        svc["container_name"] = f"{sub}-{name}"
+        svc.pop("ports", None)  # the fleet edge owns 80/443 on a shared host
+        build = svc.get("build")
+        if isinstance(build, dict):
+            svc["build"] = dict(build)
+            if "context" in svc["build"]:
+                svc["build"]["context"] = _source_rel(str(svc["build"]["context"]))
+        elif isinstance(build, str):
+            svc["build"] = _source_rel(build)
+        if svc.get("volumes"):
+            svc["volumes"] = [_source_rel_mount(v) for v in svc["volumes"]]
+            used_vols |= _named_volumes(svc["volumes"])
+        nets = svc.get("networks")
+        # Per-tenant static IPs are dropped: tenant subnets are docker-
+        # allocated (a pinned fleet subnet cannot repeat across tenants).
+        if isinstance(nets, dict):
+            nets = dict(nets)
+            for key, cfg in list(nets.items()):
+                if isinstance(cfg, dict):
+                    cfg = dict(cfg)
+                    cfg.pop("ipv4_address", None)
+                    nets[key] = cfg
+            if name in EDGE_SERVICES and EDGE_KEY not in nets:
+                nets[EDGE_KEY] = None
+            svc["networks"] = nets
+            used_nets |= set(nets)
+        elif isinstance(nets, list):
+            nets = list(nets)
+            if name in EDGE_SERVICES and EDGE_KEY not in nets:
+                nets.append(EDGE_KEY)
+            svc["networks"] = nets
+            used_nets |= set(nets)
+        services[name] = svc
+    networks = {}
+    if INTERNAL_NET_KEY in used_nets:
+        # No pinned ipam: subnets must not overlap between tenants on one
+        # host — docker allocates a free range per tenant network.
+        base_net = (suite.get("networks") or {}).get(INTERNAL_NET_KEY) or {}
+        networks[INTERNAL_NET_KEY] = {"name": f"{sub}-net",
+                                      "driver": base_net.get("driver", "bridge")}
+    if EDGE_KEY in used_nets:
+        networks[EDGE_KEY] = {"external": True, "name": edge_network}
+    return {"name": sub, "services": services, "networks": networks,
+            "volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)}}
+
+
+def compose_text(doc: dict) -> str:
+    head = (
+        f"# docker-compose.tenant.yml — rendered by scripts/instance-factory.py\n"
+        f"# (P5-1 factory core) from the suite docker-compose.yml. Compose\n"
+        f"# project '{doc['name']}': isolation at the project level — networks,\n"
+        f"# volumes and container names are all '{doc['name']}-' prefixed; the\n"
+        f"# fleet edge network '{EDGE_KEY}' is joined external (fleet traefik).\n"
+        f"# Run: docker compose --project-directory <this dir> \\\n"
+        f"#        --env-file .env.{doc['name']} -f docker-compose.tenant.yml up -d\n"
+        f"# (secrets come from the operator environment — see .env.{doc['name']})\n")
+    return head + yaml.safe_dump(doc, sort_keys=False, default_flow_style=False,
+                                 width=100, allow_unicode=True)
+
+
+# ── env + host_vars rendering (templates/instance/) ──────────────────
+
+
+def env_quote(value) -> str:
+    """env-quote discipline (T1 incident): values with whitespace/'#' are
+    double-quoted, embedded double quotes folded to single — a dotenv value
+    must never split into a command at `source` time."""
+    value = str(value).replace('"', "'")
+    return f'"{value}"' if re.search(r"[\s#]", value) else value
+
+
+def _fill(template: str, values: dict) -> str:
+    out = template
+    for key, val in values.items():
+        out = out.replace(f"@@{key}@@", val)
+    return out
+
+
+def render_env(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str:
+    sub, base = m["subdomain"], m["subdomain"] + "." + m["tenant_parent"]
+    doms = tenant_domains(m)
+    secrets = sorted(set(REQUIRED_SECRET_RE.findall(compose)))
+    vals = {
+        "SUB": sub,
+        "COMPANY": env_quote(m["company"]),
+        "TENANT_BASE": base,
+        "TENANT_PARENT": m["tenant_parent"],
+        "MAIL_DOMAIN": m["mail_domain"],
+        "EDGE_NETWORK": edge_network,
+        "DOMAINS": "\n".join(f"{k}={doms[k]}" for k in DOMAIN_ORDER),
+        "TILE_URLS": "\n".join(_load_bootstrap().tile_overlay(m)),
+        "SECRET_HINTS": "\n".join(f"#   {s}" for s in secrets) or "#   (none)",
+    }
+    return _fill((TEMPLATE_DIR / "env.tenant.tmpl").read_text(), vals)
+
+
+def _y(value) -> str:
+    return yaml.safe_dump(value, default_flow_style=False, sort_keys=False,
+                          allow_unicode=True, width=100).rstrip("\n")
+
+
+def _y_block(key: str, value) -> str:
+    body = _y(value)
+    return f"{key}:\n" + "\n".join("  " + ln for ln in body.splitlines())
+
+
+def render_host_vars(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str:
+    sub = m["subdomain"]
+    hosts = tile_hosts(m)
+    secrets = sorted(set(REQUIRED_SECRET_RE.findall(compose)))
+    footer = (m.get("invoice") or {}).get("footer")
+    branding = {k: m[k] for k in ("logo_url", "company_color") if k in m}
+    vals = {
+        "SUB": sub,
+        "COMPANY": _y(m["company"]),
+        "TENANT_PARENT": m["tenant_parent"],
+        "TENANT_BASE": sub + "." + m["tenant_parent"],
+        "MAIL_DOMAIN": m["mail_domain"],
+        "EDGE_NETWORK": edge_network,
+        "TILE_HOSTS": _y_block("opensme_tile_hosts", hosts),
+        "SEATS": str(m.get("seats", "")) or "0",
+        "ADMINS": _y_block("opensme_admin_emails",
+                           [a["email"] for a in m.get("admins", [])]),
+        "INVOICE_FOOTER": ("opensme_invoice_footer: " + _y(footer)) if footer
+                          else "# opensme_invoice_footer: (not set in manifest)",
+        "BRANDING": _y_block("opensme_branding", branding) if branding
+                    else "# opensme_branding: (not set in manifest)",
+        "SECRETS": _y_block("opensme_secrets_required", secrets),
+    }
+    return _fill((TEMPLATE_DIR / "host_vars.tenant.tmpl").read_text(), vals)
+
+
+def render(out: Path, manifest: str, tenant_parent: str | None = None,
+           edge_network: str = EDGE_KEY) -> Path:
+    """Render the tenant bundle for `manifest` into <out>/<sub>/ (offline)."""
+    bc = _load_bootstrap()
+    m = effective_manifest(bc.load(manifest), tenant_parent)
+    sub = m["subdomain"]
+    tdir = out / sub
+    (tdir / "host_vars").mkdir(parents=True, exist_ok=True)
+    compose = compose_text(render_compose(m, edge_network))
+    (tdir / "docker-compose.tenant.yml").write_text(compose)
+    (tdir / f".env.{sub}").write_text(render_env(m, compose, edge_network))
+    (tdir / "host_vars" / f"{sub}.yaml").write_text(
+        render_host_vars(m, compose, edge_network))
+    src = ROOT / "postgres-init"
+    if src.is_dir():  # self-contained tenant dir (bind-mounted by postgres)
+        shutil.copytree(src, tdir / "postgres-init", dirs_exist_ok=True)
+    print(f"[factory] ~ rendered tenant {sub!r} -> {tdir}")
+    print(f"[factory] = run: docker compose --project-directory {tdir} "
+          f"--env-file .env.{sub} -f {tdir / 'docker-compose.tenant.yml'} up -d")
+    print(f"[factory] ! secrets are NOT rendered — provide them in the "
+          f"environment of that command")
+    return tdir
+
+
+# ── selftest: offline render + isolation invariants ──────────────────
+
+
+def selftest() -> int:
+    failures = []
+
+    def check(name, cond, detail=""):
+        tag = "PASS" if cond else "FAIL"
+        print(f"[factory-selftest] {tag}  {name}" +
+              (f" — {detail}" if detail and not cond else ""))
+        if not cond:
+            failures.append(name)
+
+    fixture = ROOT / "scripts" / "company.example.yml"
+    bc = _load_bootstrap()
+    m1 = effective_manifest(bc.load(str(fixture)), None)
+    sub1 = m1["subdomain"]
+    with tempfile.TemporaryDirectory(prefix="factory-selftest-") as td:
+        root = Path(td)
+        t1 = render(root, str(fixture))
+        c1 = yaml.safe_load((t1 / "docker-compose.tenant.yml").read_text())
+        env1 = (t1 / f".env.{sub1}").read_text()
+        hv1 = yaml.safe_load((t1 / "host_vars" / f"{sub1}.yaml").read_text())
+
+        # files + determinism ------------------------------------------------
+        check("bundle files exist",
+              (t1 / f".env.{sub1}").is_file() and
+              (t1 / "host_vars" / f"{sub1}.yaml").is_file() and
+              (t1 / "postgres-init" / "00-create-databases.sql").is_file())
+        t1b = render(root / "rerun", str(fixture))
+        same = all((t1 / f).read_bytes() == (t1b / f).read_bytes()
+                   for f in ("docker-compose.tenant.yml", f".env.{sub1}",
+                             f"host_vars/{sub1}.yaml"))
+        check("re-render is byte-identical (deterministic)", same)
+
+        # project identity ---------------------------------------------------
+        check("compose project name == subdomain", c1.get("name") == sub1)
+        check("env COMPOSE_PROJECT_NAME == subdomain",
+              f"COMPOSE_PROJECT_NAME={sub1}\n" in env1)
+
+        # container prefix ---------------------------------------------------
+        bad = {n: s.get("container_name") for n, s in c1["services"].items()
+               if not str(s.get("container_name", "")).startswith(f"{sub1}-")}
+        check("every container_name is <sub>-prefixed", not bad, str(bad))
+        check("fleet container names absent",
+              "opensme-postgres" not in (t1 / "docker-compose.tenant.yml").read_text())
+        check("suite always-on core present",
+              {"postgres", "pgbouncer", "redis", "memcached", "portal"} <=
+              set(c1["services"]))
+        check("fleet edge services dropped",
+              not ({"traefik", "traefik-docker-proxy"} & set(c1["services"])))
+        check("numiptent discipline kept (passengers share postgres netns)",
+              all(c1["services"][p].get("network_mode") == "service:postgres"
+                  for p in ("pgbouncer", "redis", "memcached")))
+
+        # networks / volumes / ports ----------------------------------------
+        nets = c1["networks"]
+        check("internal net renamed <sub>-net",
+              nets.get(INTERNAL_NET_KEY, {}).get("name") == f"{sub1}-net")
+        check("no pinned subnet on the tenant net",
+              "ipam" not in nets.get(INTERNAL_NET_KEY, {}))
+        check("edge net joined external",
+              nets.get(EDGE_KEY, {}).get("external") is True and
+              nets.get(EDGE_KEY, {}).get("name") == EDGE_KEY)
+        strays = {k: v.get("name") for k, v in nets.items()
+                  if not v.get("external") and
+                  not str(v.get("name", "")).startswith(f"{sub1}-")}
+        check("every tenant-owned network is <sub>-prefixed", not strays, str(strays))
+        strays = {k: v.get("name") for k, v in c1["volumes"].items()
+                  if not str(v.get("name", "")).startswith(f"{sub1}-")}
+        check("every named volume is <sub>-prefixed", not strays, str(strays))
+        check("no host port publishes in the tenant project",
+              all("ports" not in s for s in c1["services"].values()))
+        check("no pinned per-tenant IPs",
+              "ipv4_address" not in (t1 / "docker-compose.tenant.yml").read_text())
+        check("bind mounts point at the suite checkout (env-overridable)",
+              f"${{{SOURCE_DIR_VAR}:-.}}/postgres-init:/docker-entrypoint-initdb.d:ro"
+              in (t1 / "docker-compose.tenant.yml").read_text())
+
+        # env: no fleet-default leak, no cleartext secrets -------------------
+        active = {}
+        for line in env1.splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                active[k] = v
+        ctext = (t1 / "docker-compose.tenant.yml").read_text()
+        leaks = sorted({var for var, default in INTERP_DEFAULT_RE.findall(ctext)
+                        if FLEET_ZONE in default and var not in active})
+        check("every fleet-defaulted domain var is overridden per tenant",
+              not leaks, f"unset: {leaks}")
+        secrets = sorted(set(REQUIRED_SECRET_RE.findall(
+            (t1 / "docker-compose.tenant.yml").read_text())))
+        check("required secrets were derived from the compose :? guards",
+              bool(secrets))
+        leaked = [k for k in active
+                  if re.search(r"(PASSWORD|SECRET|TOKEN|_KEY)$", k) and active[k]]
+        check("no cleartext secret in .env.<sub>", not leaked, str(leaked))
+        missing = [s for s in secrets if s in active]
+        check("required secrets referenced, never assigned", not missing, str(missing))
+        hinted = all(s in env1 for s in secrets)
+        check("env file names every required secret (as a comment)", hinted)
+        quoted = [k for k, v in active.items() if re.search(r"[\s#]", v)
+                  and not (v.startswith('"') and v.endswith('"'))]
+        check("env-quote discipline (multi-word values are quoted)",
+              not quoted, str(quoted))
+        check("tile overlay rendered from the single source",
+              all(line in env1 for line in bc.tile_overlay(m1)))
+
+        # host_vars stub -----------------------------------------------------
+        check("host_vars parses and names the project",
+              hv1.get("opensme_compose_project") == sub1 and
+              hv1.get("opensme_instance_subdomain") == sub1)
+        th = hv1.get("opensme_tile_hosts") or {}
+        want = tile_hosts(m1)
+        check("host_vars tile hosts match tile_overlay",
+              all(th.get(k) == v for k, v in want.items() if k in th) and
+              {"PORTAL", "MAIL", "CLOUD"} <= set(th))
+        check("host_vars carries seats + admins",
+              hv1.get("opensme_seats") == m1.get("seats") and
+              m1["admins"][0]["email"] in (hv1.get("opensme_admin_emails") or []))
+        check("host_vars carries no secret values",
+              not any(re.search(r"(PASSWORD|SECRET|TOKEN|_KEY)$", k) and v
+                      for k, v in (hv1 or {}).items()))
+        check("domain prefix scheme matches tile_overlay (no drift)",
+              tile_hosts(m1)["PORTAL"] == tenant_domains(m1)["PORTAL_DOMAIN"] and
+              tile_hosts(m1)["MAIL"] == tenant_domains(m1)["SOGO_DOMAIN"] and
+              tile_hosts(m1)["CLOUD"] == tenant_domains(m1)["OPENCLOUD_DOMAIN"])
+
+        # second tenant: names must never collide ----------------------------
+        m2 = {"company": "Borealis Test GmbH", "subdomain": "borealis",
+              "tenant_parent": m1["tenant_parent"], "seats": 3,
+              "admins": [{"email": "ada@borealis.example"}]}
+        p2 = root / "borealis.yml"
+        p2.write_text(yaml.safe_dump(m2))
+        t2 = render(root, str(p2))
+        c2 = yaml.safe_load((t2 / "docker-compose.tenant.yml").read_text())
+
+        def owned(doc):
+            """Tenant-OWNED names (external fleet networks are shared by design)."""
+            return ({doc["name"]}
+                    | {n["name"] for n in doc["networks"].values()
+                       if not n.get("external")}
+                    | {v["name"] for v in doc["volumes"].values()}
+                    | {s["container_name"] for s in doc["services"].values()})
+        names1, names2 = owned(c1), owned(c2)
+        clash = sorted(names1 & names2)
+        check("two tenants share zero project/network/volume/container names",
+              not clash, str(clash))
+        env2 = (t2 / ".env.borealis").read_text()
+        check("second tenant env is its own project",
+              "COMPOSE_PROJECT_NAME=borealis\n" in env2 and
+              f"COMPOSE_PROJECT_NAME={sub1}" not in env2)
+
+        # templates fully consumed -------------------------------------------
+        leftovers = [f.name for f in t1.rglob("*") if f.is_file() and "@@" in
+                     f.read_text(errors="replace")]
+        check("no template placeholder survives rendering", not leftovers,
+              str(leftovers))
+
+    if failures:
+        print(f"[factory-selftest] FAIL — {len(failures)} invariant(s): "
+              f"{', '.join(failures)}")
+        return 1
+    print("[factory-selftest] PASS — all isolation invariants hold")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--render", metavar="MANIFEST",
+                    help="company YAML (schema: scripts/company.example.yml)")
+    ap.add_argument("--out", metavar="DIR",
+                    help="tenant bundle parent directory (created on demand)")
+    ap.add_argument("--tenant-parent", default=None, metavar="DOMAIN",
+                    help="tenant_parent override (the fleet domain)")
+    ap.add_argument("--edge-network", default=EDGE_KEY, metavar="NET",
+                    help="fleet traefik docker network to join (default: traefik-web)")
+    ap.add_argument("--selftest", action="store_true",
+                    help="render a fixture tenant fully offline and validate "
+                         "the isolation invariants")
+    a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
+    if not (a.render and a.out):
+        ap.print_help()
+        return 2
+    render(Path(a.out), a.render, a.tenant_parent, a.edge_network)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
