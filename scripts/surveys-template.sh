@@ -35,7 +35,10 @@
 #                    100000..999999 (SURVEYS_TEMPLATE_SID overrides, default 100001)
 #   P*  public     — access.public + anonymous MUST be true, tokens_required
 #                    and SSO MUST be false; the participant-table knobs
-#                    (allowpublicregistration/tokenanswerspersistence) stay "N"
+#                    (allowpublicregistration/tokenanswerspersistence) stay
+#                    "N", and anonymized=Y strips respondent IPs at source
+#                    (DSGVO — only togglable before activation, which
+#                    --apply's set-properties-then-activate order guarantees)
 #   I*  internal   — admin rides SURVEYS_ADMIN_USER/SURVEYS_ADMIN_PASSWORD,
 #                    RPC path /admin/remotecontrol, RPC disabled by default;
 #                    the definition NEVER carries credential VALUES
@@ -90,6 +93,12 @@ PUBLIC_PROPERTIES = {
     "allowpublicregistration": "N",
     "tokenanswerspersistence": "N",
     "allowsave": "Y",
+    # anonymized=Y makes LimeSurvey drop the respondent's IP address at
+    # source — a PUBLIC feedback form that logged IPs would collect
+    # personal data it never needs (DSGVO). The flag is only togglable
+    # BEFORE activation; --apply sets these properties before
+    # activate_survey, so the ordering already guarantees it.
+    "anonymized": "Y",
 }
 
 # ── the INTERNAL admin contract (I*) ─────────────────────────────────────────
@@ -370,6 +379,10 @@ def selftest():
                {**doc, "access": {**doc["access"], "properties":
                    {**doc["access"]["properties"],
                     "allowpublicregistration": "Y"}}}, "P5")
+    expect_red("ip-logging-re-enabled",
+               {**doc, "access": {**doc["access"], "properties":
+                   {**doc["access"]["properties"], "anonymized": "N"}}},
+               "P5")
 
     # internal admin drift
     expect_red("credentials-hardcoded",
