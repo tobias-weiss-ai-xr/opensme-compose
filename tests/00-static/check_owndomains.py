@@ -409,6 +409,27 @@ def check_cert_glue(room: Result, fd, ifx) -> None:
           f"certresolver ({CERT_RESOLVER}) — the offline review shows the "
           "whole glue", room, failures)
 
+    # The CLI journey (the operator command) must accept the own-domain
+    # manifest through the SAME factory-dns loader — not the raw bootstrap
+    # load, which would fail-fast on the unknown key.
+    import json as _json
+    e = dict(os.environ)
+    for k in DNS_ENV_KNOBS:
+        e.pop(k, None)
+    proc = subprocess.run(
+        [sys.executable, str(INSTANCE_FACTORY), "--dns-dry-run",
+         str(_write_manifest(OWN_MANIFEST))],
+        capture_output=True, text=True, timeout=120, env=e)
+    try:
+        doc = _json.loads(proc.stdout)
+    except ValueError:
+        doc = {}
+    names = {r.get("name") for r in doc.get("records", [])}
+    check(proc.returncode == 0 and OWN in names,
+          "instance-factory --dns-dry-run accepts the own_domain manifest "
+          "and records the own domain in the offline plan "
+          f"(rc={proc.returncode})", room, failures)
+
 
 # ── 4. render-always / publish-gated (the operator journeys) ────────────────
 

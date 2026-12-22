@@ -586,7 +586,6 @@ def render_host_vars(m: dict, compose: str, edge_network: str = EDGE_KEY,
 def render(out: Path, manifest: str, tenant_parent: str | None = None,
            edge_network: str = EDGE_KEY) -> Path:
     """Render the tenant bundle for `manifest` into <out>/<sub>/ (offline)."""
-    bc = _load_bootstrap()
     # The manifest is loaded through the factory-dns loader — the SAME
     # fail-fast validation AND the P5-3 own_domain key it allows (the
     # raw bootstrap-company load instance does not know the key).
@@ -834,7 +833,10 @@ def main(argv=None) -> int:
     if a.selftest:
         return selftest()
     if a.dns_dry_run:
-        m = effective_manifest(_load_bootstrap().load(a.dns_dry_run),
+        # The factory-dns loader, not the raw bootstrap load: the SAME
+        # fail-fast validation AND the P5-3 own_domain key it allows —
+        # an own-domain manifest must render its --dns-dry-run plan too.
+        m = effective_manifest(_FACTORY_DNS.load_manifest(a.dns_dry_run),
                                a.tenant_parent)
         print(dns_plan_text(m, a.edge_ip))
         plan = dns_plan(m, a.edge_ip)
