@@ -14,10 +14,11 @@ level; customers may share a host CT:
   * container_name prefix <sub>-                  (unique on a shared host)
 
 The suite (repo docker-compose.yml) stays the single source: the factory
-loads it, drops the services the FLEET edge owns (the built-in traefik pair —
-the fleet traefik fronts every tenant with its mytlschallenge ACME HTTP-01;
-routing/cert glue is its own task), prefixes everything per tenant and
-renders a self-contained tenant directory:
+loads it, drops the services the FLEET edge/host owns (the built-in traefik
+pair — the fleet traefik fronts every tenant with its mytlschallenge ACME
+HTTP-01 — and the host-netns SFU vc-livekit, whose host ports two tenants
+could never share; routing/cert glue is its own task), prefixes everything
+per tenant and renders a self-contained tenant directory:
 
     <out>/<sub>/
       docker-compose.tenant.yml   derived from the suite compose
@@ -59,9 +60,11 @@ EDGE_KEY = "traefik-web"             # fleet traefik network (fleet-owned, share
 EDGE_SERVICES = {"portal"}           # tenant services the fleet edge reaches
 INTERNAL_NET_KEY = "opensme-net"
 SOURCE_DIR_VAR = "OPENSME_SOURCE_DIR"
-# Services the FLEET edge owns; a tenant project never runs them (the fleet
-# traefik owns ports 80/443 on the shared host CT).
-EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy"}
+# Services the FLEET edge/host owns; a tenant project never runs them.
+# The fleet traefik owns ports 80/443 on the shared host CT; the fleet SFU
+# (vc-livekit) binds the HOST netns directly (7880–7882) — two tenants on
+# one host CT could never share it, so it is fleet-owned like the edge.
+EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit"}
 # Tenant service domains mirror the fleet .env.example convention
 # (<role>.<OPENSME_DOMAIN>), i.e. here <role>.<sub>.<tenant_parent>.
 # MAIL_DOMAIN comes from the manifest itself (the customer's mail domain).

@@ -89,6 +89,29 @@ disjointness). The Layer-0 gate `tests/00-static/check_factory_core.py`
 runs the selftest **and** re-proves the core invariants from an
 independent render.
 
+## Isolation guard: two tenants, zero shared mutable state
+
+`check_factory_core.py` proves one render is well-formed; the pairwise
+property — two customers on one host CT sharing NOTHING mutable — is
+pinned by `tests/00-static/check_factory_isolation.py` (Layer 0). It
+renders TWO fixture tenants (`alpha`, `beta`) through `--render` and
+asserts:
+
+| Mutable state | Assertion (alpha vs beta) |
+|---|---|
+| compose project | `COMPOSE_PROJECT_NAME` and the compose `name:` are disjoint — each tenant gets exactly its own `<sub>`, never the other's project |
+| networks | zero shared tenant-owned network names; a name present in BOTH projects must be declared `external: true` in both (only the fleet-owned `traefik-web` edge net may be shared) |
+| named volumes | zero shared volume names (no storage crosstalk) |
+| container names | zero shared `container_name` values (unique on a shared host CT) |
+| host ports | zero host port bindings: no `ports:`, no long-syntax `published:`, no `network_mode: host` — the fleet host-netns SFU `vc-livekit` is fleet-owned and excluded from tenant renders |
+| references | no tenant can reach the other's state: every service volume/network reference resolves inside its OWN project and no volume/network name carries the other tenant's `<sub>-` prefix |
+
+Two of these are real product guarantees, not formatting: an unprefixed
+internal network name would silently merge two tenants onto one docker
+network (cross-tenant container reachability), and a host-netns service
+rendered into every tenant project would make the second `up -d` on the
+shared host impossible.
+
 ## Gate + teeth
 
 `check_factory_core.py` flips red if a regression drops the prefix
@@ -97,3 +120,11 @@ discipline or leaks a secret into the bundle. The mutation tooth
 `tests/00-static/check_mutations.py`) proves the volume-prefix
 assertion bites: it removes the `<sub>-` prefix from the rendered
 volume names and requires the gate to fail.
+
+`check_factory_isolation.py` flips red when two renders stop being
+pairwise disjoint. Its teeth: `factory-tenant-net-name-unprefixed`
+(drops the `<sub>-` prefix from the tenant internal network name — both
+tenants would own `opensme-net`, one shared L2 segment) and
+`factory-host-netns-sfu-included` (re-includes the fleet host-netns SFU
+in tenant renders — an implicit host port binding) each force the guard
+to fail.
