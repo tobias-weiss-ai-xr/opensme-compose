@@ -24,6 +24,9 @@ start live in the [README](../README.md); this folder holds the deep dives.
 | Size a host / understand the memory budget | [PERFORMANCE.md](PERFORMANCE.md), [perf/baselines.md](perf/baselines.md) |
 | Update an existing deployment | [UPGRADE.md](UPGRADE.md) |
 | Ride the automated update train (bump proposals → canary → fleet) | [upgrade.md](upgrade.md) |
+| Run the host day to day (gates, backups, reboots, upgrades) | [runbook-operator.md](runbook-operator.md) |
+| Administer a tenant (manifest, quota, users, SSO apps, secrets) | [admin-guide.md](admin-guide.md) |
+| Know what is sold (consulting only — the software is free) | [pricing.md](pricing.md) |
 | Diagnose a failing service | [troubleshooting.md](troubleshooting.md) |
 | Back up, restore, encrypt, ship off-site | [backup-restore.md](backup-restore.md), [rotate-backups.md](rotate-backups.md) |
 | Make deploys byte-for-byte reproducible | [pin-images.md](pin-images.md) |
@@ -108,6 +111,14 @@ directories:
 - [Events gateway](EVENTS-GATEWAY.md) — opt-in read-only SSE gateway runbook
 
 | [vc.md](vc.md) | LiveKit video-meeting service, room creation and edge routing |
+
+### Handbooks (P6)
+
+| Document | What it covers |
+|---|---|
+| [runbook-operator.md](runbook-operator.md) | The operator runbook: the gate contract (static suite green before and after every action), what CI blocks on, the suite-monitor probe loop (C1–C9) + daily digest + maintenance windows, encrypted backup sets + restore + the monthly restore-to-scratch drill (RTO/RPO), the restic audit-log cold tier, ordered reboot recovery, and the upgrade train (digest-pinned bump proposals → canary → suite-monitor green gate → fleet → roll-forward rollback) |
+| [admin-guide.md](admin-guide.md) | The admin guide, one page per topic: the company manifest as declared tenant state, the instance-factory tenant render, DNS/TLS glue, quota & metering, users/roles/onboarding, SSO apps on Zitadel, client-secret rotation, GDPR export/erase, the new-tenant acceptance checklist, anti-patterns and the file map |
+| [pricing.md](pricing.md) | The pricing & service-model note: the software is free Apache-2.0 FOSS with no paid variant, the only thing sold is consulting (guided self-deployment, workshops, reviews, documentation & handover), contact opensme@graphwiz.ai |
 
 ### Quality & verification
 
