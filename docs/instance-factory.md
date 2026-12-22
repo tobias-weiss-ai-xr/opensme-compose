@@ -76,6 +76,49 @@ docker compose --project-directory tenants/<sub> \
 #   POSTGRES_PASSWORD=… PORTAL_OIDC_CLIENT_SECRET=… …
 ```
 
+## e2e acceptance: the second company in <1 day
+
+The P5-1 product claim: standing up the NEXT company is a factory job, not
+a project. The offline dry-run pipeline stands a demo tenant END-TO-END
+from ONE manifest — no step outside the factory, no hand-edited file, no
+credential:
+
+```bash
+scripts/instance-factory.py --render company-zweitfirma.yml --out tenants/
+scripts/bootstrap-company.py company-zweitfirma.yml --dry-run    # NO --online
+scripts/instance-factory.py --dns-dry-run company-zweitfirma.yml
+```
+
+| Step | Output (offline) |
+|---|---|
+| `--render` | the self-contained bundle: `docker-compose.tenant.yml`, `.env.<sub>`, `host_vars/<sub>.yaml`, `postgres-init/` — zero `@@` placeholders left to fill in, secrets names-only |
+| `--dry-run` (bootstrap-company) | the review-ready plan: Zitadel org + user invite payloads, tile overlay, mail TXT record set (SPF/DMARC/DKIM) — green with an EMPTY credential environment |
+| `--dns-dry-run` | the tenant DNS record set as JSON: the zone apex, every tenant vhost as an explicit A record on the shared fleet edge host, plus a `*.<base>` catch-all for overlays added later |
+
+**Cert glue**: the tenant runs no edge of its own, so every rendered A row
+terminates TLS on the FLEET edge — entrypoint `websecure`, certresolver
+`mytlschallenge` (the fleet traefik's ACME HTTP-01, the same resolver
+`mail/sogo6.yml` and `mail/stalwart.yml` pin). DNS points the name at the
+edge host, the challenge is answered there once the record resolves, and
+the edge forwards into the tenant project over the external `traefik-web`
+network (`OPENSME_EDGE_NETWORK` in `.env.<sub>`). No manual certificate
+step exists — a second company gets working HTTPS purely by rendering.
+The mail TXT set is deliberately NOT duplicated into the factory's record
+table: `bootstrap-company --dry-run` owns it (one DNS table per
+discipline, the same single-seam rule as the tiles).
+
+Publishing the record set into the live zone stays an operator action
+(render-always/publish-never — the same gated discipline as the
+bootstrap-company P3-1 DNS push; `--edge-ip` or `FACTORY_EDGE_IPV4`
+overrides the RFC 5737 placeholder edge address, keeping the offline
+render deterministic).
+
+The Layer-0 gate `tests/00-static/check_factory_e2e.py` runs this exact
+pipeline for a fixture manifest (`zweitfirma`) and asserts the acceptance:
+bundle complete and placeholder-free, plan offline, every vhost recorded,
+`mytlschallenge` on every row, and a second full run byte-identical
+(nothing hand-edited can hide in the flow).
+
 ## Validate offline
 
 ```bash
@@ -128,3 +171,11 @@ tenants would own `opensme-net`, one shared L2 segment) and
 `factory-host-netns-sfu-included` (re-includes the fleet host-netns SFU
 in tenant renders — an implicit host port binding) each force the guard
 to fail.
+
+`check_factory_e2e.py` flips red when the pipeline stops being
+hand-edit-free or the cert glue breaks. Its teeth:
+`factory-env-file-dropped` (skips the `.env.<sub>` render — the operator
+would have to hand-write the tenant env, i.e. a manual file the factory
+was supposed to produce) and `factory-dns-cert-glue-dropped` (points the
+rendered DNS rows at any resolver but `mytlschallenge` — every new vhost
+would ship without a certificate) each force the e2e acceptance to fail.

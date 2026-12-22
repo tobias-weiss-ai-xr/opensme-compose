@@ -29,6 +29,8 @@ per tenant and renders a self-contained tenant directory:
 
 Usage:
     scripts/instance-factory.py --render company.yml --out tenants/
+    scripts/instance-factory.py --dns-dry-run company.yml   # tenant DNS +
+                                                            # cert glue (JSON)
     scripts/instance-factory.py --selftest
 
 The manifest schema (scripts/company.example.yml) is loaded through
@@ -42,6 +44,8 @@ isolation invariant above (plus a second tenant to prove name disjointness).
 """
 import argparse
 import importlib.util
+import json
+import os
 import re
 import shutil
 import sys
@@ -80,6 +84,19 @@ SERVICE_DOMAIN_PREFIX = {
 DOMAIN_ORDER = ["OPENSME_DOMAIN", "PORTAL_DOMAIN", "OPENCLOUD_DOMAIN",
                 "MAIL_DOMAIN", "SOGO_DOMAIN", "COLLABORA_DOMAIN",
                 "ZITADEL_DOMAIN", "CALENDAR_DOMAIN", "VC_DOMAIN"]
+
+# ── P5-1 e2e glue: tenant DNS + fleet-edge certificate ────────────────
+# The tenant compose has NO edge of its own (the built-in traefik pair is
+# dropped): the FLEET traefik fronts every tenant vhost — DNS points each
+# name at the shared edge host, the edge terminates TLS with its ACME
+# certresolver (mytlschallenge, HTTP-01 — the same resolver the fleet
+# mail stacks pin, mail/sogo6.yml + mail/stalwart.yml) and forwards into
+# the tenant project over the external edge network.
+CERT_RESOLVER = "mytlschallenge"
+EDGE_ENTRYPOINT = "websecure"
+EDGE_IP_ENV = "FACTORY_EDGE_IPV4"      # operator override, never a secret
+EDGE_IP_DEFAULT = "192.0.2.10"         # RFC 5737 doc-range placeholder —
+                                       # keeps the offline dry-run deterministic
 INTERP_DEFAULT_RE = re.compile(r"\$\{([A-Z_][A-Z0-9_]*):-([^}]*)\}")
 REQUIRED_SECRET_RE = re.compile(r"\$\{([A-Z_][A-Z0-9_]*):\?")
 
@@ -127,6 +144,83 @@ def tile_hosts(m: dict) -> dict:
         key, url = kv.split("=", 1)
         hosts[key.removesuffix("_URL")] = urlparse(url).hostname
     return hosts
+
+
+# ── tenant DNS record set + fleet-edge cert glue (offline dry-run) ────
+
+
+def dns_plan(m: dict, edge_ip: str | None = None) -> dict:
+    """The P5-1 e2e glue rendered OFFLINE: the tenant DNS record set plus
+    the fleet-edge certificate model, as one reviewable JSON document.
+
+    Render-always/publish-never: the factory NEVER writes the live zone —
+    publishing stays an operator action, the same gated discipline as the
+    bootstrap-company P3-1 DNS push. Every tenant vhost (the tile hosts,
+    single source bootstrap-company.tile_overlay / tenant_domains) gets an
+    explicit A record on the shared fleet edge host, plus a `*.<base>`
+    catch-all for overlays added later; TLS terminates on the EDGE with
+    certresolver CERT_RESOLVER (ACME HTTP-01 — the challenge answers on the
+    very name the record creates), never inside the tenant project.
+
+    The mail TXT set (SPF/DMARC/DKIM) is deliberately NOT re-rendered here:
+    bootstrap-company's plan owns it — one DNS table per discipline, the
+    same single-seam rule as the tiles."""
+    edge_ip = (edge_ip or os.environ.get(EDGE_IP_ENV, "").strip()
+               or EDGE_IP_DEFAULT)
+    sub, base = m["subdomain"], m["subdomain"] + "." + m["tenant_parent"]
+    hosts = {"base (zone apex)": base, "wildcard catch-all": f"*.{base}"}
+    hosts.update({var: host for var, host in tenant_domains(m).items()
+                  if host != base})
+    tile = tile_hosts(m)
+    for tile_key, host in tile.items():
+        hosts[f"{tile_key} tile vhost"] = host
+    records = []
+    seen = set()
+    for purpose, host in hosts.items():
+        if host in seen:
+            continue
+        seen.add(host)
+        records.append({
+            "type": "A",
+            "name": host,
+            "value": edge_ip,
+            "ttl": 3600,
+            "purpose": purpose,
+            "tls": {"terminated_on": "fleet edge (shared host CT)",
+                    "entrypoint": EDGE_ENTRYPOINT,
+                    "certresolver": CERT_RESOLVER,
+                    "acme": "HTTP-01 — the fleet traefik answers the "
+                            "challenge on this very hostname"},
+        })
+    return {
+        "zone": m["tenant_parent"],
+        "tenant_base": base,
+        "edge_ip": edge_ip,
+        "edge_network": EDGE_KEY,
+        "publish": "review-only — instance-factory never writes the live zone",
+        "records": records,
+        "cert_glue": {
+            "model": f"DNS points every tenant vhost at the shared fleet edge "
+                     f"host ({edge_ip}); the FLEET traefik terminates TLS "
+                     f"(entrypoint {EDGE_ENTRYPOINT}, certresolver "
+                     f"{CERT_RESOLVER}, ACME HTTP-01) and forwards into the "
+                     f"tenant project over the external '{EDGE_KEY}' network",
+            "tenant_side": [
+                "tenant compose joins the external fleet edge network "
+                f"'{EDGE_KEY}' (it runs no edge of its own)",
+                f".env.{sub} sets OPENSME_EDGE_NETWORK={EDGE_KEY}",
+                "no manual certificate step — the ACME HTTP-01 challenge is "
+                "answered by the fleet edge once the A record resolves",
+            ],
+            "mail_txt_set": "owned by bootstrap-company.py --dry-run "
+                            "(SPF/DMARC/DKIM, P3-1) — not duplicated here",
+        },
+    }
+
+
+def dns_plan_text(m: dict, edge_ip: str | None = None) -> str:
+    """The deterministic stdout form of the DNS dry-run (JSON document)."""
+    return json.dumps(dns_plan(m, edge_ip), indent=2, ensure_ascii=False)
 
 
 # ── compose derivation ────────────────────────────────────────────────
@@ -512,12 +606,29 @@ def main(argv=None) -> int:
                     help="tenant_parent override (the fleet domain)")
     ap.add_argument("--edge-network", default=EDGE_KEY, metavar="NET",
                     help="fleet traefik docker network to join (default: traefik-web)")
+    ap.add_argument("--dns-dry-run", metavar="MANIFEST", dest="dns_dry_run",
+                    help="render the tenant DNS record set + fleet-edge cert "
+                         "glue as JSON (OFFLINE, review-only — the live zone "
+                         "is never written)")
+    ap.add_argument("--edge-ip", default=None, metavar="IP",
+                    help="public IPv4 of the shared fleet edge host "
+                         f"(default: ${EDGE_IP_ENV} or {EDGE_IP_DEFAULT})")
     ap.add_argument("--selftest", action="store_true",
                     help="render a fixture tenant fully offline and validate "
                          "the isolation invariants")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    if a.dns_dry_run:
+        m = effective_manifest(_load_bootstrap().load(a.dns_dry_run),
+                               a.tenant_parent)
+        print(dns_plan_text(m, a.edge_ip))
+        plan = dns_plan(m, a.edge_ip)
+        print(f"[factory-dns] dry-run — {len(plan['records'])} records for "
+              f"{plan['tenant_base']} (review-only; publishing the zone "
+              "stays an operator action, cert glue: fleet-edge "
+              f"{CERT_RESOLVER})", file=sys.stderr)
+        return 0
     if not (a.render and a.out):
         ap.print_help()
         return 2

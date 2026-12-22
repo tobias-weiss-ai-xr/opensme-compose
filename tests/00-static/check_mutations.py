@@ -231,6 +231,32 @@ MUTATIONS = [
               "assertion in check_factory_isolation.py",
     },
     {
+        "name": "factory-env-file-dropped",
+        "file": "scripts/instance-factory.py",
+        "old": '    (tdir / f".env.{sub}").write_text(render_env(m, compose, edge_network))',
+        "new": '    # BROKEN: .env.<sub> is never rendered — the operator must hand-write the tenant env',
+        "check": "tests/00-static/check_factory_e2e.py",
+        "why": "the P5-1 e2e acceptance ('second company in <1 day'): the "
+              "pipeline must stand a company up with NO step outside the "
+              "factory. Skipping the .env.<sub> render forces the operator "
+              "to hand-write the compose env (a manual file the manifest "
+              "cannot reproduce) — the offline dry-run must go red",
+    },
+    {
+        "name": "factory-dns-cert-glue-dropped",
+        "file": "scripts/instance-factory.py",
+        "old": 'CERT_RESOLVER = "mytlschallenge"',
+        "new": 'CERT_RESOLVER = "letsencrypt"  # BROKEN: not the fleet-edge resolver',
+        "check": "tests/00-static/check_factory_e2e.py",
+        "why": "the P5-1 e2e cert glue: every tenant vhost must terminate "
+              "TLS on the shared fleet edge with the fleet's ACME "
+              "certresolver (mytlschallenge, HTTP-01 — the same resolver "
+              "mail/sogo6.yml + mail/stalwart.yml pin). Pointing the "
+              "rendered DNS rows at any other resolver leaves every new "
+              "vhost without a certificate, so the glue assertion in "
+              "check_factory_e2e.py must go red",
+    },
+    {
         "name": "calendar-radicale-resourcetype-dropped",
         "file": "services/radicale.yml",
         "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
