@@ -149,6 +149,20 @@ def _load_bootstrap():
     return mod
 
 
+def _load_factory_quota():
+    """Import scripts/factory-quota.py (dash-named, ergo importlib) — the
+    P5-2 tier sizing (seat caps, per-service-class resource limits, disk
+    quotas in the profiles' x-quota blocks) stays in ONE place: the factory
+    render and the factory-quota sheet must never disagree on a limit."""
+    spec = importlib.util.spec_from_file_location(
+        "factory_quota_instance_factory", str(SCRIPTS / "factory-quota.py"))
+    if spec is None or spec.loader is None:  # pragma: no cover - layout change
+        raise RuntimeError("factory-quota.py not found next to instance-factory.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def effective_manifest(m: dict, tenant_parent: str | None) -> dict:
     """Same defaults bootstrap-company/config_profiles apply to a manifest."""
     if tenant_parent:
@@ -355,8 +369,18 @@ def _named_volumes(mounts) -> set:
     return refs
 
 
-def render_compose(m: dict, edge_network: str = EDGE_KEY) -> dict:
-    """Suite docker-compose.yml → per-tenant compose project (dict)."""
+def render_compose(m: dict, edge_network: str = EDGE_KEY,
+                   tier: str | None = None) -> dict:
+    """Suite docker-compose.yml → per-tenant compose project (dict).
+
+    P5-2 quota wiring: the tenant's tier (from the manifest seats via the
+    factory-quota ladder, or an explicit override) selects the per-service-
+    class deploy.resources.limits from profiles/<tier>.yml and they are
+    rendered INTO the tenant compose — the factory-quota sheet asserts the
+    rendered result carries exactly these caps."""
+    fq = _load_factory_quota()
+    tier = tier or fq.tier_for_seats(m.get("seats"))
+    tier_limits = fq.service_limits(tier)
     sub = m["subdomain"]
     suite = yaml.safe_load(SUITE_COMPOSE.read_text())
     services, used_nets, used_vols = {}, set(), set()
@@ -365,6 +389,16 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY) -> dict:
             continue
         svc = dict(svc or {})
         svc["container_name"] = f"{sub}-{name}"
+        if name in tier_limits:
+            # P5-2: the tier caps override the suite defaults (which model
+            # the ONE big shared deployment, not a per-tenant slice).
+            # Reservations survive the override — they are floor guarantees,
+            # the LIMIT is the quota.
+            deploy = dict(svc.get("deploy") or {})
+            res = dict(deploy.get("resources") or {})
+            res["limits"] = dict(tier_limits[name])
+            deploy["resources"] = res
+            svc["deploy"] = deploy
         svc.pop("ports", None)  # the fleet edge owns 80/443 on a shared host
         if name in EDGE_SERVICES:
             # CERT GLUE (P5-1): the tenant router on the fleet edge —
@@ -414,16 +448,25 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY) -> dict:
     if EDGE_KEY in used_nets:
         networks[EDGE_KEY] = {"external": True, "name": edge_network}
     return {"name": sub, "services": services, "networks": networks,
-            "volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)}}
+            "volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)},
+            # P5-2 quota provenance (compose-spec x- extension): which tier
+            # sized this render — the factory-quota sheet asserts it matches.
+            "x-quota": {"tenant": sub, "tier": tier,
+                        "seats": int(m.get("seats") or 0),
+                        "seat_cap": fq.seat_max(tier)}}
 
 
 def compose_text(doc: dict) -> str:
+    q = doc.get("x-quota") or {}
     head = (
         f"# docker-compose.tenant.yml — rendered by scripts/instance-factory.py\n"
         f"# (P5-1 factory core) from the suite docker-compose.yml. Compose\n"
         f"# project '{doc['name']}': isolation at the project level — networks,\n"
         f"# volumes and container names are all '{doc['name']}-' prefixed; the\n"
         f"# fleet edge network '{EDGE_KEY}' is joined external (fleet traefik).\n"
+        f"# Quota (P5-2): tier {q.get('tier')} — seats {q.get('seats')}, cap "
+        f"{q.get('seat_cap')}; per-service deploy.resources.limits from\n"
+        f"# profiles/{q.get('tier')}.yml (sheet: scripts/factory-quota.py).\n"
         f"# Run: docker compose --project-directory <this dir> \\\n"
         f"#        --env-file .env.{doc['name']} -f docker-compose.tenant.yml up -d\n"
         f"# (secrets come from the operator environment — see .env.{doc['name']})\n")
@@ -483,7 +526,10 @@ def _y_block(key: str, value) -> str:
     return f"{key}:\n" + "\n".join("  " + ln for ln in body.splitlines())
 
 
-def render_host_vars(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str:
+def render_host_vars(m: dict, compose: str, edge_network: str = EDGE_KEY,
+                     tier: str | None = None) -> str:
+    fq = _load_factory_quota()
+    tier = tier or fq.tier_for_seats(m.get("seats"))
     sub = m["subdomain"]
     hosts = tile_hosts(m)
     secrets = sorted(set(REQUIRED_SECRET_RE.findall(compose)))
@@ -498,6 +544,9 @@ def render_host_vars(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str
         "EDGE_NETWORK": edge_network,
         "TILE_HOSTS": _y_block("opensme_tile_hosts", hosts),
         "SEATS": str(m.get("seats", "")) or "0",
+        # P5-2: seats → quota — tier, seat cap and the disk-quota sizes per
+        # TENANT volume name (opensme_suite role provisions loop/LVM).
+        "QUOTA": _y_block("opensme_quota", fq.host_quota(m, tier)),
         "ADMINS": _y_block("opensme_admin_emails",
                            [a["email"] for a in m.get("admins", [])]),
         "INVOICE_FOOTER": ("opensme_invoice_footer: " + _y(footer)) if footer
@@ -517,11 +566,14 @@ def render(out: Path, manifest: str, tenant_parent: str | None = None,
     sub = m["subdomain"]
     tdir = out / sub
     (tdir / "host_vars").mkdir(parents=True, exist_ok=True)
-    compose = compose_text(render_compose(m, edge_network))
+    # P5-2: the seats pick the tier ONCE — compose + host_vars must render
+    # the SAME quota (factory-quota.py owns the ladder).
+    tier = _load_factory_quota().tier_for_seats(m.get("seats"))
+    compose = compose_text(render_compose(m, edge_network, tier))
     (tdir / "docker-compose.tenant.yml").write_text(compose)
     (tdir / f".env.{sub}").write_text(render_env(m, compose, edge_network))
     (tdir / "host_vars" / f"{sub}.yaml").write_text(
-        render_host_vars(m, compose, edge_network))
+        render_host_vars(m, compose, edge_network, tier))
     src = ROOT / "postgres-init"
     if src.is_dir():  # self-contained tenant dir (bind-mounted by postgres)
         shutil.copytree(src, tdir / "postgres-init", dirs_exist_ok=True)
@@ -665,6 +717,24 @@ def selftest() -> int:
         check("host_vars carries seats + admins",
               hv1.get("opensme_seats") == m1.get("seats") and
               m1["admins"][0]["email"] in (hv1.get("opensme_admin_emails") or []))
+        # P5-2 quota wiring: the tier (from seats) sized BOTH the compose
+        # limits and the host_vars quota block — one ladder, no drift.
+        fq = _load_factory_quota()
+        qtier = fq.tier_for_seats(m1.get("seats"))
+        qlimits = fq.service_limits(qtier)
+        drifted = {n: (c1["services"][n].get("deploy") or {})
+                   .get("resources", {}).get("limits")
+                   for n in qlimits if n in c1["services"] and
+                   (c1["services"][n].get("deploy") or {})
+                   .get("resources", {}).get("limits") != qlimits[n]}
+        check("tenant compose carries the tier resource limits (P5-2)",
+              not drifted, str(drifted))
+        q = hv1.get("opensme_quota") or {}
+        check("host_vars quota block + compose x-quota match the tier (P5-2)",
+              q.get("tier") == qtier and
+              q.get("seat_cap") == fq.seat_max(qtier) and bool(q.get("disk")) and
+              (c1.get("x-quota") or {}).get("tier") == qtier and
+              (c1.get("x-quota") or {}).get("seat_cap") == fq.seat_max(qtier))
         check("host_vars carries no secret values",
               not any(re.search(r"(PASSWORD|SECRET|TOKEN|_KEY)$", k) and v
                       for k, v in (hv1 or {}).items()))
