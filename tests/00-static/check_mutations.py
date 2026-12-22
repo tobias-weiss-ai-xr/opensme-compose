@@ -170,6 +170,20 @@ MUTATIONS = [
               "unquoted); the backtick-quoted form must stay pinned",
     },
     {
+        "name": "cms-host-rule-unquoted",
+        "file": "services/cms.yml",
+        "old": "traefik.http.routers.cms.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)",
+        "new": "traefik.http.routers.cms.rule=Host(${OPENSME_DOMAIN:-opensme.graphwiz.ai})",
+        "check": "tests/00-static/check_cms.py",
+        "why": "the P4-2 CMS gate: an unquoted Host(...) rule is parsed by "
+              "traefik v2 as a 'not defined' domain -> the cms router is "
+              "created but permanently DISABLED and the public Website "
+              "tile's www.* vhost 404s (same failure class as sogo6-"
+              "router-rule-unquoted / vc-room-host-rule-unquoted / status-"
+              "vhost-host-rule-unquoted / ticketing-host-rule-unquoted); "
+              "the backtick-quoted form must stay pinned",
+    },
+    {
         "name": "calendar-radicale-resourcetype-dropped",
         "file": "services/radicale.yml",
         "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
