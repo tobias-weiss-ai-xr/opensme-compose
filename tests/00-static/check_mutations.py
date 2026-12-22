@@ -206,6 +206,31 @@ MUTATIONS = [
               "selftest) must go red",
     },
     {
+        "name": "factory-tenant-net-name-unprefixed",
+        "file": "scripts/instance-factory.py",
+        "old": 'networks[INTERNAL_NET_KEY] = {"name": f"{sub}-net",',
+        "new": 'networks[INTERNAL_NET_KEY] = {"name": f"{INTERNAL_NET_KEY}",  # BROKEN: shared fleet-wide net name',
+        "check": "tests/00-static/check_factory_isolation.py",
+        "why": "the P5-1 isolation guard: two tenants on one host CT whose "
+              "internal networks both resolve to the bare 'opensme-net' "
+              "would attach to the SAME docker network — cross-tenant "
+              "container reachability; the pairwise network-disjointness "
+              "assertion in check_factory_isolation.py (alpha vs beta "
+              "render) must go red",
+    },
+    {
+        "name": "factory-host-netns-sfu-included",
+        "file": "scripts/instance-factory.py",
+        "old": 'EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit"}',
+        "new": 'EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy"}  # BROKEN: host-netns SFU back in tenant projects',
+        "check": "tests/00-static/check_factory_isolation.py",
+        "why": "the P5-1 isolation guard: vc-livekit binds the HOST netns "
+              "(7880-7882) — raw host netns is an implicit host port "
+              "binding, so two tenant projects on one host CT could never "
+              "both run it; re-including it must trip the zero-host-port "
+              "assertion in check_factory_isolation.py",
+    },
+    {
         "name": "calendar-radicale-resourcetype-dropped",
         "file": "services/radicale.yml",
         "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
