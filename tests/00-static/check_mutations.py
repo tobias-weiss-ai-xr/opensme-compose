@@ -142,6 +142,20 @@ MUTATIONS = [
               "quoted form must stay pinned",
     },
     {
+        "name": "ticketing-host-rule-unquoted",
+        "file": "services/ticketing.yml",
+        "old": "traefik.http.routers.ticketing.rule=Host(`help.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)",
+        "new": "traefik.http.routers.ticketing.rule=Host(${OPENSME_DOMAIN:-opensme.graphwiz.ai})",
+        "check": "tests/00-static/check_ticketing.py",
+        "why": "the P4-1 ticketing gate: an unquoted Host(...) rule is parsed "
+              "by traefik v2 as a 'not defined' domain -> the ticketing "
+              "router is created but permanently DISABLED and the Support "
+              "tile's help.* vhost 404s (same failure class as sogo6-"
+              "router-rule-unquoted / vc-room-host-rule-unquoted / status-"
+              "vhost-host-rule-unquoted); the backtick-quoted form must "
+              "stay pinned",
+    },
+    {
         "name": "calendar-radicale-resourcetype-dropped",
         "file": "services/radicale.yml",
         "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
