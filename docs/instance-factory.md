@@ -234,6 +234,33 @@ The SPF/DMARC/DKIM **values** are imported from the P3-1 builders in
 drift from a bootstrap tenant. The same ramp semantics apply
 (`MAIL_DMARC_POLICY`, `MAIL_DMARC_RUA`, …).
 
+## Customer own-domains (P5-3)
+
+Some customers arrive with their own registered domain and want the
+tenant served from it — `own_domain: kanzlei-beispiel.de` in the
+manifest (optional key, documented in `scripts/company.example.yml`).
+The default `<sub>.<tenant_parent>` shape needs nothing extra and keeps
+working unchanged alongside it.
+
+What the key flips:
+
+| Half | own_domain set | own_domain absent (P5-1 default) |
+|---|---|---|
+| manifest defaults | `mail_domain`/`company_domain` default to the own domain (explicit keys still win); the per-service vhosts stay on `<role>.<sub>.<tenant_parent>` | both default to `<sub>.<tenant_parent>` |
+| edge record | **A `<own-domain>` → `FLEET_EDGE_IP`** — a CNAME into a zone we do not control is exactly the drift the factory exists to prevent, and a CNAME at a foreign zone apex is not allowed; without `FLEET_EDGE_IP` the render **dies loudly** instead of inventing an address | CNAME `<sub>.<tenant_parent>` → fleet edge host |
+| TXT rows | SPF + `_dmarc.` land on the own domain; the DKIM row names the **per-org selector** `<sub>._domainkey.<own-domain>` so the instruction sheet shows the concrete row the operator creates in the customer's zone (an explicit `MAIL_DKIM_SELECTOR` still wins; the row stays pending — never published as a placeholder) | DKIM row keeps the literal `<selector>._domainkey.<mail_domain>` name |
+| tenant router | the portal router serves the own domain on the SAME **backtick-quoted** rule — `Host(\`portal.<sub>.<tenant_parent>\`) || Host(\`<own-domain>\`)` — with `tls.certresolver=mytlschallenge`; unquoted `Host(...)` is parsed as *not defined* → router permanently disabled → 404 | the rule serves the customer domain only |
+
+The DNS half is `scripts/factory-dns.py` (same render-always /
+publish-gated discipline as above — the dry run never touches the zone,
+publishing needs `--push-dns` AND the IONOS hosting-DNS credentials),
+the compose half is the rendered `docker-compose.tenant.yml`. Both are
+pinned by `tests/00-static/check_owndomains.py` (Layer 0): the record
+set, the backtick-quoted own-domain Host rule + certresolver glue, the
+loud `FLEET_EDGE_IP` refusal, the gating journeys, and the unchanged
+base shape when `own_domain` is absent. The mutation tooth
+`own-domain-host-rule-unquoted` proves the Host-quoting assertion bites.
+
 ## Render-always, publish-gated
 
 The P3-1 discipline, unchanged:

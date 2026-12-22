@@ -6,6 +6,13 @@ company: Anequado GmbH
 subdomain: anequado            # -> anequado.opensme.graphwiz.ai (tenant_parent)
 tenant_parent: opensme.graphwiz.ai
 # mail_domain/company_domain default to <subdomain>.<tenant_parent>
+# P5-3 own domain (optional): the customer brings their OWN registered
+# domain — mail_domain/company_domain default to it, factory-dns.py renders
+# the A-record + TXT record set for it (per-org DKIM selector
+# <subdomain>._domainkey.<own-domain>) and the tenant portal router serves
+# it (backtick-quoted Host rule, certresolver mytlschallenge). Commented:
+# the default <subdomain>.<tenant_parent> shape needs nothing extra.
+# own_domain: kanzlei-beispiel.de
 admins:
   - email: tobias@anequado.example       # invited, MFA enforced at first login
 users:

@@ -195,13 +195,26 @@ MUTATIONS = [
     {
         "name": "factory-dns-dmarc-dropped",
         "file": "scripts/factory-dns.py",
-        "old": "    return [edge_record(m), spf, dmarc, _bc.dkim_record(dom)]",
-        "new": "    return [edge_record(m), spf, _bc.dkim_record(dom)]",
+        "old": "    return [edge_record(m), spf, dmarc, dkim_row(m, dom)]",
+        "new": "    return [edge_record(m), spf, dkim_row(m, dom)]",
         "check": "tests/00-static/check_factory_dns.py",
         "why": "the P5-1 cert+DNS glue gate (check_factory_dns.py): a factory "
               "tenant rendered without the _dmarc record scores as spam on "
               "every invoice mail — the record-set assertion must go red "
               "when a row silently disappears from plan()"
+    },
+    {
+        "name": "own-domain-host-rule-unquoted",
+        "file": "scripts/instance-factory.py",
+        "old": '            rule += f" || Host(`{own}`)"',
+        "new": '            rule += f" || Host({own})"  # BROKEN: unquoted Host()',
+        "check": "tests/00-static/check_owndomains.py",
+        "why": "the P5-3 own-domain gate (check_owndomains.py): an unquoted "
+              "Host(...) rule is parsed by traefik v2 as a 'not defined' "
+              "domain -> the tenant portal router is created but permanently "
+              "DISABLED and the customer's own-domain vhost 404s (same "
+              "failure class as sogo6/vc/surveys); the backtick-quoted form "
+              "of the appended own-domain host must stay pinned",
     },
     {
         "name": "factory-volume-prefix-dropped",
