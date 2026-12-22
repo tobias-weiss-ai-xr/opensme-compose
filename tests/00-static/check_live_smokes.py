@@ -140,6 +140,11 @@ def check_invoice(room: Result) -> None:
         ("return 3", "the SLA breach has its own exit code (3), documented"),
         ("paperless_search", "the paperless API query lives in ONE seam"),
         ("smtp_send", "the SMTP submission lives in ONE seam"),
+        # Exact-phrase query: an unquoted marker tokenizes at the hyphens and
+        # token-bleeds onto backlog documents (false PASS, live-verified
+        # 2026-12-23 — a stale marker matched a fresh-marker run in 1 s).
+        (r"' + MARKER + '", "the paperless query is a QUOTED exact phrase "
+                       "(token-bleed guard)"),
     ):
         (room.ok if needle in src else room.fail)(f"invoice smoke source: {why}")
     # Both network seams must sit behind the same mode guard — a dry-run
@@ -344,17 +349,24 @@ def check_tooth(room: Result) -> None:
     cm = _load(MUTATIONS, "check_mutations_live_smokes")
     teeth = [m for m in getattr(cm, "MUTATIONS", [])
              if Path(m.get("check", "")).name == "check_live_smokes.py"]
-    (room.ok if len(teeth) == 1 else room.fail)(
-        "exactly one MUTATIONS entry targets check_live_smokes.py")
-    if teeth:
-        tooth = teeth[0]
-        (room.ok if tooth.get("file") == "scripts/smoke-invoice-mail.sh"
-         and "DEADLINE_DEFAULT=300" in tooth.get("old", "") else room.fail)(
-            "the tooth removes the 5-min SLA constant from "
-            "scripts/smoke-invoice-mail.sh (DEADLINE_DEFAULT 300 → 0)")
-        rc, out, _ = run_script(INVOICE, "--selftest")
-        (room.ok if rc == 0 else room.fail)(
-            "sanity: the unmutated script still passes its selftest here")
+    (room.ok if len(teeth) >= 2 else room.fail)(
+        "two MUTATIONS entries target check_live_smokes.py (SLA deadline + "
+        "marker phrase-quote)")
+    sla_tooth = [m for m in teeth
+                 if m.get("file") == "scripts/smoke-invoice-mail.sh"
+                 and "DEADLINE_DEFAULT=300" in m.get("old", "")]
+    (room.ok if sla_tooth else room.fail)(
+        "a tooth removes the 5-min SLA constant from "
+        "scripts/smoke-invoice-mail.sh (DEADLINE_DEFAULT 300 → 0)")
+    quote_tooth = [m for m in teeth
+                   if m.get("file") == "scripts/smoke-invoice-mail.sh"
+                   and "MARKER" in m.get("old", "")
+                   and "BROKEN" in m.get("new", "")]
+    (room.ok if quote_tooth else room.fail)(
+        "a tooth unquotes the paperless marker query (phrase-quote pin)")
+    rc, out, _ = run_script(INVOICE, "--selftest")
+    (room.ok if rc == 0 else room.fail)(
+        "sanity: the unmutated script still passes its selftest here")
 
 
 def main() -> int:

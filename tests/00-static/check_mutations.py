@@ -493,6 +493,18 @@ MUTATIONS = [
               "the 10-year retention contract depends on",
     },
     {
+        "name": "live-smoke-invoice-phrase-quote-dropped",
+        "file": "scripts/smoke-invoice-mail.sh",
+        "old": "\"query\": '\"' + MARKER + '\"',",
+        "new": "\"query\": MARKER  # BROKEN: unquoted, token-bleeds",
+        "check": "tests/00-static/check_live_smokes.py",
+        "why": "the 2026-12-23 false-PASS fix: paperless' Tantivy tokenizes "
+              "the marker at the hyphens, so an unquoted marker query "
+              "matched BACKLOG documents containing any older SMOKE marker "
+              "(PASS in 1 s while the fresh probe had not even landed) — "
+              "only a quoted phrase re-joins the tokens",
+    },
+    {
         "name": "live-smoke-invoice-sla-deadline-removed",
         "file": "scripts/smoke-invoice-mail.sh",
         "old": "DEADLINE_DEFAULT=300   # 5 min — the P2-2 intake SLA (docs/paperless-intake.md)",

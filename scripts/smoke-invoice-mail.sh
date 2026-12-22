@@ -26,6 +26,10 @@
 #   SMOKE_INVOICE_DOMAIN         mail domain                 (OPENSME_DOMAIN)
 #   SMOKE_INVOICE_SMTP_HOST      submission host             (127.0.0.1)
 #   SMOKE_INVOICE_SMTP_PORT      submission port             (587, STARTTLS)
+#   SMOKE_INVOICE_SMTP_USER      optional submission auth    (unset: no AUTH)
+#   SMOKE_INVOICE_SMTP_PASS      optional submission auth    (app password —
+#                                stalwart :587 requires AUTH when not a
+#                                trusted relay net, the live-pilot default)
 #   SMOKE_INVOICE_FROM           probe sender                (smoke-invoice@<domain>)
 #   SMOKE_INVOICE_TO             finance mailbox address     (invoices@<domain>)
 #   SMOKE_INVOICE_MAILBOX        mailbox the sieve files into (INvoices)
@@ -165,7 +169,13 @@ def cfg():
         "paperless_url": os.environ.get("SMOKE_INV_PAPERLESS_URL",
                                         "https://paperless.home.opensme.graphwiz.ai"),
         "token": os.environ.get("SMOKE_INV_TOKEN", ""),
-        "query": MARKER,
+        # Exact PHRASE query (quoted): paperless' Tantivy full-text tokenizes
+        # the marker at the hyphens, so an unquoted marker query token-bleeds
+        # across runs — any backlog document containing the SMOKE prefix (or
+        # an older marker) matches and produces a false PASS. A quoted phrase
+        # re-joins the tokens, so only a document whose content contains the
+        # exact marker string matches (live-verified 2026-12-23).
+        "query": '"' + MARKER + '"',
     }
 
 
@@ -223,6 +233,10 @@ def smtp_send(msg, conf):
         if port == 587:
             session.starttls(context=ctx)
             session.ehlo()
+        smtp_user = os.environ.get("SMOKE_INVOICE_SMTP_USER", "").strip()
+        smtp_pass = os.environ.get("SMOKE_INVOICE_SMTP_PASS", "").strip()
+        if smtp_user and smtp_pass:
+            session.login(smtp_user, smtp_pass)
         session.send_message(msg)
 
 
