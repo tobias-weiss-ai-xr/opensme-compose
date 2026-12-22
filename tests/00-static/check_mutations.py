@@ -142,6 +142,18 @@ MUTATIONS = [
               "quoted form must stay pinned",
     },
     {
+        "name": "fleet-maintenance-inhibit-rule-dropped",
+        "file": "monitoring/alertmanager.yml",
+        "old": "- source_matchers:",
+        "new": "# BROKEN: maintenance-window inhibit rule dropped",
+        "check": "tests/00-static/check_fleetops.py",
+        "why": "the P5-5 fleet gate: without the maintenance-window inhibit "
+              "rule every planned customer upgrade pages the central "
+              "on-call with the tenant's own alert storm (and the "
+              "equal: [org] scoping that keeps ONE customer's window from "
+              "silencing OTHER customers is gone with it)",
+    },
+    {
         "name": "ticketing-host-rule-unquoted",
         "file": "services/ticketing.yml",
         "old": "traefik.http.routers.ticketing.rule=Host(`help.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)",

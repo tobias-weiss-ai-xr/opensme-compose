@@ -1,0 +1,74 @@
+# monitoring/alertmanager.yml — P5-5 fleet ops: CENTRAL Alertmanager config
+# =========================================================================
+#
+# The fleet VMs evaluate Prometheus rules locally but do NOT run their own
+# Alertmanager (each extra container costs ~55 iptables entries on the
+# Virtuozzo fleet boxes) — they hand alerts to THIS central Alertmanager
+# (docs/monitoring.md §Alert delivery). Two P5-5 fleet-ops contracts are
+# pinned here:
+#
+# 1. CENTRAL ESCALATION (one on-call destination): every alert a fleet VM
+#    escalates ends at the single `fleet-oncall` receiver — the same
+#    fanout-into-one-group rule the openEduSuite routing table follows
+#    (critical → Matrix + mail, warning → mail; the SEVERITY sub-routes
+#    only tune repeat cadence, never add a second destination). A fleet
+#    with per-team fanout routes pages nobody: every route adds another
+#    integration that can silently rot.
+#
+# 2. MAINTENANCE-WINDOW INHIBITION: a firing maintenance-window alert
+#    (label `maintenance_window: <id>`, scoped to `org: <sub>` — the same
+#    per-customer org label the promtail pipeline stamps on logs) inhibits
+#    warning/critical alerts of the SAME org. A customer's planned
+#    maintenance must not page the central on-call with the tenant's own
+#    alert storm; and it must not silence OTHER customers (equal: [org]) —
+#    alerts without an org label are fleet-infra and only match other
+#    fleet alerts (missing label == empty string on both sides).
+#
+# Deployed by the ansible-private monitoring role; validated offline by
+# tests/00-static/check_fleetops.py (fixture-based inhibit semantics).
+
+global:
+  resolve_timeout: 5m
+  # Relay through the fleet Stalwart submission endpoint (P3-1 DKIM);
+  # suite-monitor's ALERT_TO is the same on-call inbox.
+  smtp_from: "alertmanager@opensme.graphwiz.ai"
+  smtp_smarthost: "mail.opensme.graphwiz.ai:587"
+  smtp_require_tls: true
+
+route:
+  # THE central escalation: ONE receiver, no team fanout.
+  receiver: fleet-oncall
+  group_by: ["alertname", "org"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    # Severity only tunes CADENCE — both routes land on the same single
+    # on-call receiver (no second destination may appear here).
+    - matchers: ['severity = "critical"']
+      receiver: fleet-oncall
+      repeat_interval: 4h
+    - matchers: ['severity = "warning"']
+      receiver: fleet-oncall
+      repeat_interval: 12h
+
+inhibit_rules:
+  # ── Maintenance window (P5-5) ────────────────────────────────────────
+  # The window alert (opened by maintenance tooling / a human) carries
+  #   maintenance_window: <id>   # the window label — its PRESENCE opens it
+  #   org: <sub>                 # SAME per-customer label as the log pipeline
+  # and inhibits every warning/critical of the SAME org while it fires.
+  - source_matchers:
+      - 'maintenance_window =~ ".+"'
+    target_matchers:
+      - 'severity =~ "warning|critical"'
+    equal: ["org"]
+
+receivers:
+  - name: fleet-oncall
+    email_configs:
+      # Single on-call destination (suite-monitor ALERT_TO vocabulary).
+      # The Matrix leg of critical fanout is appended by the receiver the
+      # central deployment actually runs; THIS file pins the mail leg.
+      - to: "tobias@tobias-weiss.org"
+        send_resolved: true
