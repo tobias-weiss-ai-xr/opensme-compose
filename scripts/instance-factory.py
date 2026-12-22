@@ -17,7 +17,7 @@ The suite (repo docker-compose.yml) stays the single source: the factory
 loads it, drops the services the FLEET edge/host owns (the built-in traefik
 pair — the fleet traefik fronts every tenant with its mytlschallenge ACME
 HTTP-01 — and the host-netns SFU vc-livekit, whose host ports two tenants
-could never share; routing/cert glue is its own task), prefixes everything
+could never share), prefixes everything
 per tenant and renders a self-contained tenant directory:
 
     <out>/<sub>/
@@ -26,6 +26,13 @@ per tenant and renders a self-contained tenant directory:
                                   NEVER embedded, only referenced
       host_vars/<sub>.yaml        ansible stub for the opensme_suite role
       postgres-init/              copied so the tenant dir boots standalone
+
+CERT GLUE: every tenant service the fleet edge fronts (EDGE_SERVICES) gets
+the fleet-edge router labels — backtick-quoted Host rule for the tenant
+vhost, web → websecure redirect, `tls.certresolver=mytlschallenge` (THE
+fleet ACME HTTP-01 resolver, roles/traefik). The DNS half of the glue —
+the per-customer record set that makes the edge answer for the tenant
+vhost at all — is scripts/factory-dns.py (see docs/instance-factory.md).
 
 Usage:
     scripts/instance-factory.py --render company.yml --out tenants/
@@ -62,6 +69,9 @@ TEMPLATE_DIR = ROOT / "templates" / "instance"
 FLEET_ZONE = "opensme.graphwiz.ai"   # leak detector: fleet-default zone
 EDGE_KEY = "traefik-web"             # fleet traefik network (fleet-owned, shared)
 EDGE_SERVICES = {"portal"}           # tenant services the fleet edge reaches
+# Tenant edge upstream ports (the fleet edge routes these; mirror of the
+# system-traefik profile's loadbalancer.server.port pins).
+EDGE_SERVICE_PORTS = {"portal": "8080"}
 INTERNAL_NET_KEY = "opensme-net"
 SOURCE_DIR_VAR = "OPENSME_SOURCE_DIR"
 # Services the FLEET edge/host owns; a tenant project never runs them.
@@ -91,8 +101,10 @@ DOMAIN_ORDER = ["OPENSME_DOMAIN", "PORTAL_DOMAIN", "OPENCLOUD_DOMAIN",
 # name at the shared edge host, the edge terminates TLS with its ACME
 # certresolver (mytlschallenge, HTTP-01 — the same resolver the fleet
 # mail stacks pin, mail/sogo6.yml + mail/stalwart.yml) and forwards into
-# the tenant project over the external edge network.
-CERT_RESOLVER = "mytlschallenge"
+# the tenant project over the external edge network. The resolver NAME
+# itself is imported from scripts/factory-dns.py below (_load_factory_dns)
+# — one source of truth, so the DNS half and the compose half of the glue
+# can never disagree.
 EDGE_ENTRYPOINT = "websecure"
 EDGE_IP_ENV = "FACTORY_EDGE_IPV4"      # operator override, never a secret
 EDGE_IP_DEFAULT = "192.0.2.10"         # RFC 5737 doc-range placeholder —
@@ -104,6 +116,26 @@ REQUIRED_SECRET_RE = re.compile(r"\$\{([A-Z_][A-Z0-9_]*):\?")
 def die(msg, code=2):
     print(f"[factory] x {msg}", file=sys.stderr)
     sys.exit(code)
+
+
+def _load_factory_dns():
+    """Import scripts/factory-dns.py (dash-named, ergo importlib) — the
+    ACME resolver name stays in ONE place: the DNS half and the compose
+    half of the cert glue must never disagree (a second name here would
+    let them drift)."""
+    spec = importlib.util.spec_from_file_location(
+        "factory_dns_instance_factory", str(SCRIPTS / "factory-dns.py"))
+    if spec is None or spec.loader is None:  # pragma: no cover - layout change
+        raise RuntimeError("factory-dns.py not found next to instance-factory.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# THE fleet ACME resolver (roles/traefik:
+# --certificatesresolvers.mytlschallenge...). Reused from factory-dns.py —
+# never invent a second name.
+CERT_RESOLVER = _load_factory_dns().CERT_RESOLVER
 
 
 def _load_bootstrap():
@@ -223,6 +255,72 @@ def dns_plan_text(m: dict, edge_ip: str | None = None) -> str:
     return json.dumps(dns_plan(m, edge_ip), indent=2, ensure_ascii=False)
 
 
+# ── fleet-edge tenant routers (the compose half of the cert glue) ─────
+def tenant_vhost(m: dict, name: str) -> str:
+    """The tenant vhost a fleet-edge-fronted service answers on — same
+    <role>.<sub>.<tenant_parent> scheme tenant_domains() renders into
+    .env.<sub> (one domain table, one source)."""
+    base = m["subdomain"] + "." + m["tenant_parent"]
+    role = SERVICE_DOMAIN_PREFIX.get(name.upper() + "_DOMAIN", name)
+    return f"{role}.{base}"
+
+
+def tenant_base(m: dict) -> str:
+    """The customer domain <sub>.<tenant_parent> (the name the
+    factory-dns edge record routes)."""
+    return m["subdomain"] + "." + m["tenant_parent"]
+
+
+def edge_labels(m: dict, name: str, edge_network: str = EDGE_KEY) -> list:
+    """The per-tenant fleet-edge router labels (the CERT GLUE, P5-1).
+
+    The fleet traefik runs ACME HTTP-01 via
+    `--certificatesresolvers.mytlschallenge` (roles/traefik), so a tenant
+    router pinning `tls.certresolver=mytlschallenge` gets its certificate
+    for <vhost> issued automatically once the DNS record
+    (scripts/factory-dns.py) resolves. Shape mirrors the in-repo
+    counterpart profiles/system-traefik.yml:
+
+      * BACKTICK-QUOTED Host rule — an unquoted Host(...) is parsed by
+        traefik v2 as 'not defined' → router created but permanently
+        DISABLED → 404 vhost (the sogo6/vc/surveys failure class),
+      * web router (https-redirect) + websecure router (TLS via THE fleet
+        resolver) — never `letsencrypt`, which does not exist on the
+        fleet edge (nonexistent-resolver → permanent 404),
+      * the tenant PORTAL rule also serves the customer domain (the name
+        the factory-dns CNAME/A record routes — DNS and router rule
+        cover each other),
+      * `<sub>-`-prefixed router/service names — two tenants on one edge
+        must never define the same router name,
+      * explicit docker network pin so the edge resolves the container.
+    """
+    router = f"{m['subdomain']}-{name}"
+    host = tenant_vhost(m, name)
+    port = EDGE_SERVICE_PORTS.get(name, "8080")
+    # The tenant PORTAL also serves the customer's own domain
+    # (<sub>.<tenant_parent>, or the manifest company_domain at P5-3) —
+    # the exact name the factory-dns CNAME/A row routes, so the DNS half
+    # and the compose half of the glue cover each other.
+    rule = f"Host(`{host}`)"
+    if name == "portal":
+        base = str(m.get("company_domain") or "").strip().rstrip(".") \
+            or tenant_base(m)
+        rule += f" || Host(`{base}`)"
+    return [
+        "traefik.enable=true",
+        f"traefik.docker.network={edge_network}",
+        f"traefik.http.routers.{router}-http.rule={rule}",
+        f"traefik.http.routers.{router}-http.entrypoints=web",
+        f"traefik.http.routers.{router}-http.middlewares=https-redirect@file",
+        f"traefik.http.routers.{router}-http.service={router}",
+        f"traefik.http.routers.{router}.rule={rule}",
+        f"traefik.http.routers.{router}.entrypoints=websecure",
+        f"traefik.http.routers.{router}.tls.certresolver={CERT_RESOLVER}",
+        f"traefik.http.routers.{router}.service={router}",
+        f"traefik.http.services.{router}.loadbalancer.server.port={port}",
+    ]
+
+
 # ── compose derivation ────────────────────────────────────────────────
 
 
@@ -268,6 +366,13 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY) -> dict:
         svc = dict(svc or {})
         svc["container_name"] = f"{sub}-{name}"
         svc.pop("ports", None)  # the fleet edge owns 80/443 on a shared host
+        if name in EDGE_SERVICES:
+            # CERT GLUE (P5-1): the tenant router on the fleet edge —
+            # mytlschallenge ACME + backtick-quoted Host rule. The suite
+            # ships no docker-provider labels on these services (routing
+            # is the built-in traefik's file provider, dropped for
+            # tenants), so the edge labels are the tenant's ONLY labels.
+            svc["labels"] = edge_labels(m, name, edge_network)
         build = svc.get("build")
         if isinstance(build, dict):
             svc["build"] = dict(build)
@@ -492,6 +597,17 @@ def selftest() -> int:
         check("edge net joined external",
               nets.get(EDGE_KEY, {}).get("external") is True and
               nets.get(EDGE_KEY, {}).get("name") == EDGE_KEY)
+        # cert glue (P5-1): the tenant routers the fleet edge serves pin
+        # THE fleet ACME resolver — never letsencrypt (nonexistent there).
+        edge_lbls = {n: s.get("labels") or []
+                     for n, s in c1["services"].items() if n in EDGE_SERVICES}
+        check("fleet-edge tenant routers pin certresolver=mytlschallenge",
+              edge_lbls and all(
+                  any(lb.endswith(f"tls.certresolver={CERT_RESOLVER}")
+                      for lb in ls)
+                  and any("rule=Host(`" in lb for lb in ls)
+                  and not any("letsencrypt" in lb for lb in ls)
+                  for ls in edge_lbls.values()))
         strays = {k: v.get("name") for k, v in nets.items()
                   if not v.get("external") and
                   not str(v.get("name", "")).startswith(f"{sub1}-")}

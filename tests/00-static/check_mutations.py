@@ -193,6 +193,17 @@ MUTATIONS = [
               "rule leaves the surveys router permanently disabled (404 vhost)"
     },
     {
+        "name": "factory-dns-dmarc-dropped",
+        "file": "scripts/factory-dns.py",
+        "old": "    return [edge_record(m), spf, dmarc, _bc.dkim_record(dom)]",
+        "new": "    return [edge_record(m), spf, _bc.dkim_record(dom)]",
+        "check": "tests/00-static/check_factory_dns.py",
+        "why": "the P5-1 cert+DNS glue gate (check_factory_dns.py): a factory "
+              "tenant rendered without the _dmarc record scores as spam on "
+              "every invoice mail — the record-set assertion must go red "
+              "when a row silently disappears from plan()"
+    },
+    {
         "name": "factory-volume-prefix-dropped",
         "file": "scripts/instance-factory.py",
         "old": '"volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)}}',
@@ -244,17 +255,20 @@ MUTATIONS = [
     },
     {
         "name": "factory-dns-cert-glue-dropped",
-        "file": "scripts/instance-factory.py",
+        "file": "scripts/factory-dns.py",
         "old": 'CERT_RESOLVER = "mytlschallenge"',
         "new": 'CERT_RESOLVER = "letsencrypt"  # BROKEN: not the fleet-edge resolver',
         "check": "tests/00-static/check_factory_e2e.py",
         "why": "the P5-1 e2e cert glue: every tenant vhost must terminate "
               "TLS on the shared fleet edge with the fleet's ACME "
               "certresolver (mytlschallenge, HTTP-01 — the same resolver "
-              "mail/sogo6.yml + mail/stalwart.yml pin). Pointing the "
-              "rendered DNS rows at any other resolver leaves every new "
-              "vhost without a certificate, so the glue assertion in "
-              "check_factory_e2e.py must go red",
+              "mail/sogo6.yml + mail/stalwart.yml pin). factory-dns.py is "
+              "the ONE source of the resolver name (instance-factory.py "
+              "imports it), so flipping it there points the rendered DNS "
+              "rows AND tenant routers at letsencrypt — a resolver that "
+              "does not exist on the fleet edge (permanent 404) — leaving "
+              "every new vhost without a certificate, so the glue "
+              "assertion in check_factory_e2e.py must go red",
     },
     {
         "name": "calendar-radicale-resourcetype-dropped",
