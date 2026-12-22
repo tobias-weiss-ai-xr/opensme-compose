@@ -160,6 +160,10 @@ class UBLXmlDocumentParser:
     def get_date(self) -> datetime.datetime | None:
         return None
 
+    def get_page_count(self) -> int:
+        """XML documents have no pages; the thumbnail is single-page."""
+        return 1
+
     def get_archive_path(self) -> Path | None:
         return None
 
