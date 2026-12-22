@@ -66,6 +66,22 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
+      # ── P6 security headers (edge vhosts) ────────────────────────
+      # Shared middleware name `security-headers@docker`, defined IDENTICALLY
+      # on every public vhost container so each router is self-sufficient in
+      # both edge modes (built-in traefik + fleet/system traefik); identical
+      # duplicates merge cleanly. The CSP keeps the SPAs alive:
+      # 'unsafe-inline'/'unsafe-eval' (Next.js, Element, CryptPad, SOGo
+      # bundles), https:/wss:/ws: connect (matrix homeserver, SSE),
+      # blob:/data: (workers, uploads); frame-ancestors 'self' keeps the
+      # vhost un-embeddable; camera/microphone stay (self) so Element calls
+      # keep working. Pinned byte-for-byte by
+      # tests/00-static/check_security_headers.py.
+      - "traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.security-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
+      - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       # Pin the router's network explicitly (fleet convention, cf. umami/
       # status-page): with several joins, traefik's docker provider must
       # resolve the nosdesk backend IP on opensme-net, not any other net.
@@ -73,6 +89,8 @@ services:
       - "traefik.http.routers.ticketing.rule=Host(`help.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.ticketing.tls=true"
       - "traefik.http.routers.ticketing.entrypoints=websecure"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.ticketing.middlewares=security-headers@docker"
       - "traefik.http.services.ticketing.loadbalancer.server.port=8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]

@@ -149,10 +149,28 @@ services:
       # path 404s on the static SPA despite a registered Zitadel client
       # (seen 2026-10-16 live). priority=100 beats the SPA Host-catchall.
       - "traefik.enable=true"
+      # ── P6 security headers (edge vhosts) ────────────────────────
+      # Shared middleware name `security-headers@docker`, defined IDENTICALLY
+      # on every public vhost container so each router is self-sufficient in
+      # both edge modes (built-in traefik + fleet/system traefik); identical
+      # duplicates merge cleanly. The CSP keeps the SPAs alive:
+      # 'unsafe-inline'/'unsafe-eval' (Next.js, Element, CryptPad, SOGo
+      # bundles), https:/wss:/ws: connect (matrix homeserver, SSE),
+      # blob:/data: (workers, uploads); frame-ancestors 'self' keeps the
+      # vhost un-embeddable; camera/microphone stay (self) so Element calls
+      # keep working. Pinned byte-for-byte by
+      # tests/00-static/check_security_headers.py.
+      - "traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.security-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
+      - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       - "traefik.http.routers.notesapi.rule=Host(`notes.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`) && (PathPrefix(`/api`) || PathPrefix(`/oidc`))"
       - "traefik.http.routers.notesapi.tls=true"
       - "traefik.http.routers.notesapi.tls.certresolver=letsencrypt"
       - "traefik.http.routers.notesapi.entrypoints=websecure"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.notesapi.middlewares=security-headers@docker"
       - "traefik.http.routers.notesapi.priority=100"
       - "traefik.http.services.notesapi.loadbalancer.server.port=8000"
       # notes-frontend's router (merged netns: frontend attaches via
@@ -163,6 +181,8 @@ services:
       - "traefik.http.routers.notesapp.tls=true"
       - "traefik.http.routers.notesapp.tls.certresolver=letsencrypt"
       - "traefik.http.routers.notesapp.entrypoints=websecure"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.notesapp.middlewares=security-headers@docker"
       - "traefik.http.services.notesapp.loadbalancer.server.port=8080"
       # Explicit service links (see docker-compose.yml calendar: traefik
       # v2.11 refuses auto-linking when a container defines multiple

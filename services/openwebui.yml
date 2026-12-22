@@ -72,10 +72,28 @@ services:
       start_period: 60s
     labels:
       - "traefik.enable=true"
+      # ── P6 security headers (edge vhosts) ────────────────────────
+      # Shared middleware name `security-headers@docker`, defined IDENTICALLY
+      # on every public vhost container so each router is self-sufficient in
+      # both edge modes (built-in traefik + fleet/system traefik); identical
+      # duplicates merge cleanly. The CSP keeps the SPAs alive:
+      # 'unsafe-inline'/'unsafe-eval' (Next.js, Element, CryptPad, SOGo
+      # bundles), https:/wss:/ws: connect (matrix homeserver, SSE),
+      # blob:/data: (workers, uploads); frame-ancestors 'self' keeps the
+      # vhost un-embeddable; camera/microphone stay (self) so Element calls
+      # keep working. Pinned byte-for-byte by
+      # tests/00-static/check_security_headers.py.
+      - "traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.security-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
+      - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       - "traefik.http.routers.ai.rule=Host(`${AI_DOMAIN:-ai.${OPENSME_DOMAIN:-home.opensme.graphwiz.ai}}`)"
       - "traefik.http.routers.ai.tls=true"
       - "traefik.http.routers.ai.tls.certresolver=letsencrypt"
       - "traefik.http.routers.ai.entrypoints=websecure"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.ai.middlewares=security-headers@docker"
       - "traefik.http.services.ai.loadbalancer.server.port=8080"
     networks:
       - opensme-net

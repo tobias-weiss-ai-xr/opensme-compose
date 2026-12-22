@@ -23,9 +23,34 @@ services:
   # ── Portal (system Traefik labels) ───────────
   portal:
     networks:
-      - opensme-net
-      - traefik-web
+      opensme-net:
+        # R3 (netns discipline): the portal-web passenger rides this
+        # container's netns (network_mode: "service:portal") and gets NO
+        # automatic DNS name — the security-headers label merge below
+        # references its router by name, so the OWNER carries the alias
+        # (same remedy class as sogo6/redis).
+        aliases:
+          - portal-web
+      traefik-web:
     labels:
+      # ── P6 security-headers middleware (one definition for the whole
+      # system-traefik edge) ────────────────────────────────────────
+      # Every public router in this overlay references
+      # `security-headers@docker`, defined HERE on the portal container
+      # (portal runs in every system-traefik deployment; the docker
+      # provider aggregates label-defined middlewares across containers,
+      # same pattern as compress@docker). The CSP keeps the SPAs alive:
+      # 'unsafe-inline'/'unsafe-eval' (Next.js, Element, CryptPad, SOGo
+      # bundles), https:/wss:/ws: connect (matrix homeserver, SSE),
+      # blob:/data: (workers, uploads); frame-ancestors 'self' keeps the
+      # vhost un-embeddable; camera/microphone stay (self) so Element
+      # calls keep working. Pinned byte-for-byte by
+      # tests/00-static/check_security_headers.py.
+      - "traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.security-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
+      - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       - "traefik.enable=true"
       - "traefik.docker.network=traefik-web"
       - "traefik.http.routers.portal-http.rule=Host(`${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}`)"
@@ -35,7 +60,14 @@ services:
       - "traefik.http.routers.portal-http.service=portal"
       - "traefik.http.routers.portal.rule=Host(`${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.portal.entrypoints=websecure"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.portal.middlewares=security-headers@docker"
       - "traefik.http.routers.portal.tls.certresolver=mytlschallenge"
+      # base-compose routers (portal-web SPA, portal-sse SSE bypass)
+      # share this container: the label merge below attaches the
+      # headers without touching docker-compose.yml (P6)
+      - "traefik.http.routers.portal-web.middlewares=security-headers@docker"
+      - "traefik.http.routers.portal-sse.middlewares=security-headers@docker"
       - "traefik.http.services.portal.loadbalancer.server.port=8080"
     ports: !reset []
 
@@ -53,9 +85,29 @@ services:
       - "traefik.docker.network=traefik-web"
       - "traefik.http.routers.calendar.rule=Host(`${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.calendar.entrypoints=websecure"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.calendar.middlewares=security-headers@docker"
       - "traefik.http.routers.calendar.tls.certresolver=mytlschallenge"
+      # base-compose DAV router shares this container — headers first,
+      # then the existing strip middleware (chain order preserved, P6)
+      - "traefik.http.routers.calendar-dav.middlewares=security-headers@docker,calendar-dav-strip"
       - "traefik.http.services.calendar.loadbalancer.server.port=3000"
 
+
+  # ── Remaining base-compose public vhosts (label merge) ──
+  # The events-gateway and vc-room routers are defined in docker-compose.yml;
+  # declaring the service here with ONLY the middleware label merges that key
+  # into the base labels (the middleware definition lives on the portal
+  # container above — portal runs in every system-traefik deployment).
+  # The basicauth-protected traefik dashboard (traefik.*) is an admin surface
+  # already gated by the `auth` middleware — deliberately outside this chain.
+  events-gateway:
+    labels:
+      - "traefik.http.routers.events-gateway.middlewares=security-headers@docker"
+
+  vc-room:
+    labels:
+      - "traefik.http.routers.vc-room.middlewares=security-headers@docker"
 
 networks:
   opensme-net:

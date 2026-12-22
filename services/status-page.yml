@@ -92,6 +92,22 @@ services:
       - ${STATUS_PUBLISH_DIR:-/var/www/status}:/usr/share/nginx/html:ro
     labels:
       - "traefik.enable=true"
+      # ── P6 security headers (edge vhosts) ────────────────────────
+      # Shared middleware name `security-headers@docker`, defined IDENTICALLY
+      # on every public vhost container so each router is self-sufficient in
+      # both edge modes (built-in traefik + fleet/system traefik); identical
+      # duplicates merge cleanly. The CSP keeps the SPAs alive:
+      # 'unsafe-inline'/'unsafe-eval' (Next.js, Element, CryptPad, SOGo
+      # bundles), https:/wss:/ws: connect (matrix homeserver, SSE),
+      # blob:/data: (workers, uploads); frame-ancestors 'self' keeps the
+      # vhost un-embeddable; camera/microphone stay (self) so Element calls
+      # keep working. Pinned byte-for-byte by
+      # tests/00-static/check_security_headers.py.
+      - "traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.security-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
+      - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       # BACKTICK-QUOTED on purpose: an unquoted Host(...) rule is parsed by
       # traefik v2 as 'not defined' → the router is created but permanently
       # DISABLED and the vhost 404s (same failure class as
@@ -103,7 +119,8 @@ services:
       - "traefik.http.routers.status.tls.certresolver=letsencrypt"
       # freshness is part of the payload (docs/status-page.md rule 4):
       # ≤ 60 s of cache so a customer never sees a stale feed as current
-      - "traefik.http.routers.status.middlewares=status-cache"
+      # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
+      - "traefik.http.routers.status.middlewares=status-cache,security-headers@docker"
       - "traefik.http.middlewares.status-cache.headers.customResponseHeaders.Cache-Control=max-age=60"
       - "traefik.http.services.status.loadbalancer.server.port=80"
       # the edge only reaches containers it shares a network with — without
