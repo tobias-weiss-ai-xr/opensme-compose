@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""
+tests/00-static/check_cms.py — P4-2 CMS (website) gate.
+
+Campaign P4-2 ("Website CMS"): the cms profile turns the stack into a
+self-hosted website — crap-cms (Rust single binary, schema-in-Lua content
+collections, HTMX admin UI, embedded SQLite) under the `cms` profile,
+surfaced as the portal **Website** tile on the www.* vhost. The wiring
+contract (enablement landed in T-402a as services/cms.yml + the tiles.yml
+website entry) must stay intact offline — no stack, no edge:
+
+  1. compose   — services/cms.yml renders `cms` under the `cms` profile on
+                 opensme-net with the docker-provider router labels
+                 (BACKTICK-QUOTED Host rule — an unquoted Host() is parsed
+                 by traefik v2 as 'not defined', the router is created
+                 permanently disabled and the vhost 404s; same failure
+                 class as sogo6/vc/status/ticketing), healthchecked on its
+                 own :3000 port, resource-limited, and deliberately
+                 :latest-mutable (upstream publishes no semver tags yet —
+                 the allowlist entries that keep the pin gates honest must
+                 stay, and watchtower auto-updates stay OFF).
+  2. volume    — the content lives in the NAMED volume `cms-data` mounted
+                 at /config (config + SQLite db + uploads in one place);
+                 the top-level `volumes:` block declares it and
+                 scripts/backup.sh carries it (a website that evaporates
+                 on the next `down` is not a website).
+  3. init-on-boot — the entrypoint scaffolds /config on first boot
+                 (`crap-cms init --no-input /config` when crap.toml is
+                 absent) and then serves from the same directory
+                 (`exec crap-cms -C /config serve`) — init MUST run before
+                 serve, or the first boot dies on a missing config.
+  4. env       — every CMS_* knob is declared in .env.example (CMS_URL for
+                 the tile, CMS_IMAGE for the future pin override); the tile
+                 URL is default-OFF (`${CMS_URL:-}`) so the tile only
+                 renders once the operator points it at the www.* host —
+                 portal and portal-web receive it in docker-compose.yml.
+  5. tile      — contracts/tiles.yml keeps the Website catalog entry
+                 resolving CMS_URL via service `cms` / router `cms`
+                 (host_prefix www).
+  6. docs      — docs/cms.md documents the feature (profile, tile, volume,
+                 init-on-boot, edge recap, :latest note) and docs/README.md
+                 indexes it (docs-as-contract).
+
+Usage:  python3 tests/00-static/check_cms.py
+Exit:   0 pass, 1 fail. Wired into tests/run.py Layer 0.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from conftest import Result, ROOT  # noqa: E402
+
+CMS = ROOT / "services" / "cms.yml"
+COMPOSE = ROOT / "docker-compose.yml"
+TILES = ROOT / "contracts" / "tiles.yml"
+ENV_EXAMPLE = ROOT / ".env.example"
+BACKUP = ROOT / "scripts" / "backup.sh"
+ALLOWLIST = ROOT / "scripts" / "no-latest-allowlist.txt"
+SECURITY = ROOT / "contracts" / "security.yml"
+DOC = ROOT / "docs" / "cms.md"
+DOC_INDEX = ROOT / "docs" / "README.md"
+
+RFC1918 = re.compile(
+    r"\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"
+    r"|\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b"
+    r"|\b192\.168\.\d{1,3}\.\d{1,3}\b")
+
+WWW_HOST = "www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
+
+# The docker-provider router labels the cms service must carry. The Host
+# rule is BACKTICK-QUOTED on purpose: `Host(`www.…`)` — an unquoted
+# Host() crashes/disables traefik v2 routing (same failure class as
+# sogo6 / vc-room / status / ticketing).
+CMS_HOST_RULE = (
+    "traefik.http.routers.cms.rule="
+    f"Host(`{WWW_HOST}`)"
+)
+CMS_LABELS = {
+    "router enabled": "traefik.enable=true",
+    "backtick-quoted Host rule": CMS_HOST_RULE,
+    "websecure entrypoint":
+        "traefik.http.routers.cms.entrypoints=websecure",
+    "TLS on": "traefik.http.routers.cms.tls=true",
+    "loadbalancer port 3000":
+        "traefik.http.services.cms.loadbalancer.server.port=3000",
+    "watchtower auto-updates OFF (image is :latest-mutable)":
+        "com.centurylinklabs.watchtower.enable=false",
+}
+
+
+def main() -> int:
+    room = Result("cms")
+    room.header("Layer 0: P4-2 CMS gate (cms profile + Website tile + "
+                "www.* vhost + cms-data volume + init-on-boot)")
+
+    def check(cond, msg):
+        (room.ok if cond else room.fail)(msg)
+
+    text = CMS.read_text() if CMS.exists() else ""
+    cms_file = {}
+    if text:
+        try:
+            cms_file = yaml.safe_load(text) or {}
+        except yaml.YAMLError as exc:
+            room.fail(f"services/cms.yml does not parse: {exc}")
+
+    compose_text = COMPOSE.read_text() if COMPOSE.exists() else ""
+    compose = {}
+    if compose_text:
+        try:
+            compose = yaml.safe_load(compose_text) or {}
+        except yaml.YAMLError as exc:
+            room.fail(f"docker-compose.yml does not parse: {exc}")
+
+    services = compose.get("services") or {}
+
+    # ── 1. compose: the cms profile renders crap-cms ────────────────────
+    room.info("Check 1: crap-cms under the cms profile (services/cms.yml)")
+    cms = (cms_file.get("services") or {}).get("cms") or {}
+    check(bool(cms), "services/cms.yml declares cms")
+    check("cms" in (cms.get("profiles") or []),
+          "cms renders under the cms profile")
+    image = cms.get("image") or ""
+    check(image == "${CMS_IMAGE:-ghcr.io/dkluhzeb/crap-cms:latest}",
+          "the image default stays ${CMS_IMAGE:-ghcr.io/dkluhzeb/"
+          "crap-cms:latest} (override via CMS_IMAGE, never a second repo)")
+    check("opensme-net" in (cms.get("networks") or []),
+          "cms joins opensme-net (no new docker networks)")
+    labels = cms.get("labels") or []
+    for why, label in CMS_LABELS.items():
+        check(label in labels, f"cms label: {why}")
+    check("rule=Host(${OPENSME_DOMAIN" not in text
+          and "rule=Host(www." not in text,
+          "no unquoted Host(${OPENSME_DOMAIN…}) rule in cms.yml (unquoted "
+          "Host() leaves the router permanently disabled)")
+    health = (cms.get("healthcheck") or {})
+    check("http://127.0.0.1:3000/" in " ".join(health.get("test") or []),
+          "the healthcheck probes cms's own :3000 port")
+    limits = ((cms.get("deploy") or {}).get("resources") or {}).get("limits") or {}
+    check(bool(limits.get("cpus")) and bool(limits.get("memory")),
+          "cms keeps deploy.resources.limits (cpu + memory)")
+    # the :latest default is deliberate; the pin gates must stay told
+    allowlist = ALLOWLIST.read_text() if ALLOWLIST.exists() else ""
+    check("ghcr.io/dkluhzeb/crap-cms:latest" in allowlist,
+          "scripts/no-latest-allowlist.txt keeps the crap-cms entry (the "
+          ":latest default is declared, not accidental)")
+    security = SECURITY.read_text() if SECURITY.exists() else ""
+    check("ghcr.io/dkluhzeb/crap-cms:latest" in security,
+          "contracts/security.yml keeps the crap-cms mutable-image entry")
+
+    # ── 2. volume: named cms-data content volume ─────────────────────────
+    room.info("Check 2: named content volume cms-data (config + SQLite)")
+    vols = cms.get("volumes") or []
+    check("cms-data:/config" in vols,
+          "cms mounts the NAMED volume cms-data at /config (config + "
+          "SQLite db + uploads survive re-creates)")
+    check("cms-data" in (cms_file.get("volumes") or {}),
+          "the top-level volumes block declares cms-data")
+    backup = BACKUP.read_text() if BACKUP.exists() else ""
+    check(re.search(r"\bcms-data\b", backup) is not None,
+          "scripts/backup.sh carries cms-data (content is backed up, not "
+          "only cached)")
+
+    # ── 3. init-on-boot: scaffold /config, then serve from it ───────────
+    room.info("Check 3: init-on-boot (first boot scaffolds /config)")
+    cmd = " ".join(cms.get("command") or [])
+    check("crap-cms init --no-input /config" in cmd,
+          "the command scaffolds /config with `crap-cms init --no-input "
+          "/config` when crap.toml is absent")
+    check("test -f /config/crap.toml" in cmd,
+          "the init step is guarded on /config/crap.toml (idempotent — a "
+          "reboot must never re-scaffold over existing content)")
+    check("exec crap-cms -C /config serve" in cmd,
+          "the command then serves from the same directory (`crap-cms -C "
+          "/config serve`)")
+    check(cmd.find("crap-cms init") != -1
+          and cmd.find("crap-cms init") < cmd.find("exec crap-cms"),
+          "init runs BEFORE serve (a first boot without config would "
+          "otherwise die on startup)")
+
+    # ── 4. env: CMS_* declared + default-off tile wiring ─────────────────
+    room.info("Check 4: CMS_* env declared and the tile default-off")
+    env_example = ENV_EXAMPLE.read_text() if ENV_EXAMPLE.exists() else ""
+    for var, why in (
+        ("CMS_URL", ".env.example declares CMS_URL (the Website tile URL)"),
+        ("CMS_IMAGE", ".env.example declares CMS_IMAGE (the pin override "
+                      "for when upstream tags a semver release)"),
+    ):
+        check(re.search(rf"^{var}=", env_example, re.M) is not None, why)
+    check("CMS_IMAGE=ghcr.io/dkluhzeb/crap-cms:" in env_example,
+          "the CMS_IMAGE comment pins the SAME repo (ghcr.io/dkluhzeb/"
+          "crap-cms:<tag>) as the override example")
+    for svc in ("portal", "portal-web"):
+        cenv = (services.get(svc) or {}).get("environment") or {}
+        check(cenv.get("CMS_URL") == "${CMS_URL:-}",
+              f"{svc} receives CMS_URL default-off (${{CMS_URL:-}} — the "
+              "tile renders only once the operator sets it)")
+
+    # ── 5. tile: the Website tile resolves CMS_URL ───────────────────────
+    room.info("Check 5: Website tile contract (contracts/tiles.yml)")
+    tiles = yaml.safe_load(TILES.read_text()) if TILES.exists() else {}
+    entry = next((e for e in (tiles.get("catalog") or [])
+                  if e.get("id") == "website"), None)
+    check(entry is not None, "contracts/tiles.yml keeps the website entry")
+    if entry:
+        check(entry.get("tile") == "Website", "the tile is named 'Website'")
+        check(entry.get("url_env") == "CMS_URL",
+              "the tile resolves CMS_URL")
+        check(entry.get("host_prefix") == "www",
+              "host_prefix stays www (www.${OPENSME_DOMAIN} vhost)")
+        check(entry.get("service") == "cms" and entry.get("router") == "cms",
+              "the tile routes through service cms / router cms")
+
+    # ── 6. docs: docs/cms.md documents the contract ──────────────────────
+    room.info("Check 6: docs/cms.md (docs-as-contract)")
+    doc = DOC.read_text() if DOC.exists() else ""
+    check(bool(doc), "docs/cms.md exists")
+    for token, why in (
+        ("services/cms.yml", "the doc names the compose fragment"),
+        ("crap-cms", "the doc names the CMS service/image"),
+        ("cms-data", "the doc names the content volume"),
+        ("init --no-input", "the doc documents the init-on-boot scaffold"),
+        ("SQLite", "the doc names the embedded database"),
+        ("/admin", "the doc names the admin UI path"),
+        ("www.", "the doc names the www.* vhost"),
+        ("backtick", "the doc warns about unquoted Host() rules"),
+        ("opensme-net", "the doc pins the router network"),
+        ("CMS_URL", "the doc documents the tile URL env"),
+        ("CMS_IMAGE", "the doc documents the image override var"),
+        ("Website", "the doc names the portal tile"),
+        ("cms", "the doc names the enabling profile"),
+        (":latest", "the doc keeps the upstream-tags-nothing note"),
+        ("check_cms.py", "the doc names the gate that enforces it"),
+        ("cms-host-rule-unquoted", "the doc names the mutation tooth"),
+    ):
+        check(token in doc, f"docs/cms.md: {why}")
+    check(not RFC1918.search(doc),
+          "no RFC1918 literals in docs/cms.md (not even in comments)")
+
+    index = DOC_INDEX.read_text() if DOC_INDEX.exists() else ""
+    check("cms.md" in index,
+          "docs/README.md indexes docs/cms.md (docs-as-contract)")
+
+    return 0 if room.summary() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
