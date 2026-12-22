@@ -130,6 +130,7 @@ LAYERS = {
             ("Quota & metering gate (seats → tier caps + disk quota, P5-2)", "tests/00-static/check_quota.py"),
             ("Factory own-domains (manifest own_domain -> per-record DNS instructions CNAME/A+TXT incl. per-org DKIM selector + backtick-quoted tenant-router Host rule + mytlschallenge, P5-3)", "tests/00-static/check_owndomains.py"),
             ("Update train gate (digest-pinned image bumps + never auto-merge + canary-first rollout with suite-monitor green gate + rollback runbook, P5-4)", "tests/00-static/check_update_train.py"),
+            ("Edge security headers (CSP + XCTO/XFO/RP/PP middleware chained on every public vhost + ufw/fail2ban audit script with offline selftest, P6)", "tests/00-static/check_security_headers.py"),
             ("Mutation tests (checks have teeth)", "tests/00-static/check_mutations.py"),
         ],
         "requires_stack": False,
