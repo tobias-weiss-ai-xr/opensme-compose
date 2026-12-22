@@ -189,7 +189,46 @@ Static gate: `tests/00-static/check_paperless_intake.py` (Layer 0) pins the
 classifier, the sidecar, the tagging knobs, the READ-ONLY mailbox contract
 and this document — including a mutation tooth
 (`paperless-intake-readonly-select-dropped`) that proves the copy-semantics
-assertion bites. The **live** leg (send an invoice mail to `finance@`, see it
-indexed in paperless within 5 min) is a manual follow-up on the running
-stack, exactly like the XOAUTH2 sidecar smoke (T-102): boot the `paperless`
-profile, run section 7, then `docker exec opensme-paperless ls /consume`.
+assertion bites. The **live** leg is the repeatable smoke of section 9:
+boot the `paperless` profile, then let
+`scripts/smoke-invoice-mail.sh` send the probe and police the SLA
+(the XOAUTH2 sidecar smoke, T-102, stays a manual one-off on first boot).
+
+## 9. Live smoke (repeatable): invoice mail → paperless indexed ≤ 5 min
+
+`scripts/smoke-invoice-mail.sh` turns the pilot-window hand-run into a
+verifier. It sends ONE clearly-marked test invoice (XRechnung UBL 2.1
+attachment; the marker travels in the invoice `cbc:ID`, the subject, the
+Message-ID and the attachment filename, so re-runs never collide) to the
+finance mailbox, then polls the paperless REST search API
+(`/api/documents/?query=<marker>`, `PAPERLESS_API_TOKEN`) until the
+document is indexed — and **fails if that takes longer than the 5-minute
+SLA** (`DEADLINE_DEFAULT=300`, breach exit 3). Configuration rides on
+`SMOKE_INVOICE_*` env vars (domain, SMTP host/port, from/to, mailbox,
+paperless URL) — defaults fit the fleet deployment.
+
+```sh
+export PAPERLESS_API_TOKEN=…            # paperless REST token
+./scripts/smoke-invoice-mail.sh         # live: submit + poll ≤ 5 min
+./scripts/smoke-invoice-mail.sh --dry-run   # print the plan, ZERO network
+./scripts/smoke-invoice-mail.sh --selftest  # offline self-verification
+./scripts/smoke-invoice-mail.sh --fixture transcript.jsonl  # replay a poll journey
+./scripts/smoke-invoice-mail.sh --deadline 120              # tighten the SLA
+```
+
+Offline testability: `--dry-run` renders the plan (submission → mailbox →
+paperless query → SLA) without a single packet — both network seams
+(SMTP submission, paperless API) refuse to dial outside live mode;
+`--fixture` replays JSONL transcripts (one recorded search response per
+poll, the literal `__SMOKE_MARKER__` substituted) under a stepped fake
+clock, so the deadline journey is instant and deterministic: a
+never-indexed transcript breaches (exit 3), an in-SLA hit passes with the
+document id. `tests/00-static/check_live_smokes.py` (Layer 0) pins all of
+this offline, and the mutation tooth
+`live-smoke-invoice-sla-deadline-removed` proves the SLA assertion bites.
+
+Interpretation: breach usually means the probe landed in **Junk** instead
+of `INvoices` (DMARC-untrusted sender — run the mail-auth smoke,
+`scripts/smoke-mail-auth.sh`, and `docs/mail-deliverability.md`), the
+intake script/timer is not running (`--status`), or the paperless consumer
+is stuck (`docker exec opensme-paperless ls /consume`).

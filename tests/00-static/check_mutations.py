@@ -470,6 +470,20 @@ MUTATIONS = [
               "the 10-year retention contract depends on",
     },
     {
+        "name": "live-smoke-invoice-sla-deadline-removed",
+        "file": "scripts/smoke-invoice-mail.sh",
+        "old": "DEADLINE_DEFAULT=300   # 5 min — the P2-2 intake SLA (docs/paperless-intake.md)",
+        "new": "DEADLINE_DEFAULT=0     # BROKEN: the 5-min intake SLA removed",
+        "check": "tests/00-static/check_live_smokes.py",
+        "why": "T-704 — the invoice live smoke exists to enforce the "
+              "5-minute paperless intake SLA (docs/paperless-intake.md): "
+              "with the deadline zeroed every poll breaches instantly, so "
+              "the in-SLA-hit fixture journey exits 3 instead of 0 and the "
+              "script's own selftest default check goes red — a smoke that "
+              "cannot fail on the SLA proves nothing about the ≤ 5 min "
+              "indexed contract",
+    },
+    {
         "name": "datev-decimal-comma-dropped",
         "file": "scripts/datev-export.sh",
         "old": 'dec = f"{gross:.2f}".replace(".", ",")',

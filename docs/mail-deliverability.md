@@ -56,7 +56,8 @@ outbound to a dedicated IP (netns + `post_up` route source) — decide at window
    # end-to-end: send via webmail to mail-tester.com → expect 10/10
    swaks --to test-xxx@mail-tester.com --from postmaster@home.opensme.graphwiz.ai --server mail.home.opensme.graphwiz.ai:587
    ```
-4. Gmail/Outlook seed-list check after SPF+DKIM live (P3 KPI: <5 % spam-folder).
+4. Gmail/Outlook seed-list check after SPF+DKIM live (P3 KPI: <5 % spam-folder) —
+   repeatable now via `scripts/smoke-mail-auth.sh` (§ Live-smoke verification below).
 
 ## Why it currently fails (evidence 2026-12-10)
 
@@ -281,3 +282,48 @@ identity `password` property is manageable outside the webadmin (admin REST/
 JMAP identity update), so mail-identity password resets no longer require
 the SPA — scripts and the provisioner can rotate them directly; the webadmin
 remains the human-facing surface for everything else.
+
+## Live-smoke verification (repeatable, added 2026-12-22)
+
+`scripts/smoke-mail-auth.sh` turns the hand-run verification above (three
+`dig` calls + a mail-tester round-trip) into a verifier:
+
+1. **Record half** — it resolves the published record set for the mail
+   domain (SPF TXT on the domain itself, DMARC on `_dmarc.<domain>`, DKIM
+   on `<selector>._domainkey.<domain>`; defaults:
+   `SMOKE_MAIL_AUTH_DOMAIN`/`SMOKE_MAIL_AUTH_SELECTOR`/`SMOKE_MAIL_AUTH_SPF_IP`)
+   and asserts each record is present AND well-formed: SPF starts
+   `v=spf1`, authorizes the fleet relay egress (`ip4:`/`include:`) and
+   soft-fails the world (`~all`/`-all`, never `+all`); DMARC carries a
+   ramp policy (`p=none|quarantine|reject`), a `rua=mailto:` report target
+   and strict alignment (`adkim=s; aspf=s`); DKIM carries real key
+   material — the `p=pending` placeholder the bootstrap refuses to publish
+   goes red (§ Company bootstrap publish above).
+2. **Spam half** — it parses the verdict for a DELIVERED probe mail:
+   `X-Spam-Status`/`X-Spam-Score` against the threshold
+   (`SMOKE_MAIL_AUTH_SPAM_THRESHOLD`, default 5 — the P3 KPI budget
+   behind "<5 % spam-folder") plus the `Authentication-Results`
+   spf/dkim/dmarc verdicts. Feed it the delivered copy of the invoice
+   smoke probe (`scripts/smoke-invoice-mail.sh`, docs/paperless-intake.md
+   §9) or a seed/evaluator message (mail-tester) via `--headers FILE`.
+
+```sh
+./scripts/smoke-mail-auth.sh                 # live: dig + header analysis
+./scripts/smoke-mail-auth.sh --dry-run       # print the record set, ZERO network
+./scripts/smoke-mail-auth.sh --selftest      # offline fixture journeys
+./scripts/smoke-mail-auth.sh --fixture fx.json               # offline transcript
+./scripts/smoke-mail-auth.sh --headers /tmp/probe.eml        # spam half, live
+./scripts/smoke-mail-auth.sh --domain d --selector s --threshold 5
+```
+
+Offline testability: `--dry-run` prints the record set it WOULD resolve and
+makes no DNS call (provable with a dig-less `PATH` — a live run under the
+same `PATH` exits 2, missing prerequisite); `--fixture` replays a JSON
+transcript `{"dns": {"spf": […], "dmarc": […], "dkim": […]},
+"headers": "…"}` (keys are the exact DNS names, dig quoting optional) —
+`tests/00-static/check_live_smokes.py` (Layer 0) drives the journeys and
+proves a MISSING DMARC record fails the smoke (exit 3, the DMARC-less
+senders-score-as-spam failure mode), `+all` fails, `p=pending` fails and a
+spammy verdict (score over threshold / `dmarc=fail`) fails with exit 4.
+Exit codes: 0 pass · 1 usage · 2 missing prerequisite · 3 record set
+red · 4 spam verdict red.
