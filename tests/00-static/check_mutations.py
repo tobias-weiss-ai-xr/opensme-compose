@@ -1601,14 +1601,19 @@ MUTATIONS = [
         "old": "      - \"traefik.http.routers.element.middlewares=security-headers@docker\"\n",
         "new": "",
         "check": "tests/00-static/check_security_headers.py",
-        "why": "the P6 edge security gate (check_security_headers.py): "
-              "dropping the security-headers chain from ONE public vhost "
-              "leaves element.* answering without Content-Security-Policy, "
-              "X-Frame-Options or X-Content-Type-Options — exactly the gap "
-              "this gate closes (before P6 the repo shipped exactly ONE "
-              "CSP, services/invoice-ninja/nginx.conf); the per-router "
-              "chaining assertion must go red when a vhost silently loses "
-              "its headers",
+    {
+        "name": "pricing-license-tier-inserted",
+        "file": "docs/pricing.md",
+        "old": "no paid release, no commercial variant, nothing to upgrade to",
+        "new": "no paid release, but advanced administration sits behind an Enterprise license tier",
+        "check": "tests/00-static/check_handbooks.py",
+        "why": "the P6 pricing gate (check_handbooks.py): pricing.md must stay "
+              "consulting-only — Apache-2.0 FOSS, the only thing sold is "
+              "consulting, never license/open-core/edition language and never "
+              "a service count (README License section is the source); a "
+              "license-tier sentence reintroduces the software-shop story the "
+              "project explicitly rejects, so the forbidden-language "
+              "assertion must go red",
     },
 ]
 
