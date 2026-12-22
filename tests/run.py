@@ -116,6 +116,7 @@ LAYERS = {
             ("Restore drill contract (scratch target + marker + RTO/RPO, P6)", "tests/00-static/check_restore_drill.py"),
             ("GDPR per-user export+erase (Art. 15/17: zitadel -> postgres row-check -> paperless -> opencloud cascade, fail-closed, P6)", "tests/00-static/check_gdpr_erase.py"),
             ("Audit-log tier (14d hot loki -> 6mo cold restic snapshot archive -> purge, P6)", "tests/00-static/check_audit_tier.py"),
+            ("Client-secret rotation policy (Zitadel OIDC clients: 90d cadence, generate-new + retire-old, vault-only hand-over, offline dry-run, P6)", "tests/00-static/check_secret_rotation.py"),
             ("Env-quote hardening (brand/loader)", "tests/00-static/check_env_quote.py"),
             ("Image audit unit teeth (pin/severity)", "tests/00-static/check_image_audit.py"),
             ("Compliance report contract", "tests/00-static/check_compliance_report.py"),

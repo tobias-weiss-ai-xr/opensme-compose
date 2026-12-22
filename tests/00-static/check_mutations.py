@@ -994,6 +994,19 @@ MUTATIONS = [
               "check_gdpr_erase.py must go red",
     },
     {
+        "name": "secret-rotation-dry-run-calls-api",
+        "file": "scripts/rotate-client-secret.py",
+        "old": "OFFLINE_DRY_RUN = True",
+        "new": "OFFLINE_DRY_RUN = False  # BROKEN: the offline plan resolves over the wire",
+        "check": "tests/00-static/check_secret_rotation.py",
+        "why": "the P6 rotation gate: the --dry-run plan must be a PURE "
+              "function of its input — an 'offline' plan that resolves "
+              "the client over the wire is not offline (it dials the "
+              "IdP, logs the query, and can hang the rotation cron); "
+              "the poisoned-seam dry-run journey in "
+              "check_secret_rotation.py must go red",
+    },
+    {
         "name": "bpmn-ai-boundary-event",
         "file": "bootstrap/bpmn/invoice-approval.bpmn",
         "old": '<boundaryEvent id="ai-categorize-error"',
