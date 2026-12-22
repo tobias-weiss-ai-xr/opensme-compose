@@ -182,6 +182,19 @@ MUTATIONS = [
               "router-rule-unquoted / vc-room-host-rule-unquoted / status-"
               "vhost-host-rule-unquoted / ticketing-host-rule-unquoted); "
               "the backtick-quoted form must stay pinned",
+        "name": "surveys-host-rule-unquoted",
+        "file": "services/limesurvey.yml",
+        "old": "traefik.http.routers.surveys.rule=Host(`${SURVEYS_DOMAIN:-surveys.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)",
+        "new": "traefik.http.routers.surveys.rule=Host(${SURVEYS_DOMAIN:-surveys.${OPENSME_DOMAIN:-opensme.graphwiz.ai}})",
+        "check": "tests/00-static/check_surveys.py",
+        "why": "the P4-3 surveys gate: an unquoted Host(...) rule is parsed "
+              "by traefik v2 as a 'not defined' domain -> the surveys "
+              "router is created but permanently DISABLED and the "
+              "customer-feedback surveys.* vhost 404s (same failure class "
+              "as sogo6-router-rule-unquoted / vc-room-host-rule-unquoted "
+              "/ status-vhost-host-rule-unquoted / ticketing-host-rule-"
+              "unquoted / shop-host-rule-unquoted); the backtick-quoted "
+              "form must stay pinned",
     },
     {
         "name": "calendar-radicale-resourcetype-dropped",

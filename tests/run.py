@@ -92,6 +92,7 @@ LAYERS = {
             ("Ticketing gate (nosdesk + Support tile + DB/OIDC, P4-1)", "tests/00-static/check_ticketing.py"),
             ("Shop gate (raisfast store profile + Shop tile + shop.* vhost, P4-2)", "tests/00-static/check_shop.py"),
             ("CMS website gate (crap-cms + Website tile + www vhost, P4-2)", "tests/00-static/check_cms.py"),
+            ("Surveys gate (surveys profile + Umfragen tile + PUBLIC feedback template, P4-3)", "tests/00-static/check_surveys.py"),
             ("Outbound LLM payload patterns", "tests/00-static/check_outbound_patterns.py"),
             ("Notes celery broker auth", "tests/00-static/check_notes_broker.py"),
             ("Intercom API broker contract", "tests/00-static/check_intercom_broker.py"),
