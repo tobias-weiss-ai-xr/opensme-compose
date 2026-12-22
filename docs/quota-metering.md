@@ -90,8 +90,9 @@ compose merges by service name and never matches them.
 
 ## Render-always/publish-never
 
-The quota sheet, its JSON form and the overlay fragment are **review
-artifacts**: zero side effects, no docker call, no network. They carry
+The quota path is **render-always/publish-never**: the sheet, its JSON form
+and the overlay fragment are **review artifacts** — zero side effects, no
+docker call, no network. They carry
 sizing facts only (tenant, org name, seats, tier, limits, disk rows) —
 never admin e-mails, IBAN, invoice footer or secrets. The tenant deploy
 keeps its `${VAR:?}` secret guards unassigned (see the factory core doc);

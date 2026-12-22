@@ -125,6 +125,7 @@ LAYERS = {
             ("SBOM VEX delta regression gate", "tests/00-static/check_sbom_vex_delta.py"),
             ("Test-suite coverage (no dead checks)", "tests/00-static/check_suite_coverage.py"),
             ("Factory DNS + ACME cert glue (mytlschallenge, P5-1)", "tests/00-static/check_factory_dns.py"),
+            ("Quota & metering gate (seats → tier caps + disk quota, P5-2)", "tests/00-static/check_quota.py"),
             ("Mutation tests (checks have teeth)", "tests/00-static/check_mutations.py"),
         ],
         "requires_stack": False,

@@ -1517,6 +1517,19 @@ MUTATIONS = [
                "GoBD/DATEV money trail) and the idempotent-rerun journey "
                "in check_payments.py goes red",
     },
+    {
+        "name": "quota-memory-limit-dropped",
+        "file": "scripts/instance-factory.py",
+        "old": 'res["limits"] = dict(tier_limits[name])',
+        "new": 'res["limits"] = {k: v for k, v in tier_limits[name].items() if k != "memory"}'
+               '  # BROKEN: memory cap dropped',
+        "check": "tests/00-static/check_quota.py",
+        "why": "the P5-2 quota gate (check_quota.py): the tier's memory cap "
+               "must render INTO the tenant compose verbatim — a dropped "
+               "memory limit lets one customer's postgres/redis OOM every "
+               "other tenant on the shared host CT, so the per-service-class "
+               "limits assertion must go red when the cap silently drops",
+    },
 ]
 
 
