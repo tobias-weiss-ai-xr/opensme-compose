@@ -66,6 +66,10 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
+      # Pin the router's network explicitly (fleet convention, cf. umami/
+      # status-page): with several joins, traefik's docker provider must
+      # resolve the nosdesk backend IP on opensme-net, not any other net.
+      - "traefik.docker.network=opensme-net"
       - "traefik.http.routers.ticketing.rule=Host(`help.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.ticketing.tls=true"
       - "traefik.http.routers.ticketing.entrypoints=websecure"

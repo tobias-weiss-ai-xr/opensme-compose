@@ -24,7 +24,7 @@
 #   archive     Archive        paperless-ngx     paperless.*
 #   notes       Notes          notes-frontend    notes.*
 #   chat        Chat           element-web       element.*
-#   support     Support        ticketing         help.*
+#   support     Support        nosdesk           help.*
 #   website     Website        cms               www.*
 #   shop        Shop           store             shop.*
 #   surveys     Surveys        limesurvey        surveys.*
