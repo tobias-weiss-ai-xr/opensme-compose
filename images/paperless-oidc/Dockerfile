@@ -50,3 +50,11 @@ RUN python3 -c "p='/usr/src/paperless/src/paperless/settings/__init__.py'; s=ope
 # CVE-2026-128138 (nltk < 3.10.4, CRITICAL): bump past the upstream base
 # until paperless ships 3.10.4; --no-deps keeps the pinned env untouched.
 RUN pip install --no-deps --quiet nltk==3.10.4 && pip show nltk | grep -qx "Version: 3.10.4"
+
+# E-invoice XML parser plugin (discovered live 2026-12-23: paperless-ngx 3.6
+# rejects text/xml outright — "File type text/xml not supported" — so the
+# paperless-intake.sh UBL/CII contract drops never got consumed). Registers
+# via the paperless_ngx.parsers entrypoint group; see einvoice-xml-parser/.
+COPY einvoice-xml-parser /opt/opensme-einvoice-xml-parser
+RUN pip install --no-deps --quiet /opt/opensme-einvoice-xml-parser \
+  && python3 -c "from importlib.metadata import entry_points; eps=[e for e in entry_points(group='paperless_ngx.parsers') if e.value.startswith('opensme_einvoice_xml')]; assert eps, 'parser entrypoint missing'; print('parser entrypoint ok:', eps[0].value)"

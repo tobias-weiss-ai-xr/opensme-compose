@@ -118,9 +118,24 @@ while staying on disk next to the document source.
 `services/paperless.yml` enables:
 
 - `PAPERLESS_CONSUMER_RECURSIVE: "true"` — the consumer walks `/consume`
-  subfolders, and
+  subfolders,
 - `PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS: "true"` — the subfolder name becomes a
-  tag on the ingested document.
+  tag on the ingested document,
+- `PAPERLESS_CONSUMER_POLLING_INTERVAL: "30"` — **the 3.x env name**. The old
+  `PAPERLESS_CONSUMER_POLLING` (≤2.x) is silently ignored by paperless-ngx
+  3.6: the consumer then falls back to inotify, which never fires across the
+  bind mount on Virtuozzo kernels — dropped files sat unconsumed for hours
+  (discovered live 2026-12-23). Polling re-scans every 30 s regardless.
+
+Paperless-ngx 3.6 rejects raw XML at both ingestion doors (no parser in the
+registry; post_document answers `File type text/xml not supported`), so the
+suite ships an XML parser plugin **in the paperless-oidc image**
+(`images/paperless-oidc/einvoice-xml-parser/`, registered via the
+`paperless_ngx.parsers` entrypoint group): the UBL/CII XML is stored
+verbatim as the original and indexed as a searchable element dump
+(`Invoice/ID: …`, `PayableAmount: 1190.00`), so smoke markers, invoice
+numbers and IBANs stay findable. `check_einvoice_xml_parser.py` pins the
+contract.
 
 The intake script therefore drops **invoice-shaped** attachments into
 `<consume>/<PAPERLESS_INTAKE_INVOICE_TAG>/` (default `invoice`), which tags

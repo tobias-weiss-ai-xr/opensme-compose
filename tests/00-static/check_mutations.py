@@ -75,6 +75,29 @@ MUTATIONS = [
               "daily report that under-reports hides regressions",
     },
     {
+        "name": "einvoice-parser-xml-mime-dropped",
+        "file": "images/paperless-oidc/einvoice-xml-parser/opensme_einvoice_xml/__init__.py",
+        "old": '    "text/xml": ".xml",\n    "application/xml": ".xml",',
+        "new": '    "text/xml": ".xml",  # BROKEN: application/xml dropped',
+        "check": "tests/00-static/check_einvoice_xml_parser.py",
+        "why": "the 2026-12-23 live-discovery fix: paperless 3.6 rejects "
+              "text/xml AND application/xml uploads (libmagic sniffs the "
+              "upload as text/xml, but some clients send application/xml) — "
+              "dropping either mime silently re-breaks UBL intake",
+    },
+    {
+        "name": "polling-env-name-reverted",
+        "file": "services/paperless.yml",
+        "old": "      PAPERLESS_CONSUMER_POLLING_INTERVAL: \"30\"",
+        "new": "      PAPERLESS_CONSUMER_POLLING: \"30\"  # BROKEN: pre-3.x name",
+        "check": "tests/00-static/check_einvoice_xml_parser.py",
+        "why": "the 2026-12-23 live-discovery fix: paperless-ngx 3.x renamed "
+              "the polling knob; the old PAPERLESS_CONSUMER_POLLING is "
+              "silently ignored and the consumer falls back to inotify, "
+              "which never fires across the bind mount on Virtuozzo kernels "
+              "(dropped files sat unconsumed for hours)",
+    },
+    {
         "name": "sso-check-sql-quote-doubling-dropped",
         "file": "scripts/sso-check.sh",
         "old": "idp_login_domain//\\'/\\'\\'",

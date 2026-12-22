@@ -75,7 +75,10 @@ services:
       PAPERLESS_THREADS: "1"
       PAPERLESS_WEBSERVER_WORKERS: "1"
       PAPERLESS_TASK_WORKERS: "1"
-      PAPERLESS_CONSUMER_POLLING: "30"
+      # paperless-ngx 3.x renamed the polling knob (was PAPERLESS_CONSUMER_POLLING
+      # ≤2.x); the old name is silently ignored and the consumer falls back to
+      # inotify — which never fires across the bind mount on Virtuozzo kernels.
+      PAPERLESS_CONSUMER_POLLING_INTERVAL: "30"
       # Watch the host bind ./services/paperless-consume (mounted at /consume,
       # scripts/paperless-intake.sh drops mail attachments here). Without this
       # the consumer polls the image default /usr/src/paperless/consume (an

@@ -53,6 +53,7 @@ LAYERS = {
             ("Committed-artifact hygiene", "tests/00-static/check_artifacts.py"),
             ("Perf & budgets", "tests/00-static/check_perf.py"),
             ("Boot contracts", "tests/00-static/check_boot.py"),
+            ("E-invoice XML ingestion contract", "tests/00-static/check_einvoice_xml_parser.py"),
             ("Compose config gate", "tests/00-static/compose_config.py"),
             ("Netns discipline (R1–R4)", "tests/00-static/check_netns_discipline.py"),
             ("Platform versions (k3s/docker)", "tests/00-static/check_platform.py"),
