@@ -12,6 +12,7 @@ import {
   uploadCloudFile,
 } from "@/lib/api";
 import LoginRequired from "@/components/LoginRequired";
+import Pagination, { pageSlice } from "@/components/Pagination";
 import { aiEnabledProbe, draftReply, summarizeThread } from "@/lib/ai";
 import { subscribeEvents, SSE_READY_KIND } from "@/lib/events";
 import type { IntercomMessage } from "@/lib/types";
@@ -21,6 +22,10 @@ import { useSlot, type CloudPickResult, type SharePayload } from "@/lib/bridge";
 const POLL_MS = 7000;
 /** Client-side render cap — mirrors the server FIFO cap (INTERCOM_MAX_MESSAGES default). */
 const MAX_RENDERED = 50;
+
+// Pagination — render 5 notes per page with a ‹ 1/3 › control (PAGE_SIZE).
+// The MAX_RENDERED FIFO cap above stays the store-side guard; this only
+// bounds the visible window per page.
 
 interface IntercomPanelProps {
   /** Operator broadcast box (INTERCOM_BROADCAST=1) — off by default. */
@@ -53,6 +58,7 @@ export default function IntercomPanel({
   sharePrefill = null,
 }: IntercomPanelProps) {
   const [messages, setMessages] = useState<IntercomMessage[]>([]);
+  const [notePage, setNotePage] = useState(0);
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -420,7 +426,7 @@ export default function IntercomPanel({
             {messages.length === 0 && (
               <li className="ic-empty">No notes yet — start the conversation.</li>
             )}
-            {messages.map((m) => (
+            {pageSlice(messages, notePage).map((m) => (
               <li key={m.id}>
                 {m.text}
                 {(m.author || m.created_at) && (
@@ -464,6 +470,12 @@ export default function IntercomPanel({
               </li>
             ))}
           </ul>
+          <Pagination
+            page={notePage}
+            total={messages.length}
+            onPage={setNotePage}
+            label="Notizen"
+          />
           {aiReady && (
             <div className="ai-row mt-2">
               <div className="flex items-center gap-3">

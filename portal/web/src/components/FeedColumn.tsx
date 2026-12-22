@@ -8,6 +8,7 @@ import type { FeedColumnPayload } from "@/lib/types";
 import { COPY } from "@/lib/ui-copy";
 import EmptyState from "./EmptyState";
 import LoadingState from "./LoadingState";
+import Pagination, { pageSlice } from "./Pagination";
 
 interface FeedColumnProps {
   placeholder: { id: string; title: string };
@@ -24,6 +25,7 @@ export default function FeedColumn({ placeholder }: FeedColumnProps) {
   const [column, setColumn] = useState<FeedColumnPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -50,6 +52,7 @@ export default function FeedColumn({ placeholder }: FeedColumnProps) {
   }, [placeholder.id, placeholder.title]);
 
   const entries = column?.entries ?? [];
+  const visible = pageSlice(entries, page);
 
   // Portal-intercom: when the shell hosts the share-open provider, offer
   // "ins Team teilen" per entry (title + url → prefilled note). No host →
@@ -69,7 +72,7 @@ export default function FeedColumn({ placeholder }: FeedColumnProps) {
       )}
       {!error && !loading && entries.length > 0 && (
         <ul aria-live="polite">
-          {entries.map((e, i) => (
+          {visible.map((e, i) => (
             <li key={`${e.url}-${i}`} className="feed-item">
               <a href={e.url} target="_blank" rel="noopener noreferrer">
                 {e.title}
@@ -104,6 +107,9 @@ export default function FeedColumn({ placeholder }: FeedColumnProps) {
             </li>
           ))}
         </ul>
+      )}
+      {!error && !loading && (
+        <Pagination page={page} total={entries.length} onPage={setPage} label={placeholder.title} />
       )}
     </div>
   );

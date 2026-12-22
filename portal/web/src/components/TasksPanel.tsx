@@ -10,6 +10,7 @@ import {
   patchTask,
 } from "@/lib/api";
 import LoginRequired from "@/components/LoginRequired";
+import Pagination, { pageSlice } from "@/components/Pagination";
 import { subscribeEvents, SSE_READY_KIND } from "@/lib/events";
 import type { TeamTask } from "@/lib/types";
 import type { TaskCreatePayload } from "@/lib/bridge";
@@ -78,6 +79,7 @@ const PRIO_LABEL: Record<string, string> = {
  */
 export default function TasksPanel({ taskPrefill = null }: TasksPanelProps) {
   const [tasks, setTasks] = useState<TeamTask[]>([]);
+  const [page, setPage] = useState(0);
   const [filter, setFilter] = useState<FilterId>("all");
   const [users, setUsers] = useState<string[]>([]);
   const [title, setTitle] = useState("");
@@ -401,7 +403,7 @@ export default function TasksPanel({ taskPrefill = null }: TasksPanelProps) {
         {tasks.length === 0 && (
           <li className="ic-empty">Noch keine Aufgaben.</li>
         )}
-        {tasks.map((t) => (
+        {pageSlice(tasks, page).map((t) => (
           <li key={t.id} className={`ts-item ${t.status === "done" ? "ts-done" : ""}`}>
             <label className="flex items-start gap-2">
               <input
@@ -449,6 +451,7 @@ export default function TasksPanel({ taskPrefill = null }: TasksPanelProps) {
           </li>
         ))}
       </ul>
+      <Pagination page={page} total={tasks.length} onPage={setPage} label="Aufgaben" />
     </section>
   );
 }
