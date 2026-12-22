@@ -9,9 +9,11 @@ This tool ENFORCES the agreed tier as one idempotent command:
     hot   Loki                      streams older than 14 days (HOT_RETENTION_DAYS)
           → exported ONCE into a restic snapshot (tag opensme-audit, labels
             selector/through), then the hot copy is deleted from Loki.
-    cold  restic snapshot archive   snapshots older than 180 days
+    cold  restic snapshot archive   audit-cold snapshots older than 180 days
           (COLD_RETENTION_DAYS = 6 months) are forgotten + pruned — the data
-          is gone for good. Total exposure: ≤ 14 d hot + ≤ 180 d cold.
+          is gone for good. Purge candidates are ONLY snapshots labelled
+          tier=audit-cold: the tool never deletes a snapshot another system
+          wrote. Total exposure: ≤ 14 d hot + ≤ 180 d cold.
 
 Safety rails:
   * a REAL archive run refuses to start without --yes (it mutates Loki and
@@ -21,7 +23,8 @@ Safety rails:
   * idempotent: a stream the snapshot ledger already covers (a snapshot with
     the same selector and a through-label ≥ the stream's newest entry) is
     reported "already_archived" and never snapshotted twice, so re-running
-    after a half-finished hot purge cannot duplicate data;
+    after a half-finished hot purge cannot duplicate data — and the leftover
+    hot copy is purged, so the ≤ 14 d hot window holds even then;
   * every emitted JSON (plan, log) carries the policy it ran under, so an
     auditor can diff the DPA wording against what actually happened.
 
@@ -111,7 +114,14 @@ def needs_archive(now, stream):
 
 
 def needs_purge(now, snap):
-    """True when a cold snapshot is OLDER than the cold window (strict)."""
+    """True when a COLD-TIER snapshot is older than the cold window (strict).
+
+    Only snapshots this tier owns (the `tier=audit-cold` label) are ever
+    purge candidates — the tool must never delete a restic snapshot some
+    other system wrote, whatever its age.
+    """
+    if snap_label(snap, "tier") != TIER:
+        return False
     created = snap.get("created")
     if not created:
         return False
@@ -146,11 +156,17 @@ def is_covered(snapshots, stream):
     return False
 
 
-def make_snapshot(stream, now):
-    """The cold snapshot record for one archived stream."""
+def make_snapshot(stream, now, seq=0):
+    """The cold snapshot record for one archived stream.
+
+    The id embeds the selector slug + sequence so two streams archived in
+    one run (or the same selector re-discovered later) can never collide.
+    """
     end = hot_window_end(now)
+    slug = "".join(c if c.isalnum() else "-"
+                   for c in str(stream.get("selector") or "stream")).strip("-")
     return {
-        "id": "audit-{}".format(parse_ts(now).strftime("%Y%m%dT%H%M%SZ")),
+        "id": f"audit-{seq:02d}-{slug}-{parse_ts(now).strftime('%Y%m%dT%H%M%SZ')}",
         "created": fmt_ts(parse_ts(now)),
         "labels": {
             "tier": TIER,
@@ -207,16 +223,24 @@ def run_fixture(state, dry_run, now=None):
     to_archive, already, kept_hot, to_purge, kept_cold = plan(state, now)
     target = json.loads(json.dumps(state)) if dry_run else state
     purged = []
+    archived = []
+    hot_purged = []
     if dry_run:
         archived = [s.get("selector") for s in to_archive]
     else:
         snapshots = target.setdefault("restic", {}).setdefault("snapshots", [])
         streams = target.setdefault("loki", {}).setdefault("streams", [])
-        for stream in to_archive:
-            snapshots.append(make_snapshot(stream, now))
+        for seq, stream in enumerate(to_archive):
+            snapshots.append(make_snapshot(stream, now, seq=seq))
             # the hot copy is deleted — the data MOVED, it did not multiply
             streams.remove(stream)
             archived.append(stream.get("selector"))
+        # a stream the ledger already covers (half-finished move: snapshot
+        # exists, hot delete crashed) still violates the ≤ 14 d hot window —
+        # drop its hot copy WITHOUT re-snapshotting (no data is duplicated)
+        for stream in already:
+            streams.remove(stream)
+            hot_purged.append(stream.get("selector"))
         for snap in to_purge:
             snapshots.remove(snap)
             purged.append(snap.get("id"))
@@ -240,8 +264,9 @@ def run_fixture(state, dry_run, now=None):
              "detail": {
                  "to_archive": [s.get("selector") for s in to_archive],
                  "already_archived": [s.get("selector") for s in already],
+                 "hot_copies_purged": hot_purged,
                  "kept_hot": [s.get("selector") for s in kept_hot],
-                 "new_snapshots": len(to_archive) if not dry_run else 0,
+                 "new_snapshots": len(to_archive),
              }},
             {"step": "purge", "status": "planned" if dry_run else "purged",
              "detail": {
@@ -382,15 +407,15 @@ def run_live_cascade(selectors):
                 export.write_text("\n".join(lines) + ("\n" if lines else ""),
                                   encoding="utf-8")
                 rc, _ = _restic(["backup", str(td), "--tag", ARCHIVE_TAG,
-                                 f"--tag", f"tier={TIER}",
-                                 f"--tag", f"selector={selector}",
-                                 f"--tag", f"through={fmt_ts(window_end)}"])
+                                 "--tag", f"tier={TIER}",
+                                 "--tag", f"selector={selector}",
+                                 "--tag", f"through={fmt_ts(window_end)}"])
                 if rc != 0:
                     raise RuntimeError(f"restic backup failed for {selector}")
             _loki_delete(base, selector, 0, end_ns)
             archived.append(selector)
         rc, _ = _restic(["forget", "--prune",
-                         f"--keep-within", f"{COLD_RETENTION_DAYS}d"])
+                         "--keep-within", f"{COLD_RETENTION_DAYS}d"])
         if rc != 0:
             raise RuntimeError("restic forget --prune failed")
     except (RuntimeError, OSError) as e:
@@ -442,6 +467,11 @@ def main(argv=None):
     if not args.dry_run and not args.yes:
         print("audit-archive: REFUSED — a real run deletes the hot copies in "
               "Loki and prunes the cold repository; pass --yes to confirm.",
+              file=sys.stderr)
+        return 2
+    if args.dry_run and args.out_state:
+        print("audit-archive: REFUSED — --out-state is a real-run artifact "
+              "(the post-run state); a dry-run produces no state.",
               file=sys.stderr)
         return 2
 

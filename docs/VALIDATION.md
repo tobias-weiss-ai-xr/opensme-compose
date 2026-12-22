@@ -13,6 +13,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · Backup coverage | `tests/00-static/check_backup.py` — every stateful volume the fragments ship is in backup.sh (drift guard) | ✅ |
 | 0 · Restore drill (P6) | `tests/00-static/check_restore_drill.py` — the monthly restore-to-scratch drill contract: `scripts/restore-drill.sh` restores the newest backup set into a **throwaway Compose project** (`RESTORE_DRILL_PROJECT=opensme-restore-drill`) and mechanically **REFUSES the production project** (`opensme-compose`; `--check-target` proves the refusal offline), isolates the scratch postgres with a generated `!override` overlay (container_name renamed + fleet network `opensme-net` detached — the drill container must not hijack the postgres/pgbouncer/redis/memcached aliases), drives scripts/restore.sh itself with `RESTORE_NO_START=1` (data only, no second full stack; the operator tooling, no parallel restore path), plants/verifies the one-row marker database (`restore_drill.drill`) **byte-for-byte** from inside the restored dump, times the run and emits **RTO/RPO JSON** (`rto_seconds`, `rpo_seconds`, `marker_verified`, status-page vocabulary read from scripts/status_page.py, `--selftest`/`--json` offline paths) to `backups/restore-drill.json`; the monthly systemd timer is documented in `docs/backup-restore.md` (operator-installed); tooth `restore-drill-allows-production` proves the production refusal bites | ✅ |
 | 0 · GDPR export+erase (P6) | `tests/00-static/check_gdpr_erase.py` — `scripts/gdpr-export.py` (Art. 15 DSGVO) builds ONE subject's bundle (Zitadel profile+memberships, postgres rows, paperless docs tagged `user:<email>`, openCloud drive; JSON or `--zip` with provenance counts) and `scripts/gdpr-erase.py` (Art. 17) runs the FIXED fail-closed cascade **zitadel → postgres row-check → paperless → opencloud**: any remaining fleet row ABORTS the erase before any content system is touched (a half-erased subject is the worst Art. 17 outcome), a real erase REFUSES without `--yes` (exit 2), `--dry-run` lists what WOULD be erased and touches nothing, unknown principals abort at zitadel, every artifact is key-redacted (`[REDACTED]`), and offline `--state` fixture mode + transport-seam tripwires (`_zitadel_http`/`_pg_script`/`_paperless_http`/`_opencloud_http`, the bootstrap-company `_http` pattern) prove it without a stack; documented in `docs/COMPLIANCE.md` §GDPR (indexed in docs/README.md); tooth `gdpr-erase-row-check-disabled` proves the fail-closed row-check bites | ✅ |
+| 0 · Audit-log tier (P6) | `tests/00-static/check_audit_tier.py` — `scripts/audit-archive.py` enforces the DPA audit retention (Art. 28(3) + Art. 5(1)(e) DSGVO) as ONE idempotent command: audit streams older than **14 d** (hot, Loki) are exported ONCE into a **restic snapshot archive** (`tier=audit-cold` labels: selector/through/policy), the hot copy is deleted, and snapshots older than **180 d = 6 months** are `forget --prune`d in the same run — the purge only ever touches tier-labelled snapshots, ordinary logs are never moved, a covered stream is reported `already_archived` and never snapshotted twice (idempotent, its leftover hot copy is purged so the ≤ 14 d window holds), a real run REFUSES without `--yes`, and offline `--state` fixture mode + poisoned transport seams (`_restic`/`_loki_http`/`_loki_export`/`_loki_delete`) prove the boundaries without a stack: 15 d-old archived, 13 d-old and exactly-14 d-old kept hot, 7-month-old snapshot purged, 90 d-old survives, `--dry-run` leaves the state byte-identical; retention documented in DPA language in docs/monitoring.md + docs/backup-restore.md (both still indexed in docs/README.md); tooth `audit-cold-purge-boundary-1d` (purge boundary moved to 1 d) proves the kept-cold assertion bites | ✅ |
 | 0 · Ruff production-Python lint | `tests/00-static/check_ruff.py` — E4/E7/E9/F over intercom-broker/, pipeline/, scripts/, tests/06-live/ (ruff.toml; per-file exemptions for B11 import order and journey-runner style) | ✅ |
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
 | 0 · SBOM baseline flip invariant | `tests/00-static/check_sbom_baseline_flip.py` — `SBOM_BASELINE` must equal "0" iff the VEX gate is clean (0 un-triaged CRITICAL/HIGH); forbids deadline-free warn-only drift | ✅ |
@@ -110,6 +111,23 @@ CI step or on its documented allowlist.
       without `--yes`, `--dry-run` touches nothing, offline `--state`
       fixture mode + poisoned transport seams); tooth
       `gdpr-erase-row-check-disabled` proves the row-check abort bites
+- [x] `check_audit_tier.py` — P6 audit-log tier: `scripts/audit-archive.py`
+      enforces the DPA audit retention (Art. 28(3) + Art. 5(1)(e) DSGVO) as
+      one idempotent command — audit streams older than 14 d (hot, Loki)
+      are exported ONCE into a restic snapshot archive (`tier=audit-cold`
+      labels: selector/through/policy), the hot copy is deleted, and
+      snapshots older than 180 d = 6 months are `forget --prune`d in the
+      same run (purge candidates are ONLY tier-labelled snapshots);
+      `--dry-run` lists the plan and leaves the fixture state
+      byte-identical, a real run refuses without `--yes`, reruns are
+      idempotent (covered streams are never snapshotted twice), and the
+      offline `--state` fixture + poisoned transport seams
+      (`_restic`/`_loki_http`/`_loki_export`/`_loki_delete`) pin the
+      boundaries (15 d archived / 13 d + exactly-14 d hot / 7-month-old
+      purged / 90 d-old survives / foreign snapshots untouched); the
+      retention is documented in DPA language in docs/monitoring.md +
+      docs/backup-restore.md (both still indexed in docs/README.md); tooth
+      `audit-cold-purge-boundary-1d` proves the 6-month purge boundary bites
 - [x] `check_restore_drill.py` — P6 restore drill: `scripts/restore-drill.sh`
       restores into a throwaway Compose project (default
       `opensme-restore-drill`) and REFUSES the production project

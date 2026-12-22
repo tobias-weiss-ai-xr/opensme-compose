@@ -70,7 +70,7 @@ directories:
 | [perf/benchmark-run.md](perf/benchmark-run.md) | How a benchmark run is recorded (`make bench`) |
 | [UPGRADE.md](UPGRADE.md) | Helm-free upgrade: pre-flight checks, modes, rolling restart, single-service upgrades, rollback |
 | [troubleshooting.md](troubleshooting.md) | Common failure modes and fixes: ports in use, Stalwart IPv6, Let's Encrypt limits, Zitadel/Postgres/OpenCloud startup |
-| [backup-restore.md](backup-restore.md) | Encrypted (AES-256-CBC) backup sets, S3/rclone upload, restore incl. `--passphrase` |
+| [backup-restore.md](backup-restore.md) | Encrypted (AES-256-CBC) backup sets, S3/rclone upload, restore incl. `--passphrase`; the P6 audit-log cold tier: audit streams → 6-month restic snapshot archive → purge |
 | [rotate-backups.md](rotate-backups.md) | Off-site retention policy via `rclone` |
 | [pin-images.md](pin-images.md) | Resolving image tags to sha256 digests → `manifests/pinned-images.env` |
 | [sbom.md](sbom.md) | SBOM/VEX supply-chain gate: canonical inventory, pin allowlist, Syft/Trivy evidence, freshness, VEX delta/regression gate + history ledger, gate-trip issue reaction, and rollback |
@@ -100,7 +100,7 @@ directories:
 - [Instance factory](instance-factory.md) — one docker-compose project per customer (P5-1): `COMPOSE_PROJECT_NAME=<sub>` with `<sub>-` networks/volumes/container names (no unprefixed shared names), `.env.<sub>` referencing operator-only secrets, ansible `host_vars/<sub>.yaml` stub, deterministic offline render + `--selftest`; plus the per-customer cert + DNS glue: `scripts/factory-dns.py` renders the idempotent 4-row record set (CNAME to the fleet edge — customer own-domains get an A record to `FLEET_EDGE_IP` — + SPF/DKIM/DMARC reusing the P3-1 builders), publish gated behind `--push-dns` + IONOS hosting-DNS credentials, and the tenant-router label contract (`tls.certresolver=mytlschallenge` — the ACME certificate is automatic once DNS resolves)
 - [Quota & metering](quota-metering.md) — one quota sheet per customer instance (P5-2): manifest `seats` → tier ladder (`profiles/small.yml`/`medium.yml` `x-quota`: `seat_max` + disk sizes), per-service-class `deploy.resources.limits` rendered INTO every tenant compose + `x-quota` provenance marker, `opensme_quota` host_vars block, disk-quota runbook rows (loop + LVM) for `postgres-data`/`opencloud-data`, and the `docker-compose.quota.yml` overlay fragment — render-always/publish-never via `scripts/factory-quota.py` (gate: `check_quota.py`, tooth `quota-memory-limit-dropped`)
 - [Status Page](status-page.md) — customer-facing honesty: probes → status.json (P4-4), timer + status vhost LIVE (services/status-page.yml)
-- [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules; the daily ops digest (P3-5) folding suite-monitor + fail2ban alerts into ONE mail
+- [Monitoring & Probes](monitoring.md) — three-layer health checking: container probes, smoke suite heartbeat, blackbox vhost/mail/TLS rules; the daily ops digest (P3-5) folding suite-monitor + fail2ban alerts into ONE mail; the P6 audit-log tier (14 d hot Loki → 6 months cold restic → purge, DPA retention via `scripts/audit-archive.py`)
 - [Mail deliverability](mail-deliverability.md) — SPF/DKIM/DMARC/MTA-STS record sheet, Stalwart auth model, IONOS hosting-API publishing
 - [Events gateway](EVENTS-GATEWAY.md) — opt-in read-only SSE gateway runbook
 
