@@ -11,6 +11,7 @@ How the openSME Compose distribution is validated before release.
 | 0 · Boot contracts | `tests/00-static/check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries; **Check 10**: name-User images (zitadel/zitadel-login) must pin numeric UIDs on service + healthcheck (runc hosts can't resolve the name → unrestartable + permanently unhealthy → edge excludes from routing) | ✅ |
 | 0 · BPMN compensation | `tests/00-static/check_bpmn_compensation.py` — every AI ServiceTask has a boundary event + compensation handler | ✅ |
 | 0 · Backup coverage | `tests/00-static/check_backup.py` — every stateful volume the fragments ship is in backup.sh (drift guard) | ✅ |
+| 0 · Restore drill (P6) | `tests/00-static/check_restore_drill.py` — the monthly restore-to-scratch drill contract: `scripts/restore-drill.sh` restores the newest backup set into a **throwaway Compose project** (`RESTORE_DRILL_PROJECT=opensme-restore-drill`) and mechanically **REFUSES the production project** (`opensme-compose`; `--check-target` proves the refusal offline), isolates the scratch postgres with a generated `!override` overlay (container_name renamed + fleet network `opensme-net` detached — the drill container must not hijack the postgres/pgbouncer/redis/memcached aliases), drives scripts/restore.sh itself with `RESTORE_NO_START=1` (data only, no second full stack; the operator tooling, no parallel restore path), plants/verifies the one-row marker database (`restore_drill.drill`) **byte-for-byte** from inside the restored dump, times the run and emits **RTO/RPO JSON** (`rto_seconds`, `rpo_seconds`, `marker_verified`, status-page vocabulary read from scripts/status_page.py, `--selftest`/`--json` offline paths) to `backups/restore-drill.json`; the monthly systemd timer is documented in `docs/backup-restore.md` (operator-installed); tooth `restore-drill-allows-production` proves the production refusal bites | ✅ |
 | 0 · Ruff production-Python lint | `tests/00-static/check_ruff.py` — E4/E7/E9/F over intercom-broker/, pipeline/, scripts/, tests/06-live/ (ruff.toml; per-file exemptions for B11 import order and journey-runner style) | ✅ |
 | 0 · SBOM/VEX gate | `tests/00-static/check_sbom.py` — workflow wiring, pin allowlist, SBOM/VEX JSON, digest dedupe, freshness, artifact hygiene | ✅ |
 | 0 · SBOM baseline flip invariant | `tests/00-static/check_sbom_baseline_flip.py` — `SBOM_BASELINE` must equal "0" iff the VEX gate is clean (0 un-triaged CRITICAL/HIGH); forbids deadline-free warn-only drift | ✅ |
@@ -93,6 +94,19 @@ CI step or on its documented allowlist.
 - [x] `check_artifacts.py` — committed-artifact hygiene
 - [x] `check_backup.py` — every stateful volume is in backup.sh (drift guard)
 - [x] `check_backup_restore.py` — backup/restore contract
+- [x] `check_restore_drill.py` — P6 restore drill: `scripts/restore-drill.sh`
+      restores into a throwaway Compose project (default
+      `opensme-restore-drill`) and REFUSES the production project
+      `opensme-compose` (offline proof via `--check-target`), generates a
+      `!override` scratch overlay (container_name renamed + fleet network
+      detached), drives scripts/restore.sh with `RESTORE_NO_START=1` and a
+      piped 'yes', verifies the planted marker row (`restore_drill.drill`)
+      byte-for-byte against `restore-drill-marker.txt`, emits RTO/RPO JSON
+      in the scripts/status_page.py vocabulary (`rto_seconds`/`rpo_seconds`/
+      `marker_verified`, `--selftest`/`--json` offline paths), and pins the
+      operator-installed monthly timer documented in docs/backup-restore.md
+      (`opensme-restore-drill.timer`, OnCalendar, Persistent); tooth
+      `restore-drill-allows-production` proves the production refusal bites
 - [x] `check_boot.py` — image pins, entrypoints, Traefik routers, healthcheck binaries; Check 10: name-User images pin numeric UIDs (restartable + healthcheckable on runc hosts)
 - [x] `check_bootstrap.py` — bootstrap seed data (BPMN) + `bootstrap-company.py --online`
       (P1-1): dry-run unchanged, stubbed-transport Zitadel call sequence

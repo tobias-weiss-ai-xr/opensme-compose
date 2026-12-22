@@ -841,6 +841,17 @@ MUTATIONS = [
               "postgres_ artifact, not merely mention it",
     },
     {
+        "name": "restore-drill-allows-production",
+        "file": "scripts/restore-drill.sh",
+        "old": '[ "$DRILL_PROJECT" = "$PRODUCTION_PROJECT" ]',
+        "new": '[ "$DRILL_PROJECT" = "__never_production__" ]',
+        "check": "tests/00-static/check_restore_drill.py",
+        "why": "P6 restore drill — a drill that CAN take the production "
+              "Compose project name (opensme-compose) is a monthly safety "
+              "exercise that can become the disaster itself: the scratch "
+              "guard must refuse production unconditionally",
+    },
+    {
         "name": "bpmn-ai-boundary-event",
         "file": "bootstrap/bpmn/invoice-approval.bpmn",
         "old": '<boundaryEvent id="ai-categorize-error"',

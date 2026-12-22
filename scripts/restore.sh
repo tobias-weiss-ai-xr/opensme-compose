@@ -378,9 +378,16 @@ if [ "$PG_ONLY" = false ]; then
 fi
 
 # ── Restart services ──────────────────────────
-echo "🚀 Restarting services..."
-docker compose up -d
-sleep 15
+# RESTORE_NO_START=1 (scripts/restore-drill.sh) skips the boot: the drill
+# only needs the restored DATA to verify its marker row, and a second full
+# stack would fight the live one for fixed container names / host ports.
+if [ "${RESTORE_NO_START:-0}" = "1" ]; then
+  echo "⏭ RESTORE_NO_START=1 — data restored, services NOT restarted (drill mode)"
+else
+  echo "🚀 Restarting services..."
+  docker compose up -d
+  sleep 15
+fi
 
 echo ""
 echo "✅ Restore complete!"

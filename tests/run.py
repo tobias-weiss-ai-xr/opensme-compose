@@ -107,6 +107,7 @@ LAYERS = {
             ("Predictive-agent privacy/parse gate", "tests/00-static/check_predictive_agent.py"),
             ("Portal AI outbound privacy gate", "tests/00-static/check_portal_ai_privacy.py"),
             ("Backup drift guard", "tests/00-static/check_backup.py"),
+            ("Restore drill contract (scratch target + marker + RTO/RPO, P6)", "tests/00-static/check_restore_drill.py"),
             ("Env-quote hardening (brand/loader)", "tests/00-static/check_env_quote.py"),
             ("Image audit unit teeth (pin/severity)", "tests/00-static/check_image_audit.py"),
             ("Compliance report contract", "tests/00-static/check_compliance_report.py"),
