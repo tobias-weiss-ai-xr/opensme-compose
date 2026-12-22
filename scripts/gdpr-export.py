@@ -156,10 +156,13 @@ def export_zitadel(state, user):
             "userName": u.get("userName"),
             "profile": redact(u.get("profile") or {}),
             "org_memberships": u.get("memberships") or [],
-            "personal_access_tokens": u.get("personalAccessTokens") or 0,
-            "machine_keys": u.get("machineKeys") or 0,
-            "credential_note": "PAT/key COUNTS only — credential material "
-                               "is never exported",
+            # count keys avoid credential-shaped words ("token"/"credential")
+            # so redact() keeps the COUNTS visible — Art. 15 exports counts,
+            # never material.
+            "pat_count": u.get("personalAccessTokens") or 0,
+            "machine_key_count": u.get("machineKeys") or 0,
+            "material_note": "PAT/key COUNTS only — credential material "
+                             "is never exported",
         })
     return {"source": "zitadel", "users": out, "count": len(out)}
 
@@ -377,10 +380,18 @@ def main(argv=None):
         print("gdpr-export: --zip needs --out", file=sys.stderr)
         return 2
     databases = [d.strip() for d in args.databases.split(",") if d.strip()]
-    if args.state:
-        bundle = build_bundle(load_state(args.state), args.user)
-    else:
-        bundle = run_live_export(args.user, databases)
+    try:
+        if args.state:
+            bundle = build_bundle(load_state(args.state), args.user)
+        else:
+            bundle = run_live_export(args.user, databases)
+    except LookupError as e:
+        # unknown principal: a clean operator error, not a traceback
+        print(f"gdpr-export: {e}", file=sys.stderr)
+        return 1
+    except RuntimeError as e:
+        print(f"gdpr-export: {e}", file=sys.stderr)
+        return 1
     bundle = redact(bundle)
     if args.out:
         path = write_bundle(bundle, args.out, args.zip)

@@ -967,6 +967,20 @@ MUTATIONS = [
               "guard must refuse production unconditionally",
     },
     {
+        "name": "gdpr-erase-row-check-disabled",
+        "file": "scripts/gdpr-erase.py",
+        "old": "ABORT_ON_REMAINING_ROWS = True",
+        "new": "ABORT_ON_REMAINING_ROWS = False  # BROKEN: erase sails past leftover rows",
+        "check": "tests/00-static/check_gdpr_erase.py",
+        "why": "the P6 GDPR gate: the postgres row-count check is the "
+              "Art. 17 fail-closed gate — an erase that sails on into "
+              "paperless/opencloud while fleet rows still reference the "
+              "subject leaves them HALF-ERASED (identity gone, data "
+              "left), the worst possible Art. 17 outcome; the "
+              "aborts-before-content-systems assertion in "
+              "check_gdpr_erase.py must go red",
+    },
+    {
         "name": "bpmn-ai-boundary-event",
         "file": "bootstrap/bpmn/invoice-approval.bpmn",
         "old": '<boundaryEvent id="ai-categorize-error"',

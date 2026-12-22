@@ -186,8 +186,11 @@ def erase_zitadel(state, user):
     for u in hits:
         detail["user_id"] = u.get("id")
         detail["memberships"] = len(u.get("memberships") or [])
-        detail["personal_access_tokens"] = u.get("personalAccessTokens") or 0
-        detail["machine_keys"] = u.get("machineKeys") or 0
+        # count keys avoid credential-shaped words ("token"/"credential")
+        # so redact() keeps the COUNTS visible — Art. 15 exports counts,
+        # never material.
+        detail["pat_count"] = u.get("personalAccessTokens") or 0
+        detail["machine_key_count"] = u.get("machineKeys") or 0
     state["zitadel"]["users"] = [u for u in users if u not in hits]
     detail["note"] = ("cascade: auth methods, memberships, PATs, machine "
                       "keys and zitadel-owned projection rows deleted")
