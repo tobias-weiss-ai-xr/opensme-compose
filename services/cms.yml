@@ -68,5 +68,15 @@ services:
           cpus: "0.1"
           memory: 128M
 
+# Declare the shared edge network so the header's standalone usage
+# (`docker compose --profile cms up -d`) resolves; when merged with the
+# base compose (COMPOSE_FILE=docker-compose.yml:services/cms.yml) the
+# identical name/driver dedupe against the base declaration (same shape
+# as services/umami.yml).
+networks:
+  opensme-net:
+    name: opensme-net
+    driver: bridge
+
 volumes:
   cms-data:
