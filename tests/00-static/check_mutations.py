@@ -184,6 +184,15 @@ MUTATIONS = [
               "the backtick-quoted form must stay pinned",
     },
     {
+        "name": "surveys-host-rule-unquoted",
+        "file": "services/limesurvey.yml",
+        "old": "traefik.http.routers.surveys.rule=Host(`${SURVEYS_DOMAIN:-surveys.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)",
+        "new": "traefik.http.routers.surveys.rule=Host(${SURVEYS_DOMAIN:-surveys.${OPENSME_DOMAIN:-opensme.graphwiz.ai}})",
+        "check": "tests/00-static/check_surveys.py",
+        "why": "the P4-3 surveys gate (check_surveys.py): an unquoted Host(...) "
+              "rule leaves the surveys router permanently disabled (404 vhost)"
+    },
+    {
         "name": "calendar-radicale-resourcetype-dropped",
         "file": "services/radicale.yml",
         "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
