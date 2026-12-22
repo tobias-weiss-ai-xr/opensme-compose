@@ -303,3 +303,77 @@ The offline `--state` fixture (schema pinned by
   byte-identical, and the retention is documented in DPA language in
   [backup-restore.md](backup-restore.md) too. Tooth
   `audit-cold-purge-boundary-1d` proves the purge-boundary assertion bites.
+
+## Fleet ops (P5-5 — per-customer logs + maintenance windows)
+
+The fleet is a growing set of per-customer compose projects (P5-1) whose
+logs all land in ONE central Loki and whose alerts all converge on ONE
+central Alertmanager. Two contracts keep that survivable:
+
+### The per-customer `org=` log label
+
+Every customer container in the central Loki carries **`org=<subdomain>`**
+— the SAME `<sub>` the instance factory uses for the compose project
+(`COMPOSE_PROJECT_NAME`), the `<sub>-` volume/network prefixes and the
+`<sub>-` container names. Fleet-owned infra (the suite stack, host
+daemons) carries NO org label — **absent means fleet**. A per-customer
+query is `{service="postgres", org="anequado"}`; without the label,
+triage means guessing by container name.
+
+```sh
+# render the promtail relabel rules from the instance-factory manifests
+scripts/fleet-labels.py                                   # renders monitoring/promtail-config.yml
+scripts/fleet-labels.py --manifest company-b.yml          # render for ONE tenant set
+scripts/fleet-labels.py --check                           # drift gate (exit 1 on drift)
+scripts/fleet-labels.py --selftest                        # offline proof, writes nothing
+```
+
+The rules are **generated** (BEGIN/END-marked region in
+`monitoring/promtail-config.yml`) from the same manifest loader
+`factory-dns.py` uses — a manifest the factory rejects can never render an
+org rule. Two relabel rules per tenant, because a tenant container is
+reachable by BOTH stable identities: the compose project label
+(`com.docker.compose.project = <sub>`) and the container-name prefix
+(`/anequado-postgres-1`). The promtail role **appends** the rules to its
+docker_sd job's `relabel_configs`; the snippet is deliberately never a
+second scrape job (every container would ship its logs twice).
+
+* **Gate.** `tests/00-static/check_fleetops.py` (layer 0, `tests/run.py`)
+  applies the committed rules to docker_sd fixture targets: a tenant
+  container is labelled via project label AND via name prefix, fleet
+  infra stays unlabelled, a second tenant renders its OWN org rules, and
+  `--check` proves the committed snippet is exactly what the manifests
+  render (drift gate).
+
+### Maintenance-window inhibition + central escalation
+
+`monitoring/alertmanager.yml` is the CENTRAL Alertmanager the fleet VMs
+escalate to. It pins two rules:
+
+* **One on-call destination.** The root route and every severity sub-route
+  land on the single `fleet-oncall` receiver (severity tunes the repeat
+  cadence only). A fleet with per-team fanout routes pages nobody — every
+  extra route is one more integration that can silently rot.
+* **Maintenance windows inhibit.** A firing window alert —
+  `maintenance_window: <id>` set, scoped to the same `org: <sub>` label as
+  the log pipeline — inhibits `warning`/`critical` alerts of that org
+  while it fires (`equal: [org]`). A customer's planned upgrade must not
+  page on-call with the tenant's own alert storm, and it must not silence
+  OTHER customers: alerts without an org label are fleet-infra and only
+  match other fleet alerts (missing label == empty string on both sides).
+
+```yaml
+# the window alert maintenance tooling opens (and resolves) around a plan
+- alert: MaintenanceWindowOpen
+  labels:
+    maintenance_window: "2026-12-24-quartalspflege"   # its PRESENCE opens the window
+    org: "anequado"                                   # scopes the silencing
+    severity: "none"
+```
+
+* **Gate.** `check_fleetops.py` evaluates alertmanager's inhibit semantics
+  over a fixture alert set — window open (inhibited), window closed
+  (pages again), another org (still pages), fleet window (silences fleet
+  alerts) — and the mutation tooth
+  `fleet-maintenance-inhibit-rule-dropped` proves the rule assertion
+  bites.
