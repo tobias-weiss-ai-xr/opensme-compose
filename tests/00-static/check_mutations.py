@@ -193,6 +193,19 @@ MUTATIONS = [
               "rule leaves the surveys router permanently disabled (404 vhost)"
     },
     {
+        "name": "factory-volume-prefix-dropped",
+        "file": "scripts/instance-factory.py",
+        "old": '"volumes": {ref: {"name": f"{sub}-{ref}"} for ref in sorted(used_vols)}}',
+        "new": '"volumes": {ref: {"name": f"{ref}"} for ref in sorted(used_vols)}}  # BROKEN: no <sub>- prefix',
+        "check": "tests/00-static/check_factory_core.py",
+        "why": "the P5-1 factory gate: tenants may share one host CT, so a "
+              "named volume without the '<sub>-' prefix collides across "
+              "customers — tenant B's postgres data would land in tenant "
+              "A's container (storage crosstalk); the volume-prefix "
+              "assertion in check_factory_core.py (and the factory "
+              "selftest) must go red",
+    },
+    {
         "name": "calendar-radicale-resourcetype-dropped",
         "file": "services/radicale.yml",
         "old": "RADICALE_CONFIG_STORAGE_PREDEFINED_COLLECTIONS: '{\"calendar\": {\"tag\": \"VCALENDAR\"}}'",
