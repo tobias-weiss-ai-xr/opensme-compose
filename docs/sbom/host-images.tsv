@@ -6,7 +6,7 @@
 # Local host builds (compose-*, openedu*, calrs hotpatch) cannot be scanned
 # from CI and stay allowlist-documented instead.
 edge-traefik	traefik:v2.11	-	host-infra
-log-shipper	grafana/promtail:3.0.0	-	host-infra
+log-shipper	grafana/promtail:3.6.11	-	host-infra
 metrics-exporter	prom/node-exporter:latest	-	host-infra
 caldav-backend	tomsquest/docker-radicale:3.9.0.0	-	host-infra
 oci-registry	ghcr.io/project-zot/zot-linux-amd64:latest	-	host-infra

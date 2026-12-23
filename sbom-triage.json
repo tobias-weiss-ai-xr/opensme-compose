@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_at": "2026-12-18T13:30:00+00:00",
-  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) \u2014 fresh scan re-derives.",
+  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) \u2014 fresh scan re-derives. 2026-12-23 refresh (T-803): not_affected entries added/confirmed for the CRITICALs introduced by the open-webui v0.14.3 + promtail 3.6.11 bumps (mbedcrypto/libxml2/ksmbd/chromadb execute-path arguments verified in the images, grpc-gateway mux not served by promtail); the gotenberg Chromium SidePanel exception upgraded to not_affected on review. Remaining NEW CRITICAL/HIGH findings from the fresher trivy DB (mailcow glib, umami pnpm, apache mod_http2, grafana/zitadel grpc-gateway, orjson - upstream fixes pending or pending image bumps) are acknowledged in the refreshed ledger snapshot, not excused here.",
   "exceptions": [
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
@@ -414,8 +414,9 @@
     {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-153128",
-      "status": "under_investigation",
-      "notes": "Chrome SidePanel use-after-free (GHSA-rr32-5m5p-6r6j, CVSS 9.6) \u2014 requires user interaction with a crafted HTML page in a browsing context. Gotenberg is a headless document->PDF conversion service (paperless uses it for office-doc rendering), not a browser, so exposure is limited; but the bundled Chromium is pre-159.0.8154.107. Tracked for the next gotenberg refresh (image is :latest, re-flags when it moves)."
+      "status": "not_affected",
+      "notes": "Chrome SidePanel use-after-free (same UAF class as GHSA-rr32-5m5p-6r6j, CVSS 9.6) - requires user interaction with a crafted HTML page in a browsing context. Gotenberg is a headless document->PDF conversion service (paperless uses it for office-doc rendering), not a browser, so there is no interactive SidePanel execute path; the bundled Chromium 156.0.8078.149 predates the 159.0.8154.107 fix line (fixed chromium-common 156.0.8078.159 exists upstream - the :latest tag will pick it up on the next gotenberg refresh, which re-flags automatically). Reviewed as part of the 2026-12-23 evidence refresh.",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
@@ -444,6 +445,69 @@
       "status": "not_affected",
       "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage \u2014 the vulnerable library code path is unchanged.",
       "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "vulnerability": "CVE-2026-115490",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801): the new Debian 13 base carries the same libmbedcrypto16 3.6.6 the paperless-ngx 3.6.2-oidc exceptions already cover. Verified in the actual v0.14.3 image (grep/ldd): libmbedcrypto.so.16 is linked ONLY via librist.so.4 (RIST live-streaming transport), which is linked ONLY by libavformat.so.61 (FFmpeg). open-webui's bundled ffmpeg/ffprobe run LOCAL-file media preprocessing (audio extraction for speech transcription) and never open RIST:// network streams, so the vulnerable mbedcrypto TLS 1.3 code path is unreachable. Same rationale as the reviewed paperless-ngx mbedcrypto exceptions. Re-validate on the next open-webui base refresh."
+    },
+    {
+      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "vulnerability": "CVE-2026-116375",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801): the new Debian 13 base carries the same libmbedcrypto16 3.6.6 the paperless-ngx 3.6.2-oidc exceptions already cover. Verified in the actual v0.14.3 image (grep/ldd): libmbedcrypto.so.16 is linked ONLY via librist.so.4 (RIST live-streaming transport), which is linked ONLY by libavformat.so.61 (FFmpeg). open-webui's bundled ffmpeg/ffprobe run LOCAL-file media preprocessing (audio extraction for speech transcription) and never open RIST:// network streams, so the vulnerable mbedcrypto TLS 1.3 code path is unreachable. Same rationale as the reviewed paperless-ngx mbedcrypto exceptions. Re-validate on the next open-webui base refresh."
+    },
+    {
+      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "vulnerability": "CVE-2026-143060",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801). The finding is flagged against the linux-libc-dev package: kernel HEADERS only, no kernel binary or module ships in the image and nothing executes from it; containers run the HOST kernel, and no container filesystem path contains the ksmbd code (component_not_present). The same linux-libc-dev flag of this CVE on martialblog/limesurvey and sogo6-server is the identical argument."
+    },
+    {
+      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "vulnerability": "CVE-2026-45829",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801). chromadb 1.5.9 is used as an EMBEDDED client inside the open-webui process (verified in the image: default chromadb.config.Settings().chroma_api_impl is chromadb.api.rust.RustBindingsAPI against a local persist directory). The vulnerable pre-auth code-injection handlers are FastAPI routes of the Chroma SERVER (chroma run / chromadb.server), which the deployment never starts - there is no chroma network listener in the container to receive the crafted /api/v2/tenants/... requests. Re-validate if the vector-store backend moves to a standalone chroma server."
+    },
+    {
+      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "vulnerability": "CVE-2026-45833",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801). chromadb 1.5.9 is used as an EMBEDDED client inside the open-webui process (verified in the image: default chromadb.config.Settings().chroma_api_impl is chromadb.api.rust.RustBindingsAPI against a local persist directory). The vulnerable pre-auth code-injection handlers are FastAPI routes of the Chroma SERVER (chroma run / chromadb.server), which the deployment never starts - there is no chroma network listener in the container to receive the crafted /api/v2/tenants/... requests. Re-validate if the vector-store backend moves to a standalone chroma server."
+    },
+    {
+      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "vulnerability": "CVE-2026-6653",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801). Parity with the reviewed postgres:17.12 and paperless-ngx CVE-2026-6653 exceptions: the UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.1 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION in the image. No open-webui component parses untrusted XML with internal DTD subsets through the system library."
+    },
+    {
+      "image": "grafana/promtail:3.6.11",
+      "vulnerability": "CVE-2026-37236",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the log-shipper bump 3.0.0 -> 3.6.11 in docs/sbom/host-images.tsv (final upstream promtail release, EOL 2026-03-02). grpc-gateway v2.28.0 is pulled transitively via the loki client dependency tree; the vulnerable X-HTTP-Method-Override handling lives in grpc-gateway's ServeMux - SERVER-side transcoding code mounted only by the loki HTTP API. promtail is a push CLIENT: its HTTP surface (/ready, /metrics, /positions, /targets) is plain net/http and never instantiates the grpc-gateway mux, so the bypass path is unreachable. No fixed promtail build will exist upstream (EOL); revisit if the log shipper moves to alloy or a rebased loki client."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-143060",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "notes": "Same linux-libc-dev flag as the open-webui CVE-2026-143060 exception: the CVE is in the kernel ksmbd module; the package present is kernel HEADERS only (component_not_present - no kernel code in the container filesystem, containers run the HOST kernel). Surfaced by the 2026-12-23 trivy-DB refresh, not by an image bump."
+    },
+    {
+      "image": "sogo6-server:latest",
+      "vulnerability": "CVE-2026-143060",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "notes": "Same linux-libc-dev flag as the open-webui CVE-2026-143060 exception: the CVE is in the kernel ksmbd module; the package present is kernel HEADERS only (component_not_present - no kernel code in the container filesystem, containers run the HOST kernel). Surfaced by the 2026-12-23 trivy-DB refresh, not by an image bump."
     }
   ]
 }

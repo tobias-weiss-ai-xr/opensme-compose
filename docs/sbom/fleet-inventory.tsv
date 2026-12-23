@@ -38,7 +38,7 @@ ofelia-mailcow	mcuadros/ofelia:latest	-	upstream
 olefy-mailcow	ghcr.io/mailcow/olefy:1.16	-	upstream
 ollama	ollama/ollama:latest	-	upstream
 opencloud	registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix	-	owned
-openwebui	ghcr.io/open-webui/open-webui:v0.13.5	-	upstream
+openwebui	ghcr.io/open-webui/open-webui:v0.14.3	-	upstream
 paperless-cloud-sync	rclone/rclone:latest	-	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	-	upstream
 paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc	-	owned
@@ -63,6 +63,7 @@ sogo6-server	sogo6-server:latest	-	upstream
 sogo6-ui	sogo6-ui:latest	-	upstream
 stalwart	stalwartlabs/stalwart:v1.2.4	-	upstream
 stalwart-webadmin	stalwartlabs/webadmin:v1.2.4	-	local-build
+status-page	nginx:alpine	-	upstream
 store	raisfast:0.4.2	-	local-build
 synapse	ghcr.io/matrix-construct/tuwunel:v2.1.0	-	upstream
 taskfleet	ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3	266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3	owned
@@ -78,7 +79,7 @@ watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	-	upstream
 zitadel	ghcr.io/zitadel/zitadel:v4.20.7	-	upstream
 zitadel-login	ghcr.io/zitadel/zitadel-login:v4.20.7	-	upstream
 edge-traefik	traefik:v2.11	-	host-infra
-log-shipper	grafana/promtail:3.0.0	-	host-infra
+log-shipper	grafana/promtail:3.6.11	-	host-infra
 metrics-exporter	prom/node-exporter:latest	-	host-infra
 caldav-backend	tomsquest/docker-radicale:3.9.0.0	-	host-infra
 oci-registry	ghcr.io/project-zot/zot-linux-amd64:latest	-	host-infra

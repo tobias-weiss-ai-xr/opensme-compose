@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:b00da6e4-0c54-4a54-ae8a-2187c6601d9b",
+  "serialNumber": "urn:uuid:cdc7aeee-5e16-441e-9ab6-0187d1f5f91c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-18T15:53:57.929543+00:00",
+    "timestamp": "2026-12-23T17:02:54.351042+00:00",
     "tools": [
       {
         "type": "application",
@@ -22,7 +22,7 @@
     {
       "type": "container",
       "name": "apache/tika:latest",
-      "bom-ref": "apache/tika:latest",
+      "bom-ref": "f371f32a9142d62f",
       "properties": [
         {
           "name": "openSME:image",
@@ -31,17 +31,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "casbin/casdoor:latest",
-      "bom-ref": "casbin/casdoor:latest",
+      "bom-ref": "08ab9f92326572a3",
       "properties": [
         {
           "name": "openSME:image",
@@ -50,17 +46,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "collabora/code:latest",
-      "bom-ref": "collabora/code:latest",
+      "bom-ref": "2bd505944e7638f0",
       "properties": [
         {
           "name": "openSME:image",
@@ -69,17 +61,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "cryptpad/cryptpad:latest",
-      "bom-ref": "cryptpad/cryptpad:latest",
+      "bom-ref": "e50f46464bc1c999",
       "properties": [
         {
           "name": "openSME:image",
@@ -88,17 +76,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "edoburu/pgbouncer:v1.26.1-p0",
-      "bom-ref": "edoburu/pgbouncer:v1.26.1-p0",
+      "bom-ref": "b5941be3fc50e68e",
       "properties": [
         {
           "name": "openSME:image",
@@ -107,17 +91,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/berriai/litellm:v1.108.21",
-      "bom-ref": "ghcr.io/berriai/litellm:v1.108.21",
+      "bom-ref": "ed2819beaf8f30d1",
       "properties": [
         {
           "name": "openSME:image",
@@ -126,17 +106,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/dkluhzeb/crap-cms:latest",
-      "bom-ref": "ghcr.io/dkluhzeb/crap-cms:latest",
+      "bom-ref": "c9d2227850a21840",
       "properties": [
         {
           "name": "openSME:image",
@@ -145,17 +121,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/ggml-org/llama.cpp:server-b11223",
-      "bom-ref": "ghcr.io/ggml-org/llama.cpp:server-b11223",
+      "bom-ref": "b8ff865029a8235e",
       "properties": [
         {
           "name": "openSME:image",
@@ -164,17 +136,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/acme:1.99",
-      "bom-ref": "ghcr.io/mailcow/acme:1.99",
+      "bom-ref": "4e7503c8134dd05d",
       "properties": [
         {
           "name": "openSME:image",
@@ -183,17 +151,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/clamd:1.4.7-1",
-      "bom-ref": "ghcr.io/mailcow/clamd:1.4.7-1",
+      "bom-ref": "bf2c4303addb48ae",
       "properties": [
         {
           "name": "openSME:image",
@@ -202,17 +166,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/dockerapi:2.16",
-      "bom-ref": "ghcr.io/mailcow/dockerapi:2.16",
+      "bom-ref": "97305dca0fb915c6",
       "properties": [
         {
           "name": "openSME:image",
@@ -221,17 +181,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/dovecot:2.3.21.1-5",
-      "bom-ref": "ghcr.io/mailcow/dovecot:2.3.21.1-5",
+      "bom-ref": "3f35b2ea8becb32e",
       "properties": [
         {
           "name": "openSME:image",
@@ -240,17 +196,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/netfilter:1.67",
-      "bom-ref": "ghcr.io/mailcow/netfilter:1.67",
+      "bom-ref": "845da6d666eeca3c",
       "properties": [
         {
           "name": "openSME:image",
@@ -259,17 +211,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/nginx:1.30.7-1",
-      "bom-ref": "ghcr.io/mailcow/nginx:1.30.7-1",
+      "bom-ref": "342480a4cb61b3ad",
       "properties": [
         {
           "name": "openSME:image",
@@ -278,17 +226,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/olefy:1.16",
-      "bom-ref": "ghcr.io/mailcow/olefy:1.16",
+      "bom-ref": "3d88ec22fe821a52",
       "properties": [
         {
           "name": "openSME:image",
@@ -297,17 +241,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/phpfpm:8.2.36-1",
-      "bom-ref": "ghcr.io/mailcow/phpfpm:8.2.36-1",
+      "bom-ref": "32b222158337b774",
       "properties": [
         {
           "name": "openSME:image",
@@ -316,17 +256,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/postfix-tlspol:1.14.5",
-      "bom-ref": "ghcr.io/mailcow/postfix-tlspol:1.14.5",
+      "bom-ref": "6c8917dabf97cb83",
       "properties": [
         {
           "name": "openSME:image",
@@ -335,17 +271,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/postfix:3.10.13-1",
-      "bom-ref": "ghcr.io/mailcow/postfix:3.10.13-1",
+      "bom-ref": "60c263a518509ed1",
       "properties": [
         {
           "name": "openSME:image",
@@ -354,17 +286,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/rspamd:4.2.3-2",
-      "bom-ref": "ghcr.io/mailcow/rspamd:4.2.3-2",
+      "bom-ref": "d792db225bc27bf6",
       "properties": [
         {
           "name": "openSME:image",
@@ -373,17 +301,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/sogo:5.12.13-1",
-      "bom-ref": "ghcr.io/mailcow/sogo:5.12.13-1",
+      "bom-ref": "8b56fe1cccec665d",
       "properties": [
         {
           "name": "openSME:image",
@@ -392,17 +316,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/unbound:1.26.2-1",
-      "bom-ref": "ghcr.io/mailcow/unbound:1.26.2-1",
+      "bom-ref": "6e3316c4285979d5",
       "properties": [
         {
           "name": "openSME:image",
@@ -411,17 +331,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/mailcow/watchdog:2.13",
-      "bom-ref": "ghcr.io/mailcow/watchdog:2.13",
+      "bom-ref": "3b699a01ec0b742c",
       "properties": [
         {
           "name": "openSME:image",
@@ -430,17 +346,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/matrix-construct/tuwunel:v2.1.0",
-      "bom-ref": "ghcr.io/matrix-construct/tuwunel:v2.1.0",
+      "bom-ref": "a336cd8f1ec01924",
       "properties": [
         {
           "name": "openSME:image",
@@ -449,17 +361,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/nosdesk/nosdesk:1.0.12",
-      "bom-ref": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "bom-ref": "0fc23a41ad53d3ec",
       "properties": [
         {
           "name": "openSME:image",
@@ -468,36 +376,28 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
-      "name": "ghcr.io/open-webui/open-webui:v0.13.5",
-      "bom-ref": "ghcr.io/open-webui/open-webui:v0.13.5",
+      "name": "ghcr.io/open-webui/open-webui:v0.14.3",
+      "bom-ref": "d985f64e21344c7c",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/open-webui/open-webui:v0.13.5"
+          "value": "ghcr.io/open-webui/open-webui:v0.14.3"
         },
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/project-zot/zot-linux-amd64:latest",
-      "bom-ref": "ghcr.io/project-zot/zot-linux-amd64:latest",
+      "bom-ref": "1c0d7011e2f74cd0",
       "properties": [
         {
           "name": "openSME:image",
@@ -506,17 +406,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
+      "bom-ref": "93fbabb056ce248c",
       "properties": [
         {
           "name": "openSME:image",
@@ -525,10 +421,6 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
@@ -573,7 +465,7 @@
     {
       "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1",
+      "bom-ref": "363089c153b0f6a6",
       "properties": [
         {
           "name": "openSME:image",
@@ -582,17 +474,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
+      "bom-ref": "4acd66113e1250d9",
       "properties": [
         {
           "name": "openSME:image",
@@ -601,17 +489,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0",
+      "bom-ref": "21b97b413bc5283a",
       "properties": [
         {
           "name": "openSME:image",
@@ -620,17 +504,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1",
+      "bom-ref": "613e0bd4c51c538d",
       "properties": [
         {
           "name": "openSME:image",
@@ -639,10 +519,6 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
@@ -668,7 +544,7 @@
     {
       "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0",
-      "bom-ref": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0",
+      "bom-ref": "9c03134ba4153ced",
       "properties": [
         {
           "name": "openSME:image",
@@ -677,17 +553,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/umami-software/umami:postgresql-latest",
-      "bom-ref": "ghcr.io/umami-software/umami:postgresql-latest",
+      "bom-ref": "8b05d0999803b044",
       "properties": [
         {
           "name": "openSME:image",
@@ -696,17 +568,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/zitadel/zitadel-login:v4.20.7",
-      "bom-ref": "ghcr.io/zitadel/zitadel-login:v4.20.7",
+      "bom-ref": "fb6025ac45781967",
       "properties": [
         {
           "name": "openSME:image",
@@ -715,17 +583,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ghcr.io/zitadel/zitadel:v4.20.7",
-      "bom-ref": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "bom-ref": "f5ce81e463aed2ad",
       "properties": [
         {
           "name": "openSME:image",
@@ -734,17 +598,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "gotenberg/gotenberg:latest",
-      "bom-ref": "gotenberg/gotenberg:latest",
+      "bom-ref": "3a7655a36cd4b83b",
       "properties": [
         {
           "name": "openSME:image",
@@ -753,17 +613,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "grafana/grafana:11.6.0",
-      "bom-ref": "grafana/grafana:11.6.0",
+      "bom-ref": "35f6c76a0c48de27",
       "properties": [
         {
           "name": "openSME:image",
@@ -772,17 +628,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "grafana/loki:3.0.0",
-      "bom-ref": "grafana/loki:3.0.0",
+      "bom-ref": "c50585821920656a",
       "properties": [
         {
           "name": "openSME:image",
@@ -791,36 +643,28 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
-      "name": "grafana/promtail:3.0.0",
-      "bom-ref": "grafana/promtail:3.0.0",
+      "name": "grafana/promtail:3.6.11",
+      "bom-ref": "6785bcf7be40e946",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "grafana/promtail:3.0.0"
+          "value": "grafana/promtail:3.6.11"
         },
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "invoiceninja-pg:5",
-      "bom-ref": "invoiceninja-pg:5",
+      "bom-ref": "9772bbb41db8d741",
       "properties": [
         {
           "name": "openSME:image",
@@ -829,17 +673,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "lasuite/impress-backend:latest",
-      "bom-ref": "lasuite/impress-backend:latest",
+      "bom-ref": "c7c0ea4586a3e6f4",
       "properties": [
         {
           "name": "openSME:image",
@@ -848,17 +688,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "lasuite/impress-frontend:latest",
-      "bom-ref": "lasuite/impress-frontend:latest",
+      "bom-ref": "79e808b90976a78a",
       "properties": [
         {
           "name": "openSME:image",
@@ -867,17 +703,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "lasuite/impress-y-provider:latest",
-      "bom-ref": "lasuite/impress-y-provider:latest",
+      "bom-ref": "334876abbfa34585",
       "properties": [
         {
           "name": "openSME:image",
@@ -886,17 +718,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "livekit/livekit-server:v1.13.11",
-      "bom-ref": "livekit/livekit-server:v1.13.11",
+      "bom-ref": "d4c9a3578b786516",
       "properties": [
         {
           "name": "openSME:image",
@@ -905,17 +733,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "mariadb:10.11",
-      "bom-ref": "mariadb:10.11",
+      "bom-ref": "93a04f570d8150a4",
       "properties": [
         {
           "name": "openSME:image",
@@ -924,17 +748,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "mariadb:11.8.10",
-      "bom-ref": "mariadb:11.8.10",
+      "bom-ref": "538696609875b032",
       "properties": [
         {
           "name": "openSME:image",
@@ -943,17 +763,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "martialblog/limesurvey:6.17.18-261119-apache",
-      "bom-ref": "martialblog/limesurvey:6.17.18-261119-apache",
+      "bom-ref": "4c36734bc8460188",
       "properties": [
         {
           "name": "openSME:image",
@@ -962,17 +778,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "mcuadros/ofelia:latest",
-      "bom-ref": "mcuadros/ofelia:latest",
+      "bom-ref": "951c7d8001ec3fc5",
       "properties": [
         {
           "name": "openSME:image",
@@ -981,17 +793,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "memcached:alpine",
-      "bom-ref": "memcached:alpine",
+      "bom-ref": "856431a5a3f714a8",
       "properties": [
         {
           "name": "openSME:image",
@@ -1000,17 +808,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "nginx:alpine",
-      "bom-ref": "nginx:alpine",
+      "bom-ref": "b5fc3b8822ad975d",
       "properties": [
         {
           "name": "openSME:image",
@@ -1019,17 +823,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "ollama/ollama:latest",
-      "bom-ref": "ollama/ollama:latest",
+      "bom-ref": "dbbfcb4d45abaac3",
       "properties": [
         {
           "name": "openSME:image",
@@ -1038,17 +838,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "operaton/operaton:2.2.2",
-      "bom-ref": "operaton/operaton:2.2.2",
+      "bom-ref": "9e6e4756135e40f6",
       "properties": [
         {
           "name": "openSME:image",
@@ -1057,17 +853,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "postgres:17.12",
-      "bom-ref": "postgres:17.12",
+      "bom-ref": "4339bf9ed2d522fa",
       "properties": [
         {
           "name": "openSME:image",
@@ -1076,17 +868,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "prom/node-exporter:latest",
-      "bom-ref": "prom/node-exporter:latest",
+      "bom-ref": "d12e0315c7624a42",
       "properties": [
         {
           "name": "openSME:image",
@@ -1095,17 +883,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "prom/prometheus:latest",
-      "bom-ref": "prom/prometheus:latest",
+      "bom-ref": "d1c7d570d195c9fd",
       "properties": [
         {
           "name": "openSME:image",
@@ -1114,17 +898,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "python:3.12-alpine",
-      "bom-ref": "python:3.12-alpine",
+      "bom-ref": "10a5f07d0f8f49eb",
       "properties": [
         {
           "name": "openSME:image",
@@ -1133,17 +913,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
-      "bom-ref": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
+      "bom-ref": "dd48cb521b626d8f",
       "properties": [
         {
           "name": "openSME:image",
@@ -1152,17 +928,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "raisfast:0.4.2",
-      "bom-ref": "raisfast:0.4.2",
+      "bom-ref": "8e34e64e01246ef0",
       "properties": [
         {
           "name": "openSME:image",
@@ -1171,17 +943,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "rclone/rclone:latest",
-      "bom-ref": "rclone/rclone:latest",
+      "bom-ref": "3f08aa9b68f4b3fb",
       "properties": [
         {
           "name": "openSME:image",
@@ -1190,17 +958,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "redis:7.4.12-alpine",
-      "bom-ref": "redis:7.4.12-alpine",
+      "bom-ref": "4107791a731e5afa",
       "properties": [
         {
           "name": "openSME:image",
@@ -1209,17 +973,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "redis:alpine",
-      "bom-ref": "redis:alpine",
+      "bom-ref": "38e4a40b404de62f",
       "properties": [
         {
           "name": "openSME:image",
@@ -1228,17 +988,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "registry.hrz.uni-marburg.de/dockerio-cache/chrislusf/seaweedfs:latest",
-      "bom-ref": "registry.hrz.uni-marburg.de/dockerio-cache/chrislusf/seaweedfs:latest",
+      "bom-ref": "4dfebb75f759d2b5",
       "properties": [
         {
           "name": "openSME:image",
@@ -1247,17 +1003,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix",
-      "bom-ref": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix",
+      "bom-ref": "96eb499b00dd3fbb",
       "properties": [
         {
           "name": "openSME:image",
@@ -1266,17 +1018,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "salvoxia/sogo:latest",
-      "bom-ref": "salvoxia/sogo:latest",
+      "bom-ref": "bdcc60f5bdaa2150",
       "properties": [
         {
           "name": "openSME:image",
@@ -1285,17 +1033,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "sogo6-server:latest",
-      "bom-ref": "sogo6-server:latest",
+      "bom-ref": "458be5f24c82205c",
       "properties": [
         {
           "name": "openSME:image",
@@ -1304,17 +1048,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "sogo6-ui:latest",
-      "bom-ref": "sogo6-ui:latest",
+      "bom-ref": "61d4ff0b2d616d70",
       "properties": [
         {
           "name": "openSME:image",
@@ -1323,17 +1063,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "stalwartlabs/stalwart:v1.2.4",
-      "bom-ref": "stalwartlabs/stalwart:v1.2.4",
+      "bom-ref": "d476affa1e07c257",
       "properties": [
         {
           "name": "openSME:image",
@@ -1342,10 +1078,6 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
@@ -1371,7 +1103,7 @@
     {
       "type": "container",
       "name": "tecnativa/docker-socket-proxy:0.3.0",
-      "bom-ref": "tecnativa/docker-socket-proxy:0.3.0",
+      "bom-ref": "285c8064d5e0a083",
       "properties": [
         {
           "name": "openSME:image",
@@ -1380,17 +1112,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "tomsquest/docker-radicale:3.9.0.0",
-      "bom-ref": "tomsquest/docker-radicale:3.9.0.0",
+      "bom-ref": "d89fe9c333e6ccb4",
       "properties": [
         {
           "name": "openSME:image",
@@ -1399,17 +1127,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "tomsquest/docker-radicale:3.9.2.0",
-      "bom-ref": "tomsquest/docker-radicale:3.9.2.0",
+      "bom-ref": "0126a91b5bd28362",
       "properties": [
         {
           "name": "openSME:image",
@@ -1418,17 +1142,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "traefik:v2.11",
-      "bom-ref": "traefik:v2.11",
+      "bom-ref": "ec3edf8ecb14e0e3",
       "properties": [
         {
           "name": "openSME:image",
@@ -1437,17 +1157,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "traefik:v3.7.13",
-      "bom-ref": "traefik:v3.7.13",
+      "bom-ref": "25d4d60cf1768771",
       "properties": [
         {
           "name": "openSME:image",
@@ -1456,17 +1172,13 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     },
     {
       "type": "container",
       "name": "vectorim/element-web:latest",
-      "bom-ref": "vectorim/element-web:latest",
+      "bom-ref": "cd5acd4ceda6f164",
       "properties": [
         {
           "name": "openSME:image",
@@ -1475,10 +1187,6 @@
         {
           "name": "openSME:digest",
           "value": "-"
-        },
-        {
-          "name": "openSME:sbom",
-          "value": "missing"
         }
       ]
     }
