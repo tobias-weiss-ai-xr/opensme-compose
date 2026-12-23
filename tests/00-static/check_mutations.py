@@ -1484,16 +1484,19 @@ MUTATIONS = [
     {
         "name": "sbom-vex-delta-live-high-regression",
         "file": "docs/sbom/vex-report.json",
-        "old": "{\n      \"image\": \"grafana/promtail:3.0.0\",\n      \"vulnerability\": \"CVE-2020-16156\",\n      \"package\": \"perl-base\",\n      \"installed\": \"5.32.1-4+deb11u3\",\n      \"fixed\": \"5.32.1-4+deb11u4\",\n      \"severity\": \"HIGH\"\n    }",
-        "new": "{\n      \"image\": \"grafana/promtail:3.0.0\",\n      \"vulnerability\": \"CVE-2020-16156\",\n      \"package\": \"perl-base\",\n      \"installed\": \"5.32.1-4+deb11u3\",\n      \"fixed\": \"5.32.1-4+deb11u4\",\n      \"severity\": \"HIGH\"\n    },\n    {\n      \"image\": \"grafana/promtail:3.0.0\",\n      \"vulnerability\": \"CVE-2099-LIVE-HIGH-REGRESSION\",\n      \"package\": \"perl-base\",\n      \"installed\": \"5.32.1-4+deb11u3\",\n      \"fixed\": \"\",\n      \"severity\": \"HIGH\"\n    }",
+        "old": "{\n      \"image\": \"grafana/grafana:11.6.0\",\n      \"vulnerability\": \"CVE-2025-15467\",\n      \"package\": \"libcrypto3\",\n      \"installed\": \"3.3.3-r0\",\n      \"fixed\": \"3.3.6-r0\",\n      \"severity\": \"HIGH\"\n    }",
+        "new": "{\n      \"image\": \"grafana/grafana:11.6.0\",\n      \"vulnerability\": \"CVE-2025-15467\",\n      \"package\": \"libcrypto3\",\n      \"installed\": \"3.3.3-r0\",\n      \"fixed\": \"3.3.6-r0\",\n      \"severity\": \"HIGH\"\n    },\n    {\n      \"image\": \"grafana/grafana:11.6.0\",\n      \"vulnerability\": \"CVE-2099-LIVE-HIGH-REGRESSION\",\n      \"package\": \"libcrypto3\",\n      \"installed\": \"3.3.3-r0\",\n      \"fixed\": \"\",\n      \"severity\": \"HIGH\"\n    }",
         "check": "tests/00-static/check_sbom_vex_delta.py",
         "why": "VEX delta gate — a synthetic NEW untriaged HIGH on a LIVE-attested "
-               "image (grafana/promtail, present in fleet-attestations.tsv) must fail "
+               "image (grafana/grafana:11.6.0, present in fleet-attestations.tsv) must fail "
                "the gate even in baseline mode: fleet-wide HIGH stays a warn-only "
                "backlog, but the live set is what the fleet actually runs, so a new "
                "HIGH there needs a disposition. (Non-live images must NOT trip it — "
-               "that scoping is asserted by the checker's own live-set test path.)",
-    },
+               "that scoping is asserted by the checker's own live-set test path.) "
+               "Anchor repointed from grafana/promtail:3.0.0 on 2026-12-23: promtail "
+               "went EOL, the fleet bumped to 3.6.11 and the refreshed report no "
+               "longer carries 3.0.0 findings — the anchor must be a real finding "
+               "block of a still-live image."},
     {
         "name": "secrets-lab-key-allowlist-removed",
         "file": "tests/00-static/scan_secrets.py",
