@@ -32,6 +32,14 @@ services:
     image: ollama/ollama:latest
     container_name: opensme-ollama
     restart: unless-stopped
+    # 2026-12-23: profile-gated OFF by default. The CPU-only llama-server
+    # pegged ~7 vCPU continuously and pushed the CT to 88% of its physpages
+    # cap (runc create EOF for ALL new containers — build outage on the
+    # live host). Opt back in explicitly: docker compose --profile ai-local
+    # up -d ollama. Consumers degrade gracefully: litellm embeddings fall
+    # through to the CI LiteLLM proxy; openwebui/ai-bot keep their litellm
+    # path; predictive-agent logs a model-unavailable warning.
+    profiles: ["ai-local"]
     volumes:
       - ollama-models:/root/.ollama
     environment:
