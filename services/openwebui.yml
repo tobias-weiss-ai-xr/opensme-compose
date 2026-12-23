@@ -36,7 +36,7 @@ services:
   openwebui:
     profiles: ["ai-chat"]  # opt-in surface (COMPOSE_PROFILES)
     <<: *service-defaults
-    image: ghcr.io/open-webui/open-webui:v0.13.5
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     container_name: opensme-openwebui
     restart: unless-stopped
     extra_hosts:
