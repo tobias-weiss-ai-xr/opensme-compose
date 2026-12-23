@@ -70,7 +70,10 @@ services:
       # ticketing/status-page): traefik's docker provider must resolve
       # the store backend IP on opensme-net, not any other net.
       - "traefik.docker.network=opensme-net"
-      - "traefik.http.routers.store.rule=Host(`shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      # SHOP_DOMAIN override for .home.-style deployments whose OPENSME_DOMAIN
+      # still carries the top-level prod domain (live: shop.home.…); without
+      # it the router binds shop.<OPENSME_DOMAIN> — a host nothing resolves.
+      - "traefik.http.routers.store.rule=Host(`${SHOP_DOMAIN:-shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)"
       - "traefik.http.routers.store.tls=true"
       - "traefik.http.routers.store.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)

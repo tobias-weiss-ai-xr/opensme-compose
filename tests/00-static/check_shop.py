@@ -67,9 +67,13 @@ VALIDATION = ROOT / "docs" / "VALIDATION.md"
 RUNNER = ROOT / "tests" / "run.py"
 MUTATIONS = ROOT / "tests" / "00-static" / "check_mutations.py"
 
-SHOP_HOST = "shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
+SHOP_HOST = "${SHOP_DOMAIN:-shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}"
 # BACKTICK-QUOTED on purpose — the unquoted form is parsed by traefik v2 as
 # 'not defined' → router created but permanently DISABLED (vhost 404s).
+# SHOP_DOMAIN override: .home.-style deployments whose OPENSME_DOMAIN still
+# carries the top-level prod domain bind shop.<OPENSME_DOMAIN> — a host
+# nothing resolves (live-verified 2026-12-23); the override pins the real
+# vhost, same pattern as SURVEYS_DOMAIN.
 SHOP_HOST_RULE = f"traefik.http.routers.store.rule=Host(`{SHOP_HOST}`)"
 UNQUOTED_HOST = "rule=Host(${"
 IMAGE_PIN = "raisfast:0.4.2"

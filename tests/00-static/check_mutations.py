@@ -193,8 +193,8 @@ MUTATIONS = [
     {
         "name": "shop-host-rule-unquoted",
         "file": "services/store.yml",
-        "old": "traefik.http.routers.store.rule=Host(`shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)",
-        "new": "traefik.http.routers.store.rule=Host(${OPENSME_DOMAIN:-opensme.graphwiz.ai})",
+        "old": "traefik.http.routers.store.rule=Host(`${SHOP_DOMAIN:-shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)",
+        "new": "traefik.http.routers.store.rule=Host(${SHOP_DOMAIN:-shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}})",
         "check": "tests/00-static/check_shop.py",
         "why": "the P4-2 shop gate: an unquoted Host(...) rule is parsed "
               "by traefik v2 as a 'not defined' domain -> the store "
