@@ -236,11 +236,16 @@ cmd_enable_rpc() {
   else
     # Insert into the returned array's 'config'=>array(...) block — top-level
     # $config assignments are discarded by LimeSurvey's config.php layout.
-    printf "/'config'=>array(/a\\\n    'RPCInterface'=>'json',\n" |
+    # GNU sed one-line `a text` form (a backslash-newline escape would be
+    # un-escaped to a literal 'n' prefix, producing a PHP parse error —
+    # live-verified 2026-12-23).
+    printf "/'config'=>array(/a    'RPCInterface'=>'json',\n" |
       docker exec -i "$CONTAINER" sed -i -f - "$CONFIG_PATH"
     docker exec "$CONTAINER" grep -q "'RPCInterface'=>'json'" "$CONFIG_PATH" \
       || die "Patch nicht angewendet — config.php manuell prüfen."
-    echo "config.php gepatcht: 'RPCInterface'=>'json' im 'config'=>array-Block."
+    docker exec "$CONTAINER" php -l "$CONFIG_PATH" >/dev/null 2>&1 \
+      || die "config.php ist nach dem Patch kein valides PHP — Container-Logs prüfen."
+    echo "config.php gepatcht: 'RPCInterface'=>'json' im 'config'=>array-Block (php -l ok)."
   fi
   if [ "${1:-}" = "--restart" ]; then
     docker restart "$CONTAINER" >/dev/null
