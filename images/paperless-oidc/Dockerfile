@@ -19,7 +19,7 @@
 #         (CI builds+pushes this as
 #          ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc)
 
-FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.3
 
 # Trust anchor for the OIDC backchannel: allauth fetches discovery/token/
 # userinfo against https://auth.<domain> (extra_hosts -> host-gateway ->
