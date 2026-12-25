@@ -40,8 +40,11 @@ services:
       timeout: 8s
       retries: 3
       start_period: 15s
-    networks:
-      - opensme-net
+    # netns reduction (2026-12-23): passenger of intercom-broker (leaf worker,
+    # reached only through the broker; no other inbound dialers). Owner carries
+    # the DNS alias; PIPELINE_PG_HOST=pgbouncer still resolves via the
+    # postgres owner's opensme-net aliases from inside the shared netns.
+    network_mode: "service:intercom-broker"
 
 networks:
   opensme-net:

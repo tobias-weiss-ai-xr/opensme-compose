@@ -88,7 +88,15 @@ services:
       # container IP where only :8080 listens, so pin it to host-gateway.
       - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
     networks:
-      - opensme-net
+      opensme-net:
+        # netns reduction (2026-12-23): ai-bot + pipeline are passengers of
+        # THIS netns (network_mode: service:intercom-broker). Passengers get
+        # NO DNS of their own, so the owner endpoint carries every name any
+        # consumer/debug path uses (proven invoiceninja/postgres pattern).
+        aliases:
+          - intercom-broker
+          - ai-bot
+          - pipeline
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5).read()"]
       interval: 30s

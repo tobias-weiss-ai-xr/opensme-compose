@@ -53,8 +53,10 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
-    networks:
-      - opensme-net
+    # netns reduction (2026-12-23): passenger of intercom-broker (leaf worker,
+    # no inbound network dialers — portal reads /data/intercom.json from the
+    # shared volume, not the broker). Owner carries the DNS alias.
+    network_mode: "service:intercom-broker"
     deploy:
       resources:
         limits:
