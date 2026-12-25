@@ -91,6 +91,9 @@ services:
       # base-compose DAV router shares this container — headers first,
       # then the existing strip middleware (chain order preserved, P6)
       - "traefik.http.routers.calendar-dav.middlewares=security-headers@docker,calendar-dav-strip"
+      # 2026-12-23: DAV router ships letsencrypt in the base yml — live
+      # resolver is mytlschallenge (was: "nonexistent resolver" error)
+      - "traefik.http.routers.calendar-dav.tls.certresolver=mytlschallenge"
       - "traefik.http.services.calendar.loadbalancer.server.port=3000"
 
 

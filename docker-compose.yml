@@ -611,7 +611,7 @@ services:
       - "traefik.http.routers.events-gateway.rule=Host(`events.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`) && PathPrefix(`/api/events`)"
       - "traefik.http.routers.events-gateway.entrypoints=websecure"
       - "traefik.http.routers.events-gateway.tls=true"
-      - "traefik.http.routers.events-gateway.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.events-gateway.tls.certresolver=mytlschallenge"
       - "traefik.http.services.events-gateway.loadbalancer.server.port=8081"
     deploy:
       resources:
@@ -800,7 +800,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.calendar.rule=Host(`${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.calendar.tls=true"
-      - "traefik.http.routers.calendar.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.calendar.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.calendar.entrypoints=websecure"
       - "traefik.http.services.calendar.loadbalancer.server.port=3000"
       # calendar-radicale's edge routers (its netns merged here; labels
@@ -812,7 +812,7 @@ services:
       - "com.centurylinklabs.watchtower.enable=false"
       - "traefik.http.routers.calendar-dav.rule=Host(`${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}`) && PathPrefix(`/dav`)"
       - "traefik.http.routers.calendar-dav.tls=true"
-      - "traefik.http.routers.calendar-dav.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.calendar-dav.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.calendar-dav.entrypoints=websecure"
       - "traefik.http.routers.calendar-dav.priority=10010"
       - "traefik.http.middlewares.calendar-dav-strip.stripprefix.prefixes=/dav"
@@ -1009,7 +1009,7 @@ services:
       - "traefik.http.routers.vc-room.rule=Host(`${VC_DOMAIN:-vc.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.vc-room.entrypoints=websecure"
       - "traefik.http.routers.vc-room.tls=true"
-      - "traefik.http.routers.vc-room.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.vc-room.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.vc-room.priority=10000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8090/healthz', timeout=5)"]

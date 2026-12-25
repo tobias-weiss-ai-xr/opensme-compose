@@ -167,7 +167,7 @@ services:
       - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       - "traefik.http.routers.notesapi.rule=Host(`notes.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`) && (PathPrefix(`/api`) || PathPrefix(`/oidc`))"
       - "traefik.http.routers.notesapi.tls=true"
-      - "traefik.http.routers.notesapi.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.notesapi.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.notesapi.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
       - "traefik.http.routers.notesapi.middlewares=security-headers@docker"
@@ -179,7 +179,7 @@ services:
       # listener, priority default (0) keeps /api||/oidc on notesapi@100)
       - "traefik.http.routers.notesapp.rule=Host(`notes.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.notesapp.tls=true"
-      - "traefik.http.routers.notesapp.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.notesapp.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.notesapp.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
       - "traefik.http.routers.notesapp.middlewares=security-headers@docker"

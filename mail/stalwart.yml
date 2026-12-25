@@ -136,7 +136,7 @@ services:
       - "com.centurylinklabs.watchtower.enable=false"
       - "traefik.http.routers.stalwart.rule=Host(`${MAIL_DOMAIN:-mail.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.stalwart.tls=true"
-      - "traefik.http.routers.stalwart.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.stalwart.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.stalwart.entrypoints=websecure"
       - "traefik.http.services.stalwart.loadbalancer.server.port=8080"
       # Explicit service links: traefik refuses auto-linking once a container

@@ -116,7 +116,7 @@ services:
       - "com.centurylinklabs.watchtower.enable=false"
       - "traefik.http.routers.sogo.rule=Host(`${SOGO_DOMAIN:-webmail.opensme.graphwiz.ai}`) && PathPrefix(`/SOGo`)"
       - "traefik.http.routers.sogo.tls=true"
-      - "traefik.http.routers.sogo.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.sogo.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.sogo.entrypoints=websecure"
       # salvoxia/sogo:latest (2026-10) fronts sogod with apache2 on :80;
       # older builds exposed sope directly on :20000 (loopback-only)

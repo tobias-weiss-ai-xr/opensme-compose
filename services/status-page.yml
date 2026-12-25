@@ -116,7 +116,7 @@ services:
       - "traefik.http.routers.status.rule=Host(`status.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.status.entrypoints=websecure"
       - "traefik.http.routers.status.tls=true"
-      - "traefik.http.routers.status.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.status.tls.certresolver=mytlschallenge"
       # freshness is part of the payload (docs/status-page.md rule 4):
       # ≤ 60 s of cache so a customer never sees a stale feed as current
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
