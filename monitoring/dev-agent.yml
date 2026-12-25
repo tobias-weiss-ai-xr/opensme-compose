@@ -182,6 +182,11 @@ services:
   # default POST=0 — a container create/exec via this proxy is impossible.
   docker-proxy-ro:
     <<: *service-defaults
+    # Profile-gated 2026-12-23: existed solely to serve the monitoring agents
+    # (dev-agent + predictive-agent + dev-maintenance-bot). Both live agents
+    # were decommissioned (profile agents); maintenance-bot is already gated.
+    # No /opt script consumes the proxy. Demo: --profile agents.
+    profiles: ["agents"]
     image: tecnativa/docker-socket-proxy:0.3.0
     container_name: opensme-docker-proxy-ro
     restart: unless-stopped
