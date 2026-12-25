@@ -45,6 +45,9 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY required (openssl rand -hex 24)}
       LITELLM_UPSTREAM_BASE_URL: ${LITELLM_UPSTREAM_BASE_URL:?LITELLM_UPSTREAM_BASE_URL required (operator proxy)}
       LITELLM_UPSTREAM_API_KEY: ${LITELLM_UPSTREAM_API_KEY:?LITELLM_UPSTREAM_API_KEY required}
+      # local fallback vLLM (ai2, deepseek-v4-flash) — resolved by the
+      # generated config's os.environ reference; survives upstream outages
+      LITELLM_LOCAL_VLLM_BASE_URL: ${LITELLM_LOCAL_VLLM_BASE_URL:-http://192.168.42.3:8888/v1}
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
       # NOTE: the litellm image ships no curl — probe via python
