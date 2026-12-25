@@ -73,8 +73,8 @@ VC_ROOM_LABELS = {
     "websecure entrypoint":
         "traefik.http.routers.vc-room.entrypoints=websecure",
     "TLS on": "traefik.http.routers.vc-room.tls=true",
-    "letsencrypt certresolver":
-        "traefik.http.routers.vc-room.tls.certresolver=letsencrypt",
+    "fleet certresolver (mytlschallenge)":
+        "traefik.http.routers.vc-room.tls.certresolver=mytlschallenge",
     "loadbalancer port 8090":
         "traefik.http.services.vc-room.loadbalancer.server.port=8090",
 }

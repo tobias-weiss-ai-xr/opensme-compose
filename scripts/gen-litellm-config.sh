@@ -11,10 +11,14 @@
 # Env:
 #   LITELLM_UPSTREAM_BASE_URL   default http://<upstream-host-ip>:4000
 #   LITELLM_UPSTREAM_API_KEY    upstream bearer key (or LITELLM_API_KEY)
-#   LITELLM_LOCAL_VLLM_BASE_URL local vLLM (default http://192.168.42.3:8888/v1
-#                               — ai2, deepseek-v4-flash). Used as the
-#                               DEFAULT FALLBACK: survives upstream outages
-#                               because it bypasses the .20 proxy entirely.
+#   LITELLM_LOCAL_VLLM_BASE_URL local vLLM direct endpoint (e.g. the ai2
+#                               worker, deepseek-v4-flash) — SET IN PRIVATE
+#                               .env (public repo must not carry the IP).
+#                               When set it becomes the DEFAULT FALLBACK:
+#                               survives upstream outages because it
+#                               bypasses the operator proxy entirely.
+#                               When unset the local-fallback block is not
+#                               emitted.
 #   OLLAMA_MODEL                legacy ollama fallback entry; only emitted
 #                               when set (ollama decommissioned on live
 #                               2026-12-23 — llama3.2:1b fallback 400'd).
@@ -29,7 +33,7 @@ OUT="${REPO_ROOT}/services/litellm/config.yaml"
 BASE="${LITELLM_UPSTREAM_BASE_URL:-}"
 KEY="${LITELLM_UPSTREAM_API_KEY:-${LITELLM_API_KEY:-}}"
 FALLBACK_MODEL="${OLLAMA_MODEL:-}"
-LOCAL_VLLM="${LITELLM_LOCAL_VLLM_BASE_URL:-http://192.168.42.3:8888/v1}"
+LOCAL_VLLM="${LITELLM_LOCAL_VLLM_BASE_URL:-}"
 
 [[ -n "$BASE" ]] || { echo "gen-litellm-config: need LITELLM_UPSTREAM_BASE_URL (operator LiteLLM proxy, see .env)" >&2; exit 1; }
 [[ -n "$KEY" ]] || { echo "gen-litellm-config: need LITELLM_UPSTREAM_API_KEY or LITELLM_API_KEY" >&2; exit 1; }
@@ -54,12 +58,16 @@ print('# Model list mirrors the upstream LiteLLM catalog (%d chat models);' % le
 print('# default fallback = local deepseek-v4-flash on ai2 (direct, no .20 hop).')
 print()
 print('model_list:')
-print('  # local fallback — vLLM on ai2 (192.168.42.3:8888), survives upstream outages')
-print('  - model_name: deepseek-v4-flash')
-print('    litellm_params:')
-print('      model: openai/deepseek-v4-flash')
-print('      api_base: os.environ/LITELLM_LOCAL_VLLM_BASE_URL')
-print('      api_key: local-vllm-noauth')
+if local_vllm:
+    print('  # local fallback — direct vLLM endpoint from LITELLM_LOCAL_VLLM_BASE_URL,')
+    print('  # survives upstream outages (bypasses the operator proxy hop)')
+    print('  - model_name: deepseek-v4-flash')
+    print('    litellm_params:')
+    print('      model: openai/deepseek-v4-flash')
+    print('      api_base: os.environ/LITELLM_LOCAL_VLLM_BASE_URL')
+    print('      api_key: NULL  # endpoint is unauthenticated (fleet-internal)')
+else:
+    print('  # no local vLLM fallback: LITELLM_LOCAL_VLLM_BASE_URL unset')
 if fallback:
     print('  # legacy local fallback (monitoring/ollama.yml) — opt-in via OLLAMA_MODEL')
     print(f'  - model_name: {fallback}')

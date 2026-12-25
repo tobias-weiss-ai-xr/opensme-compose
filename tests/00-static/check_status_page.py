@@ -203,7 +203,7 @@ def vhost_checks(room: Result, doc: dict) -> list[str]:
     for must, why in (
         ("traefik.http.routers.status.entrypoints=websecure", "web entrypoint"),
         ("traefik.http.routers.status.tls=true", "TLS"),
-        ("traefik.http.routers.status.tls.certresolver=letsencrypt", "ACME resolver"),
+        ("traefik.http.routers.status.tls.certresolver=mytlschallenge", "ACME resolver"),
         ("traefik.docker.network=opensme-net", "edge network pin"),
     ):
         if must not in joined:

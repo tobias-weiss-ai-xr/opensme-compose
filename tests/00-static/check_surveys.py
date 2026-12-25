@@ -15,7 +15,7 @@ contract offline — no stack, no LimeSurvey, no network:
                  by traefik v2 as 'not defined', the router is created
                  permanently disabled and the vhost 404s; same failure
                  class as sogo6/vc/status/ticketing/shop), websecure + TLS
-                 + letsencrypt, port 8080, a curl healthcheck, resource
+                 + the fleet mytlschallenge resolver, port 8080, a curl healthcheck, resource
                  limits, the fail-closed SURVEYS_DB_PASSWORD guard, the
                  https PUBLIC_URL and the pinned image tag (no :latest).
   2. tile      — contracts/tiles.yml keeps the Umfragen catalog entry
@@ -143,8 +143,8 @@ def main() -> int:
         ("websecure entrypoint",
          "traefik.http.routers.surveys.entrypoints=websecure"),
         ("TLS on", "traefik.http.routers.surveys.tls=true"),
-        ("letsencrypt resolver",
-         "traefik.http.routers.surveys.tls.certresolver=letsencrypt"),
+        ("fleet certresolver (mytlschallenge)",
+         "traefik.http.routers.surveys.tls.certresolver=mytlschallenge"),
         ("loadbalancer port 8080",
          "traefik.http.services.surveys.loadbalancer.server.port=8080"),
     ):

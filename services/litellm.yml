@@ -47,7 +47,8 @@ services:
       LITELLM_UPSTREAM_API_KEY: ${LITELLM_UPSTREAM_API_KEY:?LITELLM_UPSTREAM_API_KEY required}
       # local fallback vLLM (ai2, deepseek-v4-flash) — resolved by the
       # generated config's os.environ reference; survives upstream outages
-      LITELLM_LOCAL_VLLM_BASE_URL: ${LITELLM_LOCAL_VLLM_BASE_URL:-http://192.168.42.3:8888/v1}
+      # actual endpoint lives in the private .env (public repo must not carry RFC1918)
+      LITELLM_LOCAL_VLLM_BASE_URL: ${LITELLM_LOCAL_VLLM_BASE_URL:-}
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
       # NOTE: the litellm image ships no curl — probe via python
