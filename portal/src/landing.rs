@@ -685,7 +685,7 @@ pub(crate) fn get_services(config: &AppConfig) -> Vec<Service> {
         services.push(Service {
             id: "opencloud".into(),
             name: "OpenCloud".into(),
-            description: "Cloud storage, file sharing and collaboration".into(),
+            description: "Cloud storage, file sharing and teamwork".into(),
             url: config.opencloud_url.clone(),
         });
     }
@@ -928,16 +928,16 @@ mod tests {
     }
 
     #[test]
-    fn identity_and_collabora_never_tiled() {
+    fn identity_and_worldoffice_never_tiled() {
         // Infrastructure exclusion (portal-catalog spec): auth is SSO
-        // plumbing (idp_url may be set for redirects), Collabora is an
+        // plumbing (idp_url may be set for redirects), WorldOffice is an
         // embedded editor inside OpenCloud — neither ever becomes a tile.
         let c = cfg_with("", None, "");
         let services = get_services(&c);
         assert!(!services.iter().any(|s| s.id == "identity"));
-        assert!(!services.iter().any(|s| s.id == "collabora"));
+        assert!(!services.iter().any(|s| s.id == "worldoffice"));
         assert!(!services.iter().any(|s| s.name == "Identity"));
-        assert!(!services.iter().any(|s| s.name == "Collabora"));
+        assert!(!services.iter().any(|s| s.name == "WorldOffice"));
     }
 
     #[test]
@@ -999,7 +999,7 @@ mod tests {
         assert!(ids.contains(&"notes"));
         assert!(ids.contains(&"surveys"));
         assert!(!ids.contains(&"identity"));
-        assert!(!ids.contains(&"collabora"));
+        assert!(!ids.contains(&"worldoffice"));
     }
 
     #[test]

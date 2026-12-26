@@ -349,7 +349,7 @@ const SECRET_RE =
 const PRIVATE_IP_RE =
   /\b(?:0\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.(?:\d{1,3}\.){2}\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.(?:\d{1,3}\.)\d{1,3}|192\.168\.(?:\d{1,3}\.)\d{1,3}|169\.254\.(?:\d{1,3}\.)\d{1,3}|127\.(?:\d{1,3}\.){2}\d{1,3})\b/g;
 const INTERNAL_HOST_RE =
-  /\b(?:opensme|opendesk-sme|sogo6?|paperless|zitadel|stalwart|postgres|redis|traefik|kalender|opencloud|invoice-ninja|dev-agent|dev-maintenance-bot|predictive-agent|taskfleet|ollama|pgbouncer|gotenberg|collabora|memcached|mailcow)(?:\.local|\.internal|\.compose|\.opensme|\.docker)?\b/gi;
+  /\b(?:opensme|opendesk-sme|sogo6?|paperless|zitadel|stalwart|postgres|redis|traefik|kalender|opencloud|invoice-ninja|dev-agent|dev-maintenance-bot|predictive-agent|taskfleet|ollama|pgbouncer|gotenberg|worldoffice|memcached|mailcow)(?:\.local|\.internal|\.compose|\.opensme|\.docker)?\b/gi;
 const USER_PATH_RE = /\/(?:home|Users|root)\/[\w][\w-]*\/[^\s"']*/g;
 
 export function scrub(text: string): string {

@@ -111,13 +111,13 @@ SERVICE_DOMAIN_PREFIX = {
     "PORTAL_DOMAIN": "home",
     "OPENCLOUD_DOMAIN": "cloud",
     "SOGO_DOMAIN": "webmail",
-    "COLLABORA_DOMAIN": "collabora",
+    "WORLD_OFFICE_DOMAIN": "office",
     "ZITADEL_DOMAIN": "auth",
     "CALENDAR_DOMAIN": "calendar",
     "VC_DOMAIN": "vc",
 }
 DOMAIN_ORDER = ["OPENSME_DOMAIN", "PORTAL_DOMAIN", "OPENCLOUD_DOMAIN",
-                "MAIL_DOMAIN", "SOGO_DOMAIN", "COLLABORA_DOMAIN",
+                "MAIL_DOMAIN", "SOGO_DOMAIN", "WORLD_OFFICE_DOMAIN",
                 "ZITADEL_DOMAIN", "CALENDAR_DOMAIN", "VC_DOMAIN"]
 
 # ── P5-1 e2e glue: tenant DNS + fleet-edge certificate ────────────────
