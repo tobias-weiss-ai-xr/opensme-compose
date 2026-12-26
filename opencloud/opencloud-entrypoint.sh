@@ -99,7 +99,13 @@ echo "opencloud-entrypoint: default spaces ensured." >&2
 IDP_ORIGIN="${OC_OIDC_ISSUER:-}"
 case "$IDP_ORIGIN" in
   *://*)
-    IDP_ORIGIN="${IDP_ORIGIN%%/*}"   # drop path (keeps scheme://host[:port])
+    # Strip the path but KEEP scheme://host — the naive ${var%%/*} cuts at
+    # the first slash of "://" and degrades the origin to "https:" (bug
+    # found live 2026-12-26: the rendered CSP carried 'https:/' instead of
+    # the IdP origin).
+    scheme="${IDP_ORIGIN%%://*}"
+    hostpath="${IDP_ORIGIN#*://}"
+    IDP_ORIGIN="${scheme}://${hostpath%%/*}"
     ;;
 esac
 # World-Office editor iframe origin, from WORLD_OFFICE_DOMAIN (passed by the
@@ -107,7 +113,9 @@ esac
 WO_ORIGIN="${WORLD_OFFICE_DOMAIN:-}"
 case "$WO_ORIGIN" in
   *://*)
-    WO_ORIGIN="${WO_ORIGIN%%/*}"
+    scheme="${WO_ORIGIN%%://*}"
+    hostpath="${WO_ORIGIN#*://}"
+    WO_ORIGIN="${scheme}://${hostpath%%/*}"
     ;;
 esac
 if [ -f /etc/opencloud/csp.tpl.yaml ]; then

@@ -336,6 +336,12 @@ services:
       OC_CONFIG_DIR: /etc/opencloud
       # Keep the sidecar's ephemeral state off the shared config volume.
       OC_BASE_DATA_PATH: /tmp/opencloud
+    # The nix-built opencloud image ships a root-owned non-world-writable
+    # /tmp (the debian rolling image the demo used has 1777) — the sidecar
+    # (uid 1000) needs it for the fonts dir and other ephemeral state
+    # ("mkdir /tmp: permission denied" crash-loop, live 2026-12-26).
+    tmpfs:
+      - /tmp
     deploy:
       resources:
         limits:
@@ -354,8 +360,15 @@ services:
     restart: unless-stopped
     entrypoint: ["/bin/sh"]
     command: ["-c", "exec /usr/local/bin/wo-docserver"]
+    # Image runs USER worldoffice (uid 1001) — binding :80 inside the
+    # container's own netns needs the unprivileged-port floor lowered
+    # (host default 1024 → EACCES crash-loop; verified live 2026-12-26).
+    # Internal bind 8080, NOT 80: the image runs USER worldoffice (uid 1001)
+    # and this host's runtime rejects the net.ipv4.ip_unprivileged_port_start
+    # sysctl (openat /proc/sys/...: no such file — verified live 2026-12-26).
+    # Traefik still serves :443 externally; only the upstream port changes.
     environment:
-      DOCSERVER_PORT: "80"
+      DOCSERVER_PORT: "8080"
       # Same shared secret as opencloud + collaboration proxy (WOPI tokens
       # pass through untouched — see WOPI_TOKEN_MODE below).
       JWT_SECRET: ${OC_JWT_SECRET:?OC_JWT_SECRET must be set in .env}
@@ -377,18 +390,13 @@ services:
       - "traefik.http.routers.worldoffice.rule=Host(`${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}`)"
       - "traefik.http.routers.worldoffice.tls=true"
       - "traefik.http.routers.worldoffice.entrypoints=websecure"
-      - "traefik.http.services.worldoffice.loadbalancer.server.port=80"
-      # Co-editing websocket router: /sessions + /ws/{id} + wss MUST reach
-      # the co-authoring service THROUGH the docserver origin — the
-      # OpenCloud gateway strips the Upgrade header and cannot proxy
-      # websockets (verified demo fact). Priority 200 wins over the
-      # catch-all worldoffice router; router/service names pair up by
-      # suffix match (worldoffice-ws → worldoffice-ws :8004).
-      - "traefik.http.routers.worldoffice-ws.rule=Host(`${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}`) && (PathPrefix(`/sessions`) || PathPrefix(`/ws`))"
-      - "traefik.http.routers.worldoffice-ws.tls=true"
-      - "traefik.http.routers.worldoffice-ws.entrypoints=websecure"
-      - "traefik.http.routers.worldoffice-ws.priority=200"
-      - "traefik.http.services.worldoffice-ws.loadbalancer.server.port=8004"
+      - "traefik.http.services.worldoffice.loadbalancer.server.port=8080"
+      # EXPLICIT service links: with two services on one container whose
+      # names are prefixes of each other (worldoffice / worldoffice-ws),
+      # traefik v3.5 cannot auto-link either router ("cannot be linked
+      # automatically with multiple Services" → both routers dead → 404;
+      # fleet traefik log, live 2026-12-26).
+      - "traefik.http.routers.worldoffice.service=worldoffice"
     deploy:
       resources:
         limits:
@@ -418,6 +426,25 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    # Co-editing websocket router: /sessions + /ws/{id} + wss MUST reach the
+    # co-authoring service THROUGH the docserver origin (office.<domain>) —
+    # the OpenCloud gateway strips the Upgrade header and cannot proxy
+    # websockets, and the editor UI calls them same-origin (demo used an
+    # nginx path-split; the traefik-native equivalent hosts the router ON
+    # this container — on the docserver it 502s because traefik resolves
+    # the service against the labelled container; live 2026-12-26).
+    # Priority 200 wins over the docserver's catch-all worldoffice router.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=opensme-net"
+      - "traefik.http.routers.worldoffice-ws.rule=Host(`${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}`) && (PathPrefix(`/sessions`) || PathPrefix(`/ws`))"
+      - "traefik.http.routers.worldoffice-ws.tls=true"
+      - "traefik.http.routers.worldoffice-ws.entrypoints=websecure"
+      - "traefik.http.routers.worldoffice-ws.priority=200"
+      - "traefik.http.services.worldoffice-ws.loadbalancer.server.port=8004"
+      # Explicit link (traefik v3.5 multi-service auto-link bug — see the
+      # docserver block above).
+      - "traefik.http.routers.worldoffice-ws.service=worldoffice-ws"
     volumes:
       - worldoffice-coauthoring-data:/var/lib/worldoffice/data
     networks:
