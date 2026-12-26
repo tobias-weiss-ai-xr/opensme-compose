@@ -1,6 +1,10 @@
 --- Site-wide settings: company identity, branding, Impressum facts.
 --- The storefront renders Impressum/Datenschutz from these fields.
 crap.globals.define("site_settings", {
+    access = {
+        read = "access.anyone",
+        update = "access.admin_only",
+    },
     labels = { singular = "Website-Einstellungen" },
     fields = {
         crap.fields.tabs({

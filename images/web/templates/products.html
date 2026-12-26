@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Produkte{% endblock %}
+{% block title_full %}Produkte · {{ c.site_name }}{% endblock %}
 {% block content %}
 <h1>Produkte</h1>
 {% if !products.is_empty() %}

@@ -1,5 +1,8 @@
 --- Fußzeile: extra links (Impressum, Datenschutz) + optional text.
 crap.globals.define("footer", {
+    access = {
+        read = "access.anyone",
+    },
     labels = { singular = "Fußzeile" },
     fields = {
         crap.fields.array({

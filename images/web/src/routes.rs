@@ -3,7 +3,7 @@
 use crate::cms::{docs, js_str, FetchOutcome};
 use crate::{validate, AppState};
 use askama::Template;
-use axum::extract::{Form, Path, State};
+use axum::extract::{Form, OriginalUri, Path, State};
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde_json::Value;
@@ -251,8 +251,8 @@ pub async fn home(State(state): State<AppState>) -> Response {
     Html(HomeTemplate { c, headline, intro_html, services, products, testimonials }.render().unwrap_or_default()).into_response()
 }
 
-pub async fn resolve_page(State(state): State<AppState>, Path(slug): Path<String>) -> Response {
-    let slug = slug.trim_matches('/').to_string();
+pub async fn resolve_page(State(state): State<AppState>, uri: OriginalUri) -> Response {
+    let slug = uri.path().trim_matches('/').to_string();
     if slug.is_empty() {
         return Redirect::to("/").into_response();
     }

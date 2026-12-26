@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ service.title }}{% endblock %}
+{% block title_full %}{{ service.title }} · {{ c.site_name }}{% endblock %}
 {% block desc %}{{ service.summary }}{% endblock %}
 {% block content %}
 <article class="page">

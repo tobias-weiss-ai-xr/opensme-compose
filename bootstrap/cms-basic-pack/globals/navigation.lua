@@ -3,6 +3,9 @@
 ---   Start (/) · Leistungen (/leistungen) · Produkte (/produkte)
 ---   Über uns (/ueber-uns) · Kontakt (/kontakt)
 crap.globals.define("navigation", {
+    access = {
+        read = "access.anyone",
+    },
     labels = { singular = "Hauptnavigation" },
     fields = {
         crap.fields.array({

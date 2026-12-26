@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Leistungen{% endblock %}
+{% block title_full %}Leistungen · {{ c.site_name }}{% endblock %}
 {% block content %}
 <h1>Leistungen</h1>
 {% if !services.is_empty() %}
