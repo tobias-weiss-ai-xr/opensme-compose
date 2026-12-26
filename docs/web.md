@@ -9,16 +9,18 @@ through the internal JSON gateway (`cms-rest`). Compose fragment:
 ## Architecture
 
 ```
-Browser ── traefik ── www.* ──┬─ priority 100 → cms (admin UI + uploads)
-                              └─ priority  50 → web (storefront, all pages)
+Browser ── traefik ── www.* ──┬─ /admin + /api → cms (priority 100)
+                              └─ everything else → web (priority 50)
 web ── http://cms-rest:8080 ── gRPC ── cms ── cms-data (SQLite + uploads)
 ```
 
-- **Priority split:** both routers share the `Host(www.*)` rule. Traefik
-  picks the higher priority first; the cms router pins `priority=100`
-  (admin), the storefront `priority=50` (everything else). Equal-length
-  rules without explicit priorities would misroute — this split is
-  gate-pinned by `check_web.py`.
+- **Path-scoped split on the shared `Host(www.*)` vhost:** the cms
+  router is `… && (PathPrefix(/admin) || PathPrefix(/api))` with
+  `priority=100`, the storefront is the `Host(www.*)` catch-all with
+  `priority=50`. Host()-only rules on BOTH routers would make priority
+  decide every path — cms (100) would swallow the whole vhost and the
+  storefront would never see a request (caught live 2026-12-26 before
+  e2e). Gate-pinned by `check_web.py`.
 - **cms-rest** (`ghcr.io/dkluhzeb/crap-rest:0.1.0-alpha.9`, version-locked
   to the cms alpha train) is the JSON re-exposure of the CMS gRPC API.
   It is INTERNAL ONLY — no traefik labels, reachable solely on

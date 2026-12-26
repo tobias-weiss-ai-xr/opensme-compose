@@ -75,10 +75,14 @@ WWW_HOST = "www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}"
 # The docker-provider router labels the cms service must carry. The Host
 # rule is BACKTICK-QUOTED on purpose: `Host(`www.…`)` — an unquoted
 # Host() crashes/disables traefik v2 routing (same failure class as
-# sogo6 / vc-room / status / ticketing).
+# sogo6 / vc-room / status / ticketing). The rule is PATH-SCOPED to
+# /admin + /api: the storefront router (web, priority 50) owns the
+# plain content pages of the shared www.* vhost — Host()-only rules on
+# BOTH routers would let priority decide every path and cms (100) would
+# swallow the whole vhost (caught live 2026-12-26 before e2e).
 CMS_HOST_RULE = (
     "traefik.http.routers.cms.rule="
-    f"Host(`{WWW_HOST}`)"
+    f"Host(`{WWW_HOST}`) && (PathPrefix(`/admin`) || PathPrefix(`/api`))"
 )
 CMS_LABELS = {
     "router enabled": "traefik.enable=true",

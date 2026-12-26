@@ -75,10 +75,16 @@ services:
       - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
       - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
       - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
-      - "traefik.http.routers.cms.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
-      # EXPLICIT priority 100: the storefront router (web, priority 50)
-      # shares the same Host() rule — with equal-length rules traefik's
-      # default priority would be identical and /admin routing undefined
+      # PATH-SCOPED on the shared www.* vhost: the cms router takes ONLY
+      # /admin + /api (admin UI + its API surface); the storefront router
+      # (web, priority 50) owns the plain content pages. Identical
+      # Host()-only rules would make priority decide EVERY path — cms
+      # (100) would swallow the whole vhost and the storefront would
+      # never see a request (caught live 2026-12-26 before e2e).
+      - "traefik.http.routers.cms.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`) && (PathPrefix(`/admin`) || PathPrefix(`/api`))"
+      # EXPLICIT priority 100 above the storefront catch-all (50):
+      # explicit priorities keep the split deterministic while the
+      # PathPrefix does the actual routing work
       - "traefik.http.routers.cms.priority=100"
       - "traefik.http.routers.cms.tls=true"
       - "traefik.http.routers.cms.entrypoints=websecure"

@@ -207,8 +207,8 @@ MUTATIONS = [
     {
         "name": "cms-host-rule-unquoted",
         "file": "services/cms.yml",
-        "old": "traefik.http.routers.cms.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)",
-        "new": "traefik.http.routers.cms.rule=Host(${OPENSME_DOMAIN:-opensme.graphwiz.ai})",
+        "old": "traefik.http.routers.cms.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`) && (PathPrefix(`/admin`) || PathPrefix(`/api`))",
+        "new": "traefik.http.routers.cms.rule=Host(${OPENSME_DOMAIN:-opensme.graphwiz.ai}) && (PathPrefix(`/admin`) || PathPrefix(`/api`))",
         "check": "tests/00-static/check_cms.py",
         "why": "the P4-2 CMS gate: an unquoted Host(...) rule is parsed by "
               "traefik v2 as a 'not defined' domain -> the cms router is "
@@ -224,12 +224,11 @@ MUTATIONS = [
         "old": "- \"traefik.http.routers.web.priority=50\"",
         "new": "- \"traefik.http.routers.web.priority=1\"",
         "check": "tests/00-static/check_web.py",
-        "why": "the storefront gate: the explicit priority split is the ONLY "
-              "thing keeping /admin on the cms router — both routers share "
-              "the identical Host(www.*) rule, and collapsing the storefront "
-              "priority back to a rule-length tie re-opens the undefined-"
-              "routing class where the admin surface lands on the wrong "
-              "backend",
+        "why": "the storefront gate: the cms router's PathPrefix(/admin||/api) "
+              "scope keeps the admin surface on cms; the explicit priority "
+              "is the deterministic ordering that keeps the catch-all below "
+              "it — collapsing web priority below rule-length defaults "
+              "re-opens undefined routing on the shared www vhost",
     },
     {
         "name": "web-image-registry-pinned",

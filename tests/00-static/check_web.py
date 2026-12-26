@@ -101,10 +101,14 @@ def main() -> int:
                 return int(m.group(1))
         return None
     check(prio(cms, "cms") == 100,
-          "cms router pins priority=100 (explicit disambiguation on the "
-          "shared Host() rule)")
+          "cms router pins priority=100 (above the storefront catch-all)")
     check(prio(web, "web") == 50,
           "web router pins priority=50 (catch-all below the cms admin)")
+    cms_rule = next((str(l) for l in (cms.get("labels") or [])
+                     if "routers.cms.rule=" in str(l)), "")
+    check("PathPrefix(`/admin`)" in cms_rule and "PathPrefix(`/api`)" in cms_rule,
+          "cms router is PATH-SCOPED to /admin + /api — Host()-only rules on "
+          "both routers would let priority swallow the whole www vhost")
     web_rule = next((str(l) for l in (web.get("labels") or [])
                      if "routers.web.rule=" in str(l)), "")
     check("www." in web_rule,

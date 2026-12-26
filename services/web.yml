@@ -53,8 +53,8 @@ services:
       - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
       - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
       - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
-      # storefront catch-all on www.* — LOWEST explicit priority so the
-      # cms router (priority 100) keeps /admin and its HTTP surface
+      # storefront catch-all on www.* — the cms router (priority 100) is
+      # PATH-SCOPED to /admin + /api; this catch-all owns the content pages
       - "traefik.http.routers.web.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.web.priority=50"
       - "traefik.http.routers.web.tls=true"
