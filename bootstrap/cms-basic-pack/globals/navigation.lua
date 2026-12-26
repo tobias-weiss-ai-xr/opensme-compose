@@ -5,6 +5,7 @@
 crap.globals.define("navigation", {
     access = {
         read = "access.anyone",
+        update = "access.admin_only",
     },
     labels = { singular = "Hauptnavigation" },
     fields = {

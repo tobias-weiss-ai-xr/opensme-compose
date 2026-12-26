@@ -2,6 +2,7 @@
 crap.globals.define("footer", {
     access = {
         read = "access.anyone",
+        update = "access.admin_only",
     },
     labels = { singular = "Fußzeile" },
     fields = {
