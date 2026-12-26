@@ -51,7 +51,7 @@ The suite images are pushed to `ghcr.io/tobias-weiss-ai-xr/openedusuite/*`
 from a workstation mirror script. The current set:
 
 traefik, postgres, pgbouncer, redis, memcached, zitadel, zitadel-login,
-opencloud-rolling, collabora, stalwart, operaton, mariadb, nginx,
+opencloud-rolling, world-office, stalwart, operaton, mariadb, nginx,
 paperless-ngx, gotenberg, tika, impress-backend, impress-frontend,
 impress-y-provider, synapse, element-web, limesurvey, rclone, invoiceninja,
 portal, sogo6-server, sogo6-ui.

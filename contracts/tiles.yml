@@ -197,7 +197,7 @@ excluded:
   - id: casdoor      # IdP swap point — same rule
   - id: stalwart     # mail backend admin — users read mail via SOGo
   - id: sogo         # legacy SOGo5 stack — replaced by sogo6-ui (webmail tile)
-  - id: collabora    # embedded editor inside OpenCloud — never a tile
+  - id: worldoffice  # embedded office suite inside OpenCloud — never a tile
   - id: cryptpad     # alternative embedded editor (collab profile)
   - id: seaweedfs    # S3 storage admin UI
   - id: synapse      # Matrix homeserver API — UI is element-web

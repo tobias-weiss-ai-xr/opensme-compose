@@ -24,7 +24,9 @@ rules:
       - zitadel
       - casdoor
       - opencloud
-      - collabora
+      - worldoffice-collab
+      - worldoffice-docserver
+      - worldoffice-coauthoring
       - minio
       - sogo
       - invoiceninja

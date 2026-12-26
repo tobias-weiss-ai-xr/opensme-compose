@@ -129,7 +129,7 @@ services:
     labels:
       - "traefik.enable=true"
       # 2026-12-10 window: edge (host netns) cannot dial opensme-net endpoints
-      # (FORWARD silent-drop); traefik-web works (opencloud/collabora precedent).
+      # (FORWARD silent-drop); traefik-web works (opencloud precedent).
       # The mta-sts router therefore ships as FILE route (dynamic/stalwart-mts.yml,
       # repinned by opensme-standin-refresh.sh).
       - "traefik.docker.network=traefik-web"
