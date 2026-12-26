@@ -84,7 +84,7 @@ Brandable apps (best-effort, env-driven):
   sogo6         SOGO_P_APP_NAME
   invoices      company name (provision-invoice-demo.sh)
   calendar      footer already branded (patch 0005)
-  (manual)      keycloak/zitadel theme, element, limesurvey, collabora
+  (manual)      keycloak/zitadel theme, element, limesurvey, world-office
 EOF
   exit 0
 fi
@@ -176,4 +176,4 @@ fi
 
 echo ""
 ok "Branding sweep complete: '$BRAND'"
-info "Note: apps that bake branding into their image (zitadel, element, limesurvey, collabora, keycloak) need image-level changes — see --list."
+info "Note: apps that bake branding into their image (zitadel, element, limesurvey, world-office, keycloak) need image-level changes — see --list."

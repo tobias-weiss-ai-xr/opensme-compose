@@ -34,7 +34,7 @@ _PRIVATE_IP_RE = re.compile(
 _INTERNAL_HOST_RE = re.compile(
     r"\b(?:opensme|opendesk-sme|sogo6?|paperless|zitadel|stalwart|postgres|redis|"
     r"traefik|kalender|opencloud|invoice-ninja|dev-agent|dev-maintenance-bot|"
-    r"predictive-agent|taskfleet|ollama|pgbouncer|gotenberg|collabora|memcached)"
+    r"predictive-agent|taskfleet|ollama|pgbouncer|gotenberg|worldoffice|memcached)"
     r"(?:\.local|\.internal|\.compose|\.opensme|\.docker|\.)?\b",
     re.IGNORECASE,
 )

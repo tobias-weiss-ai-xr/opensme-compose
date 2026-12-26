@@ -113,9 +113,9 @@ targets:
     sub: surveys
     env: SURVEYS_DOMAIN
     module: http_avail
-  - name: collabora
-    sub: collabora
-    env: COLLABORA_DOMAIN
+  - name: world-office
+    sub: world-office
+    env: WORLD_OFFICE_DOMAIN
     module: http_avail
   - name: invoices (Invoice Ninja)
     sub: invoices

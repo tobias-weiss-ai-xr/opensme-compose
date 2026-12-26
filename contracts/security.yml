@@ -21,7 +21,9 @@ rules:
       - zitadel
       - casdoor
       - opencloud
-      - collabora
+      - worldoffice-collab
+      - worldoffice-docserver
+      - worldoffice-coauthoring
       - minio
       - stalwart
       - sogo
@@ -136,7 +138,9 @@ rules:
       - ollama/ollama:latest
       - casbin/casdoor:latest
       - salvoxia/sogo:latest
-      - collabora/code:latest
+      - registry.openedusuite.org/world-office/docserver:latest
+      - registry.openedusuite.org/world-office/coauthoring-service:latest
+      # worldoffice-collab reuses the pinned opencloud image (no :latest)
       - gotenberg/gotenberg:latest
       - apache/tika:latest
       - cryptpad/cryptpad:latest
