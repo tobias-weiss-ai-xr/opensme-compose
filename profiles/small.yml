@@ -2,8 +2,9 @@
 # openSME — Small Tier (10-25 users, 8c/24G)
 # ═══════════════════════════════════════════════════════════════
 # Balanced resource profile for team SMEs.
-# Core + OpenCloud + Paperless (+ optional Tika for enhanced OCR).
-# Skips: Collabora (OpenCloud handles basic editing), Stalwart, SOGo.
+# Core + OpenCloud + World-Office office trio (WOPI proxy, docserver,
+# co-authoring).
+# Skips: Stalwart, SOGo.
 #
 # Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:profiles/small.yml"
 # ═══════════════════════════════════════════════════════════════
@@ -139,12 +140,19 @@ services:
           cpus: "1"
           memory: 1G
 
-  collabora:
+  worldoffice-docserver:
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+
+  worldoffice-coauthoring:
     deploy:
       resources:
         limits:
           cpus: "1"
-          memory: 1.5G
+          memory: 1G
 
   stalwart:
     profiles:
