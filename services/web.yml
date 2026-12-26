@@ -58,6 +58,9 @@ services:
       - "traefik.http.routers.web.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
       - "traefik.http.routers.web.priority=50"
       - "traefik.http.routers.web.tls=true"
+      # resolver is REQUIRED for a valid LE cert (tls=true alone serves
+      # the traefik default cert — caught live 2026-12-26)
+      - "traefik.http.routers.web.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.web.entrypoints=websecure"
       - "traefik.http.routers.web.middlewares=security-headers@docker"
       - "traefik.http.services.web.loadbalancer.server.port=8080"

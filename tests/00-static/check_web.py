@@ -113,6 +113,9 @@ def main() -> int:
                      if "routers.web.rule=" in str(l)), "")
     check("www." in web_rule,
           "web serves the www.* vhost (storefront + admin share it)")
+    check("traefik.http.routers.web.tls.certresolver=mytlschallenge" in str(web.get("labels") or []),
+          "web router names the LE certresolver (tls=true alone serves the "
+          "traefik default self-signed cert on www.*)")
     rest_labels = rest.get("labels") or []
     check(not any("traefik" in str(l) for l in rest_labels),
           "cms-rest still has NO traefik labels (internal JSON gateway)")

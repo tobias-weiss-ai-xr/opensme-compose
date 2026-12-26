@@ -90,6 +90,8 @@ CMS_LABELS = {
     "websecure entrypoint":
         "traefik.http.routers.cms.entrypoints=websecure",
     "TLS on": "traefik.http.routers.cms.tls=true",
+    "LE certresolver on www vhost":
+        "traefik.http.routers.cms.tls.certresolver=mytlschallenge",
     "loadbalancer port 3000":
         "traefik.http.services.cms.loadbalancer.server.port=3000",
     "watchtower auto-updates OFF (image is :latest-mutable)":

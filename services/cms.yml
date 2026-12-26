@@ -87,6 +87,10 @@ services:
       # PathPrefix does the actual routing work
       - "traefik.http.routers.cms.priority=100"
       - "traefik.http.routers.cms.tls=true"
+      # www.* has no cert in the fleet edge's dynamic config — without the
+      # resolver the vhost serves the TRAEFIK DEFAULT CERT (self-signed,
+      # caught live 2026-12-26); every TLS vhost must name its resolver
+      - "traefik.http.routers.cms.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.cms.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
       - "traefik.http.routers.cms.middlewares=security-headers@docker"
