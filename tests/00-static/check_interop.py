@@ -41,7 +41,8 @@ def main():
     failures = []
     contract = yaml.safe_load(INTEROP.read_text())
     surfaces = contract["surfaces"]
-    main_doc = yaml.safe_load(COMPOSE_MAIN.read_text())
+    from compose_base import load as _load_base
+    main_doc = _load_base()
     portal_env = set((main_doc["services"]["portal"].get("environment") or {}).keys())
 
     def env_of(compose_file: Path) -> dict:

@@ -39,7 +39,8 @@ import re as _re
 def _in_any(pattern: str, flags=0) -> bool:
     return any(_re.search(pattern, t, flags) for t in
                (_prod(q.read_text()) for q in sorted(PORTAL.rglob("*.rs"))))
-COMPOSE = ROOT / "docker-compose.yml"
+from compose_base import base_text
+COMPOSE = base_text()  # base services live in include: fragments (compose_base)
 
 
 
@@ -101,7 +102,7 @@ def main():
         ]), f"E5 {panel_name}: delta poller + SSE guard retained")
         check('if (event.kind === SSE_READY_KIND) void fullLoad();' in text,
               f"E7 {panel_name}: reconciles from the store when SSE becomes live")
-    check("excludedContentTypes=text/event-stream" in COMPOSE.read_text(),
+    check("excludedContentTypes=text/event-stream" in COMPOSE,
           "E5 Traefik compression excludes text/event-stream")
     # E6
     check("tokio::time::sleep" not in events,

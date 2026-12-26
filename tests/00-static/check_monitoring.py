@@ -299,8 +299,9 @@ def main() -> bool:
         m11_expected["intercom-broker"] = ver_file.read_text().strip()
     m11_checks = 0
     for compose_file, var in (
-        ("docker-compose.yml", "CALRS_IMAGE"),
-        ("docker-compose.yml", "VC_ROOM_IMAGE"),
+        # base fragments: calendar (CALRS) + vc-room live in compose-collab.yml
+        ("compose-collab.yml", "CALRS_IMAGE"),
+        ("compose-collab.yml", "VC_ROOM_IMAGE"),
         ("specs/core.yml", "CALRS_IMAGE"),
         ("specs/core.yml", "VC_ROOM_IMAGE"),
         ("services/paperless.yml", "PAPERLESS_NGX_IMAGE"),
@@ -355,9 +356,11 @@ def main() -> bool:
     # still accepts POST (container create/exec) from the mounter.
     proxy_marker = "docker-socket-proxy"
     m12_failures = 0
-    for compose_file in ("docker-compose.yml",
-                         "monitoring/taskfleet.yml", "monitoring/dev-agent.yml",
-                         "monitoring/predictive-agent.yml"):
+    import compose_base
+    m12_files = [p.relative_to(ROOT).as_posix() for p in compose_base.base_files()]
+    m12_files += ["monitoring/taskfleet.yml", "monitoring/dev-agent.yml",
+                  "monitoring/predictive-agent.yml"]
+    for compose_file in m12_files:
         text = (ROOT / compose_file).read_text()
         # split into service blocks: 2-space-indented `name:` keys (the
         # previous 0-indent split produced ONE mega-block per file, which
@@ -384,13 +387,14 @@ def main() -> bool:
                     "monitoring/taskfleet.yml: no DOCKER_HOST (M12) — the "
                     "fleet must talk to the daemon via the socket proxy"
                 )
-        if compose_file == "docker-compose.yml":
-            # traefik's docker provider reaches the daemon through the
-            # RO proxy; the raw mount must live only on the proxy sidecar
+        if compose_file == "compose-edge.yml":
+            # traefik lives in the edge fragment; its docker provider
+            # reaches the daemon through the RO proxy — the raw mount
+            # must live only on the proxy sidecar
             if "providers.docker.endpoint=tcp://traefik-docker-proxy:2375" not in text:
                 m12_failures += 1
                 result.fail(
-                    "docker-compose.yml: traefik has no socket-proxy endpoint "
+                    "compose-edge.yml: traefik has no socket-proxy endpoint "
                     "(M12) — add --providers.docker.endpoint=tcp://"
                     "traefik-docker-proxy:2375"
                 )

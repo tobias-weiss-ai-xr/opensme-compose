@@ -60,6 +60,9 @@ def main():
             # Profiles may only override, not define services
             if "profiles/" in rel_path:
                 result.ok(f"{rel_path} (profile override)")
+            elif "include" in top_keys and rel_path == "docker-compose.yml":
+                frag_count = len(data.get("include") or [])
+                result.ok(f"{rel_path} (include wrapper: {frag_count} fragments)")
             else:
                 result.fail(f"{rel_path}: missing top-level keys: {missing}")
         else:

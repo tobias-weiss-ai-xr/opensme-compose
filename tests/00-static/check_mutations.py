@@ -1750,6 +1750,18 @@ def build_shadow(mutation: dict) -> Path:
     dst = tmp / mutation["file"]
     text = dst.read_text()
     old = mutation["old"]
+    if text.count(old) == 0 and mutation["file"] == "docker-compose.yml":
+        # the base entry is an include: wrapper — the mutated service
+        # definition lives in a compose-*.yml fragment; resolve it there
+        import compose_base
+        frag = compose_base.find_file_containing(old)
+        assert frag is not None, (
+            f"{mutation['name']}: old text found neither in "
+            f"docker-compose.yml nor any compose-*.yml fragment: {old!r}"
+        )
+        mutation = {**mutation, "file": frag.relative_to(ROOT).as_posix()}
+        dst = tmp / frag.relative_to(ROOT)
+        text = dst.read_text()
     assert text.count(old) == 1, (
         f"{mutation['name']}: old text must match exactly once "
         f"(found {text.count(old)}): {old!r}"

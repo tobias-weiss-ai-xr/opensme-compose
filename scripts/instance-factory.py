@@ -64,6 +64,31 @@ import yaml
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
+def load_suite_compose() -> dict:
+    """Base compose model, include-aware.
+
+    docker-compose.yml is an include: wrapper around the compose-*.yml
+    fragments (edge/core/portal/collab); the factory renders tenant
+    bundles from the merged model.
+    """
+    entry = ROOT / "docker-compose.yml"
+    model: dict = {}
+    files = [entry]
+    doc = yaml.safe_load(entry.read_text()) or {}
+    for inc in doc.get("include") or []:
+        p = inc.get("path") if isinstance(inc, dict) else inc
+        files.append(ROOT / p)
+    for f in files:
+        part = yaml.safe_load(f.read_text()) or {}
+        for k, v in part.items():
+            if k in model and isinstance(model[k], dict) and isinstance(v, dict):
+                model[k].update(v)
+            else:
+                model[k] = v
+    model.pop("include", None)
+    return model
+
+
 SUITE_COMPOSE = ROOT / "docker-compose.yml"
 TEMPLATE_DIR = ROOT / "templates" / "instance"
 FLEET_ZONE = "opensme.graphwiz.ai"   # leak detector: fleet-default zone
@@ -406,7 +431,7 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY,
     tier = tier or fq.tier_for_seats(m.get("seats"))
     tier_limits = fq.service_limits(tier)
     sub = m["subdomain"]
-    suite = yaml.safe_load(SUITE_COMPOSE.read_text())
+    suite = load_suite_compose()
     services, used_nets, used_vols = {}, set(), set()
     for name, svc in (suite.get("services") or {}).items():
         if name in EXCLUDED_SERVICES:

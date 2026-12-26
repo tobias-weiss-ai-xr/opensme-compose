@@ -13,7 +13,8 @@ INSTR = (ROOT / "portal" / "web" / "instrumentation.ts").read_text() \
 PANEL = (ROOT / "portal" / "web" / "src" / "components" / "IntercomPanel.tsx").read_text()
 SPEC = (ROOT / "docs" / "superpowers" / "specs" / "2026-11-21-portal-realtime-events-design.md").read_text()
 BROADCAST = (ROOT / "portal" / "web" / "src" / "lib" / "broadcast.ts").read_text()
-COMPOSE = (ROOT / "docker-compose.yml").read_text()
+from compose_base import base_text
+COMPOSE = base_text()  # base services live in include: fragments (compose_base)
 MAILCOW = (ROOT / "scripts" / "mailcow.sh").read_text()
 ENV_EXAMPLE = (ROOT / ".env.example").read_text()
 

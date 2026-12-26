@@ -1,0 +1,333 @@
+# ═══════════════════════════════════════════════════════════
+# openSME — Portal app: portal API, events-gateway, portal web UI
+# Part of the base stack, split out of docker-compose.yml.
+# Loaded via include: — do NOT add to COMPOSE_FILE chains.
+# ═══════════════════════════════════════════════════════════
+# ── Global defaults ──────────────────────────────────
+# Inherited by every service in this file via: <<: *service-defaults
+x-service-defaults: &service-defaults
+  labels:
+    # keep watchtower (host daemon, 04:00 schedule) hands off this stack —
+    # versions are pinned/managed in the repo, not by nightly image drift
+    - "com.centurylinklabs.watchtower.enable=false"
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ═══════════════════════════════════════════════════════════════
+services:
+  portal:
+    <<: *service-defaults
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    build:
+      # root context: portal depends on ../services/rust-webdav-client
+      context: .
+      dockerfile: portal/Dockerfile
+    container_name: opensme-portal
+    restart: unless-stopped
+    volumes:
+      - portal-data:/data
+    environment:
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}
+      OPENSME_DOMAIN: ${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+      INTERCOM_DATA_PATH: ${INTERCOM_DATA_PATH:-/data/intercom.json}
+      TASKS_DATA_PATH: ${TASKS_DATA_PATH:-/data/tasks.json}
+      POLLS_ENABLED: ${POLLS_ENABLED:-}
+      POLLS_DATA_PATH: ${POLLS_DATA_PATH:-/data/polls.json}
+      CLOUD_WEBDAV_URL: ${CLOUD_WEBDAV_URL:-}
+      CLOUD_WEBDAV_USER: ${CLOUD_WEBDAV_USER:-}
+      CLOUD_WEBDAV_PASS: ${CLOUD_WEBDAV_PASS:-}
+      CLOUD_SHARE_URL: ${CLOUD_SHARE_URL:-}
+      OPENCLOUD_URL: https://${OPENCLOUD_DOMAIN:-cloud.opensme.graphwiz.ai}
+      MAIL_URL: ${MAIL_URL:-}
+      IDP_URL: https://${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}
+      TICKETING_URL: ${TICKETING_URL:-}
+      CMS_URL: ${CMS_URL:-}
+      SHOP_URL: ${SHOP_URL:-}
+      BPM_URL: ${BPM_URL:-}
+      INVOICE_URL: ${INVOICE_URL:-}
+      PAPERLESS_URL: ${PAPERLESS_URL:-}
+      CHAT_URL: ${CHAT_URL:-}
+      NOTES_URL: ${NOTES_URL:-}
+      SURVEYS_URL: ${SURVEYS_URL:-}
+      WEBUI_URL: ${WEBUI_URL:-}
+      CALENDAR_URL: ${CALENDAR_URL:-}
+      VC_URL: ${VC_URL:-}
+      PORTAL_ANNOUNCEMENTS: ${PORTAL_ANNOUNCEMENTS:-}
+      PORTAL_ADMIN_EMAILS: ${PORTAL_ADMIN_EMAILS:-}
+      HTTPS_PROXY: ${PORTAL_HTTPS_PROXY:-}
+      PORTAL_NO_PROXY: ${PORTAL_NO_PROXY:-}
+      PORTAL_FEEDS: ${PORTAL_FEEDS:-}
+      # Compose-internal targets must bypass the corporate proxy: the portal
+      # inherits http_proxy/https_proxy/no_proxy from .env, and reqwest
+      # routes http://zitadel:8080 through the HRZ Squid → 503 (it cannot
+      # resolve compose bridge names). reqwest reads NO_PROXY from the env,
+      # so list the bridge hostnames here (no CIDR literals — the
+      # secret-scanner flags RFC1918 addresses in compose files). Without
+      # this the IDP_INTERNAL_URL token exchange fails on soho/medium/max
+      # deployments (callback 302, no OPENSMEPORTALSESSION cookie).
+      NO_PROXY: ${PORTAL_NO_PROXY:-localhost,127.0.0.1,zitadel,traefik,opencloud,opensme.local,opensme.graphwiz.ai}
+      no_proxy: ${PORTAL_NO_PROXY:-localhost,127.0.0.1,zitadel,traefik,opencloud,opensme.local,opensme.graphwiz.ai}
+      # Server-side OIDC base (token + userinfo exchange): the IdP on the
+      # compose network is reached at http://zitadel:8080; the public https
+      # URL fails reqwest's TLS verification behind the self-signed edge.
+      # Previously only profiles/demo.dev.yml set this — a gap that broke
+      # portal sign-in on soho/medium/max deployments (callback 302, no
+      # OPENSMEPORTALSESSION cookie). Override with an empty value when a
+      # trusted TLS certificate is in front of the IdP.
+      IDP_INTERNAL_URL: ${IDP_INTERNAL_URL:-http://zitadel:8080}
+      # Portal sign-in for the authenticated surfaces (intercom/polls): the
+      # Rust backend validates OPENSMEPORTALSESSION itself, so it needs the
+      # same OIDC RP env as portal-web — without it the auth gate can never
+      # open on a compose-deployed stack (demo/CI), only on the ansible
+      # deployment. Fail-closed when unset (session.enabled() stays false).
+      LOGIN_SESSION_COOKIE_SECRET: ${LOGIN_SESSION_COOKIE_SECRET:?}
+      PORTAL_OIDC_CLIENT_ID: ${PORTAL_OIDC_CLIENT_ID:?}
+      PORTAL_OIDC_CLIENT_SECRET: ${PORTAL_OIDC_CLIENT_SECRET:?}
+      AI_API_URL: ${AI_API_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      INTERCOM_ATTACHMENT_HOSTS: ${INTERCOM_ATTACHMENT_HOSTS:-}
+      INTERCOM_ALLOW_HTTP: ${INTERCOM_ALLOW_HTTP:-}
+      # Redis Streams event backbone (portal real-time intercom, slice 1).
+      EVENTS_ENABLED: ${EVENTS_ENABLED:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}@redis:6379
+      EVENTS_STREAM: ${EVENTS_STREAM:-opensme:events}
+      EVENTS_MAXLEN: ${EVENTS_MAXLEN:-10000}
+      RUST_LOG: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/busybox", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - opensme-net
+    labels:
+      - "traefik.enable=true"
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.http.routers.portal.rule=Host(`${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.portal.tls=true"
+      - "traefik.http.routers.portal.entrypoints=websecure"
+      - "traefik.http.services.portal.loadbalancer.server.port=8080"
+      # portal-web's routers (merged netns: portal-web attaches via
+      # network_mode: "service:portal"; its labels moved here so traefik
+      # reaches the shared netns IP). Priority must beat the Rust router's
+      # rule-length default (~32) on the same Host — priority 10 LOST and
+      # the Rust page kept serving the live host (integrations campaign
+      # fix 2026-11-15): with 100 the Next app owns the Host and its
+      # catch-all proxies /api|/health|/metrics to the Rust backend.
+      - "traefik.http.routers.portal-web.rule=Host(`${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.portal-web.priority=100"
+      - "traefik.http.routers.portal-web.tls=true"
+      - "traefik.http.routers.portal-web.entrypoints=websecure"
+      - "traefik.http.services.portal-web.loadbalancer.server.port=3000"
+      # SSE bypass: /api/events goes STRAIGHT to the Rust portal (priority
+      # 200 beats portal-web's 100). The Rust route sits inside its own
+      # session firewall and streams the bus reader via axum; the Next.js
+      # /api/events proxy route buffers/stalls the infinite stream behind
+      # its fetch plumbing (CI realtime 2026-11-29: server delivered every
+      # frame, the browser/journey saw EOF after `ready`). Same origin, so
+      # CSP connect-src 'self' still holds; the proxy route remains for
+      # topologies without this edge router.
+      - "traefik.http.routers.portal-sse.rule=Host(`${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}`) && PathPrefix(`/api/events`)"
+      - "traefik.http.routers.portal-sse.priority=200"
+      - "traefik.http.routers.portal-sse.tls=true"
+      - "traefik.http.routers.portal-sse.entrypoints=websecure"
+      - "traefik.http.routers.portal-sse.service=portal"
+      # Explicit service links (see calendar: traefik v2.11 refuses
+      # auto-linking when a container defines multiple services).
+      - "traefik.http.routers.portal.service=portal"
+      - "traefik.http.routers.portal-web.service=portal-web"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+        reservations:
+          cpus: "0.1"
+          memory: 32M
+
+  # ── Opt-in standalone SSE gateway ────────────────
+  # Read-only stream reader for the portal event bus. Publishing stays in
+  # `portal`; this service only verifies the portal session cookie and reads
+  # Redis. Disabled by default: enable with COMPOSE_PROFILES=events-gateway.
+  events-gateway:
+    <<: *service-defaults
+    profiles: ["events-gateway"]
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: opensme-events-gateway
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      EVENTS_ENABLED: ${EVENTS_ENABLED:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}@redis:6379
+      EVENTS_STREAM: ${EVENTS_STREAM:-opensme:events}
+      EVENTS_MAXLEN: ${EVENTS_MAXLEN:-10000}
+      OPENSME_DOMAIN: ${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+      LOGIN_SESSION_COOKIE_SECRET: ${LOGIN_SESSION_COOKIE_SECRET:?}
+      GATEWAY_PORT: 8081
+      RUST_LOG: ${LOG_LEVEL:-info}
+    healthcheck:
+      test: ["CMD", "/opensme-events-gateway", "--healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - opensme-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.events-gateway.rule=Host(`events.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`) && PathPrefix(`/api/events`)"
+      - "traefik.http.routers.events-gateway.entrypoints=websecure"
+      - "traefik.http.routers.events-gateway.tls=true"
+      - "traefik.http.routers.events-gateway.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.events-gateway.loadbalancer.server.port=8081"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+        reservations:
+          cpus: "0.05"
+          memory: 16M
+
+  # ── Next.js Portal Web UI ─────────────────────────
+  # Frontend in front of the Rust API (portal service). Rendered with Next.js
+  # 15 in openEduSuite style; every /api|/health|/metrics request is proxied
+  # to `portal` same-origin by route handlers. Opt-in via the `web` profile:
+  # the demo set (no profile) keeps the Rust-served page, the live chain
+  # enables `web` and traefik routes Host(portal) here (priority 10 > 0).
+  portal-web:
+    <<: *service-defaults
+    profiles: ["web"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    # 2026-12-15: numeric UID the process runs as (nextjs = 100, Alpine
+    # adduser -S). The Dockerfile sets USER nextjs (a NAME) not resolvable in
+    # the container passwd on runc hosts — the healthcheck can never pass
+    # ("openat etc/passwd") and the web tier 502s. Same class as the zitadel
+    # / sogo6 pins.
+    user: "100"
+    # non-root node process — needs no capabilities at all (binds :3000)
+    cap_drop:
+      - ALL
+    build:
+      context: ./portal/web
+      dockerfile: Dockerfile
+    container_name: opensme-portal-web
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://portal:8080
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN:-home.opensme.graphwiz.ai}
+      OPENSME_DOMAIN: ${OPENSME_DOMAIN:-opensme.graphwiz.ai}
+      OPENCLOUD_URL: https://${OPENCLOUD_DOMAIN:-cloud.opensme.graphwiz.ai}
+      MAIL_URL: ${MAIL_URL:-}
+      IDP_URL: https://${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}
+      TICKETING_URL: ${TICKETING_URL:-}
+      CMS_URL: ${CMS_URL:-}
+      SHOP_URL: ${SHOP_URL:-}
+      BPM_URL: ${BPM_URL:-}
+      INVOICE_URL: ${INVOICE_URL:-}
+      PAPERLESS_URL: ${PAPERLESS_URL:-}
+      CHAT_URL: ${CHAT_URL:-}
+      NOTES_URL: ${NOTES_URL:-}
+      SURVEYS_URL: ${SURVEYS_URL:-}
+      CALENDAR_URL: ${CALENDAR_URL:-}
+      VC_URL: ${VC_URL:-}
+      PORTAL_ANNOUNCEMENTS: ${PORTAL_ANNOUNCEMENTS:-}
+      PORTAL_FEEDS: ${PORTAL_FEEDS:-}
+      AI_API_URL: ${AI_API_URL:-}
+      POLLS_ENABLED: ${POLLS_ENABLED:-}
+      # integrations campaign: LimeSurvey RPC creds (T5), broadcast switch (T4),
+      # LLM endpoint/model (T6 — empty = surfaces disabled, graceful 503)
+      SURVEYS_ADMIN_USER: ${SURVEYS_ADMIN_USER:-admin}
+      SURVEYS_ADMIN_PASSWORD: ${SURVEYS_ADMIN_PASSWORD:-}
+      SURVEYS_RPC_URL: ${SURVEYS_RPC_URL:-}
+      INTERCOM_BROADCAST: ${INTERCOM_BROADCAST:-}
+      # Mail-backend-aware broadcast leg: stalwart by default; mailcow's
+      # postfix-mailcow when MAIL_BACKEND=mailcow. Explicit BROADCAST_SMTP_HOST
+      # wins. mailcow.sh attaches opensme-portal to the mailcow network.
+      MAIL_BACKEND: ${MAIL_BACKEND:-stalwart}
+      BROADCAST_SMTP_HOST: ${BROADCAST_SMTP_HOST:-}
+      BROADCAST_SMTP_PORT: ${BROADCAST_SMTP_PORT:-25}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      OPENAI_API_KEY: ${LITELLM_MASTER_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://litellm:4000/v1}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-}
+      WEBUI_URL: ${WEBUI_URL:-}
+      # Portal sign-in for the authenticated surfaces (intercom/polls):
+      # HMAC session key + the OIDC RP client registered by
+      # scripts/zitadel-client.sh --app portal (rotation path: demo/demo-live).
+      LOGIN_SESSION_COOKIE_SECRET: ${LOGIN_SESSION_COOKIE_SECRET:-}
+      PORTAL_OIDC_CLIENT_ID: ${PORTAL_OIDC_CLIENT_ID:-}
+      PORTAL_OIDC_CLIENT_SECRET: ${PORTAL_OIDC_CLIENT_SECRET:-}
+    volumes:
+      # broadcast fan-out mail leg shells out to this script (not in image;
+      # runner gets bash+python3 via Dockerfile apk line)
+      - ./scripts/broadcast-fanout.sh:/app/scripts/broadcast-fanout.sh:ro
+    depends_on:
+      portal:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    # Shares the portal (Rust API) network namespace — one netns instead
+    # of two (~58 numiptent entries). Its traefik routers moved to the
+    # portal service; BACKEND_URL keeps working via the owner's own name.
+    network_mode: "service:portal"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+
+  # ═══════════════════════════════════════════════════════════════
+  # Public Calendar (adopted into the core stack: calrs booking +
+  # dedicated Radicale CalDAV) — was opt-in overlay services/calendar.yml,
+  # adopted 2026-11-07 as a first-class part of openSME-compose.
+  # calrs: self-hosted booking calendar (CalDAV-backed availability,
+  # booking pages, video-consultation slots) — edge-routed at
+  # calendar.<domain>. calendar-radicale: its dedicated CalDAV store,
+  # INTERNAL-ONLY (no Traefik labels) — calrs reaches it over
+  # opensme-net at http://calendar-radicale:5232/; never exposed at the
+  # edge. Bootstrap: scripts/calendar-setup.sh seeds the Radicale
+  # htpasswd (RADICALE_USER/RADICALE_PASSWORD) and brings the stack up.
+  # Register the calrs admin in the web UI — the FIRST registered user
+  # becomes admin (CALRS_ADMIN_EMAIL / CALRS_ADMIN_PASSWORD). The calrs
+  # image is ALWAYS built from the pinned upstream tag at deploy time
+  # (images/calrs/README.md).
+  # ═══════════════════════════════════════════════════════════════

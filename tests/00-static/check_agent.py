@@ -261,7 +261,8 @@ def check_agents_contract() -> list[str]:
             wired = False
             consumer = a.get("consumer_service")
             if consumer:
-                main = yaml.safe_load((ROOT / "docker-compose.yml").read_text()) or {}
+                from compose_base import load as _load_base
+                main = _load_base() or {}
                 cenv = ((main.get("services") or {}).get(consumer) or {}).get("environment") or {}
                 wired = kill in json.dumps(cenv)
             if not wired:

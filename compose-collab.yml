@@ -1,0 +1,313 @@
+# ═══════════════════════════════════════════════════════════
+# openSME — Collaboration: calendar, Radicale CalDAV, LiveKit, VC room
+# Part of the base stack, split out of docker-compose.yml.
+# Loaded via include: — do NOT add to COMPOSE_FILE chains.
+# ═══════════════════════════════════════════════════════════
+# ── Global defaults ──────────────────────────────────
+# Inherited by every service in this file via: <<: *service-defaults
+x-service-defaults: &service-defaults
+  labels:
+    # keep watchtower (host daemon, 04:00 schedule) hands off this stack —
+    # versions are pinned/managed in the repo, not by nightly image drift
+    - "com.centurylinklabs.watchtower.enable=false"
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ═══════════════════════════════════════════════════════════════
+services:
+  calendar:
+    <<: *service-defaults
+    # Opt-in profile: calrs ships no registry image and the source tree is
+    # not vendored here, so the image must be built once from the pinned
+    # upstream checkout before this profile can start (see
+    # images/calrs/README.md). Keeping it out of the default profile is what
+    # lets `docker compose up --build` work on a fresh clone and in CI.
+    profiles: ["calendar"]
+    image: ${CALRS_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME}
+    container_name: opensme-calendar
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # real calrs env (upstream README) — absolute base for booking
+      # links rendered in pages/emails; must match the public host
+      CALRS_BASE_URL: https://${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}
+      # single-file SQLite home (WAL mode, zero external deps)
+      CALRS_DATA_DIR: /var/lib/calrs
+      # OIDC SSO block. LIVE on the demo deployment: calrs 1.6.0 stores the
+      # OIDC client in its SQLite auth_config (admin panel / POST
+      # /dashboard/admin/oidc), NOT in env — these passthrough envs only feed
+      # a patched/bumped calrs. The Zitadel compat patch
+      # (images/calrs/patches/0001-oidc-zitadel-compat.patch) adds multi-aud
+      # ID-token acceptance + userinfo fallback so SSO works with Zitadel.
+      CALRS_OIDC_ISSUER: ${CALRS_OIDC_ISSUER:-}
+      CALRS_OIDC_CLIENT_ID: ${CALRS_OIDC_CLIENT_ID:-}
+      CALRS_OIDC_CLIENT_SECRET: ${CALRS_OIDC_CLIENT_SECRET:-}
+      CALRS_OIDC_REDIRECT_URI: https://${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}/auth/oidc/callback
+      # Self-hosted video (LiveKit) origin for the event-type form's
+      # "Use self-hosted video" helper (patch 0003): fills the location
+      # field with {VC}/room/{uid} — a per-booking room link, so nobody
+      # copies/pastes a URL. Fallbacks: env VC_URL.
+      CALRS_VC_URL: ${CALRS_VC_URL:-}
+    # calrs OIDC discovery/token exchange must reach the IdP without
+    # leaving the host (container egress is blocked in constrained
+    # deployments): map the IdP name to the host-gateway so traffic
+    # rides traefik :443 (valid cert, SNI-routed to zitadel) — the same
+    # pattern as the paperless OIDC sidecar (services/paperless.yml).
+    # NOTE calrs 1.6.0 stores the OIDC client in its SQLite auth_config
+    # (admin panel), not in these envs — enable via dashboard → admin →
+    # OIDC or POST /dashboard/admin/oidc with an admin session.
+    extra_hosts:
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
+    # NOTE: no depends_on calendar-radicale — radicale shares THIS netns
+    # (network_mode "service:calendar"), which compose turns into an
+    # implicit radicale→calendar edge; an explicit edge here would be a
+    # dependency cycle. calrs reaches radicale via localhost:5232 in the
+    # shared netns and retries while radicale finishes booting.
+    volumes:
+      - calrs-data:/var/lib/calrs
+    networks:
+      opensme-net:
+        # Takes over radicale's pinned IP: CalDAV clients subscribe via the
+        # IP literal, and radicale now shares THIS netns (network_mode:
+        # "service:calendar") — ports 3000 (calrs) and 5232 (radicale)
+        # don't collide.
+        ipv4_address: 172.19.0.250
+        aliases:
+          - calendar
+          - calendar-radicale
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.calendar.rule=Host(`${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.calendar.tls=true"
+      - "traefik.http.routers.calendar.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.calendar.entrypoints=websecure"
+      - "traefik.http.services.calendar.loadbalancer.server.port=3000"
+      # calendar-radicale's edge routers (its netns merged here; labels
+      # moved so traefik keeps reaching the shared netns — port 5232 is
+      # radicale's listener inside this netns). Privacy contract
+      # unchanged: the /dav store holds ONLY public bookings (never
+      # staff/SOGo calendars), and Radicale's own htpasswd auth still
+      # applies on top of the edge route.
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.http.routers.calendar-dav.rule=Host(`${CALENDAR_DOMAIN:-calendar.opensme.graphwiz.ai}`) && PathPrefix(`/dav`)"
+      - "traefik.http.routers.calendar-dav.tls=true"
+      - "traefik.http.routers.calendar-dav.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.calendar-dav.entrypoints=websecure"
+      - "traefik.http.routers.calendar-dav.priority=10010"
+      - "traefik.http.middlewares.calendar-dav-strip.stripprefix.prefixes=/dav"
+      - "traefik.http.routers.calendar-dav.middlewares=calendar-dav-strip"
+      - "traefik.http.services.calendar-dav.loadbalancer.server.port=5232"
+      # Explicit service links: this container now defines TWO traefik
+      # services (calendar + calendar-dav) — traefik v2.11 refuses to
+      # auto-link routers by name when a container has multiple services
+      # ("cannot be linked automatically with multiple Services").
+      - "traefik.http.routers.calendar.service=calendar"
+      - "traefik.http.routers.calendar-dav.service=calendar-dav"
+    healthcheck:
+      # curl is baked into the vendored image (images/calrs delta);
+      # calrs has no /health route — any HTTP status proves the process
+      # answers (no -f on purpose)
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "--max-time", "5", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+
+  calendar-radicale:
+    <<: *service-defaults
+    # Same opt-in profile as `calendar` — the internal CalDAV store is only
+    # useful together with calrs (scripts/calendar-setup.sh brings both up).
+    profiles: ["calendar"]
+    image: tomsquest/docker-radicale:${RADICALE_IMAGE_TAG:-3.9.2.0}
+    container_name: opensme-calendar-radicale
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # tomsquest image config mechanism: every RADICALE_CONFIG_<SECTION>_<KEY>
+      # var is merged into /config/config by the image entrypoint at start.
+      # Internal-only CalDAV store for calrs (booking login, htpasswd auth).
+      RADICALE_CONFIG_AUTH_TYPE: htpasswd
+      # /config/users is seeded by scripts/calendar-setup.sh from
+      # RADICALE_USER/RADICALE_PASSWORD (the booking CalDAV login)
+      RADICALE_CONFIG_AUTH_HTPASSWD_FILENAME: /config/users
+      # switch to plain if scripts/calendar-setup.sh had no htpasswd(1)
+      RADICALE_CONFIG_AUTH_HTPASSWD_ENCRYPTION: ${RADICALE_AUTH_HTPASSWD_ENCRYPTION:-bcrypt}
+      # collection root inside the radicale-data volume; per-user
+      # auto-creation on first authenticated DAV request is Radicale 3
+      # default behavior
+      RADICALE_CONFIG_STORAGE_FILESYSTEM_FOLDER: /data/collections
+    volumes:
+      # image default config is copied into the empty named volume on
+      # first mount; the env block above rewrites it at every start
+      - radicale-config:/config
+      - radicale-data:/data
+    # Shares the calendar (calrs) network namespace — one netns instead
+    # of two (~58 numiptent entries). The pinned 172.19.0.250 IP and the
+    # /dav edge routers moved to the calendar service (netns owner); the
+    # DNS name stays resolvable via its aliases.
+    network_mode: "service:calendar"
+    # no depends_on calendar here: base `calendar` already depends_on
+    # radicale (service_healthy) and netns sharing adds owner-first
+    # ordering implicitly — an explicit edge would be a dependency cycle.
+    healthcheck:
+      # the image ships curl; no --fail — with htpasswd auth the root
+      # path answers 401 and ANY HTTP status proves the server is up
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "--max-time", "5", "http://127.0.0.1:5232/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+
+  # ── VC (LiveKit) ────────────────────────────────────────────────────
+  # Self-hosted video meetings: the SFU below + the minimal token-mint/
+  # room UI (vc-room). Public surface: $VC_DOMAIN (room UI + /rtc and
+  # /twirp signaling via the fleet edge). Media uses the single-port
+  # UDP mux (rtc.udp_port — port_range_* intentionally unset) and the
+  # ICE/TCP fallback so only TWO host ports are ever opened. The
+  # container cannot do STUN (no runtime egress): NODE_IP advertises
+  # the public IP deterministically instead of use_external_ip.
+  # HOST NETWORKING (LiveKit's recommended docker mode): this host is
+  # OpenVZ — UDP into bridge/veth containers is dead (same kernel quirk
+  # as host→container TCP flakiness) and the nat table has no DNAT
+  # support, so bridge mode cannot carry WebRTC media. On the host
+  # netns the SFU binds 7880/7881/7882 directly; publish them in the
+  # host firewall (ufw allow 7881/tcp, 7882/udp). Signaling rides the
+  # edge via a static traefik file service → http://127.0.0.1:7880.
+  vc-livekit:
+    <<: *service-defaults
+    image: livekit/livekit-server:${LIVEKIT_IMAGE_TAG:-v1.13.11}
+    container_name: opensme-vc-livekit
+    restart: unless-stopped
+    profiles: ["vc"]
+    # host netns: 7880 (signaling, loopback-only via edge), 7881/tcp
+    # (ICE fallback), 7882/udp (media mux) — no docker port publishing
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # signaling/API — behind the TLS-terminating edge (no LB needed,
+      # single node); /rtc + /twirp are proxied, everything else isn't
+      LIVEKIT_CONFIG: |
+        port: 7880
+        log_level: info
+        rtc:
+          tcp_port: ${VC_TCP_PORT:-7881}
+          udp_port: ${VC_UDP_PORT:-7882}
+          use_external_ip: false
+        keys:
+          ${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET}
+      # no container egress -> STUN is unreachable; pin the advertised
+      # IP instead (CLI flag --node-ip has the NODE_IP env form). With
+      # host networking the public IP is visible on the interface, but
+      # pinning keeps the advertised address deterministic.
+      NODE_IP: ${VC_PUBLIC_IP:?set VC_PUBLIC_IP}
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+      # traefik.enable=false on purpose (the only sanctioned DISABLE in the
+      # stack): a host-networked container has no opensme-net IP for the
+      # docker provider to target. Signaling (/rtc, /twirp) is routed from
+      # the fleet edge via a static file service (dynamic/routers.yml ->
+      # http://127.0.0.1:7880), same file-router pattern as the calendar
+      # edge. The explicit disable keeps a future exposedByDefault=true
+      # flip from minting a Host(`opensme-vc-livekit`) router to nowhere.
+      # Repo-local traefik users: point your edge at
+      # 127.0.0.1:${VC_TCP_PORT... port 7880} similarly.
+      - "traefik.enable=false"
+    healthcheck:
+      # image ships busybox/wget; the signaling port answers a plain
+      # `GET /` with 200 "OK" — no auth, no special route needed
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1024M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  vc-room:
+    <<: *service-defaults
+    # local build — our minimal token-mint + room UI (no registry image)
+    image: ${VC_ROOM_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0}
+    build:
+      context: ./images/vc-room
+    container_name: opensme-vc-room
+    restart: unless-stopped
+    profiles: ["vc"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    # flask needs no root; python-slim ships setuid binaries which the
+    # static suite flags against cap_drop: ALL — run unprivileged instead
+    user: "1000:1000"
+    depends_on:
+      vc-livekit:
+        condition: service_started
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # browser-facing signaling base (public, TLS at the edge) — NO
+      # /rtc path: livekit-client appends /rtc itself
+      LIVEKIT_URL: wss://${VC_DOMAIN:-vc.opensme.graphwiz.ai}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET}
+      VC_TITLE: ${VC_TITLE:-openSME Meet}
+    networks:
+      - opensme-net
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.enable=true"
+      # pin the docker-provider network: the edge is attached to several
+      # networks (opensme-net, traefik-web in coexist/system-traefik
+      # setups) — without this it may resolve vc-room's IP on the wrong
+      # one and route to nowhere (same label as sogo6/umami)
+      - "traefik.docker.network=opensme-net"
+      - "traefik.http.services.vc-room.loadbalancer.server.port=8090"
+      # Host() MUST stay backtick-quoted — unquoted Host() crashes traefik v2
+      - "traefik.http.routers.vc-room.rule=Host(`${VC_DOMAIN:-vc.opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.vc-room.entrypoints=websecure"
+      - "traefik.http.routers.vc-room.tls=true"
+      - "traefik.http.routers.vc-room.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.vc-room.priority=10000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8090/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+

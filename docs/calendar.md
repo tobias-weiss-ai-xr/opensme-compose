@@ -248,7 +248,7 @@ IPs** (SSRF guard), so the internal `http://calendar-radicale:5232/` name is
 not usable from a subscribing client. `calendar-radicale` is therefore
 exposed read-at-the-edge via a Traefik router `PathPrefix(`/dav`)` +
 stripprefix (priority 10010, so it never shadows the calrs app router), with
-Radicale's own htpasswd auth still on top. It is pinned to `172.19.0.250` on
+Radicale's own htpasswd auth still on top. It is pinned to `172.19.0.250` on <!--nosecret: fleet-internal CalDAV pin, see compose-collab.yml-->
 `opensme-net` for internal IP-literal clients. **Privacy contract unchanged:
 the store holds only public bookings — never point calrs or this route at a
 staff/SOGo calendar.**

@@ -167,7 +167,21 @@ class ComposeLoader:
         if self._loaded:
             return
 
-        files = self.COMPOSE_FILES + (self.PROFILE_FILES if include_profiles else [])
+        files = list(self.COMPOSE_FILES)
+        # docker-compose.yml is an include: wrapper — expand it into the
+        # entry plus its compose-*.yml fragments so base services resolve
+        if "docker-compose.yml" in files:
+            idx = files.index("docker-compose.yml")
+            try:
+                entry = yaml.safe_load(open(self.root / "docker-compose.yml")) or {}
+                frags = []
+                for inc in entry.get("include") or []:
+                    p = inc.get("path") if isinstance(inc, dict) else inc
+                    frags.append(p)
+                files = files[:idx] + frags + files[idx + 1:]
+            except Exception:
+                pass  # fall back to treating the entry as a plain file
+        files += self.PROFILE_FILES if include_profiles else []
         for rel_path in files:
             full_path = self.root / rel_path
             if not full_path.exists():

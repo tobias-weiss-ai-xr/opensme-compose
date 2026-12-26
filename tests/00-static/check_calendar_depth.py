@@ -48,7 +48,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT  # noqa: E402
 
 OVERLAY = ROOT / "services" / "radicale.yml"
-COMPOSE = ROOT / "docker-compose.yml"
+from compose_base import load as load_base
+COMPOSE = load_base()  # merged include model (services live in compose-*.yml fragments)
 TILES = ROOT / "contracts" / "tiles.yml"
 PATCH = ROOT / "images" / "calrs" / "patches" / "0002-caldav-radicale-resourcetype.patch"
 CALRS_README = ROOT / "images" / "calrs" / "README.md"
@@ -198,13 +199,7 @@ def main() -> int:
     check("calendar-radicale" in excluded,
           "calendar-radicale stays excluded from the catalog (internal "
           "CalDAV store behind the calendar tile)")
-    compose_text = COMPOSE.read_text() if COMPOSE.exists() else ""
-    compose = {}
-    if compose_text:
-        try:
-            compose = yaml.safe_load(compose_text) or {}
-        except yaml.YAMLError as exc:
-            depth.fail(f"docker-compose.yml does not parse: {exc}")
+    compose = COMPOSE  # already the merged model (compose_base.load)
     for service in ("portal", "portal-web"):
         cenv = (compose.get("services") or {}).get(service, {}).get("environment") or {}
         check("CALENDAR_URL" in cenv,

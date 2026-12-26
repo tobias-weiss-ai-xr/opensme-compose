@@ -57,6 +57,11 @@ def cp(v):
 
 def parse(path: str) -> dict:
     try:
+        if path == "docker-compose.yml":
+            # the entry is an include: wrapper — services live in the
+            # compose-*.yml fragments (see compose_base.load())
+            import compose_base
+            return compose_base.load() or {}
         return yaml.safe_load(open(ROOT / path)) or {}
     except Exception as e:
         print(f"  !! parse error {path}: {e}")

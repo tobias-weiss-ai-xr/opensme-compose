@@ -23,6 +23,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
@@ -47,6 +49,17 @@ def required_vars() -> set[str]:
         if not path.exists():
             continue
         found |= set(REQUIRED_RE.findall(path.read_text()))
+        if rel == "docker-compose.yml":
+            # entry is an include: wrapper — scan the fragments too
+            try:
+                doc = yaml.safe_load(path.read_text()) or {}
+            except yaml.YAMLError:
+                continue
+            for inc in doc.get("include") or []:
+                p = inc.get("path") if isinstance(inc, dict) else inc
+                fpath = ROOT / p
+                if fpath.exists():
+                    found |= set(REQUIRED_RE.findall(fpath.read_text()))
     return found
 
 

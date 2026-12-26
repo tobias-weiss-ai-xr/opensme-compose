@@ -1,0 +1,198 @@
+# ═══════════════════════════════════════════════════════════
+# openSME — Edge: built-in Traefik + Docker API proxy
+# Part of the base stack, split out of docker-compose.yml.
+# Loaded via include: — do NOT add to COMPOSE_FILE chains.
+# ═══════════════════════════════════════════════════════════
+# ── Global defaults ──────────────────────────────────
+# Inherited by every service in this file via: <<: *service-defaults
+x-service-defaults: &service-defaults
+  labels:
+    # keep watchtower (host daemon, 04:00 schedule) hands off this stack —
+    # versions are pinned/managed in the repo, not by nightly image drift
+    - "com.centurylinklabs.watchtower.enable=false"
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ═══════════════════════════════════════════════════════════════
+services:
+  traefik:
+    <<: *service-defaults
+    image: ${TRAEFIK_IMAGE:-traefik:v3.7.13}
+    container_name: opensme-traefik
+    profiles: ["standalone"]
+    restart: unless-stopped
+    # M12: the provider endpoint lives behind the proxy sidecar — traefik
+    # must not boot before it is healthy, or the docker provider has no
+    # backends (CI 2026-11-30: `up -d traefik zitadel` started traefik
+    # without the proxy, routes were absent during OIDC registration →
+    # "IdP management API not ready" → portal client never minted →
+    # authorize probe App.NotFound).
+    depends_on:
+      traefik-docker-proxy:
+        condition: service_healthy
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    command:
+      - "--providers.docker=true"
+      # M12: the Docker API is reached through the least-privilege RO proxy
+      # sidecar (traefik-docker-proxy) — the raw socket is mounted ONLY by
+      # that sidecar. The provider is read-only discovery (containers,
+      # networks, events); POST stays denied.
+      - "--providers.docker.endpoint=tcp://traefik-docker-proxy:2375"
+      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.network=opensme-net"
+      - "--entryPoints.web.address=:80"
+      - "--entryPoints.websecure.address=:443"
+      # Internal-only IdP path for the mail server's OIDC token validation:
+      # same external hostname as websecure (so Zitadel's Host check passes)
+      # but plain HTTP and NOT published — no client can reach it from outside.
+      # See mail/stalwart/config.toml.template [directory.oidc] for why the
+      # TLS entrypoint cannot serve this call.
+      - "--entryPoints.idpplain.address=:8081"
+      - "--entryPoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
+      - "--entryPoints.websecure.http3=true"
+      - "--ping=true"
+      - "--ping.entryPoint=web"
+      - "--certificatesResolvers.letsencrypt.acme.email=${TRAEFIK_ACME_EMAIL:-admin@opensme.graphwiz.ai}"
+      # Demo-safe default: LE STAGING. The demo serves .local/.test hosts
+      # that LE (rightly) refuses — against production ACME every router
+      # (re)configuration fires real orders whose latency storms delay
+      # routing readiness (and burn prod rate limits). Set this to
+      # https://acme-v02.api.letsencrypt.org/directory in production .env.
+      - "--certificatesResolvers.letsencrypt.acme.caServer=${TRAEFIK_ACME_CA_SERVER:-https://acme-staging-v02.api.letsencrypt.org/directory}"
+      - "--certificatesResolvers.letsencrypt.acme.storage=/etc/traefik/acme.json"
+      - "--certificatesResolvers.letsencrypt.acme.httpChallenge.entryPoint=web"
+      - "--api.dashboard=true"
+      # Secure mode: the dashboard/API is served ONLY via the authenticated
+      # router (Host(traefik.<domain>) + basicauth). api.insecure=true would
+      # expose an unauthenticated API on :8080 to every container on the
+      # network — leave it off.
+      - "--api.insecure=false"
+      # Rate limiting for 500 users
+      # gzip/brotli compression + rate limiting (file provider)
+      - "--providers.file.filename=/etc/traefik/dynamic.yml"
+      # Entrypoint middleware chain — repeated-flag form, WEBS ECURE ONLY.
+      # Two hard-won lessons:
+      # 1. The name-suffixed key form (middlewares.compress@docker=compress)
+      #    is silently dropped by traefik's slice parser: `middlewares` is a
+      #    LIST, the suffix turns the key into an unknown map path, and NO
+      #    middleware gets wired (measured 1875 rps with zero 429s).
+      # 2. Entry-level middlewares on :80 are a boot-race hazard: the
+      #    @file middlewares load AFTER traefik builds its internal
+      #    routers (web-to-websecure redirect, ping healthcheck, acme-http)
+      #    — a missing middleware makes traefik DROP the router, so for the
+      #    first seconds plain http answered 404 instead of redirecting.
+      #    :80 carries only the redirect/acme/ping internals — nothing
+      #    worth rate-limiting — so it stays dependency-free. All real
+      #    traffic enters via websecure, where the flood budget is
+      #    enforced (verified: 1000-request flood → 743×429, zero 5xx).
+      - "--entryPoints.websecure.http.middlewares=compress@docker"
+      - "--entryPoints.websecure.http.middlewares=ratelimit@file"
+      - "--entryPoints.websecure.http.middlewares=hsts@file"
+    ports:
+      - "80:80"
+      - "443:443"
+    healthcheck:
+      # CLI healthcheck re-parses the flags it is given (not the daemon's)
+      # and HEADs the ping URL of the running daemon — the entrypoint flags
+      # must be repeated so it can build the :80 target.
+      test: ["CMD", "traefik", "healthcheck", "--ping=true",
+             "--ping.entryPoint=web", "--entryPoints.web.address=:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      # M12: socket access via traefik-docker-proxy (see provider endpoint)
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      # Lab wildcard (*.opensme.local, self-signed, committed fixture) served
+      # as the default cert for vhosts without an ACME resolver — see
+      # traefik/dynamic.yml tls block. Services that verify TLS against the
+      # edge (paperless allauth, SOGo) mount the same file as trust anchor.
+      - ./traefik/certs:/etc/traefik/certs:ro
+      - traefik-data:/etc/traefik
+    networks:
+      opensme-net:
+        # opencloud resolves the public IdP/web hostnames to traefik on the
+        # docker network (TLS path intact, no /etc/hosts hacks); OC_INSECURE
+        # covers the self-signed cert for .local deployments
+        aliases:
+          - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}"
+          - "${OPENCLOUD_DOMAIN:-cloud.opensme.graphwiz.ai}"
+      docker-traefik:
+    labels:
+      - "traefik.enable=true"
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.tls=true"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.middlewares=auth"
+      # Compression middleware (file provider config in traefik-data)
+      - "traefik.http.middlewares.compress.compress=true"
+      # SSE frames must stay uncompressed or EventSource never sees a frame
+      # boundary until the stream ends (Traefik v2/v3 field: excludedContentTypes).
+      - "traefik.http.middlewares.compress.compress.excludedContentTypes=text/event-stream"
+      # NOTE: Set TRAEFIK_USERS to a valid htpasswd entry (htpasswd -nb user pass)
+      #       Default placeholder will reject all requests — change before using.
+      - "traefik.http.middlewares.auth.basicauth.users=${TRAEFIK_USERS:-admin:$$apr1$$CHANGEME}"
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 256M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+  # ── traefik-docker-proxy — least-privilege Docker API gateway (M12) ──
+  # The ONLY container in the root compose allowed to mount the raw docker
+  # socket. Traefik's provider is read-only discovery: containers + networks
+  # GETs, events watch (EVENTS/PING/VERSION allowed by default), POST stays
+  # denied — the edge cannot mutate the daemon even if compromised.
+  traefik-docker-proxy:
+    <<: *service-defaults
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: opensme-traefik-docker-proxy
+    restart: unless-stopped
+    profiles: ["standalone"]
+    volumes:
+      # Raw socket, proxied. The :ro bind flag is cosmetic — the grant
+      # allowlist below is the actual isolation boundary.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      CONTAINERS: "1" # provider discovery (GET /containers + /networks)
+      NETWORKS: "1"
+      SYSTEM: "1"     # /version /info /_ping for client health checks
+      # kernel on some hosts lacks IPv6 in the container netns — haproxy's
+      # [::]:2375 bind would otherwise fail at startup
+      DISABLE_IPV6: "1"
+      LOG_LEVEL: notice
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "2375"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - docker-traefik
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64M
+
+  # ── Database ─────────────────────────────────

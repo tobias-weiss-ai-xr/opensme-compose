@@ -59,7 +59,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT  # noqa: E402
 
 TICKETING = ROOT / "services" / "ticketing.yml"
-COMPOSE = ROOT / "docker-compose.yml"
+from compose_base import load as load_base
+COMPOSE = load_base()  # merged include model (services live in compose-*.yml fragments)
 TILES = ROOT / "contracts" / "tiles.yml"
 ENV_EXAMPLE = ROOT / ".env.example"
 SQL_DB = ROOT / "postgres-init" / "00-create-databases.sql"
@@ -119,14 +120,7 @@ def main() -> int:
         except yaml.YAMLError as exc:
             room.fail(f"services/ticketing.yml does not parse: {exc}")
 
-    compose_text = COMPOSE.read_text() if COMPOSE.exists() else ""
-    compose = {}
-    if compose_text:
-        try:
-            compose = yaml.safe_load(compose_text) or {}
-        except yaml.YAMLError as exc:
-            room.fail(f"docker-compose.yml does not parse: {exc}")
-
+    compose = COMPOSE  # already the merged model (compose_base.load)
     services = compose.get("services") or {}
 
     # ── 1. compose: the ticketing profile renders nosdesk ────────────────

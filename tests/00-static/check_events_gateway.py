@@ -25,7 +25,8 @@ def main() -> int:
     manifest = text("gateway/Cargo.toml")
     main_rs = text("gateway/src/main.rs")
     session_rs = text("gateway/src/session.rs")
-    compose = text("docker-compose.yml")
+    from compose_base import base_text as _compose_text
+    compose = _compose_text()  # events-gateway lives in a compose-*.yml fragment
     runbook = ROOT / "docs" / "EVENTS-GATEWAY.md"
 
     check('name = "opensme-events-gateway"' in manifest,

@@ -46,9 +46,11 @@ ENV_EXAMPLE = ROOT / ".env.example"
 WEB_TILES_SPECIAL = {"ai": "components/PortalShell.tsx:<AiCard />"}
 
 # All compose files that may carry routed services (profiles excluded —
-# they are overrides, not new surfaces).
+# they are overrides, not new surfaces). The base entry is an include:
+# wrapper — base services live in the compose-*.yml fragments.
+from compose_base import base_files as _base_files
 COMPOSE_GLOBS = [
-    ROOT / "docker-compose.yml",
+    *_base_files(),
     *sorted((ROOT / "idm").glob("*.yml")),
     *sorted((ROOT / "mail").glob("*.yml")),
     *sorted((ROOT / "opencloud").glob("*.yml")),
@@ -127,7 +129,8 @@ def main():
     routed = routed_services()
 
     # ── 1. Portal env pass-through ─────────────────────────────────────
-    main_doc = yaml.safe_load(COMPOSE_MAIN.read_text())
+    from compose_base import load as _load_base
+    main_doc = _load_base()
     portal_env = (main_doc["services"]["portal"].get("environment") or {})
     portal_env_keys = set(portal_env.keys())
 

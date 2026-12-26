@@ -1,0 +1,242 @@
+# ═══════════════════════════════════════════════════════════
+# openSME — Core datastores: PostgreSQL, PgBouncer, Redis, Memcached
+# Part of the base stack, split out of docker-compose.yml.
+# Loaded via include: — do NOT add to COMPOSE_FILE chains.
+# ═══════════════════════════════════════════════════════════
+# ── Global defaults ──────────────────────────────────
+# Inherited by every service in this file via: <<: *service-defaults
+x-service-defaults: &service-defaults
+  labels:
+    # keep watchtower (host daemon, 04:00 schedule) hands off this stack —
+    # versions are pinned/managed in the repo, not by nightly image drift
+    - "com.centurylinklabs.watchtower.enable=false"
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ═══════════════════════════════════════════════════════════════
+services:
+  postgres:
+    <<: *service-defaults
+    image: ${POSTGRES_IMAGE:-postgres:17.12}
+    container_name: opensme-postgres
+    restart: unless-stopped
+    stop_grace_period: 120s
+    shm_size: 256M
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_USER: opensme
+      POSTGRES_DB: opensme
+      # Per-service DB passwords for postgres-init/01-create-users.sh —
+      # initdb scripts run INSIDE this container and only see env passed
+      # here (the script's :-changeme fallbacks otherwise win, and the
+      # profile-gated service then fails auth against a 'changeme' user).
+      # Defaults aligned with the per-service compose files (e.g.
+      # services/paperless.yml requires PAPERLESS_DB_PASSWORD (fail-fast, no known default).
+      # If these defaults diverge, postgres-init creates the user with one
+      # password and the service tries to connect with another → auth failure.
+      CASDOOR_DB_PASSWORD: ${CASDOOR_DB_PASSWORD:?CASDOOR_DB_PASSWORD must be set in .env}
+      # (Tuwunel cutover: synapse_user/synapse_db remain provisioned for the
+      # retired Python homeserver's data backup — the init script keeps its
+      # optional :-fallback; the chat stack itself no longer touches Postgres)
+      PAPERLESS_DB_PASSWORD: ${PAPERLESS_DB_PASSWORD:?PAPERLESS_DB_PASSWORD must be set in .env}
+      INVOICENINJA_DB_PASSWORD: ${INVOICENINJA_DB_PASSWORD:?INVOICENINJA_DB_PASSWORD must be set in .env}
+      NOTES_DB_PASSWORD: ${NOTES_DB_PASSWORD:?NOTES_DB_PASSWORD must be set in .env}
+      NOSDESK_DB_PASSWORD: ${NOSDESK_DB_PASSWORD:?NOSDESK_DB_PASSWORD must be set in .env}
+      CAMUNDA_DB_PASSWORD: ${CAMUNDA_DB_PASSWORD:?CAMUNDA_DB_PASSWORD must be set in .env}
+      # SOGo (mail/sogo.yml) connects as sogo_user, not as the superuser —
+      # its DB password is generated separately from POSTGRES_PASSWORD.
+      SOGO_DB_PASSWORD: ${SOGO_DB_PASSWORD:?SOGO_DB_PASSWORD must be set in .env}
+      UMAMI_DB_PASSWORD: ${UMAMI_DB_PASSWORD:-}
+    # Production tuning for up to 500 users (via CLI args)
+    command:
+      - "-c"
+      - "shared_buffers=1GB"
+      - "-c"
+      - "effective_cache_size=3GB"
+      - "-c"
+      - "work_mem=32MB"
+      - "-c"
+      - "maintenance_work_mem=256MB"
+      - "-c"
+      - "max_connections=200"
+      - "-c"
+      - "random_page_cost=1.1"
+      - "-c"
+      - "effective_io_concurrency=200"
+      - "-c"
+      - "wal_buffers=16MB"
+      - "-c"
+      - "min_wal_size=1GB"
+      - "-c"
+      - "max_wal_size=4GB"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "bgwriter_lru_maxpages=200"
+      - "-c"
+      - "autovacuum_work_mem=256MB"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opensme"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      opensme-net:
+        # Netns owner of the merged infra quartet: pgbouncer, redis and
+        # memcached attach via network_mode: "service:postgres" — ONE
+        # network namespace instead of four (~58 numiptent entries each
+        # on OpenVZ). The aliases keep the service-name DNS working for
+        # every consumer (postgres:5432 / pgbouncer:6432 / redis:6379 /
+        # memcached:11211 — ports don't collide inside the shared netns).
+        # NOTE: restarting postgres restarts nothing but drops the shared
+        # netns — the three passengers must be `up -d`-restarted after.
+        aliases:
+          - postgres
+          - pgbouncer
+          - redis
+          - memcached
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4G
+        reservations:
+          cpus: "1"
+          memory: 2G
+
+  # ── Connection Pool (PgBouncer) ─────────────
+  pgbouncer:
+    <<: *service-defaults
+    image: ${PGBOUNCER_IMAGE:-edoburu/pgbouncer:v1.26.1-p0}
+    container_name: opensme-pgbouncer
+    restart: unless-stopped
+    environment:
+      # edoburu/pgbouncer env surface (replaces the EOL bitnamilegacy image,
+      # frozen at 1.24.1). Verified live against postgres:17: scram-sha-256
+      # end-to-end + prepared statements through transaction pooling.
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: opensme
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      DB_NAME: opensme
+      # Listens inside the shared postgres netns — port contract
+      # postgres:5432 / pgbouncer:6432 (see the postgres aliases comment).
+      LISTEN_PORT: 6432
+      # md5 secrets cannot answer a scram backend challenge (pg 15+ default
+      # auth is scram-sha-256) — the entrypoint stores the plaintext secret
+      # in the userlist when AUTH_TYPE is scram-sha-256.
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: 25
+      MAX_CLIENT_CONN: 200
+      MAX_DB_CONNECTIONS: 50
+      MAX_USER_CONNECTIONS: 50
+      # transaction pooling discards prepared statements unless the server
+      # tracks them (pgbouncer >= 1.21 feature)
+      MAX_PREPARED_STATEMENTS: 200
+      # client-side credential for the healthcheck psql below
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -p 6432 -U opensme -d opensme -w -c \"SELECT 1\" >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    # Shares postgres's network namespace (numiptent saving; see the
+    # postgres aliases comment). Reachable as "pgbouncer:6432" via the
+    # owner's alias; localhost:6432 inside the shared netns.
+    network_mode: "service:postgres"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+
+  # ── Cache ────────────────────────────────────
+  redis:
+    <<: *service-defaults
+    image: ${REDIS_IMAGE:-redis:alpine}
+    container_name: opensme-redis
+    restart: unless-stopped
+    stop_grace_period: 60s
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+      - --save 300 100
+      - --save 60 10000
+      - --appendonly yes
+      - --appendfsync everysec
+      - --maxmemory 2gb
+      - --maxmemory-policy allkeys-lru
+      - --lazyfree-lazy-eviction yes
+      - --lazyfree-lazy-expire yes
+      - --loglevel notice
+    volumes:
+      - redis-data:/data
+    environment:
+      # for the healthcheck only (no AUTH warning noise)
+      - REDIS_PASSWORD
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Shares postgres's network namespace (numiptent saving; reachable as
+    # "redis:6379" via the owner's alias).
+    network_mode: "service:postgres"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
+        reservations:
+          cpus: "0.5"
+          memory: 1G
+
+  memcached:
+    <<: *service-defaults
+    image: ${MEMCACHED_IMAGE:-memcached:alpine}
+    container_name: opensme-memcached
+    restart: unless-stopped
+    command: memcached -m 2048 -c 4096 -t 4
+    depends_on:
+      postgres:
+        condition: service_started
+    # Shares postgres's network namespace (numiptent saving; reachable as
+    # "memcached:11211" via the owner's alias).
+    network_mode: "service:postgres"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "11211"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  # ── Rust Portal ─────────────────────────────

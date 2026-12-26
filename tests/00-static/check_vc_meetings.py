@@ -46,7 +46,9 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT  # noqa: E402
 
-COMPOSE = ROOT / "docker-compose.yml"
+from compose_base import load as load_base
+from compose_base import base_text as _base_text
+COMPOSE = load_base()  # merged include model (services live in compose-*.yml fragments)
 TILES = ROOT / "contracts" / "tiles.yml"
 ENV_EXAMPLE = ROOT / ".env.example"
 PATCH = ROOT / "images" / "calrs" / "patches" / "0003-livekit-room-url.patch"
@@ -88,14 +90,7 @@ def main() -> int:
     def check(cond, msg):
         (room.ok if cond else room.fail)(msg)
 
-    compose_text = COMPOSE.read_text() if COMPOSE.exists() else ""
-    compose = {}
-    if compose_text:
-        try:
-            compose = yaml.safe_load(compose_text) or {}
-        except yaml.YAMLError as exc:
-            room.fail(f"docker-compose.yml does not parse: {exc}")
-
+    compose = COMPOSE  # already the merged model (compose_base.load)
     services = compose.get("services") or {}
 
     # ── 1. compose: vc profile renders both services ─────────────────────
@@ -119,7 +114,7 @@ def main() -> int:
     labels = vcroom.get("labels") or []
     for why, label in VC_ROOM_LABELS.items():
         check(label in labels, f"vc-room label: {why}")
-    check("rule=Host(${VC_DOMAIN" not in compose_text,
+    check("rule=Host(${VC_DOMAIN" not in _base_text(),
           "no unquoted Host(${VC_DOMAIN…}) rule in compose "
           "(unquoted Host() leaves the router permanently disabled)")
 
