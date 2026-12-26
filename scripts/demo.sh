@@ -3,7 +3,7 @@
 # One-command setup for demo / local development.
 # Requires: Docker + Docker Compose (v2).
 # Starts: Portal, PostgreSQL, Redis, Memcached, Zitadel, OpenCloud.
-# Skips: PgBouncer, Collabora, Stalwart, SOGo (too heavy for demo).
+# Skips: PgBouncer, World-Office, Stalwart, SOGo (too heavy for demo).
 #
 # Usage:
 #   ./scripts/demo.sh                    # first run (creates .env)
@@ -139,7 +139,7 @@ IDP_URL=https://auth.opensme.local
 PORTAL_DOMAIN=portal.opensme.local
 MAIL_DOMAIN=mail.opensme.local
 SOGO_DOMAIN=webmail.opensme.local
-COLLABORA_DOMAIN=collabora.opensme.local
+WORLD_OFFICE_DOMAIN=office.opensme.local
 
 # Random passwords
 POSTGRES_PASSWORD=$(pw)
@@ -154,7 +154,9 @@ ZITADEL_ADMIN_PASSWORD=$(pw)
 OC_ADMIN_PASSWORD=$(pw)
 OC_OIDC_CLIENT_SECRET=$(pw)
 OC_S3_SECRET_KEY=$(pw)
-COLLABORA_PASSWORD=$(pw)
+# Shared JWT signer across opencloud + the worldoffice-collaboration
+# sidecar and docserver (>= 32 chars — pw() base64s 24 bytes).
+OC_JWT_SECRET=$(pw)
 NOSDESK_DB_PASSWORD=$(pw)
 NOSDESK_JWT_SECRET=$(pw)
 NOSDESK_MFA_KEK=$(openssl rand -hex 32)
