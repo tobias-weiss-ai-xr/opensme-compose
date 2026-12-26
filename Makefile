@@ -8,8 +8,8 @@
 #
 # Profile mapping:
 #   soho:   core (Portal, Traefik, PG, PgBouncer, Redis, Memcached, Zitadel)
-#   small:  core + office (OpenCloud + Collabora) — matches the features
-#           grid on opensme.graphwiz.ai/#funktionen
+#   small:  core + office (OpenCloud + worldoffice trio) — matches the
+#           features grid on opensme.graphwiz.ai/#funktionen
 #   medium: core + office + mail (Stalwart + SOGo)
 #   Optional modules (documents archive, invoicing, chat, notes, ticketing,
 #   surveys, workflow, AI, calendar booking, VC) are opt-in profiles —
@@ -98,11 +98,11 @@ TIER_SERVICES := core (7 containers: Traefik, Traefik proxy, PG, Redis, Memcache
 else ifeq ($(PROFILE),small)
 COMPOSE_FILES := $(CORE_FILES) $(IDM_FILES) -f opencloud/opencloud.yml -f profiles/small.yml
 COMPOSE_PROFILES := --profile standalone
-TIER_SERVICES := core + office (10 containers; + calendar via CALENDAR=1)
+TIER_SERVICES := core + office (12 containers; + calendar via CALENDAR=1)
 else ifeq ($(PROFILE),medium)
 COMPOSE_FILES := $(CORE_FILES) $(IDM_FILES) -f opencloud/opencloud.yml -f mail/stalwart.yml -f mail/sogo.yml -f profiles/medium.yml
 COMPOSE_PROFILES := --profile standalone
-TIER_SERVICES := core + office + mail (12 containers; + calendar via CALENDAR=1)
+TIER_SERVICES := core + office + mail (14 containers; + calendar via CALENDAR=1)
 else ifeq ($(PROFILE),custom)
 COMPOSE_FILES := $(COMPOSE_FILE)
 COMPOSE_PROFILES :=

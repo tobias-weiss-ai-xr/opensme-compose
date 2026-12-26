@@ -2,7 +2,7 @@
 # openSME — Medium Tier (40-60 users, 16c/48G)
 # ═══════════════════════════════════════════════════════════════
 # Full resource profile for larger SMEs.
-# Core + OpenCloud + Collabora + Stalwart + SOGo + Paperless + Tika.
+# Core + OpenCloud + World-Office office trio + Stalwart + SOGo.
 # Everything enabled except optional chat/collab/element/notes.
 #
 # Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:mail/stalwart.yml:mail/sogo.yml:profiles/medium.yml"
@@ -138,13 +138,24 @@ services:
           cpus: "1"
           memory: 1.5G
 
-  collabora:
+  worldoffice-docserver:
     deploy:
       resources:
         limits:
           cpus: "2"
-          memory: 3G
-        reservations:
+          memory: 2G
+
+  worldoffice-coauthoring:
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1.5G
+
+  worldoffice-collaboration:
+    deploy:
+      resources:
+        limits:
           cpus: "1"
           memory: 1G
 

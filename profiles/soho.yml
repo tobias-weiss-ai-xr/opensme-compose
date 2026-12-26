@@ -3,7 +3,7 @@
 # ═══════════════════════════════════════════════════════════════
 # Minimal resource profile for solo/small SME.
 # Core only: Portal, Traefik, PostgreSQL, Redis, Memcached, Zitadel.
-# Skips: PgBouncer, Collabora, Stalwart, SOGo, OpenCloud.
+# Skips: PgBouncer, World-Office office trio, Stalwart, SOGo, OpenCloud.
 #
 # Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:profiles/soho.yml"
 # ═══════════════════════════════════════════════════════════════
@@ -106,7 +106,11 @@ services:
     profiles:
       - donotstart
 
-  collabora:
+  worldoffice-docserver:
+    profiles:
+      - donotstart
+
+  worldoffice-coauthoring:
     profiles:
       - donotstart
 
