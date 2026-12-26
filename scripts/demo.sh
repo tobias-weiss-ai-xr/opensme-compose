@@ -39,6 +39,7 @@ FORCE_ENV=false
 WITH_DEMO_USERS=false
 WITH_BPMN=false
 WITH_SEED_CONTENT=false
+WITH_APP_SEEDS=false
 
 for arg in "$@"; do
   case "$arg" in
@@ -50,7 +51,8 @@ for arg in "$@"; do
       echo "  --with-demo-users   Provision 13 demo users after stack is ready"
       echo "  --with-bpmn         Deploy sample BPMN workflows (if engine active)"
       echo "  --with-seed-content  Show seed content location hint"
-      echo "  --all-demo          All of the above (users + BPMN + seed content)"
+      echo "  --with-app-seeds    Seed app content (opencloud files, invoice demo data, notes doc)"
+      echo "  --all-demo          All of the above (users + BPMN + seed content + app seeds)"
       echo "  --help, -h          Show this help message"
       exit 0
       ;;
@@ -58,7 +60,8 @@ for arg in "$@"; do
     --with-demo-users)   WITH_DEMO_USERS=true;;
     --with-bpmn)         WITH_BPMN=true;;
     --with-seed-content)  WITH_SEED_CONTENT=true;;
-    --all-demo)           WITH_DEMO_USERS=true; WITH_BPMN=true; WITH_SEED_CONTENT=true;;
+    --with-app-seeds)     WITH_APP_SEEDS=true;;
+    --all-demo)           WITH_DEMO_USERS=true; WITH_BPMN=true; WITH_SEED_CONTENT=true; WITH_APP_SEEDS=true;;
   esac
 done
 
@@ -481,6 +484,12 @@ if [[ "$WITH_SEED_CONTENT" == true ]]; then
   info "Seed content available in bootstrap/seed-content/"
   info "  Auto-import into Paperless: ./bootstrap/seed-deploy.sh (or make seed)"
   info "  Load manually via your preferred service (OpenCloud, Team Notes, etc.)"
+fi
+
+if [[ "$WITH_APP_SEEDS" == true ]]; then
+  info "Seeding app content (opencloud files, invoice-ninja demo data, notes doc)..."
+  ./bootstrap/app-seed.sh
+  ok "App seeds applied (services not running were skipped gracefully)"
 fi
 
 # ── Get admin password ────────────────────────

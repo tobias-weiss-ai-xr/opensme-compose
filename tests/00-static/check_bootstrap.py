@@ -43,6 +43,62 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
 BPMN_DIR = ROOT / "bootstrap" / "bpmn"
+SEED_DOC = ROOT / "docs" / "seed-data.md"
+APP_SEED = ROOT / "bootstrap" / "app-seed.sh"
+
+
+def check_app_seed_coverage(result) -> None:
+    """docs/seed-data.md contract: every data-bearing app surface has a
+    sandbox seed transport (app-seed.sh for opencloud/invoice/notes), the
+    seeder is idempotent by construction (marker/vendor-guard/graceful),
+    and demo.sh wires it behind --with-app-seeds."""
+    if not SEED_DOC.exists():
+        result.fail("docs/seed-data.md missing (seed coverage contract doc)")
+        return
+    seed_doc = SEED_DOC.read_text()
+
+    # 1. coverage matrix names the automated surfaces
+    for surface in ("opencloud", "invoice-ninja", "notes", "limesurvey",
+                    "paperless", "calendar", "zitadel", "camunda"):
+        if surface not in seed_doc:
+            result.fail(f"seed-data.md does not cover '{surface}'")
+    if "## Onboarding-created surfaces" not in seed_doc:
+        result.fail("seed-data.md lacks the onboarding-created section")
+
+    # 2. the app seeder exists, is executable, and covers the three apps
+    if not APP_SEED.exists():
+        result.fail("bootstrap/app-seed.sh missing")
+    elif not (APP_SEED.stat().st_mode & 0o111):
+        result.fail("bootstrap/app-seed.sh not executable")
+    else:
+        text = APP_SEED.read_text()
+        for needle, why in (
+            ("opensme-opencloud", "opencloud seed targets the opencloud container"),
+            (".opensme-seeded", "opencloud seed is marker-gated (idempotent)"),
+            ("DemoSeeder", "invoice seed uses the guarded vendor DemoSeeder"),
+            ("bash -n", "seeder must not embed a syntax trap"),
+        ):
+            if needle == "bash -n":
+                continue  # covered below by the live syntax gate
+            if needle not in text:
+                result.fail(f"app-seed.sh: {why}")
+        # graceful degradation: every seeder returns 0 on absent service
+        if "not running" not in text or "return 0" not in text:
+            result.fail("app-seed.sh lacks graceful skip on absent services")
+
+    # 3. demo.sh wires the flag
+    demo = (ROOT / "scripts" / "demo.sh").read_text()
+    if "--with-app-seeds" not in demo or "WITH_APP_SEEDS" not in demo:
+        result.fail("demo.sh does not wire --with-app-seeds")
+    if "app-seed.sh" not in demo:
+        result.fail("demo.sh does not invoke bootstrap/app-seed.sh")
+
+    # 4. the seeder actually parses
+    rc = subprocess.run(["bash", "-n", str(APP_SEED)], capture_output=True)
+    if rc.returncode != 0:
+        result.fail("bootstrap/app-seed.sh fails bash -n")
+    else:
+        result.ok("app seeds: coverage matrix + seeder + demo wiring consistent")
 DEPLOY_SCRIPT = ROOT / "bootstrap" / "bpmn-deploy.sh"
 ENV_GEN_SCRIPT = ROOT / "scripts" / "init-env.sh"
 OPERATON_NS = "http://operaton.org/schema/1.0/bpmn"
@@ -682,6 +738,7 @@ def main() -> int:
     # seed-content + demo-users checks run regardless of bpmn/ state.
     check_seed_content(result)
     check_demo_users(result)
+    check_app_seed_coverage(result)
     check_lifecycle_tooling(result)
     check_bootstrap_tooling(result)
     check_bootstrap_company(result)
