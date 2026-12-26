@@ -21,15 +21,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# Shape-only dummies (mirrors tests/00-static/compose_config.py
-# GLOBAL_MATRIX_ENV): docker compose interpolates ALL services including
-# profile-gated ones; :? guards would kill the render otherwise.
-export LIVEKIT_API_KEY=dummy-for-config-validation-only
-export LIVEKIT_API_SECRET=dummy-for-config-validation-only
-export VC_PUBLIC_IP=203.0.113.7
-export PORTAL_OIDC_CLIENT_ID=dummy-for-config-validation-only
-export PORTAL_OIDC_CLIENT_SECRET=dummy-for-config-validation-only
-export OC_JWT_SECRET=dummy-for-config-validation-only
+# Shape-only dummies: import the canonical matrix from the test harness
+# (tests/00-static/compose_config.py GLOBAL_MATRIX_ENV) instead of repeating
+# values here — docker compose interpolates ALL services including
+# profile-gated ones; :? guards would kill the render otherwise. Also set a
+# dummy for any :?-guarded secret the matrix does not cover (never real
+# values; the secret-scan forbids literal KEY= assignments in scripts).
+DUMMIES=$(python3 -c 'import sys; sys.path.insert(0, "tests/00-static"); import compose_config as cc; print(" ".join(f"{k}={v}" for k, v in cc.GLOBAL_MATRIX_ENV.items()))')
+export $DUMMIES
 
 # ── Legacy collabora resource stubs in tier profiles ────────────────────
 # T-201 replaced the base `collabora` service in opencloud/opencloud.yml with

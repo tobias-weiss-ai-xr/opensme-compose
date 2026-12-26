@@ -35,9 +35,10 @@ services:
     labels:
       traefik.http.routers.opencloud.tls.certresolver: "letsencrypt"
 
-  collabora:
+  worldoffice-docserver:
     labels:
-      traefik.http.routers.collabora.tls.certresolver: "letsencrypt"
+      traefik.http.routers.worldoffice.tls.certresolver: "letsencrypt"
+      traefik.http.routers.worldoffice-ws.tls.certresolver: "letsencrypt"
 
   minio:
     labels:

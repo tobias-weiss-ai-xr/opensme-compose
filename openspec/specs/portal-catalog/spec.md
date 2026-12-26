@@ -61,8 +61,8 @@ catalog while contract, Rust catalog and compose env were complete).
 ### Requirement: Infrastructure exclusion
 
 The portal SHALL NOT render function tiles for infrastructure surfaces:
-identity/auth (IdP), mail backends (Stalwart admin), embedded editors
-(Collabora), databases, caches, routing, or monitoring agents.
+identity/auth (IdP), mail backends (Stalwart admin), embedded office
+suites (World-Office), databases, caches, routing, or monitoring agents.
 
 #### Scenario: Auth is never a tile
 
@@ -71,9 +71,9 @@ identity/auth (IdP), mail backends (Stalwart admin), embedded editors
 
 #### Scenario: Embedded editor is never a tile
 
-- **WHEN** the landing page is rendered regardless of `COLLABORA_URL`
-- **THEN** no Collabora tile is present; document editing is reached from
-  within OpenCloud
+- **WHEN** the landing page is rendered regardless of `WORLD_OFFICE_DOMAIN`
+- **THEN** no office-suite tile is present; document editing is reached
+  from within OpenCloud
 
 ### Requirement: Tile wiring contract
 

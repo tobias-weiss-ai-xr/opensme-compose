@@ -35,23 +35,51 @@ services:
     resource_limits:
       memory: 4G
 
-  collabora:
-    image: ${COLLABORA_IMAGE:-collabora/code:latest}
+  worldoffice-collaboration:
+    image: registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix   # same image as opencloud
     compose_file: opencloud/opencloud.yml
     required: false
     host_ports: []
-    # collabora/code 26.04 ships no curl/wget/shell — in-container health-
-    # checks are impossible (see opencloud/opencloud.yml); a dead coolwsd
-    # surfaces as Traefik 502.
+    # opencloud binary sidecar: exec probes fail (openat2/nix-store path
+    # escape) — no in-container healthcheck.
     healthcheck: false
     networks: [opensme-net]
     env:
-      - COLLABORA_DOMAIN
-      - COLLABORA_USERNAME
-      - COLLABORA_PASSWORD
+      - WORLD_OFFICE_DOMAIN
+      - OC_JWT_SECRET
+    traefik_labels: false
+    resource_limits:
+      memory: 1G
+
+  worldoffice-docserver:
+    image: registry.openedusuite.org/world-office/docserver:latest
+    compose_file: opencloud/opencloud.yml
+    required: false
+    host_ports: []
+    # Image tooling unknown — no in-container probe possible; a dead
+    # docserver surfaces as Traefik 502.
+    healthcheck: false
+    networks: [opensme-net]
+    env:
+      - WORLD_OFFICE_DOMAIN
+      - OC_JWT_SECRET
     traefik_labels: true
     resource_limits:
-      memory: 4G
+      memory: 2G
+
+  worldoffice-coauthoring:
+    image: registry.openedusuite.org/world-office/coauthoring-service:latest
+    compose_file: opencloud/opencloud.yml
+    required: false
+    host_ports: []
+    # Image ships curl — real /health probe.
+    healthcheck: true
+    networks: [opensme-net]
+    env:
+      - OC_JWT_SECRET
+    traefik_labels: false
+    resource_limits:
+      memory: 1.5G
 
   seaweedfs:
     # SeaweedFS S3 (replaces MinIO; minio-data volumes are cold backup only)

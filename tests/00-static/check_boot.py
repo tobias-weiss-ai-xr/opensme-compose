@@ -48,7 +48,7 @@ from conftest import ComposeLoader, Result, ROOT
 # Core services: a :latest update silently changes config/boot models.
 CORE_PINNED = {
     "traefik", "postgres", "redis", "memcached", "pgbouncer",
-    "stalwart", "zitadel", "collabora", "portal", "seaweedfs",
+    "stalwart", "zitadel", "portal", "seaweedfs",
 }
 
 # Images that legitimately track a rolling line (documented; their own
@@ -68,7 +68,8 @@ MUTABLE_IMAGES = {
                         # CMS_IMAGE once tags exist)
     "crap-cms",         # see "cms" above (image base name)
     "casdoor",          # optional demo IAM, auth playground only
-    "collabora",        # collabora/code:latest — upstream ships :latest only
+    "docserver",          # registry.openedusuite.org/world-office/docserver:latest — own registry, tracked intentionally
+    "coauthoring-service",  # registry.openedusuite.org/world-office/coauthoring-service:latest — own registry, tracked intentionally
     "cryptpad",         # cryptpad/cryptpad:latest — upstream ships :latest only
     "synapse",          # element-hq/synapse:latest — upstream ships :latest only
     "element-web",      # elementio/element-web:latest — upstream ships :latest only
@@ -92,7 +93,7 @@ S6_OVERLAY_IMAGES = {
 # ── 4. Images that drop to a dedicated uid / need privilege transitions ─
 SETUID_IMAGES = {
     "postgres", "redis", "memcached", "pgbouncer", "stalwart", "sogo",
-    "gotenberg", "paperless-ngx", "tika", "opencloud", "collabora", "zitadel",
+    "gotenberg", "paperless-ngx", "tika", "opencloud", "zitadel",
 }
 # Images that run as root by design and manage their own privileges.
 # portal-web is the non-root node:22-alpine Next.js app (user nextjs, no
@@ -113,7 +114,9 @@ IMAGE_OF = {
     "portal": "portal",
     "zitadel": "zitadel",
     "opencloud": "opencloud",
-    "collabora": "collabora",
+    "worldoffice-collaboration": "opencloud",   # same image as the opencloud service
+    "worldoffice-docserver": "docserver",
+    "worldoffice-coauthoring": "coauthoring-service",
     "seaweedfs": "seaweedfs",
     "stalwart": "stalwart",
     "sogo": "sogo",
@@ -140,7 +143,8 @@ HEALTHCHECK_BINS = {
     "portal": ["busybox", "wget"],
     "zitadel": ["zitadel", "/app/zitadel", "busybox"],  # busybox volume-injected (distroless)
     "opencloud": ["curl"],
-    "collabora": ["curl"],
+    "coauthoring-service": ["curl"],  # world-office coauthoring image ships curl
+    "docserver": [],                  # world-office docserver — tooling unknown, no in-container healthcheck
     "seaweedfs": ["netstat"],   # busybox applet in chrislusf/seaweedfs (alpine)
     "stalwart": ["bash"],
     "sogo": ["curl"],

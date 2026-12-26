@@ -3,7 +3,8 @@
 # time; host-rebuilt images exist only as local builds). Entries need a
 # reason, same discipline as no-latest-allowlist.txt. Pinned minor refs are
 # NEVER allowed here — that is the whole point of the gate.
-collabora/code:latest                                  # floating tag; upstream retags frequently
+registry.openedusuite.org/world-office/docserver:latest       # own-registry floating tag (tracked intentionally)
+registry.openedusuite.org/world-office/coauthoring-service:latest  # own-registry floating tag (tracked intentionally)
 # ── 2026-12-18: floating tags upstream retagged under the same name (the
 # fleet pulled the new digest, the committed evidence still describes the
 # old one). These are NOT digest-pinned in the inventory, so coherence cannot

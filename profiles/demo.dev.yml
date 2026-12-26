@@ -230,7 +230,14 @@ services:
       - "traefik.http.middlewares.oc-https.headers.customrequestheaders.X-Forwarded-Proto=https"
 
   # ── Collabora (skip for demo/dev - too heavy) ─
-  collabora:
+  # ── World-Office (skip for demo/dev - too heavy) ─
+  worldoffice-collaboration:
+    profiles:
+      - donotstart
+  worldoffice-docserver:
+    profiles:
+      - donotstart
+  worldoffice-coauthoring:
     profiles:
       - donotstart
 

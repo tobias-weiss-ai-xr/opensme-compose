@@ -46,7 +46,9 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 
 | Service | Image | Limits | Reservations |
 |---------|-------|--------|--------------|
-| collabora | `collabora/code:24.04.13.3.1` | 2c/3G | 1c/1G |
+| worldoffice-docserver | `registry.openedusuite.org/world-office/docserver:latest` | 2c/2G | 0.5c/512M |
+| worldoffice-collaboration | `registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix` | 1c/1G | 0.25c/256M |
+| worldoffice-coauthoring | `registry.openedusuite.org/world-office/coauthoring-service:latest` | 2c/1.5G | 0.5c/256M |
 | invoiceninja | `invoiceninja/invoiceninja:5` | 0.25c/192M | 0.1c/32M |
 | memcached | `${MEMCACHED_IMAGE:-memcached:1.6-alpine}` | 1c/1.5G | 0.25c/192M |
 | minio | `minio/minio:latest` | 2c/2G | 0.5c/256M |

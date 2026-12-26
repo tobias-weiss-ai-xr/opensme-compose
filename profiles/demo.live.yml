@@ -102,8 +102,14 @@ services:
           cpus: "0.5"
           memory: 512M
 
-  # ── Collabora — skip (too heavy for demo) ─────
-  collabora:
+  # ── World-Office — skip (too heavy for demo) ─────
+  worldoffice-collaboration:
+    profiles:
+      - donotstart
+  worldoffice-docserver:
+    profiles:
+      - donotstart
+  worldoffice-coauthoring:
     profiles:
       - donotstart
 

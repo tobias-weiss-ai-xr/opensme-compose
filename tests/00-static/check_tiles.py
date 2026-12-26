@@ -16,7 +16,7 @@ tile wiring contract:
      catalog function or on the exclusion list — no routed service may
      appear on the portal un-cataloged, and no tile may point to a
      non-routed service ("no tile to nowhere").
-  4. Exclusion enforcement: identity/auth and collabora never come back as
+  4. Exclusion enforcement: identity/auth and worldoffice never come back as
      tiles in the portal source (spec: portal-catalog, infrastructure
      exclusion).
 
@@ -213,9 +213,9 @@ def main():
 
     # ── 4. Infrastructure exclusion in portal source ───────────────────
     src = PORTAL_SRC.read_text()
-    if re.search(r'"identity"\s*=>', src) or "collabora_url" in src:
+    if re.search(r'"identity"\s*=>', src) or "worldoffice_url" in src:
         failures.append(
-            "portal source still references identity/collabora tiles — "
+            "portal source still references identity/worldoffice tiles — "
             "infrastructure must never be cataloged"
         )
     env_ex = ENV_EXAMPLE.read_text()
