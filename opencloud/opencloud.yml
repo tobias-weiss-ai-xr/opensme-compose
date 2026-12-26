@@ -10,9 +10,12 @@ x-service-defaults: &service-defaults
   security_opt:
     - no-new-privileges:true
 
-# ── OpenCloud + Collabora overlay ──────────────
+# ── OpenCloud + World-Office overlay ────────────
 # Include via: COMPOSE_FILE=docker-compose.yml:opencloud/opencloud.yml
-# Provides file sync/sharing + online office editing.
+# Provides file sync/sharing + online office editing. Online editing is
+# World-Office (in-house Rust WOPI docserver), NOT Collabora CODE: the trio
+# below (WOPI proxy + docserver + co-authoring) is the production-derived
+# single-host recipe from the world-office-server demo deployment.
 #
 # Storage backend: openCloud's built-in `ocis` (local POSIX filesystem,
 # files live in the opencloud-data volume). This avoids the MinIO/S3
@@ -183,6 +186,32 @@ services:
       OC_STORAGE_USERS_MAX_CONCURRENCY: 10
       OC_HTTP_CACHE_TTL: 3600
       OC_UPLOAD_MAX_SIZE: 10737418240
+      # ── World-Office WOPI integration ────────────────────────────────
+      # One JWT secret shared by opencloud, the collaboration sidecar and
+      # the docserver (WOPI tokens are OC JWTs; the docserver runs in
+      # passthrough mode and hands them straight back to the proxy).
+      OC_JWT_SECRET: ${OC_JWT_SECRET:?OC_JWT_SECRET must be set in .env}
+      # NATS must listen on ALL interfaces: the collaboration sidecar joins
+      # the registry over the compose network (MICRO_REGISTRY_ADDRESS=opencloud:9233)
+      # and the in-image default binds localhost only, so every sidecar
+      # registry/micro call would time out (verified world-office demo fact).
+      NATS_NATS_HOST: 0.0.0.0
+      # WOPI GetFile/PutFile: the collaboration proxy fetches file content
+      # from the storage-users data server ACROSS containers. With the
+      # default bind/URL it resolves to the container-local address and
+      # every document open 500s — bind :9158 on the network and point the
+      # data server URL at the internal service name (verified demo fact).
+      STORAGE_USERS_HTTP_ADDR: 0.0.0.0:9158
+      STORAGE_USERS_DATA_SERVER_URL: http://opencloud:9158/data
+      # The collaboration proxy talks CS3 to the gateway; same story as
+      # NATS above — bind on the network interface, not localhost.
+      GATEWAY_GRPC_ADDR: 0.0.0.0:9142
+      # App-register: the editor tiles the web UI shows point at the
+      # docserver's public (traefik-served) origin.
+      FRONTEND_APP_HANDLER_SECURE_VIEW_APP_ADDR: https://${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}
+      # Passed through to opencloud-entrypoint.sh, which renders
+      # __WORLD_OFFICE_ORIGIN__ into csp.yaml (the editor iframe origin).
+      WORLD_OFFICE_DOMAIN: ${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}
     user: "0:0"
     # mounted opencloud-entrypoint.sh generates config on first run,
     # then execs the opencloud binary (image ENTRYPOINT is /usr/bin/opencloud)
@@ -249,58 +278,162 @@ services:
           cpus: "1"
           memory: 2G
 
-  collabora:
-    # No `<<: *service-defaults`: CODE cannot run under no-new-privileges
-    # (it Elevates through file capabilities at runtime). Enumerate the other
-    # defaults explicitly instead.
-    image: ${COLLABORA_IMAGE:-collabora/code:latest}
-    container_name: opensme-collabora
+  # ── World-Office (in-house Rust WOPI docserver) ─────────────────────
+  # Replaces Collabora CODE. Unlike CODE — which cannot run under
+  # no-new-privileges (it elevates through file capabilities at runtime,
+  # hence the old cap_add MKNOD / shm_size / COLLABORA password env) — all
+  # three services below run happily under the *service-defaults anchor.
+  # Recipe from the verified single-host world-office-server demo
+  # (production-derived). YAML anchors do not cross files, so the anchor is
+  # defined at the top of THIS file.
+
+  # (1) WOPI proxy — registers the WorldOffice app provider in OpenCloud
+  #     (CS3 app-registry + WOPI handshake). Same OpenCloud image as the
+  #     main service, just a different subcommand.
+  worldoffice-collaboration:
+    <<: *service-defaults
+    image: registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix
+    container_name: opensme-worldoffice-collaboration
     restart: unless-stopped
-    init: true
-    logging:
-      driver: json-file
-      options:
-        max-size: "50m"
-        max-file: "3"
-    shm_size: 512M
-    environment:
-      aliasgroup1: https://${OPENCLOUD_DOMAIN:-cloud.opensme.graphwiz.ai}:443
-      extra_params: >-
-        --o:ssl.enable=false
-        --o:ssl.termination=true
-        --o:num_prespawn_children=4
-        --o:max_connections=200
-        --o:max_documents=100
-      domain: ${OPENSME_DOMAIN:-opensme.graphwiz.ai}
-      DONT_GEN_SSL_CERT: true
-      username: ${COLLABORA_USERNAME:-admin}
-      password: ${COLLABORA_PASSWORD:?COLLABORA_PASSWORD must be set in .env}
-    cap_add:
-      - MKNOD
-    # collabora/code 26.04 ships NO curl, wget, or shell — an in-container
-    # healthcheck is impossible, so leave the container healthcheck-less
-    # ("Up"): traefik routes it immediately and a dead coolwsd shows up as
-    # 502. (The old curl probe made newer image builds permanently unhealthy,
-    # which made traefik v3.5+ filter the router entirely → 404.)
+    # Sidecar shares the config volume but runs unprivileged and keeps its
+    # runtime state OUT of the config dir (see opencloud volume note above).
+    user: "1000:1000"
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "opencloud collaboration server"]
+    volumes:
+      - opencloud-config:/etc/opencloud
     networks:
       - opensme-net
-    labels:
-      - "traefik.enable=true"
-      - "com.centurylinklabs.watchtower.enable=false"
-      - "traefik.http.routers.collabora.rule=Host(`${COLLABORA_DOMAIN:-collabora.opensme.graphwiz.ai}`)"
-      - "traefik.http.routers.collabora.tls=true"
-      - "traefik.http.routers.collabora.entrypoints=websecure"
-      - "traefik.http.services.collabora.loadbalancer.server.port=9980"
+    environment:
+      COLLABORATION_GRPC_ADDR: 0.0.0.0:9301
+      COLLABORATION_HTTP_ADDR: 0.0.0.0:9300
+      MICRO_REGISTRY: nats-js-kv
+      MICRO_REGISTRY_ADDRESS: opencloud:9233
+      # WOPI src = THIS proxy's HTTP address (self-referential by design:
+      # OpenCloud calls back into the proxy, not the docserver).
+      COLLABORATION_WOPI_SRC: http://worldoffice-collaboration:9300
+      COLLABORATION_APP_NAME: WorldOffice
+      COLLABORATION_APP_PRODUCT: WorldOffice
+      COLLABORATION_APP_DESCRIPTION: World Office Document Server
+      # Public (traefik) origin — traefik serves a real LE cert, unlike the
+      # self-signed demo, so insecure=false is correct here.
+      COLLABORATION_APP_ADDR: https://${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}
+      COLLABORATION_APP_INSECURE: "false"
+      # Proof keys disabled: the demo deployment runs without WOPI proof
+      # verification (single-host, TLS-terminated at traefik).
+      COLLABORATION_APP_PROOF_DISABLE: "true"
+      COLLABORATION_CS3API_DATAGATEWAY_INSECURE: "true"
+      COLLABORATION_LOG_LEVEL: info
+      # INTERNAL OpenCloud URL — deliberately NOT the public https:// one:
+      # the public URL hairpins out to the edge and back and the TUS upload
+      # endpoint then 403s (verified demo fact). Inside the compose network
+      # the plain HTTP service name works.
+      OC_URL: http://opencloud:9200
+      OC_EVENTS_ENDPOINT: opencloud:9233
+      OC_JWT_SECRET: ${OC_JWT_SECRET:?OC_JWT_SECRET must be set in .env}
+      COLLABORATION_WOPI_SECRET: ${OC_JWT_SECRET:?OC_JWT_SECRET must be set in .env}
+      HOME: /var/lib/opencloud
+      OC_CONFIG_DIR: /etc/opencloud
+      # Keep the sidecar's ephemeral state off the shared config volume.
+      OC_BASE_DATA_PATH: /tmp/opencloud
     deploy:
       resources:
         limits:
-          cpus: "4"
-          memory: 4G
+          cpus: "2"
+          memory: 2G
         reservations:
+          cpus: "0.5"
+          memory: 512M
+
+  # (2) Docserver — renders/edits documents, serves the editor UI. Public
+  #     entry point for the office.<domain> vhost.
+  worldoffice-docserver:
+    <<: *service-defaults
+    image: registry.openedusuite.org/world-office/docserver:${WORLD_OFFICE_IMAGE_TAG:-latest}
+    container_name: opensme-worldoffice-docserver
+    restart: unless-stopped
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "exec /usr/local/bin/wo-docserver"]
+    environment:
+      DOCSERVER_PORT: "80"
+      # Same shared secret as opencloud + collaboration proxy (WOPI tokens
+      # pass through untouched — see WOPI_TOKEN_MODE below).
+      JWT_SECRET: ${OC_JWT_SECRET:?OC_JWT_SECRET must be set in .env}
+      WOPI_HOST_URL: http://worldoffice-collaboration:9300
+      DOCSERVER_PUBLIC_URL: https://${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}
+      WOPI_TOKEN_MODE: passthrough
+      EDITOR_UI_DIR: /app/editor-ui
+    networks:
+      - opensme-net
+    # No in-container healthcheck: the docserver image's tooling is unknown
+    # (may ship no curl/shell), and a probe that can't exec would make the
+    # container PERMANENTLY unhealthy, which makes traefik v3.5+ filter the
+    # router entirely (→ 404 — same trap as the old collabora curl probe).
+    # Leave it healthcheck-less: traefik routes immediately and a dead
+    # docserver surfaces as a 502.
+    labels:
+      - "traefik.enable=true"
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.http.routers.worldoffice.rule=Host(`${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.worldoffice.tls=true"
+      - "traefik.http.routers.worldoffice.entrypoints=websecure"
+      - "traefik.http.services.worldoffice.loadbalancer.server.port=80"
+      # Co-editing websocket router: /sessions + /ws/{id} + wss MUST reach
+      # the co-authoring service THROUGH the docserver origin — the
+      # OpenCloud gateway strips the Upgrade header and cannot proxy
+      # websockets (verified demo fact). Priority 200 wins over the
+      # catch-all worldoffice router; router/service names pair up by
+      # suffix match (worldoffice-ws → worldoffice-ws :8004).
+      - "traefik.http.routers.worldoffice-ws.rule=Host(`${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}`) && (PathPrefix(`/sessions`) || PathPrefix(`/ws`))"
+      - "traefik.http.routers.worldoffice-ws.tls=true"
+      - "traefik.http.routers.worldoffice-ws.entrypoints=websecure"
+      - "traefik.http.routers.worldoffice-ws.priority=200"
+      - "traefik.http.services.worldoffice-ws.loadbalancer.server.port=8004"
+    deploy:
+      resources:
+        limits:
           cpus: "1"
           memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  # (3) Co-authoring — collaborative session store + websocket hub for
+  #     live co-editing.
+  worldoffice-coauthoring:
+    <<: *service-defaults
+    image: registry.openedusuite.org/world-office/coauthoring-service:${WORLD_OFFICE_IMAGE_TAG:-latest}
+    container_name: opensme-worldoffice-coauthoring
+    restart: unless-stopped
+    environment:
+      SERVICE_HOST: 0.0.0.0
+      SERVICE_PORT: "8004"
+      DATABASE_PATH: /var/lib/worldoffice/data/coauthoring_sessions.db
+      RUST_LOG: info
+    # Image ships curl (verified) — a real in-container probe is possible,
+    # unlike the docserver above.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    volumes:
+      - worldoffice-coauthoring-data:/var/lib/worldoffice/data
+    networks:
+      - opensme-net
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
 
 volumes:
   opencloud-config:
   opencloud-lib:
   opencloud-data:
+  # Co-authoring session DB (SQLite) — survives container recreation.
+  worldoffice-coauthoring-data:
