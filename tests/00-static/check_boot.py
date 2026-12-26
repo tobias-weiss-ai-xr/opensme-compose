@@ -63,10 +63,6 @@ MUTABLE_IMAGES = {
     "invoiceninja",     # major-version tag (invoiceninja:5), battletested
     "gotenberg",        # major-version tag (gotenberg:8)
     "tika",             # apache/tika:latest, optional profile
-    "cms",              # crap-cms: upstream publishes :latest only
-                        # (0 GitHub releases as of 2026-10; override via
-                        # CMS_IMAGE once tags exist)
-    "crap-cms",         # see "cms" above (image base name)
     "casdoor",          # optional demo IAM, auth playground only
     "docserver",          # registry.openedusuite.org/world-office/docserver:latest — own registry, tracked intentionally
     "coauthoring-service",  # registry.openedusuite.org/world-office/coauthoring-service:latest — own registry, tracked intentionally

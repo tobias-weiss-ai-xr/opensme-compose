@@ -147,7 +147,10 @@ rules:
       - matrixdotorg/synapse:latest
       - vectorim/element-web:latest
       - lasuite/impress-y-provider:latest
-      - ghcr.io/dkluhzeb/crap-cms:latest   # upstream publishes :latest only
+      # crap-cms is version-pinned in services/cms.yml
+      # (ghcr.io/dkluhzeb/crap-cms:0.1.0-alpha.9) since 2026-12 — explicit
+      # tag satisfies image-has-tag; no :latest allowlist entry. Bump the
+      # pin deliberately with a release note.
       - rclone/rclone:latest              # evidence mirror sidecar (RCLONE_TAG)
       - lasuite/impress-backend:latest
       - lasuite/impress-frontend:latest

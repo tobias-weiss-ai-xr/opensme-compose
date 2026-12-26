@@ -11,7 +11,6 @@ ollama/ollama:latest | upstream publishes rolling tags
 registry.hrz.uni-marburg.de/dockerio-cache/chrislusf/seaweedfs:latest | upstream rolling image in optional minio overlay
 registry.openedusuite.org/world-office/docserver:latest | in-house Rust WOPI docserver (own registry, tracked intentionally)
 registry.openedusuite.org/world-office/coauthoring-service:latest | in-house co-authoring service (own registry, tracked intentionally)
-ghcr.io/dkluhzeb/crap-cms:latest | upstream publishes only :latest
 cryptpad/cryptpad:latest | upstream rolling image
 vectorim/element-web:latest | upstream rolling image
 rclone/rclone:latest | upstream rolling image used by archive/sync sidecars

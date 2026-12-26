@@ -15,8 +15,13 @@ is `tests/00-static/check_cms.py` (Layer 0, offline).
    is service `cms` behind the `cms` router. `CMS_URL` is declared in
    `.env.example` (default-off: the tile stays hidden until the operator
    sets it) and passed to `portal` and `portal-web`.
-2. **Public site under its own vhost** — `https://www.<OPENSME_DOMAIN>`
-   serves the published site; `https://www.<OPENSME_DOMAIN>/admin` is the
+2. **Authoring backend under its own vhost** — crap-cms is a HEADLESS
+   CMS: it provides the content model, uploads and the HTMX admin UI,
+   but NO public-site renderer. `https://www.<OPENSME_DOMAIN>` and
+   everything else it serves except `/admin` is the admin login, not a
+   published site. Rendering a public site (and the shop) is the
+   storefront layer's job.
+   `https://www.<OPENSME_DOMAIN>/admin` is the
    HTMX admin UI. **First login (until changed): `admin@crap.studio` /
    `admin123` — change the password immediately.**
 3. **Zero-dependency content** — crap-cms is a Rust single binary with
@@ -54,18 +59,17 @@ test -f /config/crap.toml || crap-cms init --no-input /config; exec crap-cms -C 
   scaffolded config, so config, database and uploads can never drift
   apart.
 
-## Image pin note (`:latest` by necessity)
+## Image pin note
 
-Upstream `ghcr.io/dkluhzeb/crap-cms` publishes **only `:latest`** today (0
-semver tags/releases as of 2026-10), so the image is deliberately
-mutable-by-default and allowlisted as such in
-`scripts/no-latest-allowlist.txt` and `contracts/security.yml` (and in the
-boot gate's mutable set). Compensating controls:
+Upstream `ghcr.io/dkluhzeb/crap-cms` publishes semver tags since 2026-05
+(current pin: `0.1.0-alpha.9`), so the image is version-pinned in
+`services/cms.yml` and **no longer** allowlisted as mutable in
+`scripts/no-latest-allowlist.txt`, `contracts/security.yml` or the boot
+gate's mutable set. The pin is bumped deliberately, with a release note;
+operators can still override via `CMS_IMAGE` in `.env`.
 
-* watchtower auto-updates are disabled for this container
+* watchtower auto-updates stay disabled for this container
   (`com.centurylinklabs.watchtower.enable=false`) — no silent replacements.
-* Set `CMS_IMAGE=ghcr.io/dkluhzeb/crap-cms:<tag>` in `.env` the moment
-  upstream tags a release, and drop the allowlist entries.
 
 ## Edge contract (what the gate pins)
 
@@ -103,5 +107,7 @@ python3 tests/00-static/check_cms.py
   second site means a second profile + volume decision, not a config flag.
 * **SSO for the admin UI**: the HTMX admin UI has its own bootstrap login;
   wiring it behind Zitadel is a follow-up, not part of P4-2.
-* **Headless API exposure**: the public site is served through the edge
-  only; no extra API router is published.
+* **Headless API exposure**: the public site renderer (storefront) is the
+  consumer of the gRPC API; exposing the API beyond the compose network
+  is a storefront-design decision, not part of P4-2; no extra API router
+  is published.

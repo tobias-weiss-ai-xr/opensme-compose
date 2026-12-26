@@ -28,10 +28,9 @@ x-service-defaults: &service-defaults
 services:
   cms:
     <<: *service-defaults
-    # upstream publishes :latest only today (no semver tags yet — 0
-    # GitHub releases as of 2026-10); allowlisted as mutable in
-    # tests/00-static/check_boot.py. Override to pin once tags exist.
-    image: ${CMS_IMAGE:-ghcr.io/dkluhzeb/crap-cms:latest}
+    # crap-cms publishes semver tags since 2026-05 (0.1.0-alpha.9): pinned
+    # below, watchtower opted out at the service — no longer mutable.
+    image: ${CMS_IMAGE:-ghcr.io/dkluhzeb/crap-cms:0.1.0-alpha.9}
     container_name: opensme-cms
     restart: unless-stopped
     profiles: ["cms"]

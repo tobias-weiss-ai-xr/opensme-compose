@@ -218,7 +218,7 @@ services:
 
   cms:
     # upstream publishes :latest only (0 releases as of 2026-10)
-    image: ghcr.io/dkluhzeb/crap-cms:latest
+    image: ghcr.io/dkluhzeb/crap-cms:0.1.0-alpha.9
     compose_file: services/cms.yml
     required: false
     profiles: [cms]

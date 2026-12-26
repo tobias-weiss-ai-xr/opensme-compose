@@ -119,9 +119,10 @@ def main() -> int:
     check("cms" in (cms.get("profiles") or []),
           "cms renders under the cms profile")
     image = cms.get("image") or ""
-    check(image == "${CMS_IMAGE:-ghcr.io/dkluhzeb/crap-cms:latest}",
+    check(image == "${CMS_IMAGE:-ghcr.io/dkluhzeb/crap-cms:0.1.0-alpha.9}",
           "the image default stays ${CMS_IMAGE:-ghcr.io/dkluhzeb/"
-          "crap-cms:latest} (override via CMS_IMAGE, never a second repo)")
+          "crap-cms:0.1.0-alpha.9} (override via CMS_IMAGE, never a "
+          "second repo; bump the pin deliberately, with a release note)")
     check("opensme-net" in (cms.get("networks") or []),
           "cms joins opensme-net (no new docker networks)")
     labels = cms.get("labels") or []
@@ -137,14 +138,18 @@ def main() -> int:
     limits = ((cms.get("deploy") or {}).get("resources") or {}).get("limits") or {}
     check(bool(limits.get("cpus")) and bool(limits.get("memory")),
           "cms keeps deploy.resources.limits (cpu + memory)")
-    # the :latest default is deliberate; the pin gates must stay told
+    # the image is version-pinned since 2026-12 (upstream publishes semver
+    # tags now); a mutable allowlist entry would be a silent mutation vector
     allowlist = ALLOWLIST.read_text() if ALLOWLIST.exists() else ""
-    check("ghcr.io/dkluhzeb/crap-cms:latest" in allowlist,
-          "scripts/no-latest-allowlist.txt keeps the crap-cms entry (the "
-          ":latest default is declared, not accidental)")
+    check("crap-cms:latest" not in allowlist,
+          "scripts/no-latest-allowlist.txt no longer lists crap-cms (the "
+          "image is pinned, not mutable)")
     security = SECURITY.read_text() if SECURITY.exists() else ""
-    check("ghcr.io/dkluhzeb/crap-cms:latest" in security,
-          "contracts/security.yml keeps the crap-cms mutable-image entry")
+    check("crap-cms:latest" not in security,
+          "contracts/security.yml no longer keeps the crap-cms mutable "
+          "image entry (pinned now)")
+    check("crap-cms:0.1.0-alpha.9" in security,
+          "contracts/security.yml keeps the pinned crap-cms version")
 
     # ── 2. volume: named cms-data content volume ─────────────────────────
     room.info("Check 2: named content volume cms-data (config + SQLite)")

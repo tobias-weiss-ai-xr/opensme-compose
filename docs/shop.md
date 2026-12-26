@@ -8,10 +8,17 @@ step (see *Enable it* below).
 
 This is the **feature view**: how a customer reaches the shop — the
 portal **Shop** tile and the `shop.*` vhost. The engine is RaisFast, a
-Rust single binary (products, cart, orders, payments, blog/pages and an
-embedded React admin) with **embedded SQLite** — zero external database
-dependencies, the whole state lives in one volume. The gate that pins all
-of it offline is `tests/00-static/check_shop.py` (Layer 0).
+Rust single binary providing a backend-as-a-service + headless CMS
+(content types, admin, payments/OAuth plumbing) with **embedded SQLite**
+— zero external database dependencies, the whole state lives in one
+volume. **Status caveat: RaisFast ships NO public storefront** — a
+brand-new instance serves only its admin/API surface, which is why the
+`shop.*` vhost currently 404s at `/`. The spec-level wiring below is the
+substrate; the basic customer-facing shop path (products + Stripe
+payment links) is designed in
+`docs/superpowers/specs/2026-12-26-basic-web-shop-design.md`. The gate
+that pins the wiring offline is `tests/00-static/check_shop.py`
+(Layer 0).
 
 ## What a user gets
 
