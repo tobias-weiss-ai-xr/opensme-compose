@@ -120,8 +120,8 @@ no-frills eval account `testuser` / `eval2026`).
 4. **Start core services** via the Makefile:
    ```bash
    make up PROFILE=soho      # 4c/8G — core + Zitadel (7 containers)
-   make up PROFILE=small     # 8c/24G — core + office: OpenCloud + Collabora (10 containers)
-   make up PROFILE=medium    # 16c/48G — core + office + mail: Stalwart + SOGo (12 containers)
+   make up PROFILE=small     # 8c/24G — core + office: OpenCloud + World-Office (12 containers)
+   make up PROFILE=medium    # 16c/48G — core + office + mail: Stalwart + SOGo (14 containers)
    ```
 5. **Add features (overlays)** — each feature is a separate Compose file:
    ```bash
@@ -186,14 +186,14 @@ Raspberry Pi 5). Sizing and the per-tier resource budgets are detailed in
 | Lizenz-Fußabdruck der Bausteine (CE/EE) | `docs/LICENSING.md` |
 | **Portal** | Next.js frontend + Rust/Axum backend — the single entry point with service tiles, AI assistant, internal notes, polls and tasks |
 | **Files** | [OpenCloud](https://opencloud.eu/) — sync, share, collaborate |
-| **Office** | [Collabora](https://www.collaboraoffice.com/) — real-time document editing in the browser |
+| **Office** | World-Office — in-house Rust WOPI docserver; real-time document editing in the browser |
 | **Mail** | [Stalwart](https://stalw.art/) — modern Rust SMTP/IMAP server |
 | **Groupware** | [SOGo](https://www.sogo.nu/) — webmail, calendar, contacts |
 | **Public calendar** | [calrs](https://github.com/olivierlambert/calrs) — self-hosted booking pages for video-consultation slots, backed by a dedicated Radicale CalDAV store (public page is free/busy-only) |
 | **Object storage** | [SeaweedFS](https://github.com/seaweedfs/seaweedfs) — S3-compatible storage for production OpenCloud (optional) |
 | **Invoicing** | [Invoice Ninja](https://invoiceninja.com/) — billing, OIDC SSO (optional) |
 | **Documents** | [Paperless-ngx](https://docs.paperless-ngx.com/) — document management with OCR (optional) |
-| **Collaboration** | [CryptPad](https://cryptpad.org/) — collaborative docs (optional) |
+| **Co-editing** | [CryptPad](https://cryptpad.org/) — collaborative docs (optional) |
 | **Chat** | Matrix — [Synapse](https://matrix.org/) + [Element](https://element.io/) (optional) |
 | **Notes** | [Impress](https://lasuite.impress/) — collaborative note-taking (optional) |
 | **Ticketing** | [Nosdesk](https://nosdesk.com/) — Rust helpdesk: tickets, kanban, knowledge base (optional) |
@@ -226,7 +226,7 @@ graph TB
 
     subgraph Files ["Files & Office"]
         OpenCloud["OpenCloud<br/>File sync & share"]
-        Collabora["Collabora<br/>Online office"]
+        WorldOffice["World-Office<br/>Online office"]
     end
 
     subgraph Mail ["Mail & Groupware"]
@@ -244,7 +244,7 @@ graph TB
     Traefik --> Portal
     Traefik --> Zitadel
     Traefik --> OpenCloud
-    Traefik --> Collabora
+    Traefik --> WorldOffice
     Traefik --> Stalwart
     Traefik --> SOGo
 
@@ -259,7 +259,7 @@ graph TB
     style Portal fill:#0c1626,stroke:#2dd4bf,color:#e3ecff
     style Zitadel fill:#0c1626,stroke:#55a3fb,color:#e3ecff
     style OpenCloud fill:#0c1626,stroke:#2dd4bf,color:#e3ecff
-    style Collabora fill:#0c1626,stroke:#2dd4bf,color:#e3ecff
+    style WorldOffice fill:#0c1626,stroke:#2dd4bf,color:#e3ecff
     style Stalwart fill:#0c1626,stroke:#55a3fb,color:#e3ecff
     style SOGo fill:#0c1626,stroke:#55a3fb,color:#e3ecff
     style Postgres fill:#1a4fae,stroke:#2f7ff2,color:#fff
@@ -292,7 +292,7 @@ or `--profile`. Files merge left-to-right — **last file wins**.
 | `docker-compose.yml` | Portal, Traefik, PostgreSQL, Redis, Memcached, Public Calendar | `portal.*` | Always (core) |
 | `idm/zitadel.yml` | Zitadel (IAM/SSO) | `auth.*` | SSO / IAM (default) |
 | `idm/casdoor.yml` | Casdoor (lightweight IAM) | `auth.*` | Alternative IAM (128 MB) |
-| `opencloud/opencloud.yml` | OpenCloud + Collabora | `cloud.*`, `collabora.*` | Files & office |
+| `opencloud/opencloud.yml` | OpenCloud + World-Office | `cloud.*`, `office.*` | Files & office |
 | `opencloud/minio.yml` | SeaweedFS (S3 storage) | `minio.*` | Production storage |
 | `mail/stalwart.yml` + `mail/sogo.yml` | Mail + groupware | `mail.*`, `webmail.*` | Default mail backend |
 | `mail/mailcow-dockerized` (submodule) | Full mailcow stack | `mail.*` | Alternative backend — strict XOR, see below |
@@ -463,7 +463,7 @@ openSME-compose/
 ├── .env.example              # All configuration variables
 ├── Makefile                  # Tier deployment + test pyramid
 ├── idm/                      # Zitadel / Casdoor overlays (SSO)
-├── opencloud/                # OpenCloud + Collabora overlay
+├── opencloud/                # OpenCloud + World-Office overlay
 ├── mail/                     # Stalwart + SOGo overlays (mailcow is a submodule)
 ├── services/                 # Optional service overlays (invoice, paperless, chat, …)
 ├── monitoring/               # Agent + Ollama overlays, Grafana dashboard, Nix defs
@@ -539,7 +539,7 @@ or [graphwiz.ai](https://graphwiz.ai).
 
 Built with [Axum](https://github.com/tokio-rs/axum), [Traefik](https://traefik.io/),
 [Zitadel](https://zitadel.com/), [OpenCloud](https://opencloud.eu/),
-[Collabora](https://www.collaboraoffice.com/), [Stalwart](https://stalw.art/),
+World-Office, [Stalwart](https://stalw.art/),
 [SOGo](https://www.sogo.nu/), [PostgreSQL](https://www.postgresql.org/),
 [SeaweedFS](https://github.com/seaweedfs/seaweedfs) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
 

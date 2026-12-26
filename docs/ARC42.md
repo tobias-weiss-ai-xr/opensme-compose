@@ -47,7 +47,8 @@ Schichtenlogik der Compose-Files:
 docker-compose.yml (Kern: Traefik, PostgreSQL, Redis, Memcached, Portal,
                     VC: livekit-server + vc-room)
   + idm/*.yml            Identität (Zitadel, alternativ Casdoor)
-  + opencloud/*.yml      Files/Office + SeaweedFS-S3 (Produktion)
+  + opencloud/*.yml      Files/Office (OpenCloud + World-Office) +
+                          SeaweedFS-S3 (Produktion)
   + mail/*.yml           Stalwart SMTP/IMAP + SOGo Groupware
   + services/*.yml       optionale Fachdienste (Profile: workflow, invoice,
                           archive, notes, support, cms, calendar, chat,
@@ -100,7 +101,7 @@ Retention).
 - **Funktionskatalog (Portal-Tiles)**: Das Portal zeigt genau die
   SME-Geschäftsfunktionen (OpenCloud, Webmail, Workflow, Invoice,
   Archive, Chat, Notes, Support, Website, Shop, Calendar) — jede nur wenn
-  ihre URL konfiguriert ist, keine Infrastruktur-Tiles (IdP, Collabora,
+  ihre URL konfiguriert ist, keine Infrastruktur-Tiles (IdP, World-Office,
   Mail-Backend). Contract: `contracts/tiles.yml`, geprüft von
   `tests/00-static/check_tiles.py`.
 - **Interoperabilität (Saga-Mechanismen)**: Jeder Saga-Schritt reitet auf
