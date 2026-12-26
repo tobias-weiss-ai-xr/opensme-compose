@@ -5,7 +5,7 @@
 # Core + OpenCloud + Collabora + Stalwart + SOGo + Paperless + Tika.
 # Everything enabled except optional chat/collab/element/notes.
 #
-# Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:mail/stalwart.yml:mail/sogo.yml:services/paperless.yml:profiles/medium.yml"
+# Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:mail/stalwart.yml:mail/sogo.yml:profiles/medium.yml"
 # ═══════════════════════════════════════════════════════════════
 #
 # P5-2 quota sizing (scripts/factory-quota.py is the ONLY consumer): the

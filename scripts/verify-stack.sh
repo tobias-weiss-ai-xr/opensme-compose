@@ -131,15 +131,31 @@ probe() {
   fi
 }
 
+probe_if() {  # probe only when the backing container runs — optional
+  # modules (paperless, notes, matrix, mail) are opt-in overlays since the
+  # tier defaults were stripped to the features grid
+  # (opensme.graphwiz.ai/#funktionen); a smaller stack is a PASS shape.
+  local name="$1" ctr="$2"; shift 2
+  if ! docker ps --format '{{.Names}}' | grep -qx "$ctr"; then
+    if [[ "$DRY_RUN" == true ]]; then
+      info "  probe ${name} -> skipped (${ctr} not running)"
+    else
+      ok "  ${name} skipped (${ctr} not running — optional module)"
+    fi
+    return 0
+  fi
+  probe "$name" "$@"
+}
+
 check_endpoints() {
   info "Endpoint probes…"
   probe "IdP"        "https://${IDP_DOMAIN}/healthz"
   probe "Portal"     "https://${PORTAL_DOMAIN}/"
-  probe "OpenCloud"  "https://${OPENCLOUD_DOMAIN}/"
-  probe "Webmail"    "https://${SOGO_DOMAIN}/de/"
-  probe "Paperless"  "https://${PAPERLESS_DOMAIN}/accounts/login/"
-  probe "Notes"      "https://${NOTES_DOMAIN}/api/v1.0/authenticate/" "3"
-  probe "Matrix"     "https://${MATRIX_DOMAIN}/_matrix/client/versions"
+  probe_if "OpenCloud"  "opensme-opencloud" "https://${OPENCLOUD_DOMAIN}/"
+  probe_if "Webmail"    "opensme-sogo6-server" "https://${SOGO_DOMAIN}/de/"
+  probe_if "Paperless"  "opensme-paperless" "https://${PAPERLESS_DOMAIN}/accounts/login/"
+  probe_if "Notes"      "opensme-notes-backend" "https://${NOTES_DOMAIN}/api/v1.0/authenticate/" "3"
+  probe_if "Matrix"     "opensme-tuwunel" "https://${MATRIX_DOMAIN}/_matrix/client/versions"
 }
 
 # ── SSO matrix ────────────────────────────────────────────────────────────

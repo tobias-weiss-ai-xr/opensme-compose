@@ -94,7 +94,6 @@ no-frills eval account `testuser` / `eval2026`).
 > ```bash
 > git clone https://github.com/tobias-weiss-ai-xr/openSME-compose.git && cd openSME-compose
 > ./scripts/init-env.sh                       # secure .env — then edit your domains
-> make paperless-oidc-image                   # SSO-enabled Paperless fork (skip for soho)
 > export COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml"
 > docker compose run --rm zitadel init
 > docker compose run --rm --user 0:0 zitadel setup --masterkeyFile /secrets/masterkey --steps /steps.yaml
@@ -106,10 +105,11 @@ no-frills eval account `testuser` / `eval2026`).
 
 1. **Clone & configure** — `./scripts/init-env.sh` generates a secure `.env`
    (every `CHANGEME_*` becomes a random value). Set your domains in `.env`.
-2. **Build the Paperless fork image** (small/medium tiers only) — the
+2. **Optional: build the Paperless fork image** (only if you enable the
+   opt-in documents-archive module later) —
    `paperless` profile ships an OIDC-enabled Paperless-ngx fork: stock
    Paperless cannot do Zitadel SSO.
-   `make paperless-oidc-image`. Skip for `PROFILE=soho`.
+   `make paperless-oidc-image`.
 3. **Initialize Zitadel** on the fresh database (both commands idempotent):
    ```bash
    export COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml"
@@ -120,8 +120,8 @@ no-frills eval account `testuser` / `eval2026`).
 4. **Start core services** via the Makefile:
    ```bash
    make up PROFILE=soho      # 4c/8G — core + Zitadel (7 containers)
-   make up PROFILE=small     # 8c/24G — core + office + paperless (12 containers)
-   make up PROFILE=medium    # 16c/48G — core + office + mail + paperless (14 containers)
+   make up PROFILE=small     # 8c/24G — core + office: OpenCloud + Collabora (10 containers)
+   make up PROFILE=medium    # 16c/48G — core + office + mail: Stalwart + SOGo (12 containers)
    ```
 5. **Add features (overlays)** — each feature is a separate Compose file:
    ```bash
@@ -133,12 +133,14 @@ no-frills eval account `testuser` / `eval2026`).
    export COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:mail/stalwart.yml:mail/sogo.yml"
    docker compose up -d
 
-   # With optional services (profiles)
+   # Optional modules — each overlay file + its profile, on top of the chain
+   # above (the tier defaults do NOT ship them):
+   export COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:services/invoice-ninja.yml:services/paperless.yml"
    docker compose --profile invoice --profile paperless up -d   # invoicing + documents
    docker compose --profile chat --profile element up -d        # Matrix chat
-   docker compose --profile collab up -d                       # CryptPad
-   docker compose --profile notes up -d                        # collaborative notes
-   docker compose --profile surveys up -d                      # LimeSurvey
+   docker compose --profile collab up -d                        # CryptPad
+   docker compose --profile notes up -d                         # collaborative notes
+   docker compose --profile surveys up -d                       # LimeSurvey
    ```
 
 > **OIDC-backed overlays need their client registered before first boot.**

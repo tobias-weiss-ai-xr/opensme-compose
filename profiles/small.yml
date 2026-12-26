@@ -5,7 +5,7 @@
 # Core + OpenCloud + Paperless (+ optional Tika for enhanced OCR).
 # Skips: Collabora (OpenCloud handles basic editing), Stalwart, SOGo.
 #
-# Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:services/paperless.yml:profiles/small.yml"
+# Use: COMPOSE_FILE="docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:profiles/small.yml"
 # ═══════════════════════════════════════════════════════════════
 #
 # P5-2 quota sizing (scripts/factory-quota.py is the ONLY consumer): the
@@ -140,8 +140,11 @@ services:
           memory: 1G
 
   collabora:
-    profiles:
-      - donotstart
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1.5G
 
   stalwart:
     profiles:
