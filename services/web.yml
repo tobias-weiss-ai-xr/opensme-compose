@@ -25,7 +25,7 @@ x-web-env: &web-env
   CMS_LOGIN_EMAIL: ${WEB_CMS_EMAIL:-}
   CMS_LOGIN_PASSWORD: ${WEB_CMS_PASSWORD:-}
 
-service-defaults: &service-defaults
+x-service-defaults: &service-defaults
   init: true
   security_opt:
     - no-new-privileges:true
