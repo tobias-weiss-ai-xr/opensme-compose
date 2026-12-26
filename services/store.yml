@@ -75,6 +75,7 @@ services:
       # it the router binds shop.<OPENSME_DOMAIN> — a host nothing resolves.
       - "traefik.http.routers.store.rule=Host(`${SHOP_DOMAIN:-shop.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)"
       - "traefik.http.routers.store.tls=true"
+      - "traefik.http.routers.store.tls.certresolver=mytlschallenge"
       - "traefik.http.routers.store.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
       - "traefik.http.routers.store.middlewares=security-headers@docker"
