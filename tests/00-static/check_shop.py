@@ -124,6 +124,8 @@ def main() -> int:
         ("websecure entrypoint",
          "traefik.http.routers.store.entrypoints=websecure"),
         ("TLS on", "traefik.http.routers.store.tls=true"),
+        ("LE certresolver on the shop vhost",
+         "traefik.http.routers.store.tls.certresolver=mytlschallenge"),
         (f"loadbalancer port {BACKEND_PORT}",
          f"traefik.http.services.store.loadbalancer.server.port="
          f"{BACKEND_PORT}"),
