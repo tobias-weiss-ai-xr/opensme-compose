@@ -340,13 +340,19 @@ services:
         condition: service_started
         restart: true
     healthcheck:
-      # Only the loopback listener matters (no HTTP surface): prove the IMAP
-      # port accepts a TCP connection inside the shared netns.
-      test: ["CMD", "python3", "-c", "import socket;socket.create_connection(('127.0.0.1',11143),5).close()"]
+      # restart: unless-stopped only fires on exit, never on a hang: this probe
+      # dials the IMAP listener itself (read the greeting, round-trip a NOOP)
+      # so a wedged bridge flips unhealthy and docker restarts it. It MUST run
+      # inside the container and target the netns LOOPBACK only (127.0.0.1 is
+      # the deliberate bind, see above): a docker publish DNATs to the
+      # container IP and could never reach a loopback listener, and the
+      # python3 the image already ships (the entrypoint uses it) is the only
+      # probe tool guaranteed to be there.
+      test: ["CMD", "python3", "-c", "import socket;s=socket.create_connection(('127.0.0.1',11143),5);f=s.makefile('rb');g=f.readline();s.sendall(b'A1 NOOP\\r\\n');r=f.readline();f.close();s.close();raise SystemExit(0 if g.startswith(b'* OK') and r.startswith(b'A1 OK') else 1)"]
       interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     deploy:
       resources:
         limits:

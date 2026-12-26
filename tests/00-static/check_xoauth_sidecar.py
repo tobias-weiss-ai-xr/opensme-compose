@@ -15,6 +15,12 @@ This check proves the whole thing OFFLINE (no stack, no Stalwart, no Zitadel):
                  listener stays loopback-only, every ${PAPERLESS_XOAUTH_*} var
                  is documented in .env.example and the fail-closed ones are
                  non-empty there (docker compose config renders from it).
+                 T-302: the service carries a healthcheck whose probe is
+                 exec-form CMD (no CMD-SHELL), drives IMAP traffic (greeting
+                 read + NOOP round-trip) against 127.0.0.1:11143 with the
+                 image's python3, and carries the 30s/5s/3/15s tuning — and
+                 the service itself stays restart: unless-stopped on
+                 user: "1000:1000".
                  NOTE: the 11143 endpoint is NOT published on the owner — a
                  docker publish DNATs to the container IP and therefore can
                  never reach a loopback-only listener, and contracts/ports.yml
@@ -341,9 +347,13 @@ def check_wiring(result):
         return
 
     # netns discipline: passenger of paperless-ngx, owner carries the names
+    # (T-302 phrasing: the service must declare NO networks:/ports:/
+    # extra_hosts: and no STANDALONE network_mode — the only permissible
+    # network_mode is the passenger pin 'service:paperless-ngx' itself).
     if svc.get("network_mode") != f"service:{OWNER}":
-        result.fail(f"{SERVICE}: network_mode must be 'service:{OWNER}' "
-                    f"(got {svc.get('network_mode')!r})")
+        result.fail(f"{SERVICE}: network_mode must be the passenger pin "
+                    f"'service:{OWNER}' — no standalone network_mode "
+                    f"(bridge/host/none) (got {svc.get('network_mode')!r})")
     else:
         result.ok(f"{SERVICE}: passenger of {OWNER} (shared netns)")
     for forbidden in ("ports", "networks", "extra_hosts"):
@@ -369,10 +379,58 @@ def check_wiring(result):
         result.ok(f"{SERVICE}: resource limits {limits}")
     else:
         result.fail(f"{SERVICE}: missing deploy.resources.limits cpus+memory")
-    if (svc.get("healthcheck") or {}).get("test"):
-        result.ok(f"{SERVICE}: healthcheck declared")
+    # T-302: the probe must exercise the IMAP bridge itself, in exec form,
+    # from inside the shared netns — a connect-only probe waves a wedged
+    # listener through, and CMD-SHELL drags a shell onto the health path.
+    health = svc.get("healthcheck") or {}
+    test = health.get("test")
+    if isinstance(test, list) and test and test[0] == "CMD":
+        result.ok(f"{SERVICE}: healthcheck test is exec-form CMD "
+                  "(not CMD-SHELL — the health path stays shell-free)")
     else:
-        result.fail(f"{SERVICE}: long-running service without a healthcheck")
+        result.fail(f"{SERVICE}: healthcheck test must be exec-form "
+                    f"[CMD, ...], not CMD-SHELL (got {test!r})")
+    probe = " ".join(str(part) for part in (test or []))
+    if "127.0.0.1" in probe and "11143" in probe:
+        result.ok(f"{SERVICE}: healthcheck probes the netns loopback listener "
+                  "(127.0.0.1:11143 — a publish could never reach a "
+                  "loopback bind, so the probe must run in the container)")
+    else:
+        result.fail(f"{SERVICE}: healthcheck must target 127.0.0.1:11143 "
+                    f"(got {probe!r})")
+    if "python3" in probe:
+        result.ok(f"{SERVICE}: healthcheck runs python3 (the entrypoint "
+                  "already proves the image ships it)")
+    else:
+        result.fail(f"{SERVICE}: healthcheck must use python3 — the only "
+                    "interpreter the image guarantees")
+    if any(word in probe for word in ("NOOP", "readline", "recv")):
+        result.ok(f"{SERVICE}: healthcheck drives IMAP traffic (greeting read "
+                  "+ NOOP round-trip — a wedged listener still accepts TCP)")
+    else:
+        result.fail(f"{SERVICE}: healthcheck must read the greeting or send "
+                    "NOOP, not just open a socket")
+    for key, want in (("interval", "30s"), ("timeout", "5s"),
+                      ("retries", "3"), ("start_period", "15s")):
+        got = health.get(key)
+        if str(got) == want:
+            result.ok(f"{SERVICE}: healthcheck {key}: {got}")
+        else:
+            result.fail(f"{SERVICE}: healthcheck {key} must be {want} "
+                        f"(got {got!r})")
+
+    # T-302: lifecycle + privilege pins
+    if svc.get("restart") == "unless-stopped":
+        result.ok(f"{SERVICE}: restart: unless-stopped (docker revives a dead "
+                  "bridge; the healthcheck covers the wedged case)")
+    else:
+        result.fail(f"{SERVICE}: restart must be unless-stopped "
+                    f"(got {svc.get('restart')!r})")
+    if str(svc.get("user") or "") == "1000:1000":
+        result.ok(f"{SERVICE}: runs as user 1000:1000 (no privilege at all)")
+    else:
+        result.fail(f"{SERVICE}: user must be 1000:1000 "
+                    f"(got {svc.get('user')!r})")
 
     env = svc.get("environment") or {}
     for key in ("SIDECAR_PASSWORD", "TOKEN_URL", "TOKEN_CLIENT_ID",
