@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block desc %}{{ product.summary }}{% endblock %}
+{% block content %}
+<article class="page product-detail">
+  <h1>{{ product.name }}</h1>
+  {% if !product.summary.is_empty() %}<p class="tagline">{{ product.summary }}</p>{% endif %}
+  <div class="product-row">
+    {% if !product.image.is_empty() %}<img class="product-img" src="{{ product.image }}" alt="{{ product.name }}">{% endif %}
+    <div class="product-buy">
+      {% if !product.price.is_empty() %}<p class="price price-large">{{ product.price }}</p>{% endif %}
+      {% if !product.buy_href.is_empty() %}
+      <a class="btn btn-large" href="{{ product.buy_href }}">Jetzt kaufen</a>
+      <p class="buy-note">Sichere Zahlung über Stripe. Versand und Rechnung erhalten Sie direkt nach dem Kauf.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% if !description_html.is_empty() %}<div class="prose">{{ description_html|safe }}</div>{% endif %}
+</article>
+{% endblock %}

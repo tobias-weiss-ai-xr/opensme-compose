@@ -244,6 +244,72 @@ def main() -> int:
     check("cms.md" in index,
           "docs/README.md indexes docs/cms.md (docs-as-contract)")
 
+    # ── 7. basic pack + JSON gateway sidecar (web+shop redesign) ────────
+    room.info("Check 7: cms-basic-pack + crap-rest sidecar (www.* "
+              "storefront substrate)")
+    pack = ROOT / "bootstrap" / "cms-basic-pack"
+    for rel, why in (
+        ("collections/pages.lua", "pages collection (Home + legal pages)"),
+        ("collections/services.lua", "services collection"),
+        ("collections/products.lua", "products collection (payment_link_url)"),
+        ("collections/testimonials.lua", "testimonials collection"),
+        ("collections/inquiries.lua", "inquiries collection (create=anyone)"),
+        ("globals/site_settings.lua", "site_settings global (company + Impressum)"),
+        ("globals/navigation.lua", "navigation global"),
+        ("globals/footer.lua", "footer global"),
+        ("hooks/auto_slug.lua", "auto_slug field hook"),
+        ("hooks/notify_inquiry.lua", "inquiry notify hook"),
+        ("jobs/process_inquiry.lua", "inquiry email job (CRAP_INQUIRY_TO)"),
+        ("access/anyone.lua", "public read access helper"),
+        ("access/authenticated.lua", "authenticated access helper"),
+        ("access/admin_only.lua", "admin access helper"),
+        ("crap-email.snippet.toml", "[email] toml snippet for the seed"),
+        ("README.md", "pack README (what each file does)"),
+    ):
+        check((pack / rel).exists(), f"cms-basic-pack ships {rel} ({why})")
+    seed = ROOT / "bootstrap" / "cms-seed.sh"
+    check(seed.exists() and (seed.stat().st_mode & 0o111) != 0,
+          "bootstrap/cms-seed.sh exists and is executable")
+    seed_text = seed.read_text() if seed.exists() else ""
+    check("--dry-run" in seed_text,
+          "cms-seed.sh supports --dry-run (offline gate can verify "
+          "idempotence without touching a stack)")
+    check("restart" in seed_text.lower(),
+          "cms-seed.sh restarts the cms so new schemas load")
+    rest = (cms_file.get("services") or {}).get("cms-rest") or {}
+    check(bool(rest), "services/cms.yml declares the cms-rest sidecar")
+    if rest:
+        check(rest.get("image") == "${CMS_REST_IMAGE:-ghcr.io/dkluhzeb/"
+              "crap-rest:0.1.0-alpha.9}",
+              "cms-rest image version-locked to the cms train "
+              "(0.1.0-alpha.9, same upstream alpha line)")
+        check("cms" in (rest.get("profiles") or []),
+              "cms-rest renders under the cms profile")
+        check("cms" in (rest.get("depends_on") or []),
+              "cms-rest depends on cms")
+        rest_labels = rest.get("labels") or []
+        check(not any("traefik" in str(l) for l in rest_labels),
+              "cms-rest has NO traefik labels (internal-only: the JSON "
+              "gateway is never exposed at the edge)")
+        check(any("watchtower.enable=false" in str(l) for l in rest_labels),
+              "cms-rest opts out of watchtower (alpha images move "
+              "deliberately, never silently)")
+        rest_limits = ((rest.get("deploy") or {}).get("resources") or {}
+                       ).get("limits") or {}
+        check(bool(rest_limits.get("cpus")) and bool(rest_limits.get("memory")),
+              "cms-rest keeps deploy.resources.limits")
+        check("opensme-net" in (rest.get("networks") or []),
+              "cms-rest joins opensme-net (no new networks)")
+    cms_env = cms.get("environment") or {}
+    check(cms_env.get("CRAP_INQUIRY_TO") == "${CMS_INQUIRY_TO:-}",
+          "cms receives CRAP_INQUIRY_TO default-off (inquiry mail needs "
+          "an explicit operational mailbox)")
+    check(cms_env.get("CRAP_SMTP_HOST") == "${CMS_SMTP_HOST:-}",
+          "cms receives CRAP_SMTP_HOST from CMS_SMTP_HOST (relay comes "
+          "from the operator, not hardcoded)")
+    check("CMS_INQUIRY_TO=" in env_example and "CMS_REST_IMAGE=" in env_example,
+          ".env.example declares CMS_INQUIRY_TO + CMS_REST_IMAGE")
+
     return 0 if room.summary() else 1
 
 

@@ -233,6 +233,28 @@ services:
     resource_limits:
       memory: 512M
 
+  web:
+    # storefront (basic website + shop): LOCALLY BUILT on the runtime
+    # host from images/web (see images/web/BUILD.md) — never pulled
+    image: opensme/web:0.1.0
+    compose_file: services/web.yml
+    required: false
+    profiles: [www]
+    host_ports: []
+    healthcheck: true
+    networks: [opensme-net]
+    depends_on: [cms, cms-rest]
+    volumes: []
+    env:
+      - WEB_IMAGE
+      - WEB_COMPANY_NAME
+      - WEB_CMS_EMAIL
+      - WEB_CMS_PASSWORD
+      - WEB_CACHE_TTL_SECS
+    traefik_labels: true
+    resource_limits:
+      memory: 256M
+
   store:
     # local build from the pinned v0.4.2 release artifact (sha256-verified)
     image: raisfast:0.4.2

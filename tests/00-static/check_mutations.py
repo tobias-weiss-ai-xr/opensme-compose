@@ -219,6 +219,29 @@ MUTATIONS = [
               "the backtick-quoted form must stay pinned",
     },
     {
+        "name": "web-priority-collapsed",
+        "file": "services/web.yml",
+        "old": "- \"traefik.http.routers.web.priority=50\"",
+        "new": "- \"traefik.http.routers.web.priority=1\"",
+        "check": "tests/00-static/check_web.py",
+        "why": "the storefront gate: the explicit priority split is the ONLY "
+              "thing keeping /admin on the cms router — both routers share "
+              "the identical Host(www.*) rule, and collapsing the storefront "
+              "priority back to a rule-length tie re-opens the undefined-"
+              "routing class where the admin surface lands on the wrong "
+              "backend",
+    },
+    {
+        "name": "web-image-registry-pinned",
+        "file": "services/web.yml",
+        "old": "image: ${WEB_IMAGE:-opensme/web:0.1.0}",
+        "new": "image: ${WEB_IMAGE:-ghcr.io/opensme/web:latest}",
+        "check": "tests/00-static/check_web.py",
+        "why": "the storefront image is LOCALLY BUILT from images/web — a "
+              "registry default (worse: :latest) would pull an image that "
+              "does not exist / silently drift; the local tag pin must stay",
+    },
+    {
         "name": "surveys-host-rule-unquoted",
         "file": "services/limesurvey.yml",
         "old": "traefik.http.routers.surveys.rule=Host(`${SURVEYS_DOMAIN:-surveys.${OPENSME_DOMAIN:-opensme.graphwiz.ai}}`)",

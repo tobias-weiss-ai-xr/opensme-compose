@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Leistungen{% endblock %}
+{% block content %}
+<h1>Leistungen</h1>
+{% if !services.is_empty() %}
+<div class="cards">
+  {% for s in services %}
+  <a class="card" href="{{ s.href }}">
+    <h3>{{ s.title }}</h3>
+    {% if !s.summary.is_empty() %}<p>{{ s.summary }}</p>{% endif %}
+    {% if !s.price_hint.is_empty() %}<p class="price-hint">{{ s.price_hint }}</p>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">Aktuell sind keine Leistungen veröffentlicht.</p>
+{% endif %}
+{% endblock %}

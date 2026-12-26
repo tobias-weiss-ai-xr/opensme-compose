@@ -1,0 +1,89 @@
+# Website storefront (`opensme-web`)
+
+The public customer website + basic shop at `www.${OPENSME_DOMAIN}`.
+Renders content authored in the crap-cms admin (see `docs/cms.md`)
+through the internal JSON gateway (`cms-rest`). Compose fragment:
+`services/web.yml`, image built locally from `images/web/`
+(see `images/web/BUILD.md`), enabled with the **`www`** profile.
+
+## Architecture
+
+```
+Browser ── traefik ── www.* ──┬─ priority 100 → cms (admin UI + uploads)
+                              └─ priority  50 → web (storefront, all pages)
+web ── http://cms-rest:8080 ── gRPC ── cms ── cms-data (SQLite + uploads)
+```
+
+- **Priority split:** both routers share the `Host(www.*)` rule. Traefik
+  picks the higher priority first; the cms router pins `priority=100`
+  (admin), the storefront `priority=50` (everything else). Equal-length
+  rules without explicit priorities would misroute — this split is
+  gate-pinned by `check_web.py`.
+- **cms-rest** (`ghcr.io/dkluhzeb/crap-rest:0.1.0-alpha.9`, version-locked
+  to the cms alpha train) is the JSON re-exposure of the CMS gRPC API.
+  It is INTERNAL ONLY — no traefik labels, reachable solely on
+  `opensme-net`. The storefront never talks gRPC itself.
+- **Stateless web tier:** the storefront keeps no volumes, no sessions,
+  no secrets. Content lives in the `cms-data` volume; rendered pages
+  are re-fetched every `WEB_CACHE_TTL_SECS` (default 60).
+
+## Resilience: stale-while-error
+
+If the CMS (or the gateway) is down, the storefront serves the **last
+good snapshot** per content key instead of an error page. On a fresh
+install with no snapshot it falls back to a minimal scaffold with
+`WEB_COMPANY_NAME` as the brand. The homepage never breaks.
+
+## Content model
+
+Authored in the cms admin, shipped by `bootstrap/cms-basic-pack`
+(installed idempotently with `bootstrap/cms-seed.sh`):
+
+| Collection / global | Renders |
+|---|---|
+| `pages` (slug `home`) | homepage hero + intro |
+| `pages` (slug `impressum` / `datenschutz`) | legal pages (`/impressum`, `/datenschutz`); Impressum auto-appends the site_settings legal facts |
+| `services` | `/leistungen` list + detail |
+| `products` | `/produkte` list + detail |
+| `testimonials` | homepage quotes |
+| `inquiries` | `/kontakt` form target (create = public) |
+| `site_settings` | company name, tagline, contact, accent color, Impressum facts |
+| `navigation` / `footer` | header menu / footer links |
+
+## Shop rail (v1)
+
+Products are documents with an optional `payment_link_url` — a **Stripe
+Payment Link created in the company's Invoice Ninja gateway** (one
+Stripe account, see `docs/payments.md`). Rendering rules:
+
+- Product with `payment_link_url` → buy button (`Jetzt kaufen`),
+  checkout happens on Stripe (PCI stays at Stripe).
+- Product without the link → informational page, **no buy button**.
+- No cart, no checkout session, no secrets in the web tier. Payment
+  amounts stay authoritative in Invoice Ninja/Stripe.
+
+## Contact form
+
+`POST /kontakt` validates (name, plausible email, message ≤ 5000
+chars), includes a hidden honeypot field (`company` — bots fill it,
+silently discarded), then persists the inquiry into the `inquiries`
+collection via the internal gateway (public create access). The
+inquiry always persists even when mail is not configured; when
+`CMS_INQUIRY_TO` is set, the CMS `process_inquiry` job additionally
+emails a notification through the configured SMTP relay.
+
+## Build & config
+
+- Binary: `images/web` (axum + askama, no client-JS, static musl build
+  on the remote build host — see `images/web/BUILD.md`). Unit tests:
+  `cargo test` (contact validation).
+- Env: `WEB_IMAGE` (local-build pin), `WEB_COMPANY_NAME`,
+  `WEB_CMS_EMAIL`/`WEB_CMS_PASSWORD` (optional read-only CMS login;
+  public collections read tokenless), `WEB_CACHE_TTL_SECS`,
+  `CMS_INQUIRY_TO`.
+
+## Gate
+
+`tests/00-static/check_web.py` pins: www profile, local-build image
+tag, priority split (cms 100 / web 50), stateless web tier, internal
+gateway, env wiring, spec entry, tile contract, and this document.

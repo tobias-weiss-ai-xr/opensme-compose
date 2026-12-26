@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Produkte{% endblock %}
+{% block content %}
+<h1>Produkte</h1>
+{% if !products.is_empty() %}
+<div class="cards">
+  {% for p in products %}
+  <div class="card product-card">
+    {% if !p.image.is_empty() %}<img class="product-img" src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">{% endif %}
+    <h3><a href="{{ p.href }}">{{ p.name }}</a></h3>
+    {% if !p.summary.is_empty() %}<p>{{ p.summary }}</p>{% endif %}
+    {% if !p.price.is_empty() %}<p class="price">{{ p.price }}</p>{% endif %}
+    {% if !p.buy_href.is_empty() %}<a class="btn" href="{{ p.buy_href }}">Jetzt kaufen</a>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">Aktuell sind keine Produkte veröffentlicht.</p>
+{% endif %}
+{% endblock %}

@@ -42,6 +42,19 @@ services:
       - "test -f /config/crap.toml || crap-cms init --no-input /config; exec crap-cms -C /config serve"
     volumes:
       - cms-data:/config
+    environment:
+      # SMTP for inquiry emails ([email] section in crap.toml, seeded by
+      # bootstrap/cms-seed.sh); the relay is the suite's own mail stack.
+      CRAP_SMTP_HOST: ${CMS_SMTP_HOST:-}
+      CRAP_SMTP_PORT: ${CMS_SMTP_PORT:-587}
+      CRAP_SMTP_USER: ${CMS_SMTP_USER:-}
+      CRAP_SMTP_PASS: ${CMS_SMTP_PASS:-}
+      CRAP_SMTP_TLS: ${CMS_SMTP_TLS:-starttls}
+      CRAP_SMTP_FROM: ${CMS_SMTP_FROM:-noreply@localhost}
+      CRAP_SMTP_FROM_NAME: ${CMS_SMTP_FROM_NAME:-Website}
+      # Contact-form notification recipient (site settings stay in the
+      # admin; this is the operational mailbox for new inquiries).
+      CRAP_INQUIRY_TO: ${CMS_INQUIRY_TO:-}
     labels:
       # alpha + :latest tag — no silent auto-updates
       - "com.centurylinklabs.watchtower.enable=false"
@@ -63,6 +76,10 @@ services:
       - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
       - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
       - "traefik.http.routers.cms.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      # EXPLICIT priority 100: the storefront router (web, priority 50)
+      # shares the same Host() rule — with equal-length rules traefik's
+      # default priority would be identical and /admin routing undefined
+      - "traefik.http.routers.cms.priority=100"
       - "traefik.http.routers.cms.tls=true"
       - "traefik.http.routers.cms.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
@@ -84,6 +101,40 @@ services:
         reservations:
           cpus: "0.1"
           memory: 128M
+
+  # ── crap-rest: JSON gateway in front of the CMS gRPC API ──────────
+  # The storefront (services/web.yml) consumes content as JSON via a
+  # dedicated read-only CMS login — no gRPC codegen in the web tier.
+  # INTERNAL ONLY: no traefik labels, reachable solely on opensme-net.
+  # Version-locked to the cms binary (same upstream, same alpha train).
+  cms-rest:
+    <<: *service-defaults
+    image: ${CMS_REST_IMAGE:-ghcr.io/dkluhzeb/crap-rest:0.1.0-alpha.9}
+    container_name: opensme-cms-rest
+    restart: unless-stopped
+    profiles: ["cms"]
+    depends_on:
+      - cms
+    command: ["-g", "http://cms:50051"]
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+    healthcheck:
+      # / serves the OpenAPI docs unauthenticated (internal vhost only)
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - opensme-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.05"
+          memory: 32M
 
 # Declare the shared edge network so the header's standalone usage
 # (`docker compose --profile cms up -d`) resolves; when merged with the

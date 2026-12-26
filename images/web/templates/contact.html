@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Kontakt{% endblock %}
+{% block content %}
+<h1>Kontakt</h1>
+{% if sent %}
+<div class="notice notice-ok">
+  <p><strong>Vielen Dank!</strong> Ihre Nachricht ist bei uns eingegangen. Wir melden uns so schnell wie möglich.</p>
+</div>
+{% else %}
+{% if !error.is_empty() %}<div class="notice notice-err"><p>{{ error }}</p></div>{% endif %}
+
+{% if !c.phone.is_empty() || !c.email.is_empty() %}
+<div class="contact-channels">
+  {% if !c.phone.is_empty() %}<p>Telefon: <strong>{{ c.phone }}</strong></p>{% endif %}
+  {% if !c.email.is_empty() %}<p>E-Mail: <a href="mailto:{{ c.email }}">{{ c.email }}</a></p>{% endif %}
+</div>
+{% endif %}
+
+<form method="post" action="/kontakt" class="contact-form">
+  <label for="name">Name *</label>
+  <input id="name" name="name" type="text" required maxlength="120">
+
+  <label for="email">E-Mail *</label>
+  <input id="email" name="email" type="email" required>
+
+  <label for="phone">Telefon (optional)</label>
+  <input id="phone" name="phone" type="tel" maxlength="40">
+
+  <label for="message">Nachricht *</label>
+  <textarea id="message" name="message" rows="6" required maxlength="5000"></textarea>
+
+  <!-- honeypot: bots fill this, humans never see it -->
+  <div class="hp" aria-hidden="true">
+    <label for="company">Firma</label>
+    <input id="company" name="company" type="text" tabindex="-1" autocomplete="off">
+  </div>
+
+  <button type="submit" class="btn">Nachricht senden</button>
+</form>
+{% endif %}
+{% endblock %}

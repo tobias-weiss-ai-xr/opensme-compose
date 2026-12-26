@@ -93,6 +93,7 @@ LAYERS = {
             ("Ticketing gate (nosdesk + Support tile + DB/OIDC, P4-1)", "tests/00-static/check_ticketing.py"),
             ("Shop gate (raisfast store profile + Shop tile + shop.* vhost, P4-2)", "tests/00-static/check_shop.py"),
             ("CMS website gate (crap-cms + Website tile + www vhost, P4-2)", "tests/00-static/check_cms.py"),
+            ("Storefront gate (www profile + priority split + internal rest gateway, redesign v1)", "tests/00-static/check_web.py"),
             ("Surveys gate (surveys profile + Umfragen tile + PUBLIC feedback template, P4-3)", "tests/00-static/check_surveys.py"),
             ("Instance factory gate (per-customer compose projects + <sub> prefixing + secretless env, P5-1)", "tests/00-static/check_factory_core.py"),
             ("Instance factory isolation guard (two tenants share zero mutable state — networks/volumes/ports, P5-1)", "tests/00-static/check_factory_isolation.py"),

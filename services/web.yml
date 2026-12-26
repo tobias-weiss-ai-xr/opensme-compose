@@ -1,0 +1,79 @@
+# openSME storefront (basic website + shop) — services/web.yml
+#
+# `opensme-web` (images/web) renders the customer-facing site from the
+# crap-cms content pack (collections pages/services/products/
+# testimonials/inquiries) via the INTERNAL crap-rest JSON gateway.
+# DE-first, no client-JS, stale-while-error (homepage never breaks).
+#
+# Routing: BOTH routers serve Host(www.*). The cms router keeps
+# /admin + everything the CMS HTTP server answers; the storefront is
+# the priority-50 fallback for plain content pages. Traefik matches
+# the HIGHEST priority first — explicit priorities are REQUIRED on
+# both routers (rule-length defaults would misroute /admin).
+#
+# Profile: www (implies cms — the content source — via depends_on).
+# The image is LOCALLY BUILT on the runtime host (images/web, see
+# BUILD.md) — never pulled from a registry.
+
+x-web-env: &web-env
+  REST_URL: http://cms-rest:8080
+  CACHE_TTL_SECS: ${WEB_CACHE_TTL_SECS:-60}
+  WEB_COMPANY_NAME: ${WEB_COMPANY_NAME:-}
+  # read-only CMS login for authenticated/global reads (optional:
+  # public collections read fine tokenless); rendered by the
+  # instance factory for bundles
+  CMS_LOGIN_EMAIL: ${WEB_CMS_EMAIL:-}
+  CMS_LOGIN_PASSWORD: ${WEB_CMS_PASSWORD:-}
+
+service-defaults: &service-defaults
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  web:
+    <<: *service-defaults
+    image: ${WEB_IMAGE:-opensme/web:0.1.0}
+    container_name: opensme-web
+    restart: unless-stopped
+    profiles: ["www"]
+    environment:
+      <<: *web-env
+    depends_on:
+      cms:
+        condition: service_healthy
+      cms-rest:
+        condition: service_healthy
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.enable=true"
+      # security headers: identical shared middleware (see cms.yml)
+      - "traefik.http.middlewares.security-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.security-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.security-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.security-headers.headers.permissionsPolicy=geolocation=(), camera=(self), microphone=(self), payment=()"
+      - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      # storefront catch-all on www.* — LOWEST explicit priority so the
+      # cms router (priority 100) keeps /admin and its HTTP surface
+      - "traefik.http.routers.web.rule=Host(`www.${OPENSME_DOMAIN:-opensme.graphwiz.ai}`)"
+      - "traefik.http.routers.web.priority=50"
+      - "traefik.http.routers.web.tls=true"
+      - "traefik.http.routers.web.entrypoints=websecure"
+      - "traefik.http.routers.web.middlewares=security-headers@docker"
+      - "traefik.http.services.web.loadbalancer.server.port=8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - opensme-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M

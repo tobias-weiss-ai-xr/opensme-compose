@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+{% if !headline.is_empty() || !intro_html.is_empty() %}
+<section class="hero">
+  <h1>{% if !headline.is_empty() %}{{ headline }}{% else %}{{ c.site_name }}{% endif %}</h1>
+  {% if !c.tagline.is_empty() %}<p class="tagline">{{ c.tagline }}</p>{% endif %}
+  {% if !intro_html.is_empty() %}<div class="prose">{{ intro_html|safe }}</div>{% endif %}
+</section>
+{% endif %}
+
+{% if !services.is_empty() %}
+<section>
+  <h2>Leistungen</h2>
+  <div class="cards">
+    {% for s in services %}
+    <a class="card" href="{{ s.href }}">
+      <h3>{{ s.title }}</h3>
+      {% if !s.summary.is_empty() %}<p>{{ s.summary }}</p>{% endif %}
+      {% if !s.price_hint.is_empty() %}<p class="price-hint">{{ s.price_hint }}</p>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if !products.is_empty() %}
+<section>
+  <h2>Produkte</h2>
+  <div class="cards">
+    {% for p in products %}
+    <div class="card product-card">
+      {% if !p.image.is_empty() %}<img class="product-img" src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">{% endif %}
+      <h3><a href="{{ p.href }}">{{ p.name }}</a></h3>
+      {% if !p.summary.is_empty() %}<p>{{ p.summary }}</p>{% endif %}
+      {% if !p.price.is_empty() %}<p class="price">{{ p.price }}</p>{% endif %}
+      {% if !p.buy_href.is_empty() %}<a class="btn" href="{{ p.buy_href }}">Jetzt kaufen</a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p><a class="link-more" href="/produkte">Alle Produkte ansehen →</a></p>
+</section>
+{% endif %}
+
+{% if !testimonials.is_empty() %}
+<section>
+  <h2>Was Kunden sagen</h2>
+  <div class="cards">
+    {% for t in testimonials %}
+    <blockquote class="card quote">
+      <p>„{{ t.quote }}“</p>
+      <footer>— {{ t.author }}{% if !t.role.is_empty() %}, {{ t.role }}{% endif %}</footer>
+    </blockquote>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="cta">
+  <h2>Kontakt aufnehmen</h2>
+  <p><a class="btn" href="/kontakt">Jetzt anfragen</a></p>
+</section>
+{% endblock %}

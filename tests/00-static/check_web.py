@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Static gate for the openSME storefront (basic website + shop).
+
+Pins the web-tier contract:
+  - services/web.yml: www-profile storefront, locally built image,
+    explicit LOW priority under the cms router on the shared www.* vhost
+  - cms router keeps explicit priority 100 (equal-length Host() rules
+    MUST be disambiguated — rule-length defaults would misroute /admin)
+  - cms-rest stays internal (no traefik labels, ever)
+  - WEB_* / CMS_* env wiring in .env.example
+  - spec + tile + docs contract (docs-as-contract)
+"""
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from conftest import Result, ROOT  # noqa: E402
+from compose_base import load as load_base  # noqa: E402
+
+RFC1918 = re.compile(r"\b(?:10|127)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b192\.168\.\d{1,3}\.\d{1,3}\b|\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b")
+
+WEB = ROOT / "services" / "web.yml"
+CMS = ROOT / "services" / "cms.yml"
+ENV_EXAMPLE = ROOT / ".env.example"
+TILES = ROOT / "contracts" / "tiles.yml"
+SPEC = ROOT / "specs" / "services.yml"
+DOC = ROOT / "docs" / "web.md"
+DOC_INDEX = ROOT / "docs" / "README.md"
+BUILD_DOC = ROOT / "images" / "web" / "BUILD.md"
+
+
+def main() -> int:
+    room = Result("web")
+    room.header("Layer 0: storefront gate (www profile + shared www.* "
+                "vhost priority split + internal rest gateway)")
+
+    def check(cond, msg):
+        (room.ok if cond else room.fail)(msg)
+
+    def load(path: Path):
+        if not path.exists():
+            return {}
+        try:
+            return yaml.safe_load(path.read_text()) or {}
+        except yaml.YAMLError as exc:
+            room.fail(f"{path.name} does not parse: {exc}")
+            return {}
+
+    web_file = load(WEB)
+    services = (web_file.get("services") or {})
+    web = services.get("web") or {}
+    cms_file = load(CMS)
+    cms = (cms_file.get("services") or {}).get("cms") or {}
+    rest = (cms_file.get("services") or {}).get("cms-rest") or {}
+
+    # ── 1. service shape ────────────────────────────────────────────
+    room.info("Check 1: opensme-web storefront service (services/web.yml)")
+    check(bool(web), "services/web.yml declares web")
+    if web:
+        check("www" in (web.get("profiles") or []),
+              "web renders under the www profile (the plain `web` profile "
+              "is taken by the Next.js portal-web — no collision)")
+        check(web.get("image") == "${WEB_IMAGE:-opensme/web:0.1.0}",
+              "the image default stays opensme/web:0.1.0 (LOCAL build, "
+              "override via WEB_IMAGE, never a registry pull)")
+        check("opensme-net" in (web.get("networks") or []),
+              "web joins opensme-net (no new docker networks)")
+        deps = web.get("depends_on") or {}
+        if isinstance(deps, dict):
+            check(deps.get("cms", {}).get("condition") == "service_healthy"
+                  and deps.get("cms-rest", {}).get("condition") == "service_healthy",
+                  "web waits for healthy cms + cms-rest (content exists "
+                  "before the first render)")
+        else:
+            check("cms" in deps and "cms-rest" in deps,
+                  "web depends_on cms + cms-rest")
+        labels = web.get("labels") or []
+        check(any("watchtower.enable=false" in str(l) for l in labels),
+              "web opts out of watchtower (local build — watchtower must "
+              "never replace it)")
+        check("web" not in str(web.get("profiles")),
+              "www (not web) profile pins the storefront")
+        limits = ((web.get("deploy") or {}).get("resources") or {}).get("limits") or {}
+        check(bool(limits.get("cpus")) and bool(limits.get("memory")),
+              "web keeps deploy.resources.limits (cpu + memory)")
+        health = (web.get("healthcheck") or {})
+        check("/healthz" in " ".join(health.get("test") or []),
+              "the healthcheck probes the storefront's own /healthz")
+        check(not (web.get("volumes")),
+              "web is stateless (no volumes — content lives in cms-data)")
+
+    # ── 2. router priority split on the shared www.* vhost ──────────
+    room.info("Check 2: www.* priority split (cms 100 > web 50)")
+    def prio(svc, name):
+        for l in (svc.get("labels") or []):
+            m = re.search(rf"routers\.{name}\.priority=(\d+)", str(l))
+            if m:
+                return int(m.group(1))
+        return None
+    check(prio(cms, "cms") == 100,
+          "cms router pins priority=100 (explicit disambiguation on the "
+          "shared Host() rule)")
+    check(prio(web, "web") == 50,
+          "web router pins priority=50 (catch-all below the cms admin)")
+    web_rule = next((str(l) for l in (web.get("labels") or [])
+                     if "routers.web.rule=" in str(l)), "")
+    check("www." in web_rule,
+          "web serves the www.* vhost (storefront + admin share it)")
+    rest_labels = rest.get("labels") or []
+    check(not any("traefik" in str(l) for l in rest_labels),
+          "cms-rest still has NO traefik labels (internal JSON gateway)")
+
+    # ── 3. env wiring ───────────────────────────────────────────────
+    room.info("Check 3: WEB_* env declared (default-off)")
+    env_example = ENV_EXAMPLE.read_text() if ENV_EXAMPLE.exists() else ""
+    for var, why in (
+        ("WEB_IMAGE", ".env.example declares WEB_IMAGE (local-build pin override)"),
+        ("WEB_COMPANY_NAME", ".env.example declares WEB_COMPANY_NAME (fallback brand)"),
+        ("WEB_CMS_EMAIL", ".env.example declares WEB_CMS_EMAIL (optional read-only login)"),
+        ("WEB_CMS_PASSWORD", ".env.example declares WEB_CMS_PASSWORD"),
+        ("WEB_CACHE_TTL_SECS", ".env.example declares WEB_CACHE_TTL_SECS"),
+    ):
+        check(re.search(rf"^{var}=", env_example, re.M) is not None, why)
+    wenv = web.get("environment") or {}
+    check(wenv.get("CMS_LOGIN_EMAIL") == "${WEB_CMS_EMAIL:-}",
+          "web receives CMS_LOGIN_EMAIL from WEB_CMS_EMAIL default-off")
+    check(wenv.get("REST_URL") == "http://cms-rest:8080",
+          "web dials the INTERNAL gateway (cms-rest:8080 on opensme-net)")
+
+    # ── 4. spec contract ────────────────────────────────────────────
+    room.info("Check 4: specs/services.yml web entry")
+    spec = load(SPEC).get("services") or {}
+    entry = spec.get("web") or {}
+    check(bool(entry), "specs/services.yml declares the web service")
+    if entry:
+        check(entry.get("image") == "opensme/web:0.1.0",
+              "spec pins the local build tag opensme/web:0.1.0")
+        check(entry.get("profiles") == ["www"], "spec records the www profile")
+        check("cms" in (entry.get("depends_on") or []),
+              "spec records the cms dependency")
+        check(entry.get("traefik_labels") is True,
+              "spec records the traefik edge labels")
+
+    # ── 5. build + docs contract ────────────────────────────────────
+    room.info("Check 5: images/web build docs + docs/web.md (docs-as-contract)")
+    build_doc = BUILD_DOC.read_text() if BUILD_DOC.exists() else ""
+    check(bool(build_doc), "images/web/BUILD.md exists (build-host flow)")
+    check("x86_64-unknown-linux-musl" in build_doc,
+          "BUILD.md pins the static musl target")
+    doc = DOC.read_text() if DOC.exists() else ""
+    check(bool(doc), "docs/web.md exists")
+    for token, why in (
+        ("services/web.yml", "the doc names the compose fragment"),
+        ("opensme-web", "the doc names the storefront binary"),
+        ("cms-rest", "the doc names the internal JSON gateway"),
+        ("www.", "the doc names the www.* vhost"),
+        ("priority", "the doc explains the router priority split"),
+        ("cms-data", "the doc names the content volume"),
+        ("payment_link_url", "the doc documents the Stripe Payment Link field"),
+        ("stale", "the doc documents stale-while-error behavior"),
+        ("/kontakt", "the doc documents the contact form"),
+        ("check_web.py", "the doc names the gate that enforces it"),
+        ("www", "the doc names the enabling profile"),
+    ):
+        check(token in doc, f"docs/web.md: {why}")
+    check(not RFC1918.search(doc),
+          "no RFC1918 literals in docs/web.md (not even in comments)")
+    index = DOC_INDEX.read_text() if DOC_INDEX.exists() else ""
+    check("web.md" in index, "docs/README.md indexes docs/web.md")
+
+    # ── 6. tiles: the Website tile stays on www.* via CMS_URL ───────
+    room.info("Check 6: Website tile contract (contracts/tiles.yml)")
+    tiles = yaml.safe_load(TILES.read_text()) if TILES.exists() else {}
+    entry = next((e for e in (tiles.get("catalog") or [])
+                  if e.get("id") == "website"), None)
+    check(entry is not None, "contracts/tiles.yml keeps the website entry")
+    if entry:
+        check(entry.get("url_env") == "CMS_URL",
+              "the Website tile resolves CMS_URL (now the storefront home)")
+        check(entry.get("host_prefix") == "www",
+              "host_prefix stays www")
+
+    return 0 if room.summary() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

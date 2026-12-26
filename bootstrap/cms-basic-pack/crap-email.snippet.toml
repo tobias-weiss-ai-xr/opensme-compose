@@ -1,0 +1,13 @@
+# Appended to /config/crap.toml by bootstrap/cms-seed.sh (idempotent:
+# skipped when an [email] section already exists). Values come from the
+# container environment (services/cms.yml maps CMS_SMTP_* → CRAP_SMTP_*).
+# SMTP relay = the suite's own mail stack (stalwart submission).
+
+[email]
+smtp_host = "${CRAP_SMTP_HOST:-}"
+smtp_port = 587
+smtp_user = "${CRAP_SMTP_USER:-}"
+smtp_pass = "${CRAP_SMTP_PASS:-}"
+smtp_tls = "${CRAP_SMTP_TLS:-starttls}"
+from_address = "${CRAP_SMTP_FROM:-noreply@localhost}"
+from_name = "${CRAP_SMTP_FROM_NAME:-Website}"

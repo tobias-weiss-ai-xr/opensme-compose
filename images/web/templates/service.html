@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ service.title }}{% endblock %}
+{% block desc %}{{ service.summary }}{% endblock %}
+{% block content %}
+<article class="page">
+  <h1>{{ service.title }}</h1>
+  {% if !service.summary.is_empty() %}<p class="tagline">{{ service.summary }}</p>{% endif %}
+  {% if !service.price_hint.is_empty() %}<p class="price-hint">{{ service.price_hint }}</p>{% endif %}
+  {% if !description_html.is_empty() %}<div class="prose">{{ description_html|safe }}</div>{% endif %}
+  <p><a class="btn" href="/kontakt">Anfragen</a></p>
+</article>
+{% endblock %}

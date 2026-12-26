@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<article class="page">
+  <h1>{{ page.title }}</h1>
+  {% if !page.content_html.is_empty() %}<div class="prose">{{ page.content_html|safe }}</div>{% endif %}
+
+  {% if page.title == "Impressum" %}
+  <section class="legal-facts">
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>{{ c.site_name }}{% if !c.legal_director.is_empty() %}<br>vertreten durch: {{ c.legal_director }}{% endif %}</p>
+    {% if !c.address_lines.is_empty() %}<p>{% for line in c.address_lines %}{{ line }}<br>{% endfor %}</p>{% endif %}
+    {% if !c.phone.is_empty() %}<p>Telefon: {{ c.phone }}</p>{% endif %}
+    {% if !c.email.is_empty() %}<p>E-Mail: <a href="mailto:{{ c.email }}">{{ c.email }}</a></p>{% endif %}
+    {% if !c.legal_register.is_empty() %}<p>Handelsregister: {{ c.legal_register }}</p>{% endif %}
+    {% if !c.legal_vat.is_empty() %}<p>Umsatzsteuer-Identifikationsnummer: {{ c.legal_vat }}</p>{% endif %}
+    {% if !c.legal_note.is_empty() %}<p>{{ c.legal_note }}</p>{% endif %}
+  </section>
+  {% endif %}
+</article>
+{% endblock %}
