@@ -93,25 +93,38 @@ echo "opencloud-entrypoint: default spaces ensured." >&2
 
 # ── Render the CSP file from the template ───────────────────────────────
 # The upstream default CSP refuses to frame the IdP (needed for oidc silent-
-# token renewal), so we inject the IdP origin into child-src/connect-
-# src/frame-src. The issuer (OC_OIDC_ISSUER) is the bare origin; strip any
-# trailing path.
+# token renewal) or the World-Office docserver (the online editor iframe),
+# so we inject both origins into the rendered file. Each origin is the bare
+# scheme://host[:port] — strip any trailing path, same treatment for both.
 IDP_ORIGIN="${OC_OIDC_ISSUER:-}"
 case "$IDP_ORIGIN" in
   *://*)
     IDP_ORIGIN="${IDP_ORIGIN%%/*}"   # drop path (keeps scheme://host[:port])
     ;;
 esac
-if [ -f /etc/opencloud/csp.tpl.yaml ] && [ -n "$IDP_ORIGIN" ]; then
+# World-Office editor iframe origin, from WORLD_OFFICE_DOMAIN (passed by the
+# opencloud service env). Same strip-trailing-path shape as the IdP above.
+WO_ORIGIN="${WORLD_OFFICE_DOMAIN:-}"
+case "$WO_ORIGIN" in
+  *://*)
+    WO_ORIGIN="${WO_ORIGIN%%/*}"
+    ;;
+esac
+if [ -f /etc/opencloud/csp.tpl.yaml ]; then
   tpl=$(cat /etc/opencloud/csp.tpl.yaml)
-  printf '%s\n' "${tpl//__IDP_ORIGIN__/$IDP_ORIGIN}" > /etc/opencloud/csp.yaml
-  echo "opencloud-entrypoint: csp.yaml rendered (idp=$IDP_ORIGIN)" >&2
-elif [ -f /etc/opencloud/csp.tpl.yaml ]; then
-  # No issuer configured — fall back to the upstream default (no IdP origin).
+  # Substitute in one printf pass; an unset origin leaves its placeholder
+  # untouched, and the filter below drops those lines — the file then
+  # degrades to the upstream default instead of emitting a bogus source.
+  if [ -n "$IDP_ORIGIN" ]; then
+    tpl="${tpl//__IDP_ORIGIN__/$IDP_ORIGIN}"
+  fi
+  if [ -n "$WO_ORIGIN" ]; then
+    tpl="${tpl//__WORLD_OFFICE_ORIGIN__/$WO_ORIGIN}"
+  fi
   while IFS= read -r line; do
-    case "$line" in *__IDP_ORIGIN__*) ;; *) printf '%s\n' "$line" ;; esac
-  done < /etc/opencloud/csp.tpl.yaml > /etc/opencloud/csp.yaml
-  echo "opencloud-entrypoint: csp.yaml rendered without idp origin" >&2
+    case "$line" in *__IDP_ORIGIN__*|*__WORLD_OFFICE_ORIGIN__*) ;; *) printf '%s\n' "$line" ;; esac
+  done <<< "$tpl" > /etc/opencloud/csp.yaml
+  echo "opencloud-entrypoint: csp.yaml rendered (idp=${IDP_ORIGIN:-none} worldoffice=${WO_ORIGIN:-none})" >&2
 fi
 
 # ── Start the server ────────────────────────────────────────────────────
