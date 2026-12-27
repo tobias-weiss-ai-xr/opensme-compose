@@ -80,7 +80,8 @@
 # Exit codes: 0 ok · 2 usage/config · 3 fetch/parse failure · 4 validation
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# (repo root intentionally not needed — the script is path-independent and
+# reads only its arguments + stdin)
 
 # The whole mapping lives in one stdlib-only python program (no jq, no DATEV
 # SDK, no third-party dependency — the repo baseline is bash + python3).

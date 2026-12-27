@@ -28,6 +28,10 @@ cd "$(dirname "$0")/../.."
 # dummy for any :?-guarded secret the matrix does not cover (never real
 # values; the secret-scan forbids literal KEY= assignments in scripts).
 DUMMIES=$(python3 -c 'import sys; sys.path.insert(0, "tests/00-static"); import compose_config as cc; print(" ".join(f"{k}={v}" for k, v in cc.GLOBAL_MATRIX_ENV.items()))')
+# word-split ON PURPOSE: DUMMIES is a list of KEY=value pairs, each becomes
+# its own environment entry (shellcheck SC2163: the $ form is the intent —
+# export every pair as a separate var)
+# shellcheck disable=SC2163
 export $DUMMIES
 
 # ── Legacy collabora resource stubs in tier profiles ────────────────────

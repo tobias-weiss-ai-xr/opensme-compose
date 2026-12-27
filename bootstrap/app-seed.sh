@@ -31,8 +31,6 @@ err()  { echo -e "${RED}[ERR]${NC}  $1"; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-
-COMPOSE=(docker compose --env-file .env -f docker-compose.yml)
 ONLY=""
 
 while [[ $# -gt 0 ]]; do
