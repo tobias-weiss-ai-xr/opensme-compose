@@ -212,11 +212,14 @@ jobs:
           # do not trip the scan; every OTHER 192.168/172.16-31/10.x ref still
           # fails.
           echo '192.168.42.' >> "$ALLOW"
-          # Documented host-path references (the monitoring stack's canonical
-          # location, named in docs/monitoring.md + tests/06-live/fleet_probes.py
-          # as the converge-not-edit target). These are operator-host paths in
-          # prose, not credentials; allowlist the exact dir.
+          # Documented operator host paths (in prose/docs, not credentials):
+          #  - the monitoring stack's canonical location (docs/monitoring.md,
+          #    tests/06-live/fleet_probes.py — the converge-not-edit target)
+          #  - the tenant disk-image root (docs/quota-metering.md,
+          #    scripts/factory-quota.py DISK_IMG_ROOT — the factory's own
+          #    constant; a container-disk path, not a secret)
           echo '/home/weiss/monitoring/' >> "$ALLOW"
+          echo '/srv/opensme/tenants/' >> "$ALLOW"
           allow_filter() {
             if [ -s "$ALLOW" ]; then grep -vFf "$ALLOW"; else cat; fi
           }

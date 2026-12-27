@@ -25,7 +25,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result
 
-DEMO_SET = "docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml:profiles/demo.dev.yml"
+DEMO_SET = ("docker-compose.yml:idm/zitadel.yml:opencloud/opencloud.yml"
+            ":services/cms.yml:services/web.yml:profiles/demo.dev.yml")
 
 
 def compose_args() -> list[str]:
@@ -53,9 +54,10 @@ def main() -> int:
         return 0
 
     # what compose declares: service → image(+digest). COMPOSE_PROFILES
-    # matches the demo stack's profile set (scripts/demo.sh: standalone)
-    # so profile-gated services like traefik are included.
-    env = dict(os.environ, COMPOSE_PROFILES="standalone")
+    # matches the demo stack's profile set (scripts/demo.sh: standalone
+    # + cms + www — the website tier boots by default) so profile-gated
+    # services like traefik and the storefront trio are included.
+    env = dict(os.environ, COMPOSE_PROFILES="standalone cms www")
     cfg = subprocess.run(
         ["docker", "compose"] + compose_args() + ["config", "--format", "json"],
         env=env, capture_output=True, text=True, timeout=120)
