@@ -468,7 +468,7 @@ def check_lifecycle_tooling(result: Result) -> None:
             result.ok(f"{rel} present, executable, --help ok ({purpose})")
 
     makefile = (ROOT / "Makefile").read_text()
-    for target in ("bootstrap-all", "provision", "deprovision"):
+    for target in ("bootstrap-all", "bootstrap-www", "provision", "deprovision"):
         if not re.search(rf"^{target}:", makefile, re.M):
             result.fail(f"Makefile missing '{target}' target")
         else:

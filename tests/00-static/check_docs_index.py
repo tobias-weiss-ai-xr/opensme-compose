@@ -53,6 +53,19 @@ def main() -> int:
         rel for _, rel in readme_links.values()
     }
 
+    room.info("Check 0: no duplicate index bullets (same doc linked twice "
+              "drifts apart on edit)")
+    from collections import Counter
+    rel_counts = Counter(
+        rel for _, rel in index_links.values()
+        if rel.startswith("docs/") and rel != "docs/README.md"
+    )
+    dupes = sorted(rel for rel, n in rel_counts.items() if n > 1)
+    if dupes:
+        room.fail(f"docs/README.md links these docs more than once: "
+                  f"{', '.join(dupes)} (merge the bullets)")
+    else:
+        room.ok("docs/README.md has no duplicate doc bullets")
     room.info(f"Check 1: every top-level doc is indexed ({len(documented)} documents)")
     for name in documented:
         rel = f"docs/{name}"

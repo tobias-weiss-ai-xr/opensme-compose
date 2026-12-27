@@ -534,6 +534,9 @@ survey-up:
 bootstrap-all:
 	@bash scripts/bootstrap.sh
 
+bootstrap-www:
+	@bash scripts/bootstrap.sh --tier www
+
 preflight:
 	@bash scripts/preflight.sh
 
@@ -603,6 +606,8 @@ help:
 	@echo "    make build-web           Build the storefront image (images/web)"
 	@echo "    make up-all              Start with ALL optional services"
 	@echo "    make bootstrap-all       Greenfield: .env + ALL services + provision"
+	@echo "    make bootstrap-www       Greenfield website-only: .env + www tier +"
+	@echo "                             cms-seed (--tier www)"
 	@echo "    make preflight          Host/stack readiness checks (fail-fast)"
 	@echo "    make verify             Verify stack: containers + endpoints + SSO"
 	@echo "    make seed               Seed demo documents into Paperless"
