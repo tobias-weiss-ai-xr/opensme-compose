@@ -32,6 +32,10 @@ Checks:
        owns the admin session), other methods get sSessionKey injected
   IB22 MCP tools/call on an app-token app (no browser session needed)
   IB23 missing app-token credential fails loudly, naming the variable
+  IB24 store (RaisFast) bearer proxy: Authorization: Bearer forwarded
+  IB25 support (nosdesk) bearer proxy: Authorization: Bearer forwarded
+  IB26 MCP tools/call on store orders
+  IB27 MCP tools/call on support tickets
 
 Usage: python3 tests/05-e2e/intercom_broker.py
 """
@@ -188,6 +192,8 @@ NINJA_TOKEN = "mock-ninja-token"
 SURVEYS_USER = "admin"
 SURVEYS_PASSWORD = "mock-surveys-pass"
 SURVEYS_SESSION = "LS-MOCK-SESSION-1"
+STORE_TOKEN = "rf_mock-store-token"
+NOSDESK_TOKEN = "mock-nosdesk-token"
 
 
 class MockAppHandler(BaseHTTPRequestHandler):
@@ -224,6 +230,16 @@ class MockAppHandler(BaseHTTPRequestHandler):
         self._send(self._reply_bytes())
 
     def do_GET(self) -> None:
+        # Bearer-auth guards, mirroring the real apps: RaisFast resolves
+        # `Authorization: Bearer rf_*` tokens, nosdesk its API tokens.
+        if self.path == "/api/v1/orders":
+            if self.headers.get("Authorization", "") != f"Bearer {STORE_TOKEN}":
+                self._json(401, {"error": "Unauthorized"})
+                return
+        if self.path == "/api/tickets":
+            if self.headers.get("Authorization", "") != f"Bearer {NOSDESK_TOKEN}":
+                self._json(401, {"error": "Unauthorized"})
+                return
         self._reply()
 
     def do_POST(self) -> None:
@@ -341,9 +357,13 @@ def main() -> bool:
         "INTERCOM_BROKER_MATRIX_USER": "ada",
         "INTERCOM_BROKER_INVOICE_URL": f"http://127.0.0.1:{app_port}",
         "INTERCOM_BROKER_LIMESURVEY_URL": f"http://127.0.0.1:{app_port}",
+        "INTERCOM_BROKER_STORE_URL": f"http://127.0.0.1:{app_port}",
+        "INTERCOM_BROKER_NOSDESK_URL": f"http://127.0.0.1:{app_port}",
         "INTERCOM_BROKER_NINJA_API_TOKEN": NINJA_TOKEN,
         "INTERCOM_BROKER_SURVEYS_ADMIN_USER": SURVEYS_USER,
         "INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD": SURVEYS_PASSWORD,
+        "INTERCOM_BROKER_STORE_API_TOKEN": STORE_TOKEN,
+        "INTERCOM_BROKER_NOSDESK_API_TOKEN": NOSDESK_TOKEN,
         "CLOUD_BACKEND": "opencloud",
     })
 
@@ -678,6 +698,62 @@ def main() -> bool:
             r.status_code == 400
             and "invalid app/path" in r.json().get("error", {}).get("message", ""),
             str(r.json())[:200],
+        )
+
+        # IB24/25 — Bearer-class app tokens: store (RaisFast) and support
+        # (nosdesk) authenticate via the standard Authorization header; the
+        # broker forwards "Bearer <token>" exactly and never a browser token.
+        r = session.get(base + "/broker/store/api/v1/orders", timeout=10)
+        payload = r.json()
+        check(
+            "IB24 store bearer proxy",
+            r.status_code == 200
+            and payload.get("authorization") == f"Bearer {STORE_TOKEN}",
+            str(payload)[:200],
+        )
+        r = session.get(base + "/broker/support/api/tickets", timeout=10)
+        payload = r.json()
+        check(
+            "IB25 support bearer proxy",
+            r.status_code == 200
+            and payload.get("authorization") == f"Bearer {NOSDESK_TOKEN}",
+            str(payload)[:200],
+        )
+
+        # IB26/27 — MCP on the bearer-class apps (no browser session needed).
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 8, "method": "tools/call",
+                  "params": {"name": "broker_request",
+                             "arguments": {"app": "store", "method": "GET",
+                                           "path": "/api/v1/orders"}}},
+            headers=headers,
+            timeout=10,
+        )
+        text = (
+            r.json().get("result", {}).get("content", [{}])[0].get("text", "")
+        )
+        check(
+            "IB26 MCP store orders",
+            r.status_code == 200 and STORE_TOKEN in text and "api/v1/orders" in text,
+            text[:300],
+        )
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                  "params": {"name": "broker_request",
+                             "arguments": {"app": "support", "method": "GET",
+                                           "path": "/api/tickets"}}},
+            headers=headers,
+            timeout=10,
+        )
+        text = (
+            r.json().get("result", {}).get("content", [{}])[0].get("text", "")
+        )
+        check(
+            "IB27 MCP support tickets",
+            r.status_code == 200 and NOSDESK_TOKEN in text and "api/tickets" in text,
+            text[:300],
         )
 
         # IB9

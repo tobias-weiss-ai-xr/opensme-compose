@@ -123,27 +123,41 @@ CLOUD_BACKEND = env("CLOUD_BACKEND", "opencloud")
 # JWT-class apps authenticate per-user (RFC 8693 exchange against a
 # project audience). Business apps whose REST API is guarded by a
 # STATIC app credential have no OIDC resource server to exchange
-# against — Invoice Ninja wants X-API-TOKEN, LimeSurvey's RemoteControl
-# wants an admin session key inside the JSON-RPC body. The broker
-# forwards ITS OWN credential from its environment (single .env source,
-# never a browser-supplied token; errors name the variable, like
-# validate_config — the value is never echoed).
+# against — Invoice Ninja wants X-API-TOKEN, RaisFast and nosdesk
+# authenticate API tokens via the standard `Authorization: Bearer`
+# header (verified from upstream sources: raisfast resolve_bearer
+# discriminates rf_* tokens from JWTs by prefix; nosdesk's
+# middleware/api_token.rs extracts the Bearer token), and LimeSurvey's
+# RemoteControl wants an admin session key inside the JSON-RPC body. The
+# broker forwards ITS OWN credential from its environment (single .env
+# source, never a browser-supplied token; errors name the variable,
+# like validate_config — the value is never echoed).
 APP_TOKEN_ENVS = {
     "invoice": "INTERCOM_BROKER_NINJA_API_TOKEN",
+    "store": "INTERCOM_BROKER_STORE_API_TOKEN",
+    "support": "INTERCOM_BROKER_NOSDESK_API_TOKEN",
 }
+# (header name, value prefix): invoice wants a bare header; the
+# Bearer-class apps need the scheme prefix in front of the raw token.
 APP_TOKEN_HEADERS = {
-    "invoice": "X-API-TOKEN",
+    "invoice": ("X-API-TOKEN", ""),
+    "store": ("Authorization", "Bearer "),
+    "support": ("Authorization", "Bearer "),
 }
 # MCP method allowance: the default stays read-only (GET/HEAD/PROPFIND),
-# but these apps speak POST-convention RPCs even for reads (LimeSurvey
-# RemoteControl, Ninja list filters), so POST is allowed per app.
-MCP_APP_POST = {"invoice", "surveys"}
+# but invoice + surveys speak POST-convention RPCs even for reads, and
+# store + support get POST as a deliberate write allowance (order
+# capture, ticket creation) — both ride scoped app tokens, so the app
+# side can narrow what the AI may do.
+MCP_APP_POST = {"invoice", "surveys", "store", "support"}
 SURVEYS_ADMIN_USER = env("INTERCOM_BROKER_SURVEYS_ADMIN_USER", "admin")
 SURVEYS_ADMIN_PASSWORD = env("INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD")
 
 TARGETS.update({
     "invoice": env("INTERCOM_BROKER_INVOICE_URL", "http://invoiceninja:80"),
     "surveys": env("INTERCOM_BROKER_LIMESURVEY_URL", "http://limesurvey:8080"),
+    "store": env("INTERCOM_BROKER_STORE_URL", "http://store:9898"),
+    "support": env("INTERCOM_BROKER_NOSDESK_URL", "http://nosdesk:8080"),
 })
 MATRIX_AS_SECRET = env("INTERCOM_BROKER_MATRIX_AS_SECRET", env("MATRIX_AS_SECRET"))
 MATRIX_USER_MAP: dict[str, str] = {}
@@ -165,7 +179,7 @@ BROKER_METHODS = [
 MCP_PROTOCOL_VERSION = "2025-03-26"
 MCP_APP_KEYS = [
     "opencloud", "sogo6", "paperless", "notes", "matrix", "calendar",
-    "invoice", "surveys",
+    "invoice", "surveys", "store", "support",
 ]
 MCP_ALLOWED_METHODS = [
     m.strip().upper()
@@ -612,7 +626,8 @@ def proxy(app_key: str, rest: str) -> Response:
             token = matrix_token(session, sid)
             headers["Authorization"] = f"Bearer {token}"
         elif app_key in APP_TOKEN_ENVS:
-            headers[APP_TOKEN_HEADERS[app_key]] = app_token_credential(app_key)
+            name, prefix = APP_TOKEN_HEADERS[app_key]
+            headers[name] = prefix + app_token_credential(app_key)
         elif app_key == "surveys":
             body = surveys_prepare_body(body, session, sid)
             headers["Content-Type"] = "application/json"
@@ -982,6 +997,18 @@ def broker_surveys(rest: str):
     return proxy("surveys", rest)
 
 
+@app.route("/broker/store", defaults={"rest": ""}, methods=BROKER_METHODS)
+@app.route("/broker/store/<path:rest>", methods=BROKER_METHODS)
+def broker_store(rest: str):
+    return proxy("store", rest)
+
+
+@app.route("/broker/support", defaults={"rest": ""}, methods=BROKER_METHODS)
+@app.route("/broker/support/<path:rest>", methods=BROKER_METHODS)
+def broker_support(rest: str):
+    return proxy("support", rest)
+
+
 @app.get("/.well-known/oauth-protected-resource")
 def mcp_protected_resource():
     return jsonify({
@@ -1080,7 +1107,8 @@ def mcp():
                 delete_session(sid)
                 headers["Authorization"] = f"Bearer {app_token}"
             elif app_key in APP_TOKEN_ENVS:
-                headers[APP_TOKEN_HEADERS[app_key]] = app_token_credential(app_key)
+                name, prefix = APP_TOKEN_HEADERS[app_key]
+                headers[name] = prefix + app_token_credential(app_key)
             elif app_key == "surveys":
                 session = {
                     "access_token": token,

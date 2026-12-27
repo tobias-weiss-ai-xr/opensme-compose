@@ -94,9 +94,20 @@ mcp:
     - pipeline
     - invoice
     - surveys
+    - store
+    - support
   # Per-app POST allowance (MCP_APP_POST): the global MCP method default
-  # stays read-only GET/HEAD/PROPFIND; invoice + surveys speak
-  # POST-convention RPCs even for reads, so they alone may POST.
+  # stays read-only GET/HEAD/PROPFIND. invoice + surveys speak
+  # POST-convention RPCs even for reads, so they need POST to read.
+  # store + support get POST as a deliberate write allowance (order
+  # capture, ticket creation from the chat) — both ride scoped app
+  # tokens, so the app side can narrow what the AI may do.
+  post_allowance:
+    - invoice
+    - store
+    - support
+    - surveys
+
 
 routes:
   - path: /broker/cloud/webdav
@@ -167,6 +178,30 @@ routes:
     # datev-export use as INVOICENINJA_API_TOKEN).
     token_env: INTERCOM_BROKER_NINJA_API_TOKEN
     token_header: X-API-TOKEN
+    token_prefix: ""
+
+  - path: /broker/store
+    target_env: INTERCOM_BROKER_STORE_URL
+    target_default: http://store:9898
+    kind: app-token
+    # RaisFast API tokens (rf_*, scoped, admin-created in the embedded
+    # React admin under /api/v1/tokens). Upstream authenticates them via
+    # the standard Bearer header, discriminated from JWTs by the rf_
+    # prefix (crates/core/src/middleware/auth.rs resolve_bearer).
+    token_env: INTERCOM_BROKER_STORE_API_TOKEN
+    token_header: Authorization
+    token_prefix: "Bearer "
+
+  - path: /broker/support
+    target_env: INTERCOM_BROKER_NOSDESK_URL
+    target_default: http://nosdesk:8080
+    kind: app-token
+    # nosdesk API tokens (Admin → API Tokens: named, scoped, expiring,
+    # assigned to a service user). Upstream authenticates them via the
+    # standard Bearer header (backend/src/middleware/api_token.rs).
+    token_env: INTERCOM_BROKER_NOSDESK_API_TOKEN
+    token_header: Authorization
+    token_prefix: "Bearer "
 
   - path: /broker/surveys
     target_env: INTERCOM_BROKER_LIMESURVEY_URL

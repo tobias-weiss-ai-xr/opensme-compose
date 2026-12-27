@@ -63,21 +63,40 @@ MCP_APP_KEYS = [
 
 # App-token class (B13): business apps whose REST API is guarded by a
 # STATIC broker-held credential instead of a Zitadel project audience.
+# (header, prefix): invoice wants a bare X-API-TOKEN header; store
+# (RaisFast) and support (nosdesk) authenticate API tokens via the
+# standard `Authorization: Bearer <token>` (verified from upstream
+# sources: raisfast crates/core/src/middleware/auth.rs resolve_bearer
+# rf_ prefix discrimination; nosdesk backend/src/middleware/api_token.rs
+# Bearer extraction). The broker forwards the RAW env value with the
+# declared prefix.
 EXPECTED_APP_TOKEN_ROUTES = {
     "/broker/invoice": (
         "INTERCOM_BROKER_INVOICE_URL", "http://invoiceninja:80",
-        "app-token", "INTERCOM_BROKER_NINJA_API_TOKEN", "X-API-TOKEN",
+        "app-token", "INTERCOM_BROKER_NINJA_API_TOKEN", "X-API-TOKEN", "",
+    ),
+    "/broker/store": (
+        "INTERCOM_BROKER_STORE_URL", "http://store:9898",
+        "app-token", "INTERCOM_BROKER_STORE_API_TOKEN", "Authorization",
+        "Bearer ",
+    ),
+    "/broker/support": (
+        "INTERCOM_BROKER_NOSDESK_URL", "http://nosdesk:8080",
+        "app-token", "INTERCOM_BROKER_NOSDESK_API_TOKEN", "Authorization",
+        "Bearer ",
     ),
     "/broker/surveys": (
         "INTERCOM_BROKER_LIMESURVEY_URL", "http://limesurvey:8080",
-        "limesurvey-rpc", "INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD", "",
+        "limesurvey-rpc", "INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD", "", "",
     ),
 }
 # MCP surface of the app-token apps: reads are POST-convention RPCs on
 # LimeSurvey (RemoteControl), and Ninja list filters ride POST too, so
 # these two get a per-app POST allowance while the global MCP default
-# stays read-only (GET/HEAD/PROPFIND).
-MCP_APP_KEYS_ALL = MCP_APP_KEYS + ["invoice", "surveys"]
+# stays read-only. store + support additionally get POST as a deliberate
+# write allowance (order capture + ticket creation from the chat).
+MCP_APP_KEYS_ALL = MCP_APP_KEYS + ["invoice", "surveys", "store", "support"]
+MCP_APP_POST_ALL = {"invoice", "surveys", "store", "support"}
 
 EXPECTED_ROUTES = {
     "/broker/cloud/webdav": ("INTERCOM_BROKER_OPENCLOUD_URL", "http://opencloud:9200", "INTERCOM_BROKER_OC_PROJECT_ID"),
@@ -224,7 +243,7 @@ def main() -> int:
     # admin session). The credential lives in the BROKER's environment
     # only; the contract must name the env + header so a half-wired
     # deployment fails at the gate, not at a user's chat message.
-    for path, (target_env, default, kind, cred_env, token_header) in (
+    for path, (target_env, default, kind, cred_env, token_header, token_prefix) in (
         EXPECTED_APP_TOKEN_ROUTES.items()
     ):
         r = by_path.get(path)
@@ -247,6 +266,8 @@ def main() -> int:
                 failures.append(f"B13: {path} token_env must be {cred_env!r}")
             if r.get("token_header") != token_header:
                 failures.append(f"B13: {path} token_header must be {token_header!r}")
+            if r.get("token_prefix", "") != token_prefix:
+                failures.append(f"B13: {path} token_prefix must be {token_prefix!r}")
         else:  # limesurvey-rpc
             if r.get("admin_user_env") != "INTERCOM_BROKER_SURVEYS_ADMIN_USER":
                 failures.append(
@@ -406,6 +427,11 @@ def main() -> int:
         failures.append(
             "B10: mcp.allowed_methods_env must be "
             "'INTERCOM_BROKER_MCP_ALLOWED_METHODS'"
+        )
+    if mcp.get("post_allowance") != sorted(MCP_APP_POST_ALL):
+        failures.append(
+            "B10: mcp.post_allowance must be the per-app POST list "
+            f"{sorted(MCP_APP_POST_ALL)!r}"
         )
     if mcp.get("default_allowed_methods") != ["GET", "HEAD", "PROPFIND"]:
         failures.append(

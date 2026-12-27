@@ -70,6 +70,8 @@ shape is rejected with `invalid_client`. The registrar branch therefore keeps
 | `/broker/calendar/*` | `http://calendar:3000` | `INTERCOM_BROKER_CALRS_PROJECT_ID` |
 | `/broker/pipeline/*` | `http://pipeline:8091` | `INTERCOM_BROKER_PIPELINE_PROJECT_ID` |
 | `/broker/invoice/*` | `http://invoiceninja:80` | app-token: `X-API-TOKEN` = `INVOICENINJA_API_TOKEN` (broker-held) |
+| `/broker/store/*` | `http://store:9898` | app-token: `Authorization: Bearer` = `STORE_API_TOKEN` (RaisFast `rf_*`) |
+| `/broker/support/*` | `http://nosdesk:8080` | app-token: `Authorization: Bearer` = `NOSDESK_API_TOKEN` |
 | `/broker/surveys/*` | `http://limesurvey:8080` | limesurvey-rpc: admin session via `SURVEYS_ADMIN_PASSWORD` (broker-held) |
 
 The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
@@ -98,6 +100,15 @@ variable, values are never echoed).
 - **Invoice Ninja** (`kind: app-token`): the same `INVOICENINJA_API_TOKEN`
   that bootstrap/datev-export use rides as `X-API-TOKEN` on every
   `/broker/invoice/*` call. No `Authorization` header is sent.
+- **Store / RaisFast** (`kind: app-token`): an admin-created scoped API
+  token (`rf_*`, `/api/v1/tokens` in the embedded admin) rides as
+  `Authorization: Bearer` — upstream discriminates API tokens from JWTs
+  by the `rf_` prefix (`crates/core/src/middleware/auth.rs
+  resolve_bearer`).
+- **Support / nosdesk** (`kind: app-token`): an admin-created API token
+  (Admin → API Tokens: named, scoped, expiring, assigned to a service
+  user) rides as `Authorization: Bearer`
+  (`backend/src/middleware/api_token.rs`).
 - **LimeSurvey** (`kind: limesurvey-rpc`): RemoteControl JSON-RPC needs an
   admin session key INSIDE the body. The broker acquires it once per session
   from `INTERCOM_BROKER_SURVEYS_ADMIN_USER`/`_PASSWORD` (defaulting to the
@@ -162,11 +173,12 @@ implements a minimal MCP adapter at `/mcp`:
 - Zitadel bearer auth (`Authorization: Bearer <access token>`);
 - tool `broker_request` with `app`, `method`, `path`, `body`;
 - default allowed methods `GET`, `HEAD`, `PROPFIND` (`INTERCOM_BROKER_MCP_ALLOWED_METHODS`);
-  per-app POST allowance for the RPC-convention apps `invoice` and `surveys`
-  (reads on LimeSurvey RemoteControl are POSTs); everything else stays
-  read-only — the KI-Chat can list, fetch, count; humans write;
+  per-app POST allowance (`post_allowance`): `invoice` + `surveys` speak
+  POST-convention RPCs even for reads; `store` + `support` get POST as a
+  deliberate write allowance (order capture, ticket creation) — both ride
+  scoped app tokens, so the app side can narrow what the AI may do;
 - app keys `opencloud`, `sogo6`, `paperless`, `notes`, `matrix`, `calendar`,
-  `pipeline`, `invoice`, `surveys`;
+  `pipeline`, `invoice`, `surveys`, `store`, `support`;
 - discovery at `/.well-known/oauth-protected-resource`.
 
 ### KI-Chat recipes (what the AI can now answer)
@@ -179,13 +191,17 @@ ask in natural language:
 - "Erstelle ein Angebot für Kunde X" — `invoice` POST `/api/v1/quotes`;
 - "Welche Umfragen sind aktiv?" — `surveys` POST `/admin/remotecontrol`
   `list_surveys` (broker injects the session key);
+- "Welche Bestellungen sind heute eingegangen?" — `store` GET
+  `/api/v1/orders` (RaisFast bearer token);
+- "Öffne ein Ticket beim Hersteller zu Rechnung 2041" — `support` POST
+  `/api/tickets` (nosdesk bearer token, scoped to the service user);
 - "Zeig mir die Dateiablage von Kunde Y" — `opencloud` GET via the WebDAV
   route (unchanged).
 
-Ninja/LS admin power rides these tokens; the broker is internal-only and the
-MCP path is bearer-authenticated per user, so every call is attributable and
-rate-limited. Treat `INVOICENINJA_API_TOKEN` as an admin secret — it always
-was (bootstrap/datev).
+Ninja/LS/store/nosdesk admin power rides these tokens; the broker is
+internal-only and the MCP path is bearer-authenticated per user, so every
+call is attributable and rate-limited. Treat the app tokens as admin
+secrets — they always were.
 
 The MCP token must carry the target project-audience scopes, because the
 broker still performs Zitadel token exchange. Configure OpenWebUI MCP OAuth
