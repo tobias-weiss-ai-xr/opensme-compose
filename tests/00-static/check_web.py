@@ -308,6 +308,27 @@ def main() -> int:
     check("CMS_ADMIN" in demo and "/admin" in demo,
           "demo.sh prints the website + CMS admin URLs and login in the "
           "credentials block")
+    check("--dry-run" in demo and "DRY_RUN" in demo,
+          "demo.sh takes --dry-run (plan print — chain, profiles, tier — "
+          "zero side effects, mirrors bootstrap.sh)")
+    live = (ROOT / "scripts" / "demo-live.sh").read_text()
+    check("WITH_WEBSITE=true" in live and "--no-website" in live,
+          "demo-live.sh boots the website tier by default (--no-website "
+          "skips) — the public demo shows the storefront")
+    check("services/cms.yml" in live and "services/web.yml" in live
+          and "--profile cms --profile www" in live,
+          "demo-live.sh adds cms + web fragments with all three profiles")
+    check("PROFILE_FLAGS=(--profile standalone)" in live,
+          "demo-live.sh activates the standalone edge profile (compose-edge "
+          "gates traefik on it — without the flag NO edge boots, ports 80/443 "
+          "dead: the dormant-profile trap)")
+    check("export WEB_TLS_RESOLVER=letsencrypt" in live,
+          "demo-live.sh exports WEB_TLS_RESOLVER=letsencrypt (its own edge "
+          "is the in-repo one with production CA)")
+    check("www.${OPENSME_DOMAIN}" in live,
+          "demo-live.sh checks + prints the www.<domain> DNS row and URL")
+    check("CMS_SEED_ENV_FILE" in live and "bootstrap/cms-seed.sh" in live,
+          "demo-live.sh runs cms-seed.sh (content pack + CMS logins)")
 
     return 0 if room.summary() else 1
 

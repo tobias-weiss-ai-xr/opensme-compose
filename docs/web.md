@@ -100,8 +100,10 @@ The storefront is the DEFAULT tier of every new openSME instance:
   all.
 - **Demo:** `scripts/demo.sh` boots the storefront BY DEFAULT on
   `www.opensme.local` (opt out with `--no-website`) and runs the
-  content-pack seed itself. Repo-edge targets (demo, `make up PROFILE=www`,
-  `up-all`, `up-www`, `bootstrap-all`) export
+  content-pack seed itself. The public variant `scripts/demo-live.sh`
+  does the same on its own edge with real LE certs
+  (`www.<OPENSME_DOMAIN>` needs a DNS row). Repo-edge targets (demo,
+  `make up PROFILE=www`, `up-all`, `up-www`, `bootstrap-all`) export
   `WEB_TLS_RESOLVER=letsencrypt` — the in-repo edge names its ACME
   resolver `letsencrypt` while the fleet edge names it `mytlschallenge`,
   and a router naming an unknown resolver is silently dropped.

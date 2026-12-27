@@ -46,6 +46,7 @@ WITH_BPMN=false
 WITH_SEED_CONTENT=false
 WITH_APP_SEEDS=false
 WITH_WEBSITE=true   # the storefront is the demo's front door — default ON
+DRY_RUN=false
 
 for arg in "$@"; do
   case "$arg" in
@@ -55,6 +56,7 @@ for arg in "$@"; do
       echo "Options:"
       echo "  --force-env         Regenerate .env with new passwords"
       echo "  --no-website        Skip the website tier (cms + storefront on www.*)"
+      echo "  --dry-run           Print the boot plan (chain, profiles, tier) and exit"
       echo "  --with-demo-users   Provision 13 demo users after stack is ready"
       echo "  --with-bpmn         Deploy sample BPMN workflows (if engine active)"
       echo "  --with-seed-content  Show seed content location hint"
@@ -65,6 +67,7 @@ for arg in "$@"; do
       ;;
     --force-env)         FORCE_ENV=true;;
     --no-website)        WITH_WEBSITE=false;;
+    --dry-run)           DRY_RUN=true;;
     --with-demo-users)   WITH_DEMO_USERS=true;;
     --with-bpmn)         WITH_BPMN=true;;
     --with-seed-content)  WITH_SEED_CONTENT=true;;
@@ -102,6 +105,40 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_DIR"
+
+# Array (not string): each -f must stay its own argv element — quoting a
+# flat string would pass the whole flag list as ONE argument.
+# Chain order: base → IdP → opencloud → website (when on) → demo profile
+# LAST (its overrides — resources, labels, commands — must win).
+# Defined BEFORE the dry-run branch so the plan can print the real chain.
+# WEB_TLS_RESOLVER: the demo edge is the IN-REPO one (compose-edge.yml,
+# resolver `letsencrypt`) — the cms/web labels default to the fleet-edge
+# name (mytlschallenge) and Traefik drops routers naming an unknown
+# resolver (www.* would 404).
+CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml)
+PROFILE_FLAGS=(--profile standalone)
+if [[ "$WITH_WEBSITE" == true ]]; then
+  CF+=(-f services/cms.yml -f services/web.yml)
+  PROFILE_FLAGS+=(--profile cms --profile www)
+fi
+CF+=(-f profiles/demo.dev.yml)
+export WEB_TLS_RESOLVER=letsencrypt
+
+# ── Dry run: plan only, zero side effects ─────
+# Mirrors scripts/bootstrap.sh --dry-run: show the compose chain, profile
+# flags, website tier and .env fate; never write, never boot.
+if [[ "$DRY_RUN" == true ]]; then
+  echo "── demo plan (dry run — nothing written, nothing started) ──"
+  echo "  project dir:      $PROJECT_DIR"
+  echo "  .env:             $( [[ -f .env && "$FORCE_ENV" != true ]] && echo 'reuse existing' || echo 'generate (random passwords)' )"
+  echo "  website tier:     $( [[ "$WITH_WEBSITE" == true ]] && echo 'ON — cms + cms-rest + web on www.opensme.local (cms-seed installs the content pack)' || echo 'off (--no-website)' )"
+  echo "  demo users:       $( [[ "$WITH_DEMO_USERS" == true ]] && echo 'provision after boot' || echo 'skip' )"
+  echo "  compose chain:    ${CF[*]}"
+  echo "  profile flags:    ${PROFILE_FLAGS[*]}"
+  echo "  resolver export:  WEB_TLS_RESOLVER=letsencrypt (in-repo edge)"
+  echo "  after boot:       zitadel-client.sh --app portal, edge health waits, demo users (opt)$( [[ "$WITH_WEBSITE" == true ]] && echo ', cms-seed (website)' )"
+  exit 0
+fi
 
 # ── Generate .env if not exists ───────────────
 # Random password generator (needed by the generation block below AND the
@@ -358,23 +395,6 @@ fi
 # The service command is plain `start`; on a fresh database it needs the
 # one-time `init` + `setup` (idempotent — safe on every run) which also
 # seeds the automation machine user and writes its PATs into the
-# zitadel-machinekey volume (used by tests/05-e2e).
-# Array (not string): each -f must stay its own argv element — quoting a
-# flat string would pass the whole flag list as ONE argument.
-# Chain order: base → IdP → opencloud → website (when on) → demo profile
-# LAST (its overrides — resources, labels, commands — must win).
-# WEB_TLS_RESOLVER: the demo edge is the IN-REPO one (compose-edge.yml,
-# resolver `letsencrypt`) — the cms/web labels default to the fleet-edge
-# name (mytlschallenge) and Traefik drops routers naming an unknown
-# resolver (www.* would 404).
-CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml)
-PROFILE_FLAGS=(--profile standalone)
-if [[ "$WITH_WEBSITE" == true ]]; then
-  CF+=(-f services/cms.yml -f services/web.yml)
-  PROFILE_FLAGS+=(--profile cms --profile www)
-fi
-CF+=(-f profiles/demo.dev.yml)
-export WEB_TLS_RESOLVER=letsencrypt
 info "Waiting for PostgreSQL..."
 docker compose "${CF[@]}" up -d postgres
 for _ in $(seq 1 60); do
@@ -611,6 +631,7 @@ echo -e "${GREEN}─────────────────────
 echo ""
 info "To stop:   docker compose ${CF[*]} ${PROFILE_FLAGS[*]} down"
 info "To follow: docker compose ${CF[*]} logs -f"
+info "To verify: ./scripts/verify-stack.sh (probes skip services this demo does not boot)"
 info "For public HTTPS demo, see scripts/demo-live.sh"
 echo ""
 # ── Seed next steps (zero-friction hints) ────

@@ -7,19 +7,25 @@
 # Skips:  PgBouncer, LDAP, Collabora, Stalwart, SOGo.
 #
 # Modes:
-#   Normal:         Runs its own Traefik on ports 80/443.
-#   Coexist:       Piggybacks on an existing Traefik (set COMPOSE_PROFILE=coexist).
+#   Runs its own Traefik on ports 80/443 (the only implemented mode).
+#   The website tier (cms + storefront on www.*) boots by default;
+#   --no-website skips it.
+#   NOTE: for a host that already runs the FLEET edge (ansible-deployed
+#   traefik with resolver `mytlschallenge`), do NOT use this script —
+#   the fleet suite already serves the storefront there; two stacks
+#   claiming the same edge collide.
 #
 # Prerequisites:
 #   - Docker + Compose v2
 #   - DNS: A records for home.opensme.graphwiz.ai, auth.home.opensme.graphwiz.ai,
-#           cloud.home.opensme.graphwiz.ai → your server IP
+#           cloud.home.opensme.graphwiz.ai, www.home.opensme.graphwiz.ai → your server IP
 #   - Ports 80 + 443 open and pointing to this host
 #
 # Usage:
 #   ./scripts/demo-live.sh                # first run (creates .env)
 #   ./scripts/demo-live.sh                # subsequent runs (reuses .env)
 #   ./scripts/demo-live.sh --force-env    # regenerate .env with new passwords
+#   ./scripts/demo-live.sh --no-website   # skip cms + storefront
 # ═══════════════════════════════════════════════════════════════
 
 set -euo pipefail
@@ -62,8 +68,14 @@ cd "$PROJECT_DIR"
 
 # ── Generate .env ───────────────────────────────────
 FORCE_ENV=false
-if [[ "${1:-}" == "--force-env" ]]; then
-  FORCE_ENV=true
+WITH_WEBSITE=true
+for arg in "$@"; do
+  case "$arg" in
+    --force-env)  FORCE_ENV=true;;
+    --no-website) WITH_WEBSITE=false;;
+  esac
+done
+if [[ "$FORCE_ENV" == true ]]; then
   warn "Regenerating .env (--force-env)"
 fi
 
@@ -147,6 +159,17 @@ PORTAL_OIDC_CLIENT_SECRET=CHANGEME_portal_client
 # ── Logging ──
 LOG_LEVEL=info
 LOG_PRETTY=true
+
+# ── Website tier (storefront on www.*, cms-seed installs content) ──
+# Literals on purpose (see the domains block above): heredocs expand
+# against the SHELL environment, not earlier heredoc lines — a
+# ${OPENSME_DOMAIN} reference here would abort under set -u.
+CMS_ADMIN_EMAIL=admin@home.opensme.graphwiz.ai
+CMS_ADMIN_PASSWORD=$(pw)
+WEB_CMS_EMAIL=web@home.opensme.graphwiz.ai
+WEB_CMS_PASSWORD=$(pw)
+WEB_COMPANY_NAME=Muster GmbH
+CMS_CONTACT_EMAIL=kontakt@home.opensme.graphwiz.ai
 ENVEOF
 
   mv "$env_tmp" .env
@@ -154,6 +177,29 @@ ENVEOF
   ok ".env created (secrets auto-generated)"
 else
   ok "Using existing .env"
+fi
+
+# Website-tier upgrades: older live-demo .env files predate the CMS
+# logins + identity — append so cms-seed.sh works on revisit.
+if [[ "$WITH_WEBSITE" == true ]]; then
+  if ! grep -q '^CMS_ADMIN_EMAIL=' .env; then
+    OPENSME_DOMAIN_VAL=$(grep -E '^OPENSME_DOMAIN=' .env | head -1 | cut -d= -f2)
+    printf '\nCMS_ADMIN_EMAIL=admin@%s\nCMS_ADMIN_PASSWORD=%s\n' \
+      "${OPENSME_DOMAIN_VAL:-home.opensme.graphwiz.ai}" "$(pw)" >> .env
+    ok "Appended CMS_ADMIN_EMAIL/PASSWORD to existing .env (website tier)"
+  fi
+  if ! grep -q '^WEB_CMS_EMAIL=' .env; then
+    OPENSME_DOMAIN_VAL=$(grep -E '^OPENSME_DOMAIN=' .env | head -1 | cut -d= -f2)
+    printf 'WEB_CMS_EMAIL=web@%s\nWEB_CMS_PASSWORD=%s\n' \
+      "${OPENSME_DOMAIN_VAL:-home.opensme.graphwiz.ai}" "$(pw)" >> .env
+    ok "Appended WEB_CMS_EMAIL/PASSWORD to existing .env (website tier)"
+  fi
+  if ! grep -q '^WEB_COMPANY_NAME=' .env; then
+    OPENSME_DOMAIN_VAL=$(grep -E '^OPENSME_DOMAIN=' .env | head -1 | cut -d= -f2)
+    printf 'WEB_COMPANY_NAME=Muster GmbH\nCMS_CONTACT_EMAIL=kontakt@%s\n' \
+      "${OPENSME_DOMAIN_VAL:-home.opensme.graphwiz.ai}" >> .env
+    ok "Appended WEB_COMPANY_NAME/CMS_CONTACT_EMAIL to existing .env"
+  fi
 fi
 
 # ── Validate .env ─────────────────────────────────
@@ -168,6 +214,9 @@ DOMAINS=(
   "$ZITADEL_DOMAIN"
   "$OPENCLOUD_DOMAIN"
 )
+if [[ "$WITH_WEBSITE" == true ]]; then
+  DOMAINS+=("www.${OPENSME_DOMAIN}")
+fi
 
 MISSING=false
 for d in "${DOMAINS[@]}"; do
@@ -210,17 +259,32 @@ done
 # ── Build and start ─────────────────────────────────
 step "Building and starting openSME (live demo)"
 
+# The live-demo edge is the IN-REPO one (compose-edge.yml, ACME resolver
+# `letsencrypt` — production CA via TRAEFIK_ACME_CA_SERVER above). The
+# cms/web www vhost labels default to the fleet-edge resolver name
+# (`mytlschallenge`); a router naming an unknown resolver is dropped and
+# the storefront 404s.
+export WEB_TLS_RESOLVER=letsencrypt
+
+CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml)
+# `standalone` activates the in-stack Traefik edge (compose-edge.yml gates
+# it on that profile — the dormant-profile trap: without the flag compose
+# `config` succeeds but NO edge boots, ports 80/443 dead). cms + www
+# activate the website tier (cms/cms-rest carry [cms], web carries [www]).
+PROFILE_FLAGS=(--profile standalone)
+if [[ "$WITH_WEBSITE" == true ]]; then
+  CF+=(-f services/cms.yml -f services/web.yml)
+  PROFILE_FLAGS+=(--profile cms --profile www)
+fi
+CF+=(-f profiles/demo.live.yml)
+
 info "Compose files:"
-for f in docker-compose.yml idm/zitadel.yml opencloud/opencloud.yml profiles/demo.live.yml; do
+for f in "${CF[@]}"; do
   info "  ${f}"
 done
 echo ""
 
-docker compose -f docker-compose.yml \
-              -f idm/zitadel.yml \
-              -f opencloud/opencloud.yml \
-              -f profiles/demo.live.yml \
-              up -d --build --remove-orphans
+docker compose "${CF[@]}" "${PROFILE_FLAGS[@]}" up -d --build --remove-orphans
 
 echo ""
 
@@ -247,6 +311,19 @@ wait_for_healthy "opensme-postgres" 60
 wait_for_healthy "opensme-redis"    30
 wait_for_healthy "opensme-zitadel"  120 || true
 wait_for_healthy "opensme-opencloud"  120 || true
+if [[ "$WITH_WEBSITE" == true ]]; then
+  wait_for_healthy "opensme-cms"      60 || true
+  wait_for_healthy "opensme-cms-rest" 60 || true
+  wait_for_healthy "opensme-web"      60 || true
+  # Idempotent: content pack + CMS logins; storefront renders the
+  # Graphwiz-neutral Muster GmbH identity until edited in /admin.
+  step "Installing the website content pack"
+  if CMS_SEED_ENV_FILE="$PROJECT_DIR/.env" bash bootstrap/cms-seed.sh; then
+    ok "CMS content pack installed"
+  else
+    warn "cms-seed.sh failed — the storefront may render without content"
+  fi
+fi
 
 # ── Summary ────────────────────────────────────────
 ADMIN_PW=$(grep ZITADEL_ADMIN_PASSWORD .env | cut -d= -f2)
@@ -266,16 +343,25 @@ echo -e "    Portal:     ${BLUE}https://${PORTAL_DOMAIN}${NC}"
 echo -e "    Zitadel:   ${BLUE}https://${ZITADEL_DOMAIN}${NC}"
 echo -e "    OpenCloud:  ${BLUE}https://${OPENCLOUD_DOMAIN}${NC}"
 echo -e "    Traefik:    ${BLUE}https://traefik.${OPENSME_DOMAIN}${NC}"
+if [[ "$WITH_WEBSITE" == true ]]; then
+  echo -e "    Website:    ${BLUE}https://www.${OPENSME_DOMAIN}${NC}"
+  echo -e "    CMS Admin:  ${BLUE}https://www.${OPENSME_DOMAIN}/admin${NC}"
+fi
 echo ""
 echo -e "  ${CYAN}Credentials:${NC}"
 echo -e "    Zitadel admin:   ${YELLOW}admin / ${ADMIN_PW}${NC}"
 echo -e "    OpenCloud admin: ${YELLOW}admin / ${OC_ADMIN}${NC}"
 echo -e "    Traefik dashboard: ${YELLOW}admin / ${TRAEFIK_PASS_DISPLAY}${NC}"
+if [[ "$WITH_WEBSITE" == true ]]; then
+  CMS_ADMIN_EMAIL_VAL=$(grep -E '^CMS_ADMIN_EMAIL=' .env | head -1 | cut -d= -f2)
+  CMS_ADMIN_PW_VAL=$(grep -E '^CMS_ADMIN_PASSWORD=' .env | head -1 | cut -d= -f2)
+  echo -e "    CMS admin:       ${YELLOW}${CMS_ADMIN_EMAIL_VAL} / ${CMS_ADMIN_PW_VAL}${NC}"
+fi
 echo ""
 echo -e "  ${CYAN}Useful commands:${NC}"
-echo -e "    Logs:   docker compose logs -f"
-echo -e "    Stop:   docker compose down"
-echo -e "    Status: docker compose ps"
+echo -e "    Logs:   docker compose ${CF[*]} ${PROFILE_FLAGS[*]} logs -f"
+echo -e "    Stop:   docker compose ${CF[*]} ${PROFILE_FLAGS[*]} down"
+echo -e "    Status: docker compose ${CF[*]} ${PROFILE_FLAGS[*]} ps"
 echo ""
 echo -e "${GREEN}───────────────────────────────────────────────────${NC}"
 echo ""
