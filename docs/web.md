@@ -120,4 +120,8 @@ The storefront is the DEFAULT tier of every new openSME instance:
 tag, priority split (cms 100 / web 50), stateless web tier, internal
 gateway, env wiring, spec entry, tile contract, the generic bootstrap
 (compose-www entry, all-three-profile activation, portal exclusion,
-factory website merge, bootstrap.sh seed step) and this document.
+factory website merge, bootstrap.sh seed step), the WEB_TLS_RESOLVER
+edge knob (fleet default `mytlschallenge`, repo-edge targets export
+`letsencrypt`), the demo tier (demo.sh + demo-live.sh boot cms + web
+by default, standalone edge profile, CMS login generation, cms-seed
+step, --dry-run, `make demo*` targets) and this document.
