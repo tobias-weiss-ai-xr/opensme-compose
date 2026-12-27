@@ -326,6 +326,31 @@ def check_env_generator(result: Result) -> None:
         else:
             result.ok("init-env.sh is idempotent (no-clobber)")
 
+        # ── generic bootstrap: CMS logins are minted, never scaffold ──
+        values = {}
+        for ln in out.splitlines():
+            if "=" in ln and not ln.startswith("#"):
+                k, v = ln.split("=", 1)
+                values[k] = v
+        dom = values.get("OPENSME_DOMAIN", "")
+        cms_mail_ok = (values.get("CMS_ADMIN_EMAIL") == f"admin@{dom}"
+                       and values.get("WEB_CMS_EMAIL") == f"web@{dom}")
+        if not cms_mail_ok:
+            result.fail("init-env.sh did not derive the CMS login emails from "
+                        f"OPENSME_DOMAIN ({values.get('CMS_ADMIN_EMAIL')!r}, "
+                        f"{values.get('WEB_CMS_EMAIL')!r}, domain={dom!r})")
+        else:
+            result.ok("init-env.sh derives CMS_ADMIN_EMAIL/WEB_CMS_EMAIL "
+                      "from OPENSME_DOMAIN")
+        pwds_ok = (len(values.get("CMS_ADMIN_PASSWORD", "")) >= 16
+                   and len(values.get("WEB_CMS_PASSWORD", "")) >= 16)
+        if not pwds_ok:
+            result.fail("init-env.sh left the CMS login passwords unset/short — "
+                        "a fresh instance would boot the admin123 scaffold")
+        else:
+            result.ok("init-env.sh mints random CMS admin + storefront-reader "
+                      "passwords")
+
 
 def check_demo_users(result: Result) -> None:
     """bootstrap/demo-users.json offers 13 pre-configured users for demos."""

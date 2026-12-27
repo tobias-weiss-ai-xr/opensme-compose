@@ -76,6 +76,12 @@ ALLOWED = REQUIRED + [
     # P2-3: payments (Stripe now, SEPA-SSP later) → Invoice Ninja payment
     # settings, reused by the calrs deposit flow (docs/payments.md).
     "payments",
+    # Website tier (generic bootstrap): merges the storefront fragments
+    # (services/cms.yml + services/web.yml: crap-cms, cms-rest,
+    # opensme-web) into the tenant bundle and renders the
+    # www.<sub>.<tenant_parent> vhost + DNS row. The brand seeds the CMS
+    # site settings once; the CMS logins stay operator secrets.
+    "website",
 ]
 # Payments sub-schema: provider (Stripe; SEPA-SSP later), the calrs deposit
 # share and the opt-in push of the credentials into Invoice Ninja (CLI

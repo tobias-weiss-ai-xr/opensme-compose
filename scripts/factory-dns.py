@@ -197,7 +197,35 @@ def plan(m):
              "pending": False, "ttl": DNS_TTL,
              "purpose": "DMARC — p=none ramp start "
                         "(docs/mail-deliverability.md)"}
-    return [edge_record(m), spf, dmarc, dkim_row(m, dom)]
+    return [edge_record(m), *website_record(m), spf, dmarc, dkim_row(m, dom)]
+
+
+def website_record(m):
+    """The website-tier routing row (manifest website: true): the shared
+    www.<sub>.<tenant_parent> vhost follows the SAME fleet-edge shape as
+    edge_record — CNAME into the fleet edge under the managed parent
+    zone, A record to FLEET_EDGE_IP for a customer own-domain. Rendered
+    always (auditable), published only via the same push gates."""
+    if not m.get("website"):
+        return []
+    base = f"{str(m.get('subdomain') or '').strip().strip('.')}"
+    parent = (m.get("tenant_parent") or "").strip().rstrip(".")
+    if not base or not parent:
+        return []
+    name = f"www.{base}.{parent}"
+    if parent and (name == parent or name.endswith("." + parent)):
+        return [{"type": "CNAME", "name": name, "value": fleet_edge(),
+                 "pending": False, "ttl": DNS_TTL,
+                 "purpose": "website vhost -> fleet traefik; shared edge "
+                            "cert glue (cms /admin + storefront catch-all)"}]
+    ip = os.getenv("FLEET_EDGE_IP", "").strip()
+    if not ip:
+        die(f"{name} is a customer own-domain (not under {parent}) — set "
+            "FLEET_EDGE_IP (the fleet edge public IPv4) to render the A record")
+    return [{"type": "A", "name": name, "value": ip,
+             "pending": False, "ttl": DNS_TTL,
+             "purpose": "website vhost -> fleet edge IPv4 (customer "
+                        "own-domain shape)"}]
 
 
 # The cert glue, in one name: the fleet edge traefik runs ACME HTTP-01 via

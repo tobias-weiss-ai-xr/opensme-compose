@@ -27,3 +27,12 @@ with a dedicated read-only login (see
 
 Products without `payment_link_url` render without a buy button —
 payments never break the page.
+
+## Generic bootstrap identity
+
+At boot `globals/site_settings.lua` adopts `WEB_COMPANY_NAME` (and
+`CMS_CONTACT_EMAIL`) from the container environment — but ONLY while the
+scaffold placeholder ("Meine Firma") still stands. A later admin edit
+always wins, and a no-op env leaves the pack fully idempotent. The
+passthrough lives in `services/cms.yml`; the instance factory renders it
+per tenant (manifest `company`), the ansible env template per host.

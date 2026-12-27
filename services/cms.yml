@@ -55,6 +55,13 @@ services:
       # Contact-form notification recipient (site settings stay in the
       # admin; this is the operational mailbox for new inquiries).
       CRAP_INQUIRY_TO: ${CMS_INQUIRY_TO:-}
+      # Generic bootstrap identity (adopted ONCE by the pack's
+      # site_settings.lua while the scaffold placeholder still stands):
+      # the company name the storefront shows, and the contact email
+      # baked into the rendered pages. Both overridable per tenant by
+      # the instance factory / ansible env rendering.
+      WEB_COMPANY_NAME: ${WEB_COMPANY_NAME:-}
+      CMS_CONTACT_EMAIL: ${CMS_CONTACT_EMAIL:-}
     labels:
       # alpha + :latest tag — no silent auto-updates
       - "com.centurylinklabs.watchtower.enable=false"

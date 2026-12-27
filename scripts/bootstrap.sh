@@ -45,6 +45,7 @@ WITH_VERIFY=false
 WITH_PREFLIGHT=true
 RESUME=false
 DRY_RUN=false
+COMPANY_NAME=""
 
 STATE_FILE="$SCRIPT_DIR/../.bootstrap-state"
 
@@ -62,8 +63,12 @@ Steps:
   2. up-all    every tier service + every optional profile (make up-all)
   3. surveys   the LimeSurvey overlay (not part of up-all)
   4. provision OIDC clients, demo users, mail rows, BPMN, example survey
+  5. cms-seed  install the CMS content pack + create the CMS admin and
+               storefront-reader logins from the rendered .env (www tier)
 
 Options:
+  --company NAME   set WEB_COMPANY_NAME in .env (the brand the website
+                   shows; also seeds the CMS site_settings once)
   --force-env      regenerate .env with fresh random secrets
   --no-surveys     skip the LimeSurvey overlay
   --no-provision   bring the stack up only, do not provision
@@ -80,6 +85,7 @@ EOF
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --force-env)     FORCE_ENV=true; shift ;;
+    --company)       COMPANY_NAME="${2:?--company needs a value}"; shift 2 ;;
     --no-surveys)    WITH_SURVEYS=false; shift ;;
     --no-provision)  WITH_PROVISION=false; shift ;;
     --verify)        WITH_VERIFY=true; shift ;;
@@ -102,7 +108,10 @@ if [[ "$DRY_RUN" == true ]]; then
   else
     info "  1. generate .env from .env.example (random secrets)"
   fi
-  info "  2. make up-all (every tier + optional profiles)"
+  info "  2. make up-all (every tier + optional profiles, incl. the www storefront)"
+  if [[ -n "$COMPANY_NAME" ]]; then
+    info "  2b. set WEB_COMPANY_NAME=$COMPANY_NAME in .env (--company)"
+  fi
   if [[ "$WITH_SURVEYS" == true ]]; then
     info "  3. docker compose -f services/limesurvey.yml --profile surveys up -d"
   else
@@ -113,10 +122,11 @@ if [[ "$DRY_RUN" == true ]]; then
   else
     info "  4. provisioning skipped (--no-provision)"
   fi
+  info "  5. ./bootstrap/cms-seed.sh (cms content pack + admin/reader logins)"
   if [[ "$WITH_VERIFY" == true ]]; then
-    info "  5. ./scripts/verify-stack.sh (containers + endpoints + SSO)"
+    info "  6. ./scripts/verify-stack.sh (containers + endpoints + SSO)"
   else
-    info "  5. verify skipped (--verify to enable)"
+    info "  6. verify skipped (--verify to enable)"
   fi
   if [[ "$RESUME" == true ]]; then
     info "  resume mode: completed steps (.bootstrap-state) will be skipped"
@@ -186,6 +196,18 @@ if [[ "$WITH_PROVISION" == true ]]; then
   fi
 fi
 
+# ── 3c) cms-seed: content pack + CMS logins (idempotent, www tier) ───
+if [[ "$RESUME" == true ]] && step_done cms-seed; then
+  info "cms seed already finished (resume) — skipping"
+else
+  if docker inspect opensme-cms >/dev/null 2>&1; then
+    info "Installing the CMS content pack + admin/reader logins (bootstrap/cms-seed.sh)…"
+    CMS_SEED_ENV_FILE="$(pwd)/.env" ./bootstrap/cms-seed.sh
+    mark_done cms-seed
+  else
+    info "no opensme-cms container — cms-seed skipped (www profile off)"
+  fi
+fi
 # ── 3b) verify (opt-in) ────────────────────────────────────────────────────
 if [[ "$WITH_VERIFY" == true ]]; then
   if [[ "$RESUME" == true ]] && step_done verify; then
@@ -205,5 +227,8 @@ fi
 echo ""
 ok "Bootstrap complete."
 info "Portal:  $(docker port opensme-portal-web 3000 2>/dev/null | head -1 || echo 'see make status')"
+if docker inspect opensme-web >/dev/null 2>&1; then
+  info "Website: https://www.$(grep -E '^OPENSME_DOMAIN=' .env 2>/dev/null | head -1 | cut -d= -f2 || echo opensme.local)/  (CMS admin: /admin)"
+fi
 info "Next:    make status | make logs  |  verify: ./scripts/verify-stack.sh"
 info "State:    $(wc -l < "$STATE_FILE" 2>/dev/null || echo 0) bootstrap checkpoint(s) recorded (--resume to continue)"

@@ -64,7 +64,21 @@ if [[ "$FORCE" == true ]] && [[ -f .env ]]; then
 fi
 
 tmp="$(mktemp)"
+# CMS login emails derive from the instance's own domain (plain login
+# identities, no mailbox needed). OPENSME_DOMAIN appears before the CMS
+# section in .env.example, so it is always captured before use.
+CMS_DOMAIN=""
 while IFS= read -r line || [[ -n "$line" ]]; do  case "$line" in
+    'OPENSME_DOMAIN='*)
+      CMS_DOMAIN="${line#*=}"
+      printf '%s\n' "$line" >> "$tmp"
+      ;;
+    'CMS_ADMIN_EMAIL='*)
+      printf 'CMS_ADMIN_EMAIL=admin@%s\n' "${CMS_DOMAIN:-opensme.local}" >> "$tmp"
+      ;;
+    'WEB_CMS_EMAIL='*)
+      printf 'WEB_CMS_EMAIL=web@%s\n' "${CMS_DOMAIN:-opensme.local}" >> "$tmp"
+      ;;
     'TRAEFIK_USERS='*)
       printf 'TRAEFIK_USERS=%s\n' "$TRAEFIK_HASH_ESC" >> "$tmp"
       ;;

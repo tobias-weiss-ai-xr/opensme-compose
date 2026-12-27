@@ -120,7 +120,18 @@ fi
 
 # ── 4. restart so the new schemas load ────────────────────────────────────────
 info "restarting $CONTAINER to load new schemas"
-docker restart "$CONTAINER" >/dev/null
+if ! docker restart "$CONTAINER" >/dev/null 2>&1; then
+  # docker restart can fail on degraded runtimes (runc "can't get final
+  # child's PID from pipe: EOF" — seen on the 1blu Virtuozzo guest). The
+  # supported fallback: stop the storefront (it gates on cms health),
+  # start the cms alone, then bring the storefront back.
+  warn "docker restart failed — using the stop-web/start-cms/start-web juggle"
+  WEB_C="${WEB_CONTAINER:-opensme-web}"
+  docker stop "$WEB_C" >/dev/null 2>&1 || true
+  docker start "$CONTAINER" >/dev/null
+  sleep 8
+  docker start "$WEB_C" >/dev/null 2>&1 || true
+fi
 for _ in $(seq 1 30); do
   state="$(docker inspect "$CONTAINER" --format '{{.State.Health.Status}}' 2>/dev/null || echo starting)"
   [[ "$state" == "healthy" ]] && { ok "cms healthy with basic-pack installed"; exit 0; }

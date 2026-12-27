@@ -252,8 +252,8 @@ MUTATIONS = [
     {
         "name": "factory-dns-dmarc-dropped",
         "file": "scripts/factory-dns.py",
-        "old": "    return [edge_record(m), spf, dmarc, dkim_row(m, dom)]",
-        "new": "    return [edge_record(m), spf, dkim_row(m, dom)]",
+        "old": "    return [edge_record(m), *website_record(m), spf, dmarc, dkim_row(m, dom)]",
+        "new": "    return [edge_record(m), *website_record(m), spf, dkim_row(m, dom)]",
         "check": "tests/00-static/check_factory_dns.py",
         "why": "the P5-1 cert+DNS glue gate (check_factory_dns.py): a factory "
               "tenant rendered without the _dmarc record scores as spam on "
@@ -302,7 +302,7 @@ MUTATIONS = [
     {
         "name": "factory-host-netns-sfu-included",
         "file": "scripts/instance-factory.py",
-        "old": 'EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit"}',
+        "old": 'EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit",\n                     "vc-room"}  # vc-room depends_on vc-livekit (host SFU\n# whose ports two tenants can never share) — keeping the dependent would\n# render an invalid project (depends_on undefined service).',
         "new": 'EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy"}  # BROKEN: host-netns SFU back in tenant projects',
         "check": "tests/00-static/check_factory_isolation.py",
         "why": "the P5-1 isolation guard: vc-livekit binds the HOST netns "

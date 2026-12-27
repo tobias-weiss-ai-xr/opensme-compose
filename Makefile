@@ -35,7 +35,7 @@
         bpm-deploy bpm-undeploy survey-deploy survey-delete survey-up clean help \
         up down status logs pull upgrade \
         mailcow-up mailcow-down mailcow-purge mailcow-status mailcow-logs \
-        up-soho up-small up-medium up-all up-login \
+        up-soho up-www up-small up-medium up-all up-login build-web \
         nix-build nix-load nix-images \
         agent-build agent-status
 .PHONY: agentic-gate backup backup-db backup-dry-run bench compliance \
@@ -85,6 +85,12 @@ TEST_RUNNER := $(PYTHON) tests/run.py
 
 CORE_FILES := -f docker-compose.yml
 IDM_FILES  := -f idm/zitadel.yml
+# Storefront tier (website + shop): crap-cms (content), cms-rest (internal
+# JSON gateway) and the opensme-web storefront. Opt-in via --profile www;
+# `www` implies cms (depends_on health gates). The web image is LOCALLY
+# BUILT on the runtime host (images/web, BUILD.md) — first boot needs
+# `make build-web` or the image must exist already.
+WWW_FILES := -f services/cms.yml -f services/web.yml
 
 ifeq ($(PROFILE),soho)
 COMPOSE_FILES := $(CORE_FILES) $(IDM_FILES) -f profiles/soho.yml
@@ -103,12 +109,16 @@ else ifeq ($(PROFILE),medium)
 COMPOSE_FILES := $(CORE_FILES) $(IDM_FILES) -f opencloud/opencloud.yml -f mail/stalwart.yml -f mail/sogo.yml -f profiles/medium.yml
 COMPOSE_PROFILES := --profile standalone
 TIER_SERVICES := core + office + mail (14 containers; + calendar via CALENDAR=1)
+else ifeq ($(PROFILE),www)
+COMPOSE_FILES := $(CORE_FILES) $(WWW_FILES)
+COMPOSE_PROFILES := --profile standalone
+TIER_SERVICES := website + shop (Traefik, PG, cms, cms-rest, web)
 else ifeq ($(PROFILE),custom)
 COMPOSE_FILES := $(COMPOSE_FILE)
 COMPOSE_PROFILES :=
 TIER_SERVICES := custom (COMPOSE_FILE from env)
 else
-$(error Unknown PROFILE "$(PROFILE)". Use: soho, small, medium, or custom)
+$(error Unknown PROFILE "$(PROFILE)". Use: soho, www, small, medium, or custom)
 endif
 
 # calrs publishes no registry image and its source tree is not vendored in
@@ -154,10 +164,18 @@ up-login:
 	@$(FULL_COMPOSE) --env-file $(TEST_ENV) --profile donotstart up -d zitadel-login
 	@echo -e "$(GREEN)✓ login UI started: https://$$(grep -E '^ZITADEL_DOMAIN=' .env 2>/dev/null | head -1 | cut -d= -f2 || echo auth.opensme.local)/ui/v2/login/ready$(NC)"
 
+up-www:
+	@$(MAKE) up PROFILE=www
+
+build-web:
+	@echo -e "$(BLUE)── building the storefront image (images/web) ──$(NC)"
+	docker build -t opensme/web:0.1.0 images/web
+	@echo -e "$(GREEN)✓ opensme/web:0.1.0 built$(NC)"
+
 up-all:
 	@echo -e "$(BLUE)── starting openSME (ALL services) ──$(NC)"
-	@$(FULL_COMPOSE) --env-file $(TEST_ENV) \
-		--profile paperless --profile tika --profile invoice --profile chat --profile element --profile collab --profile notes --profile ticketing --profile cms --profile store --profile ai --profile camunda $(CALENDAR_PROFILE) \
+	@$(FULL_COMPOSE) $(WWW_FILES) --env-file $(TEST_ENV) \
+		--profile paperless --profile tika --profile invoice --profile chat --profile element --profile collab --profile notes --profile ticketing --profile cms --profile store --profile www --profile ai --profile camunda $(CALENDAR_PROFILE) \
 		up -d
 	@echo -e "$(GREEN)✓ Stack started with all optional services$(NC)"
 

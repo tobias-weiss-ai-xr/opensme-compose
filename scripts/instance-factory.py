@@ -64,16 +64,19 @@ import yaml
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
-def load_suite_compose() -> dict:
+def load_suite_compose(extra_files: tuple = ()) -> dict:
     """Base compose model, include-aware.
 
     docker-compose.yml is an include: wrapper around the compose-*.yml
     fragments (edge/core/portal/collab); the factory renders tenant
-    bundles from the merged model.
+    bundles from the merged model. `extra_files` merges further
+    standalone fragments (the website tier fragments) into the SAME
+    model — each fragment is self-contained (own YAML anchors), so the
+    per-file safe_load keeps anchor resolution correct.
     """
     entry = ROOT / "docker-compose.yml"
     model: dict = {}
-    files = [entry]
+    files = [entry, *(ROOT / p for p in extra_files)]
     doc = yaml.safe_load(entry.read_text()) or {}
     for inc in doc.get("include") or []:
         p = inc.get("path") if isinstance(inc, dict) else inc
@@ -96,14 +99,36 @@ EDGE_KEY = "traefik-web"             # fleet traefik network (fleet-owned, share
 EDGE_SERVICES = {"portal"}           # tenant services the fleet edge reaches
 # Tenant edge upstream ports (the fleet edge routes these; mirror of the
 # system-traefik profile's loadbalancer.server.port pins).
-EDGE_SERVICE_PORTS = {"portal": "8080"}
+EDGE_SERVICE_PORTS = {"portal": "8080", "cms": "3000", "web": "8080"}
 INTERNAL_NET_KEY = "opensme-net"
+
+# ── Website tier (generic bootstrap) ───────────────────────────────
+# The storefront services live in STANDALONE fragments (services/cms.yml
+# + services/web.yml), not in the compose include chain — merged into
+# the tenant model only when the manifest opts in (website: true).
+# Both public routers answer the shared www.<sub>.<tenant_parent> vhost
+# on the fleet edge; the CMS keeps the /admin + /api slice (priority
+# 100), the storefront is the catch-all (priority 50). CMS logins are
+# operator secrets (WEBSITE_SECRETS); the content pack + users are
+# installed by bootstrap/cms-seed.sh against the tenant env file.
+WEBSITE_FILES = ("services/cms.yml", "services/web.yml")
+WEBSITE_SERVICES = ("cms", "cms-rest", "web")
+WEBSITE_PUBLIC = ("cms", "web")           # fleet-edge vhosts
+WEBSITE_VHOST_PREFIX = "www"
+# Operator-provided (never rendered into the bundle): the CMS admin and
+# the read-only storefront login; bootstrap/cms-seed.sh creates both
+# users from these values.
+WEBSITE_SECRETS = ("CMS_ADMIN_EMAIL", "CMS_ADMIN_PASSWORD",
+                   "WEB_CMS_EMAIL", "WEB_CMS_PASSWORD")
 SOURCE_DIR_VAR = "OPENSME_SOURCE_DIR"
 # Services the FLEET edge/host owns; a tenant project never runs them.
 # The fleet traefik owns ports 80/443 on the shared host CT; the fleet SFU
 # (vc-livekit) binds the HOST netns directly (7880–7882) — two tenants on
 # one host CT could never share it, so it is fleet-owned like the edge.
-EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit"}
+EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit",
+                     "vc-room"}  # vc-room depends_on vc-livekit (host SFU
+# whose ports two tenants can never share) — keeping the dependent would
+# render an invalid project (depends_on undefined service).
 # Tenant service domains mirror the fleet .env.example convention
 # (<role>.<OPENSME_DOMAIN>), i.e. here <role>.<sub>.<tenant_parent>.
 # MAIL_DOMAIN comes from the manifest itself (the customer's mail domain).
@@ -326,6 +351,26 @@ def tenant_base(m: dict) -> str:
     return m["subdomain"] + "." + m["tenant_parent"]
 
 
+_SECURITY_HEADERS_CACHE: list | None = None
+
+
+def _security_header_labels() -> list:
+    """The suite's security-headers middleware definition labels — read
+    from services/cms.yml at render time (single source: the byte-for-byte
+    pin lives in tests/00-static/check_security_headers.py). The tenant
+    bundle replaces the storefront services' own labels with fleet-edge
+    glue, so the DOCKER-provider middleware definition must ride along or
+    the routers' `security-headers@docker` reference dangles."""
+    global _SECURITY_HEADERS_CACHE
+    if _SECURITY_HEADERS_CACHE is None:
+        suite = load_suite_compose(WEBSITE_FILES)
+        lbls = ((suite.get("services") or {}).get("cms") or {}).get("labels") or []
+        _SECURITY_HEADERS_CACHE = [lb for lb in lbls
+                                   if str(lb).startswith(
+                                       "traefik.http.middlewares.security-headers.")]
+    return _SECURITY_HEADERS_CACHE
+
+
 def edge_labels(m: dict, name: str, edge_network: str = EDGE_KEY) -> list:
     """The per-tenant fleet-edge router labels (the CERT GLUE, P5-1).
 
@@ -354,6 +399,40 @@ def edge_labels(m: dict, name: str, edge_network: str = EDGE_KEY) -> list:
     router = f"{m['subdomain']}-{name}"
     host = tenant_vhost(m, name)
     port = EDGE_SERVICE_PORTS.get(name, "8080")
+    if m.get("website") and name in WEBSITE_PUBLIC:
+        # WEBSITE TIER: both storefront routers answer the shared
+        # www.<sub>.<tenant_parent> vhost. The CMS keeps the /admin +
+        # /api slice (priority 100), the storefront is the catch-all
+        # (priority 50) — explicit priorities are REQUIRED (equal-length
+        # Host() rules; rule-length defaults would misroute /admin — the
+        # misroute class caught live on the graphwiz host, 2026-12-26).
+        # Backtick-quoted Host() + PathPrefix() (unquoted = 'not
+        # defined' → router permanently disabled).
+        vhost = f"{WEBSITE_VHOST_PREFIX}.{m['subdomain']}.{m['tenant_parent']}"
+        if name == "cms":
+            rule = (f"Host(`{vhost}`) && (PathPrefix(`/admin`)"
+                    f" || PathPrefix(`/api`))")
+            priority = "100"
+        else:
+            rule = f"Host(`{vhost}`)"
+            priority = "50"
+        return [
+            "traefik.enable=true",
+            f"traefik.docker.network={edge_network}",
+            *_security_header_labels(),
+            f"traefik.http.routers.{router}-http.rule={rule}",
+            f"traefik.http.routers.{router}-http.entrypoints=web",
+            f"traefik.http.routers.{router}-http.priority={priority}",
+            f"traefik.http.routers.{router}-http.middlewares=https-redirect@file",
+            f"traefik.http.routers.{router}-http.service={router}",
+            f"traefik.http.routers.{router}.rule={rule}",
+            f"traefik.http.routers.{router}.entrypoints=websecure",
+            f"traefik.http.routers.{router}.priority={priority}",
+            f"traefik.http.routers.{router}.tls.certresolver={CERT_RESOLVER}",
+            f"traefik.http.routers.{router}.middlewares=security-headers@docker",
+            f"traefik.http.routers.{router}.service={router}",
+            f"traefik.http.services.{router}.loadbalancer.server.port={port}",
+        ]
     # The tenant PORTAL also serves the customer's own domain
     # (<sub>.<tenant_parent>, or the manifest company_domain at P5-3) —
     # the exact name the factory-dns CNAME/A row routes, so the DNS half
@@ -431,7 +510,9 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY,
     tier = tier or fq.tier_for_seats(m.get("seats"))
     tier_limits = fq.service_limits(tier)
     sub = m["subdomain"]
-    suite = load_suite_compose()
+    website = bool(m.get("website"))
+    edge_here = set(EDGE_SERVICES) | (set(WEBSITE_PUBLIC) if website else set())
+    suite = load_suite_compose(WEBSITE_FILES if website else ())
     services, used_nets, used_vols = {}, set(), set()
     for name, svc in (suite.get("services") or {}).items():
         if name in EXCLUDED_SERVICES:
@@ -449,7 +530,13 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY,
             deploy["resources"] = res
             svc["deploy"] = deploy
         svc.pop("ports", None)  # the fleet edge owns 80/443 on a shared host
-        if name in EDGE_SERVICES:
+        # The tenant bundle's composition is the factory's decision — the
+        # suite's opt-in profile gates (www/cms/store/...) MUST NOT leak
+        # into it, or `docker compose up` silently skips the services
+        # (profiles: [www] on cms/web would keep the whole website tier
+        # dormant unless the operator re-passes the flag forever).
+        svc.pop("profiles", None)
+        if name in edge_here:
             # CERT GLUE (P5-1): the tenant router on the fleet edge —
             # mytlschallenge ACME + backtick-quoted Host rule. The suite
             # ships no docker-provider labels on these services (routing
@@ -476,13 +563,13 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY,
                     cfg = dict(cfg)
                     cfg.pop("ipv4_address", None)
                     nets[key] = cfg
-            if name in EDGE_SERVICES and EDGE_KEY not in nets:
+            if name in edge_here and EDGE_KEY not in nets:
                 nets[EDGE_KEY] = None
             svc["networks"] = nets
             used_nets |= set(nets)
         elif isinstance(nets, list):
             nets = list(nets)
-            if name in EDGE_SERVICES and EDGE_KEY not in nets:
+            if name in edge_here and EDGE_KEY not in nets:
                 nets.append(EDGE_KEY)
             svc["networks"] = nets
             used_nets |= set(nets)
@@ -542,10 +629,27 @@ def _fill(template: str, values: dict) -> str:
     return out
 
 
+def _website(m: dict) -> bool:
+    """Website-tier opt-in: the manifest key `website: true` merges the
+    storefront fragments (cms/cms-rest/web) into the tenant bundle."""
+    return bool(m.get("website"))
+
+
+def _secrets_for(m: dict, compose: str) -> list:
+    """Required operator secrets: the compose `:?` guards PLUS the
+    website tier's CMS logins (cms.yml/web.yml intentionally use `:-`
+    optional interpolation — public reads work tokenless — so the regex
+    alone would miss them)."""
+    found = set(REQUIRED_SECRET_RE.findall(compose))
+    if _website(m):
+        found |= set(WEBSITE_SECRETS)
+    return sorted(found)
+
+
 def render_env(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str:
     sub, base = m["subdomain"], m["subdomain"] + "." + m["tenant_parent"]
     doms = tenant_domains(m)
-    secrets = sorted(set(REQUIRED_SECRET_RE.findall(compose)))
+    secrets = _secrets_for(m, compose)
     vals = {
         "SUB": sub,
         "COMPANY": env_quote(m["company"]),
@@ -556,8 +660,24 @@ def render_env(m: dict, compose: str, edge_network: str = EDGE_KEY) -> str:
         "DOMAINS": "\n".join(f"{k}={doms[k]}" for k in DOMAIN_ORDER),
         "TILE_URLS": "\n".join(_load_bootstrap().tile_overlay(m)),
         "SECRET_HINTS": "\n".join(f"#   {s}" for s in secrets) or "#   (none)",
+        "WEBSITE_ENV": _website_env_block(m),
     }
     return _fill((TEMPLATE_DIR / "env.tenant.tmpl").read_text(), vals)
+
+
+def _website_env_block(m: dict) -> str:
+    """The tenant env lines for the website tier (brand is NOT a secret;
+    inquiry mail + SMTP stay optional, commented)."""
+    if not _website(m):
+        return ""
+    return "\n".join([
+        "# ── Website tier (www) — brand + optional inquiry mail ──",
+        f"WEB_COMPANY_NAME={env_quote(m['company'])}",
+        "CMS_CONTACT_EMAIL=",
+        "# CMS_INQUIRY_TO=   # operational mailbox for contact-form inquiries",
+        "# CMS_SMTP_HOST=    # defaults to the suite relay; empty = no mail",
+        "",
+    ])
 
 
 def _y(value) -> str:
@@ -582,7 +702,7 @@ def render_host_vars(m: dict, compose: str, edge_network: str = EDGE_KEY,
     tier = tier or fq.tier_for_seats(m.get("seats"))
     sub = m["subdomain"]
     hosts = tile_hosts(m)
-    secrets = sorted(set(REQUIRED_SECRET_RE.findall(compose)))
+    secrets = _secrets_for(m, compose)
     footer = (m.get("invoice") or {}).get("footer")
     branding = {k: m[k] for k in ("logo_url", "company_color") if k in m}
     vals = {
@@ -634,6 +754,11 @@ def render(out: Path, manifest: str, tenant_parent: str | None = None,
           f"--env-file .env.{sub} -f {tdir / 'docker-compose.tenant.yml'} up -d")
     print("[factory] ! secrets are NOT rendered — provide them in the "
           "environment of that command")
+    if m.get("website"):
+        print("[factory] = website tier: after the stack is healthy, install "
+              "the content pack + CMS logins once:")
+        print(f"[factory]   CMS_SEED_ENV_FILE={tdir / ('.env.' + sub)} "
+              f"{ROOT / 'bootstrap' / 'cms-seed.sh'}")
     return tdir
 
 
@@ -704,7 +829,8 @@ def selftest() -> int:
         # cert glue (P5-1): the tenant routers the fleet edge serves pin
         # THE fleet ACME resolver — never letsencrypt (nonexistent there).
         edge_lbls = {n: s.get("labels") or []
-                     for n, s in c1["services"].items() if n in EDGE_SERVICES}
+                     for n, s in c1["services"].items()
+                     if n in EDGE_SERVICES or (_website(m1) and n in WEBSITE_PUBLIC)}
         check("fleet-edge tenant routers pin certresolver=mytlschallenge",
               edge_lbls and all(
                   any(lb.endswith(f"tls.certresolver={CERT_RESOLVER}")
@@ -712,6 +838,39 @@ def selftest() -> int:
                   and any("rule=Host(`" in lb for lb in ls)
                   and not any("letsencrypt" in lb for lb in ls)
                   for ls in edge_lbls.values()))
+
+        # website tier (generic bootstrap): storefront services, shared
+        # www vhost with the /admin path slice, CMS secrets referenced
+        # but never rendered ----------------------------------------------
+        if _website(m1):
+            www = f"{WEBSITE_VHOST_PREFIX}.{sub1}.{m1['tenant_parent']}"
+            cms_lbls = " ".join(c1["services"]["cms"].get("labels") or [])
+            web_lbls = " ".join(c1["services"]["web"].get("labels") or [])
+            check("website tier services present",
+                  {"cms", "cms-rest", "web"} <= set(c1["services"]))
+            check("cms router keeps the /admin + /api slice at priority 100",
+                  f"rule=Host(`{www}`) && (PathPrefix(`/admin`) "
+                  "|| PathPrefix(`/api`))" in cms_lbls
+                  and "priority=100" in cms_lbls)
+            check("storefront catch-all at priority 50",
+                  f"rule=Host(`{www}`)" in web_lbls and "priority=50" in web_lbls)
+            check("security-headers middleware defined + referenced",
+                  "middlewares.security-headers.headers." in cms_lbls
+                  and "middlewares.security-headers.headers." in web_lbls
+                  and "middlewares=security-headers@docker" in web_lbls
+                  and "middlewares=security-headers@docker" in cms_lbls)
+            check("cms-rest stays internal (no traefik labels)",
+                  not [lb for lb in c1["services"]["cms-rest"].get("labels") or []
+                       if str(lb).startswith("traefik.")])
+            assigned = {ln.split("=", 1)[0] for ln in env1.splitlines()
+                        if ln and not ln.startswith("#") and "=" in ln}
+            check("website CMS logins hinted, never assigned",
+                  all(s in env1 and s not in assigned for s in WEBSITE_SECRETS))
+            check("brand seeds the website env (WEB_COMPANY_NAME=company)",
+                  f"WEB_COMPANY_NAME={env_quote(m1['company'])}" in env1)
+            check("dns plan carries the www row",
+                  any(r.get("name") == www and r.get("type") == "CNAME"
+                      for r in _FACTORY_DNS.plan(m1)))
         strays = {k: v.get("name") for k, v in nets.items()
                   if not v.get("external") and
                   not str(v.get("name", "")).startswith(f"{sub1}-")}

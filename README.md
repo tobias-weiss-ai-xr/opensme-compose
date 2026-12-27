@@ -155,11 +155,25 @@ no-frills eval account `testuser` / `eval2026`).
 > ```
 
 **Lifecycle tooling** — bootstrap, provision and deprovision are bundled into
-`./scripts/bootstrap.sh` (greenfield: env → up-all → provision → optional
-verify), `./scripts/provision.sh` (idempotent OIDC clients, demo users, mail
+`./scripts/bootstrap.sh` (greenfield: env → up-all → provision → cms-seed →
+optional verify — one command stands up the full suite INCLUDING the
+company website + shop; `--company "Name GmbH"` seeds the brand into the
+CMS), `./scripts/provision.sh` (idempotent OIDC clients, demo users, mail
 rows, BPMN, surveys) and `./scripts/deprovision.sh` (reverse, in dependency
 order; `--data` adds a full volume teardown). Shorthands: `make
 bootstrap-all`, `make provision`, `make deprovision`.
+
+**Website-only instance** — the smallest useful openSME: Traefik, Postgres,
+cms, cms-rest and the storefront on one host (the company website + shop,
+nothing else):
+
+```bash
+./scripts/init-env.sh                  # .env with random CMS/WEB_CMS logins
+docker build -t opensme/web:0.1.0 images/web
+make up-www                            # standalone traefik + storefront tier
+./bootstrap/cms-seed.sh                # content pack + CMS logins (idempotent)
+# website: https://www.<OPENSME_DOMAIN>/  CMS admin: https://www.<OPENSME_DOMAIN>/admin
+```
 
 ## Hardware Tiers
 
@@ -486,8 +500,9 @@ openSME-compose/
 Common targets (the full inventory is in the `Makefile`):
 
 ```bash
-make up PROFILE=soho|small|medium      # tier-based deployment
+make up PROFILE=soho|www|small|medium   # tier-based deployment
 make up-all                            # every optional profile (except surveys)
+make build-web                         # build the storefront image (images/web)
 make down / status / logs / pull       # operations
 make upgrade                           # pre-flight checks + rolling restart
 make backup / restore                  # backup & restore (see docs/backup-restore.md)

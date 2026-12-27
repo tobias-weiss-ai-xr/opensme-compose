@@ -81,6 +81,31 @@ docker compose --project-directory tenants/<sub> \
 #   POSTGRES_PASSWORD=… PORTAL_OIDC_CLIENT_SECRET=… …
 ```
 
+## Website tier (manifest `website: true`)
+
+Every SME instance starts with its own website + shop. The opt-in
+`website: true` manifest key (company.example.yml ships it enabled) merges
+the storefront fragments (`services/cms.yml` + `services/web.yml`) into the
+tenant bundle and glues the shared **www.\<sub\>.\<tenant_parent\>** vhost
+onto the fleet edge:
+
+* the CMS keeps the `/admin` + `/api` slice (router priority 100), the
+  storefront is the catch-all (priority 50) — both pin
+  `tls.certresolver=mytlschallenge` on the fleet edge,
+* the brand (manifest `company`) rides into the tenant env as
+  `WEB_COMPANY_NAME` and seeds the CMS site settings ONCE (the pack's
+  `site_settings.lua` adopts it while the scaffold placeholder stands),
+* the CMS logins (`CMS_ADMIN_EMAIL/PASSWORD`, `WEB_CMS_EMAIL/PASSWORD`)
+  are operator secrets — the bundle only names them (`.env.<sub>` hints),
+* `scripts/factory-dns.py` adds the `www.<sub>` CNAME row to the record
+  set (same fleet-edge shape as the portal row).
+
+After the stack is healthy, install the content pack + users once:
+
+```bash
+CMS_SEED_ENV_FILE=tenants/<sub>/.env.<sub> bootstrap/cms-seed.sh
+```
+
 ## e2e acceptance: the second company in <1 day
 
 The P5-1 product claim: standing up the NEXT company is a factory job, not

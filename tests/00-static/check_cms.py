@@ -282,6 +282,15 @@ def main() -> int:
           "idempotence without touching a stack)")
     check("restart" in seed_text.lower(),
           "cms-seed.sh restarts the cms so new schemas load")
+    settings_text = ((pack / "globals" / "site_settings.lua").read_text()
+                     if (pack / "globals" / "site_settings.lua").exists() else "")
+    check("WEB_COMPANY_NAME" in settings_text and "CMS_CONTACT_EMAIL" in settings_text,
+          "pack site_settings.lua adopts WEB_COMPANY_NAME + CMS_CONTACT_EMAIL "
+          "at boot (generic bootstrap: a fresh instance never shows the "
+          "'Meine Firma' scaffold)")
+    check("crap.globals.update" in settings_text,
+          "identity adoption writes the real site_settings record (not just "
+          "a default_value no admin can edit)")
     rest = (cms_file.get("services") or {}).get("cms-rest") or {}
     check(bool(rest), "services/cms.yml declares the cms-rest sidecar")
     if rest:

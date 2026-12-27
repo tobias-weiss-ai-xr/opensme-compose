@@ -5,6 +5,12 @@
 company: Anequado GmbH
 subdomain: anequado            # -> anequado.opensme.graphwiz.ai (tenant_parent)
 tenant_parent: opensme.graphwiz.ai
+# Website + shop (the storefront tier): a www.<sub>.<tenant_parent> vhost
+# with crap-cms content, the internal cms-rest gateway and the
+# opensme-web storefront. The brand ("Anequado GmbH") seeds the CMS site
+# settings once; the CMS logins stay operator secrets (see the .env.<sub>
+# hints) and bootstrap/cms-seed.sh installs the content pack + users.
+website: true
 # mail_domain/company_domain default to <subdomain>.<tenant_parent>
 # P5-3 own domain (optional): the customer brings their OWN registered
 # domain — mail_domain/company_domain default to it, factory-dns.py renders

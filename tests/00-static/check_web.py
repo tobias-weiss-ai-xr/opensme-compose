@@ -173,6 +173,57 @@ def main() -> int:
         ("www", "the doc names the enabling profile"),
     ):
         check(token in doc, f"docs/web.md: {why}")
+
+    # ── 6. generic bootstrap wiring ─────────────────────────
+    room.info("Check 6: generic bootstrap (greenfield + tenant factory)")
+    makefile = (ROOT / "Makefile").read_text()
+    check("WWW_FILES := -f services/cms.yml -f services/web.yml" in makefile,
+          "Makefile pins WWW_FILES = cms.yml + web.yml (the storefront "
+          "fragments join the compose chain)")
+    upall = makefile.split("up-all:")[1].split("up -d")[0]
+    check("--profile www" in upall and "--profile store" in upall,
+          "up-all enables the www profile (the storefront tier boots with "
+          "the full suite)")
+    check("up-www:" in makefile and "PROFILE=www" in makefile,
+          "up-www target exists (website-only instance: traefik + cms + "
+          "cms-rest + web)")
+    check('$(error Unknown PROFILE "$(PROFILE)". Use: soho, www, small, medium, or custom)' in makefile,
+          "the Makefile PROFILE switch accepts www (website-only tier)")
+    check("build-web:" in makefile,
+          "build-web target exists (the storefront image is locally built, "
+          "never pulled)")
+    cms_env = cms.get("environment") or {}
+    check(cms_env.get("WEB_COMPANY_NAME") == "${WEB_COMPANY_NAME:-}"
+          and cms_env.get("CMS_CONTACT_EMAIL") == "${CMS_CONTACT_EMAIL:-}",
+          "cms.yml passes WEB_COMPANY_NAME + CMS_CONTACT_EMAIL through (the "
+          "pack identity seed reads them at boot)")
+    factory = (ROOT / "scripts" / "instance-factory.py").read_text()
+    for token, why in (
+        ("WEBSITE_FILES = (\"services/cms.yml\", \"services/web.yml\")",
+         "factory merges the storefront fragments when website: true"),
+        ("WEBSITE_SECRETS", "factory lists the CMS logins as operator secrets"),
+        ("svc.pop(\"profiles\", None)",
+         "factory strips suite profile gates (tenant composition is the "
+         "factory's decision — leaked profiles silently skip services)"),
+        ("WEBSITE_VHOST_PREFIX = \"www\"",
+         "factory serves the tenant website on www.<sub>.<tenant_parent>"),
+    ):
+        check(token in factory, f"instance-factory.py: {why}")
+    example_manifest = (ROOT / "scripts" / "company.example.yml").read_text()
+    check("website: true" in example_manifest,
+          "company.example.yml opts the website tier in (generic SME "
+          "instance ships with its own website + shop)")
+    bc = (ROOT / "scripts" / "bootstrap-company.py").read_text()
+    check('"website",' in bc,
+          "bootstrap-company.py accepts the website manifest key")
+    fdns = (ROOT / "scripts" / "factory-dns.py").read_text()
+    check("def website_record" in fdns and "*website_record(m)" in fdns,
+          "factory-dns.py renders the www routing row (CNAME/A, same "
+          "fleet-edge shape as the portal)")
+    boot = (ROOT / "scripts" / "bootstrap.sh").read_text()
+    check("bootstrap/cms-seed.sh" in boot and "--company" in boot,
+          "bootstrap.sh runs the cms seed + takes --company (one command "
+          "sets up the suite WITH its website)")
     check(not RFC1918.search(doc),
           "no RFC1918 literals in docs/web.md (not even in comments)")
     index = DOC_INDEX.read_text() if DOC_INDEX.exists() else ""
