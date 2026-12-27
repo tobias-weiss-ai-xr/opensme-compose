@@ -205,9 +205,13 @@ The acceptance bar for a second company is **under one day, with no step
 outside the factory** (`check_factory_e2e.py`):
 
 1. manifest written (§2), `seats` chosen (§5)
-2. `instance-factory.py --render` → tenant bundle (§3)
+2. `instance-factory.py --render` → tenant bundle (§3); a `website: true`
+   manifest merges the storefront + the www.<sub>.* vhost — after up,
+   install content + CMS logins ONCE via the rendered
+   `CMS_SEED_ENV_FILE=… bootstrap/cms-seed.sh` one-liner
 3. `factory-dns.py` plan reviewed, published with `--push-dns` (§4)
-4. `bootstrap-company.py --dry-run` → `--online` (§3, §7)
+4. `bootstrap-company.py --dry-run` → `--online` (§3, §7); the website
+   block in the plan names the vhost + the cms-seed follow-up
 5. users provisioned, profiles + QR handed out (§6)
 6. first login journey green; backup volume list includes the tenant
    (operator runbook §4)
@@ -236,7 +240,8 @@ outside the factory** (`check_factory_e2e.py`):
 | Tenant renderer | `scripts/instance-factory.py` (+ [instance-factory.md](instance-factory.md)) |
 | DNS rows | `scripts/factory-dns.py` |
 | Quota sheet | `scripts/factory-quota.py`, `profiles/*.yml` |
-| Bootstrap | `scripts/bootstrap-company.py` |
+| Bootstrap | `scripts/bootstrap-company.py` (+ the host-level `scripts/bootstrap.sh --tier www` for a standalone instance) |
+| Tenant website | `bootstrap/cms-seed.sh` — content pack + CMS logins (runs once per bundle) |
 | Users / admins | `scripts/provision-demo-users.sh`, `scripts/provision-admin.sh` |
 | Onboarding profiles | `scripts/config_profiles.py` |
 | Secret rotation | `scripts/rotate-client-secret.py`, [COMPLIANCE.md](COMPLIANCE.md) |
