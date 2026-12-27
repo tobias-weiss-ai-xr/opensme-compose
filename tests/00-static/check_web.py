@@ -66,6 +66,23 @@ def main() -> int:
         check(web.get("image") == "${WEB_IMAGE:-opensme/web:0.1.0}",
               "the image default stays opensme/web:0.1.0 (LOCAL build, "
               "override via WEB_IMAGE, never a registry pull)")
+        build_cfg = web.get("build")
+        build_ctx = build_cfg.get("context") if isinstance(build_cfg, dict) else build_cfg
+        check(build_ctx == "./images/web",
+              "web.yml carries build: ./images/web (no registry carries the "
+              "image — compose auto-builds it when absent, which is what "
+              "makes fresh demo/CI hosts boot the website tier at all; "
+              "fleet hosts import first and skip the build)")
+        dockerfile = (ROOT / "images" / "web" / "Dockerfile").read_text()
+        check("FROM rust:1.97-alpine AS build" in dockerfile
+              and "COPY --from=build" in dockerfile,
+              "the Dockerfile compiles the musl binary IN-docker (multi-stage "
+              "— no prebuilt binary ships in git, so an in-repo build MUST "
+              "self-compile)")
+        dockerignore = (ROOT / "images" / "web" / ".dockerignore").read_text()
+        check("target/" in dockerignore,
+              ".dockerignore excludes target/ (host cargo artifacts never "
+              "bloat the build context)")
         check("opensme-net" in (web.get("networks") or []),
               "web joins opensme-net (no new docker networks)")
         deps = web.get("depends_on") or {}

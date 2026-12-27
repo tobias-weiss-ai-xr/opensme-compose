@@ -1,0 +1,6 @@
+# keep the docker build context lean — the compile happens IN the first
+# stage, host-side artifacts are never shipped
+target/
+opensme-web
+BUILD.md
+Dockerfile

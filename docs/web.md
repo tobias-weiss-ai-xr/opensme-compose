@@ -28,6 +28,12 @@ web ── http://cms-rest:8080 ── gRPC ── cms ── cms-data (SQLite +
 - **Stateless web tier:** the storefront keeps no volumes, no sessions,
   no secrets. Content lives in the `cms-data` volume; rendered pages
   are re-fetched every `WEB_CACHE_TTL_SECS` (default 60).
+- **In-repo image build:** no registry carries `opensme/web`; the
+  multi-stage Dockerfile compiles the static musl binary inside docker
+  and `services/web.yml` carries the matching `build:` section, so
+  compose auto-builds the image whenever it is missing (fresh demo/CI
+  hosts need no manual step). Fleet/VPS hosts without build capacity
+  import a prebuilt binary instead — see `images/web/BUILD.md`.
 
 ## Resilience: stale-while-error
 

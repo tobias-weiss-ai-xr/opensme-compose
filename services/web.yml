@@ -34,6 +34,13 @@ services:
   web:
     <<: *service-defaults
     image: ${WEB_IMAGE:-opensme/web:0.1.0}
+    # In-repo build: compose auto-builds it on `up -d` whenever the image
+    # is missing — no registry carries opensme/web, and demo/CI hosts have
+    # no prebuilt binary. Fleet/tenant hosts IMPORT the image first, so
+    # this build stage is skipped there (compose builds only-if-absent).
+    # Dockerfile stage 1 compiles the static musl binary inside docker.
+    build:
+      context: ./images/web
     container_name: opensme-web
     restart: unless-stopped
     profiles: ["www"]
