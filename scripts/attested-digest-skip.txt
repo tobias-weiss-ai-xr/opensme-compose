@@ -28,6 +28,7 @@ redis:alpine                                           # OS-flavor alias floats
 sogo6-server:latest                                    # host/CI-local build of the SOGo6 fork — rebuilt independently on both sides
 sogo6-ui:latest                                        # host/CI-local build, same
 vectorim/element-web:latest                            # floating tag
+apache/tika:latest                                     # floating tag; upstream retags per release (paperless-tika) — caught by this gate 2026-12-27
 traefik:v2.11                                            # traefik minor tags are re-retagged on patch releases — floats by upstream convention
 prom/node-exporter:latest                                # floating tag
 ghcr.io/project-zot/zot-linux-amd64:latest               # floating tag
