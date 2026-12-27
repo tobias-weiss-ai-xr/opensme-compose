@@ -91,6 +91,11 @@ IDM_FILES  := -f idm/zitadel.yml
 # BUILT on the runtime host (images/web, BUILD.md) — first boot needs
 # `make build-web` or the image must exist already.
 WWW_FILES := -f services/cms.yml -f services/web.yml
+# Website-ONLY composition (PROFILE=www): the lean include entry (traefik
+# + pg stack, NO portal fragment — its OIDC :? guards would force every
+# website-only SME to mint Zitadel credentials). NOT merged into up-all:
+# the full suite already includes edge+core via docker-compose.yml.
+WWW_ENTRY := -f compose-www.yml
 
 ifeq ($(PROFILE),soho)
 COMPOSE_FILES := $(CORE_FILES) $(IDM_FILES) -f profiles/soho.yml
@@ -110,9 +115,13 @@ COMPOSE_FILES := $(CORE_FILES) $(IDM_FILES) -f opencloud/opencloud.yml -f mail/s
 COMPOSE_PROFILES := --profile standalone
 TIER_SERVICES := core + office + mail (14 containers; + calendar via CALENDAR=1)
 else ifeq ($(PROFILE),www)
-COMPOSE_FILES := $(CORE_FILES) $(WWW_FILES)
-COMPOSE_PROFILES := --profile standalone
-TIER_SERVICES := website + shop (Traefik, PG, cms, cms-rest, web)
+COMPOSE_FILES := $(WWW_ENTRY) $(WWW_FILES)
+# ALL THREE profile flags are load-bearing: cms/cms-rest carry
+# profiles: [cms], web carries profiles: [www] — missing `--profile cms`
+# or `--profile www` leaves that service DORMANT (config succeeds, the
+# site 404s); `standalone` activates the in-stack traefik.
+COMPOSE_PROFILES := --profile standalone --profile cms --profile www
+TIER_SERVICES := website + shop (Traefik, PG, cms, cms-rest, web — no portal)
 else ifeq ($(PROFILE),custom)
 COMPOSE_FILES := $(COMPOSE_FILE)
 COMPOSE_PROFILES :=

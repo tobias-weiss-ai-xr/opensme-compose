@@ -155,23 +155,26 @@ no-frills eval account `testuser` / `eval2026`).
 > ```
 
 **Lifecycle tooling** — bootstrap, provision and deprovision are bundled into
-`./scripts/bootstrap.sh` (greenfield: env → up-all → provision → cms-seed →
+`./scripts/bootstrap.sh` (greenfield: env → up → provision → cms-seed →
 optional verify — one command stands up the full suite INCLUDING the
 company website + shop; `--company "Name GmbH"` seeds the brand into the
-CMS), `./scripts/provision.sh` (idempotent OIDC clients, demo users, mail
-rows, BPMN, surveys) and `./scripts/deprovision.sh` (reverse, in dependency
-order; `--data` adds a full volume teardown). Shorthands: `make
-bootstrap-all`, `make provision`, `make deprovision`.
+CMS, `--tier www` boots a website-only SME instance: traefik + cms + web,
+no portal/IdP, provisioning auto-skipped), `./scripts/provision.sh`
+(idempotent OIDC clients, demo users, mail rows, BPMN, surveys) and
+`./scripts/deprovision.sh` (reverse, in dependency order; `--data` adds a
+full volume teardown). Shorthands: `make bootstrap-all`, `make provision`,
+`make deprovision`.
 
 **Website-only instance** — the smallest useful openSME: Traefik, Postgres,
 cms, cms-rest and the storefront on one host (the company website + shop,
-nothing else):
+no portal, no Zitadel OIDC credentials needed):
 
 ```bash
 ./scripts/init-env.sh                  # .env with random CMS/WEB_CMS logins
 docker build -t opensme/web:0.1.0 images/web
 make up-www                            # standalone traefik + storefront tier
-./bootstrap/cms-seed.sh                # content pack + CMS logins (idempotent)
+./bootstrap/cms-seed.sh                # content pack + CMS logins (idempotent,
+                                       # reads ./.env by default)
 # website: https://www.<OPENSME_DOMAIN>/  CMS admin: https://www.<OPENSME_DOMAIN>/admin
 ```
 

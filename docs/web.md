@@ -84,8 +84,31 @@ emails a notification through the configured SMTP relay.
   public collections read tokenless), `WEB_CACHE_TTL_SECS`,
   `CMS_INQUIRY_TO`.
 
+## Generic bootstrap (website-only + tenants)
+
+The storefront is the DEFAULT tier of every new openSME instance:
+
+- **Website-only host:** `make up PROFILE=www` composes the lean
+  entry `compose-www.yml` (traefik + pg stack — deliberately NO portal
+  fragment, so no Zitadel OIDC credentials are needed) with the
+  storefront fragments. ALL THREE profile flags (`standalone cms www`)
+  are load-bearing: cms/cms-rest carry `profiles: [cms]`, web carries
+  `profiles: [www]` — a missing flag leaves that service DORMANT
+  (`config` succeeds, the site 404s). Then
+  `CMS_SEED_ENV_FILE=.env bootstrap/cms-seed.sh` installs the content
+  pack + CMS logins; `scripts/bootstrap.sh --company "Name"` chains it
+  all.
+- **Per-tenant instances:** `scripts/instance-factory.py --render`
+  with `website: true` in the manifest (company.example.yml ships it
+  enabled) merges the same fragments into `docker-compose.tenant.yml`,
+  glues the shared `www.<sub>.<tenant_parent>` vhost onto the fleet
+  edge and renders the www DNS row. `website: false`/absent renders
+  NO storefront (selftest-negative-pinned).
+
 ## Gate
 
 `tests/00-static/check_web.py` pins: www profile, local-build image
 tag, priority split (cms 100 / web 50), stateless web tier, internal
-gateway, env wiring, spec entry, tile contract, and this document.
+gateway, env wiring, spec entry, tile contract, the generic bootstrap
+(compose-www entry, all-three-profile activation, portal exclusion,
+factory website merge, bootstrap.sh seed step) and this document.

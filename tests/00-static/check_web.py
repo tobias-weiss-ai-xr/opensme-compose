@@ -180,7 +180,25 @@ def main() -> int:
     check("WWW_FILES := -f services/cms.yml -f services/web.yml" in makefile,
           "Makefile pins WWW_FILES = cms.yml + web.yml (the storefront "
           "fragments join the compose chain)")
-    upall = makefile.split("up-all:")[1].split("up -d")[0]
+    check("WWW_ENTRY := -f compose-www.yml" in makefile,
+          "Makefile pins WWW_ENTRY = compose-www.yml (the lean website-only "
+          "entry — no portal fragment, no OIDC guards)")
+    www_case = makefile.split("else ifeq ($(PROFILE),www)")[1].split("else ifeq")[0]
+    check("--profile standalone" in www_case and "--profile cms" in www_case
+          and "--profile www" in www_case,
+          "the www PROFILE case activates ALL THREE profiles (standalone "
+          "traefik + cms/cms-rest + web — missing flags leave the tier "
+          "dormant: config succeeds, the site 404s)")
+    check("$(CORE_FILES)" not in www_case,
+          "the www PROFILE case does NOT pull the full-suite entry "
+          "(docker-compose.yml includes the portal — its OIDC :? guards "
+          "would hard-fail a website-only .env)")
+    www_entry = load(ROOT / "compose-www.yml")
+    inc = [str(p) for p in (www_entry.get("include") or [])]
+    check("compose-core.yml" in inc and "compose-edge.yml" in inc
+          and not any("portal" in p or "collab" in p for p in inc),
+          "compose-www.yml includes edge + core ONLY (no portal/collab)")
+    upall = makefile.split("\nup-all:")[1].split("up -d")[0]
     check("--profile www" in upall and "--profile store" in upall,
           "up-all enables the www profile (the storefront tier boots with "
           "the full suite)")
@@ -224,6 +242,13 @@ def main() -> int:
     check("bootstrap/cms-seed.sh" in boot and "--company" in boot,
           "bootstrap.sh runs the cms seed + takes --company (one command "
           "sets up the suite WITH its website)")
+    check("--tier)" in boot and 'TIER="all"' in boot
+          and "make up PROFILE=\"$TIER\"" in boot,
+          "bootstrap.sh takes --tier (www = website-only bootstrap: the "
+          "lean tier instead of the full suite)")
+    check("--tier www: no portal/IdP" in boot,
+          "bootstrap.sh --tier www auto-skips OIDC provisioning + surveys "
+          "(no portal/IdP in the website tier)")
     check(not RFC1918.search(doc),
           "no RFC1918 literals in docs/web.md (not even in comments)")
     index = DOC_INDEX.read_text() if DOC_INDEX.exists() else ""

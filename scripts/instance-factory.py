@@ -46,6 +46,11 @@ the factory never re-implements them (the same seam config_profiles.py
 uses). Deterministic: rendering one manifest twice yields byte-identical
 files, so re-runs are diffable and CI can pin artifacts.
 
+The `website: true` manifest key merges the storefront fragments
+(cms/cms-rest/web) into the bundle, serves www.<sub>.<tenant_parent> on
+the fleet edge and adds the www DNS row — the website tier stays OFF for
+manifests without the key (negative-pinned in the selftest).
+
 `--selftest` renders a fixture tenant fully offline and validates every
 isolation invariant above (plus a second tenant to prove name disjointness).
 """
@@ -978,6 +983,13 @@ def selftest() -> int:
         check("second tenant env is its own project",
               "COMPOSE_PROJECT_NAME=borealis\n" in env2 and
               f"COMPOSE_PROJECT_NAME={sub1}" not in env2)
+        check("website-less tenant renders NO storefront services",
+              not ({"cms", "cms-rest", "web"} & set(c2["services"])))
+        check("website-less tenant renders no www DNS row",
+              not [r for r in _FACTORY_DNS.plan(m2)
+                   if str(r.get("name", "")).startswith("www.")])
+        check("website-less env has no website block",
+              "Website tier" not in env2 and "WEB_COMPANY_NAME" not in env2)
 
         # templates fully consumed -------------------------------------------
         leftovers = [f.name for f in t1.rglob("*") if f.is_file() and "@@" in

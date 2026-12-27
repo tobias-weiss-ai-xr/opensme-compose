@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# ── openSME — Bootstrap (all services) ─────────────
-# One-command greenfield bootstrap of the FULL openSME suite:
+# ── openSME — Bootstrap ───────────────────────────────────────
+# One-command greenfield bootstrap of openSME — the full suite by default,
+# or a lean instance via --tier:
 #
 #   1. generate .env from the template (random secrets; refuses to clobber)
-#   2. bring up EVERY service — every tier + every optional profile
-#      (make up-all: paperless, tika, invoice, chat, element, collab, notes,
-#      ticketing, cms, store, ai, camunda) PLUS the opt-in surveys overlay
+#   2. bring up the stack — default: EVERY service (make up-all: paperless,
+#      tika, invoice, chat, element, collab, notes, ticketing, cms, store,
+#      ai, camunda + the www storefront); or a lean tier via --tier
+#      (--tier www: traefik + cms + cms-rest + web, no portal/IdP)
 #   3. provision all content (scripts/provision.sh: OIDC clients, demo
 #      users, mail rows, BPMN processes, example survey, seed documents)
+#      — full suite only, auto-skipped for --tier www
 #   4. (opt-in --verify) verify-stack.sh — container health + endpoints + SSO
 #
 # Host/stack preflight (scripts/preflight.sh) runs first and fail-fasts on
@@ -20,6 +23,8 @@
 #
 # Usage:
 #   ./scripts/bootstrap.sh                 # greenfield (creates .env)
+#   ./scripts/bootstrap.sh --company "Muster GmbH"
+#   ./scripts/bootstrap.sh --tier www      # website-only SME instance
 #   ./scripts/bootstrap.sh --force-env     # regenerate .env (new secrets)
 #   ./scripts/bootstrap.sh --no-surveys    # skip the surveys overlay
 #   ./scripts/bootstrap.sh --no-provision  # up only, then stop
@@ -46,6 +51,7 @@ WITH_PREFLIGHT=true
 RESUME=false
 DRY_RUN=false
 COMPANY_NAME=""
+TIER="all"   # all (default: make up-all) | soho | www | small | medium
 
 STATE_FILE="$SCRIPT_DIR/../.bootstrap-state"
 
@@ -60,7 +66,8 @@ One-command bootstrap of the full openSME suite (all services + provisioning).
 
 Steps:
   1. .env      generate from .env.example with random secrets (if absent)
-  2. up-all    every tier service + every optional profile (make up-all)
+  2. up-all    every tier service + every optional profile (make up-all;
+               or `make up PROFILE=<tier>` with --tier)
   3. surveys   the LimeSurvey overlay (not part of up-all)
   4. provision OIDC clients, demo users, mail rows, BPMN, example survey
   5. cms-seed  install the CMS content pack + create the CMS admin and
@@ -69,6 +76,11 @@ Steps:
 Options:
   --company NAME   set WEB_COMPANY_NAME in .env (the brand the website
                    shows; also seeds the CMS site_settings once)
+  --tier TIER      website-only/small instance instead of the full suite:
+                   www = traefik + cms + cms-rest + web (the company
+                   website + shop; NO portal/IdP — provisioning and the
+                   surveys overlay are auto-skipped), or soho/small/medium.
+                   Default: all (the full suite).
   --force-env      regenerate .env with fresh random secrets
   --no-surveys     skip the LimeSurvey overlay
   --no-provision   bring the stack up only, do not provision
@@ -86,6 +98,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --force-env)     FORCE_ENV=true; shift ;;
     --company)       COMPANY_NAME="${2:?--company needs a value}"; shift 2 ;;
+    --tier)          TIER="${2:?--tier needs a value}"; shift 2 ;;
     --no-surveys)    WITH_SURVEYS=false; shift ;;
     --no-provision)  WITH_PROVISION=false; shift ;;
     --verify)        WITH_VERIFY=true; shift ;;
@@ -99,6 +112,25 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ "$TIER" != "all" ]]; then
+  case "$TIER" in
+    soho|www|small|medium) ;;
+    *) err "--tier must be one of: all, soho, www, small, medium (got: $TIER)"; exit 1 ;;
+  esac
+  if [[ "$TIER" == "www" ]]; then
+    # The website tier has NO portal and NO IdP: OIDC provisioning has no
+    # target and demo users would be portal users — skip both, loudly.
+    if [[ "$WITH_PROVISION" == true ]]; then
+      warn "--tier www: no portal/IdP in this tier — provisioning auto-skipped"
+      WITH_PROVISION=false
+    fi
+    if [[ "$WITH_SURVEYS" == true ]]; then
+      warn "--tier www: surveys overlay not part of the website tier — auto-skipped"
+      WITH_SURVEYS=false
+    fi
+  fi
+fi
+
 if [[ "$DRY_RUN" == true ]]; then
   info "Bootstrap plan:"
   if [[ "$FORCE_ENV" == true ]]; then
@@ -108,7 +140,11 @@ if [[ "$DRY_RUN" == true ]]; then
   else
     info "  1. generate .env from .env.example (random secrets)"
   fi
-  info "  2. make up-all (every tier + optional profiles, incl. the www storefront)"
+  if [[ "$TIER" == "all" ]]; then
+    info "  2. make up-all (every tier + optional profiles, incl. the www storefront)"
+  else
+    info "  2. make up PROFILE=$TIER (lean tier, no portal/IdP for www)"
+  fi
   if [[ -n "$COMPANY_NAME" ]]; then
     info "  2b. set WEB_COMPANY_NAME=$COMPANY_NAME in .env (--company)"
   fi
@@ -123,8 +159,10 @@ if [[ "$DRY_RUN" == true ]]; then
     info "  4. provisioning skipped (--no-provision)"
   fi
   info "  5. ./bootstrap/cms-seed.sh (cms content pack + admin/reader logins)"
-  if [[ "$WITH_VERIFY" == true ]]; then
+  if [[ "$WITH_VERIFY" == true && "$TIER" != "www" ]]; then
     info "  6. ./scripts/verify-stack.sh (containers + endpoints + SSO)"
+  elif [[ "$TIER" == "www" ]]; then
+    info "  6. verify skipped (verify-stack checks the full suite, not the www tier)"
   else
     info "  6. verify skipped (--verify to enable)"
   fi
@@ -167,10 +205,15 @@ fi
 
 # ── 2) all services ───────────────────────────────────────────────────────
 if [[ "$RESUME" == true ]] && step_done up; then
-  info "stack already brought up (resume) — skipping 'make up-all'"
+  info "stack already brought up (resume) — skipping"
 else
-  info "Bringing up ALL services (every tier + optional profiles)…"
-  make up-all
+  if [[ "$TIER" == "all" ]]; then
+    info "Bringing up ALL services (every tier + optional profiles)…"
+    make up-all
+  else
+    info "Bringing up the $TIER tier (lean composition, make up PROFILE=$TIER)…"
+    make up PROFILE="$TIER"
+  fi
   mark_done up
 fi
 
@@ -209,6 +252,11 @@ else
   fi
 fi
 # ── 3b) verify (opt-in) ────────────────────────────────────────────────────
+if [[ "$WITH_VERIFY" == true && "$TIER" == "www" ]]; then
+  warn "--tier www: verify-stack.sh checks the FULL suite (portal/SSO) — "
+       "verify auto-skipped"
+  WITH_VERIFY=false
+fi
 if [[ "$WITH_VERIFY" == true ]]; then
   if [[ "$RESUME" == true ]] && step_done verify; then
     info "verify already passed (resume) — skipping"

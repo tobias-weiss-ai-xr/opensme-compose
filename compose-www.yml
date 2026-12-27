@@ -1,0 +1,38 @@
+# compose-www.yml — the website-only include entry (the PROFILE=www tier).
+#
+# docker-compose.yml is the FULL-suite entrypoint (edge + core + portal +
+# collab). The website tier deliberately composes a LEANER stack: traefik
+# (standalone profile) + the pg/redis/memcached stack + the storefront
+# fragments (services/cms.yml, services/web.yml) — NO portal fragment, so
+# a website-only SME is never forced to mint Zitadel OIDC credentials
+# (the portal's `${PORTAL_OIDC_CLIENT_SECRET:?}` guards would hard-fail
+# interpolation), and NO collab fragment.
+#
+# Shared networks/volumes are re-declared here byte-identical to
+# docker-compose.yml (compose merges identical definitions cleanly; a
+# divergence would fork the project's network identity).
+#
+# Route in (Makefile PROFILE=www):
+#   docker compose -f compose-www.yml -f services/cms.yml \
+#     -f services/web.yml --profile standalone --profile cms --profile www up -d
+# The cms/www profile flags are REQUIRED: cms/cms-rest carry
+# `profiles: [cms]`, web carries `profiles: [www]` — without the flags
+# the whole website tier stays dormant (only traefik + pg boot, a silent
+# misroute class: `config` succeeds, the site 404s).
+include:
+  - compose-edge.yml
+  - compose-core.yml
+
+networks:
+  opensme-net:
+    name: opensme-net
+    driver: bridge
+  # M12: internal-only — the Docker API proxy is addressable solely by
+  # traefik, never from opensme-net peers.
+  docker-traefik:
+    internal: true
+
+volumes:
+  traefik-data:
+  postgres-data:
+  redis-data:
