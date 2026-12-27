@@ -108,6 +108,49 @@ def tls_probe(host: str, port: int) -> bool:
         return False
 
 
+def diagnose_edge(mail_host: str) -> None:
+    """On P1 failure, print WHERE the 404 comes from.
+
+    The routing chain is browser → opensme-traefik (file-provider router
+    from the dynamic.yml FILE BIND) → nginx-mailcow:28080. Each hop has a
+    distinct failure signature:
+
+    1. container-side dynamic.yml content  — did the in-place host edit
+       propagate through the single-file bind mount at all?
+    2. Host-matched direct probe of nginx-mailcow — does mailcow's nginx
+       serve the UI when it receives Host: mail.opensme.local (rules out
+       vhost/default-server mismatch, which the plain localhost probe in
+       the 'Wait for UI' step cannot see)?
+    3. traefik container log tail — file-provider watch/reload errors.
+    """
+    def sh(*cmd: str) -> str:
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+            return (r.stdout + r.stderr).strip() or "(no output)"
+        except Exception as e:  # noqa: BLE001 — diagnostics must not crash the journey
+            return f"({e.__class__.__name__})"
+
+    print()
+    print("── edge diagnostics ──")
+    print("[1] container-side dynamic.yml (mailcow block present?)")
+    print(
+        "    "
+        + sh("docker", "exec", "opensme-traefik", "grep", "-c", "mailcow-ui",
+             "/etc/traefik/dynamic.yml")
+    )
+    print("[2] nginx-mailcow with Host header:")
+    print(
+        "    "
+        + sh("docker", "exec", "mailcowdockerized-nginx-mailcow-1", "curl", "-s",
+             "-o", "/dev/null", "-w", "%{http_code}", "-H",
+             f"Host: {mail_host}", "http://localhost:28080/")
+    )
+    print("[3] traefik log tail:")
+    for ln in sh("docker", "logs", "opensme-traefik", "--tail", "25").splitlines():
+        print("    " + ln)
+    print("── end edge diagnostics ──")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="mailcow delivery journey")
     ap.add_argument("domain", nargs="?", default="opensme.local")
@@ -149,8 +192,11 @@ def main() -> int:
             "mailcow admin UI loads via Traefik" if ui.status_code == 200
             else f"admin UI broken: HTTP {ui.status_code}"
         )
+        if ui.status_code != 200:
+            diagnose_edge(mail_host)
     except requests.RequestException as e:
         result.fail(f"admin UI unreachable: {e.__class__.__name__}")
+        diagnose_edge(mail_host)
         print()
         result.summary()
         return 1

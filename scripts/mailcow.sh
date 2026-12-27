@@ -279,7 +279,6 @@ ensure_router() {
     # section, a plain append lands `routers:` UNDER `tls:` and Traefik
     # never creates the router (CI mailcow journey: 404 on every vhost).
     python3 - "${DYN}" "${MARK_BEGIN}" "${MARK_END}" "${MAILCOW_HOSTNAME}" "${MAILCOW_HTTP_PORT:-28080}" <<'PYEOF'
-import os
 import sys
 path, mark_b, mark_e, host, port = sys.argv[1:6]
 block = (
@@ -300,19 +299,22 @@ block = (
 src = open(path).read()
 lines = src.splitlines(keepends=True)
 tls_idx = next((i for i, ln in enumerate(lines) if ln.startswith("tls:")), None)
+# NOTE: write IN PLACE (no os.replace!). traefik/dynamic.yml is a
+# SINGLE-FILE bind mount (compose-edge.yml: ./traefik/dynamic.yml:
+# /etc/traefik/dynamic.yml:ro) — rename(2) swaps the host directory
+# entry to a new inode while the container keeps the OLD inode, so the
+# edit would never become visible inside opensme-traefik. In-place
+# writes keep the inode (content visible on read); Traefik's file
+# provider watch picks up the change.
 if tls_idx is None:
     # no tls section yet — appending after the http: block is safe
-    tmp = path + ".mailcow-tmp"
-    with open(tmp, "w") as fh:
+    with open(path, "a") as fh:
         fh.write("\n" + block)
-    os.replace(tmp, path)
     print("→ mailcow router appended (no tls section)")
 else:
     lines.insert(tls_idx, block)
-    tmp = path + ".mailcow-tmp"
-    with open(tmp, "w") as fh:
+    with open(path, "w") as fh:
         fh.write("".join(lines))
-    os.replace(tmp, path)
     print("→ mailcow router inserted before tls: section")
 PYEOF
   fi
@@ -320,17 +322,15 @@ PYEOF
 
 remove_router() {
   python3 - "${DYN}" "${MARK_BEGIN}" "${MARK_END}" <<'PYEOF'
-import os
 import sys
 path, b, e = sys.argv[1], sys.argv[2], sys.argv[3]
 src = open(path).read()
 if b in src:
     head, rest = src.split(b, 1)
     tail = rest.split(e, 1)[1] if e in rest else ""
-    tmp = path + ".mailcow-tmp"
-    with open(tmp, "w") as fh:
+    # in-place write — single-file bind mount, see insert_router above
+    with open(path, "w") as fh:
         fh.write(head.rstrip() + "\n" + tail.lstrip("\n"))
-    os.replace(tmp, path)
     print("→ mailcow router removed from dynamic.yml")
 PYEOF
   docker network disconnect "${PROJECT}_mailcow-network" "${TRAEFIK_CONTAINER}" 2>/dev/null || true
