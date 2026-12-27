@@ -15,6 +15,9 @@ What --dry-run does end-to-end today (no external side effects):
     SPF authorizing the fleet relay, DMARC starting at p=none, the DKIM
     TXT row once the Stalwart-generated public key is provided)
   * print the env/tile overlay block (TILE_*_URL additions for company subdomain)
+  * website manifests: plan the www vhost + the cms-seed follow-up step
+    (the storefront rides the factory bundle; content pack + CMS logins
+    install AFTER up)
 
 --online execution is deliberately incremental: Zitadel org + admin invite +
 branding run first (all via the Zitadel management REST API through the one
@@ -879,6 +882,17 @@ def main(argv=None):
     plan = {"company": m["company"], "sogo_sql": sql,
             "zitadel": {"org": org, "users": users}, "env_overlay": overlay,
             "element": ["#all", "#it"], "dns": dns, "payments": payments}
+    if m.get("website"):
+        parent = m["mail_domain"].removeprefix(m["subdomain"] + ".")
+        plan["website"] = {
+            "vhost": f"www.{m['subdomain']}.{parent}",
+            "note": "storefront rides the factory bundle; the www DNS row "
+                    "is in the factory DNS plan "
+                    "(instance-factory.py --dns-dry-run)",
+            "follow_up": "after up, install content pack + CMS logins once: "
+                         f"CMS_SEED_ENV_FILE=<tenant_dir>/.env.{m['subdomain']} "
+                         "bootstrap/cms-seed.sh",
+        }
 
     if not a.online:
         print(json.dumps(plan, indent=2))

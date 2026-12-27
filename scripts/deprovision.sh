@@ -151,6 +151,7 @@ comp_oidc() {
 comp_data() {
   if [[ "$DRY_RUN" == true ]]; then
     err "dry-run: would run 'docker compose down -v' (all volume data gone)"
+    info "dry-run: would remove .bootstrap-state (bootstrap resume checkpoints)"
     return 0
   fi
   if [[ "$YES" != true ]]; then
@@ -158,6 +159,13 @@ comp_data() {
     [[ "$ans" == "yes" ]] || { warn "aborted — volumes kept"; exit 0; }
   fi
   make down-volumes
+  # A torn-down stack invalidates bootstrap.sh's resume checkpoints — keep
+  # them from resurrecting a phantom 'already up' state on the next
+  # bootstrap --resume.
+  if [[ -f .bootstrap-state ]]; then
+    rm -f .bootstrap-state
+    info "removed .bootstrap-state (teardown invalidates resume checkpoints)"
+  fi
 }
 
 # ── plan ──────────────────────────────────────────────────────────────────

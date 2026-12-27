@@ -151,6 +151,8 @@ check_endpoints() {
   info "Endpoint probes…"
   probe "IdP"        "https://${IDP_DOMAIN}/healthz"
   probe "Portal"     "https://${PORTAL_DOMAIN}/"
+  probe_if "Website"    "opensme-web"          "https://www.${DOMAIN}/healthz"
+  probe_if "Website CMS" "opensme-cms"         "https://www.${DOMAIN}/admin/" "2|3"
   probe_if "OpenCloud"  "opensme-opencloud" "https://${OPENCLOUD_DOMAIN}/"
   probe_if "Webmail"    "opensme-sogo6-server" "https://${SOGO_DOMAIN}/de/"
   probe_if "Paperless"  "opensme-paperless" "https://${PAPERLESS_DOMAIN}/accounts/login/"

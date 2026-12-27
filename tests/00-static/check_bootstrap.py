@@ -504,15 +504,38 @@ def check_bootstrap_tooling(result: Result) -> None:
             result.ok(f"{rel} present, executable, --help ok ({purpose})")
 
     bootstrap = (ROOT / "scripts/bootstrap.sh").read_text()
-    for flag in ("--preflight", "--skip-preflight", "--verify", "--resume"):
+    for flag in ("--preflight", "--skip-preflight", "--verify", "--resume",
+                 "--tier"):
         if flag not in bootstrap:
             result.fail(f"scripts/bootstrap.sh missing {flag} handling")
         else:
             result.ok(f"scripts/bootstrap.sh supports {flag}")
-    if ".bootstrap-state" not in (ROOT / ".gitignore").read_text():
+    if '--tier www' in bootstrap and 'make up PROFILE="$TIER"' in bootstrap:
+        result.ok("bootstrap.sh --tier boots the lean tier via make up PROFILE")
+    else:
+        result.fail("bootstrap.sh --tier wiring broken (lean tier boot missing)")
+    if 'no portal/IdP in this tier' in bootstrap:
+        result.ok("bootstrap.sh --tier www auto-skips provision/surveys (loud warns)")
+    else:
+        result.fail("bootstrap.sh --tier www must auto-skip the IdP-bound steps")
+    if '.bootstrap-state' not in (ROOT / ".gitignore").read_text():
         result.fail(".bootstrap-state not in .gitignore (resume checkpoints would be committed)")
     else:
         result.ok(".bootstrap-state ignored by git")
+    deprovision = (ROOT / "scripts/deprovision.sh").read_text()
+    if ".bootstrap-state" in deprovision and "rm -f .bootstrap-state" in deprovision:
+        result.ok("deprovision --data clears .bootstrap-state (teardown "
+                  "invalidates resume checkpoints)")
+    else:
+        result.fail("deprovision --data must clear .bootstrap-state (else a "
+                    "later bootstrap --resume skips steps against a dead stack)")
+    verify_stack = (ROOT / "scripts/verify-stack.sh").read_text()
+    if 'probe_if "Website"' in verify_stack and "www.${DOMAIN}" in verify_stack:
+        result.ok("verify-stack probes the storefront (www vhost, gated on "
+                  "the web/cms containers)")
+    else:
+        result.fail("verify-stack must probe the website tier (probe_if "
+                    "Website/CMS on www.${DOMAIN})")
 
     provision = (ROOT / "scripts/provision.sh").read_text()
     if "content" not in re.findall(r"\b\w+\b", provision.split("ALL_COMPONENTS=")[1].split(")")[0]):
@@ -545,6 +568,12 @@ admins:
 COMPANY_MANIFEST_BRANDED = COMPANY_MANIFEST + """\
 logo_url: https://static.testwerk.example/brand/logo.png
 company_color: "#1a2b3c"
+"""
+
+# Manifest with the website tier (generic bootstrap: storefront rides the
+# factory bundle).
+COMPANY_MANIFEST_WEBSITE = COMPANY_MANIFEST + """\
+website: true
 """
 
 COMPANY_DOMAIN = "testwerk.opensme.graphwiz.ai"
@@ -629,6 +658,31 @@ def check_bootstrap_company(result: Result) -> None:
         result.ok("dry-run stays plan-only (no side effects)")
     else:
         result.fail("dry-run no longer reports plan-only")
+
+    # ── 1b. website manifest plans the storefront follow-up ───────────
+    dry_web = subprocess.run(
+        [sys.executable, str(COMPANY_SCRIPT), str(_write_manifest(COMPANY_MANIFEST_WEBSITE)),
+         "--dry-run"],
+        capture_output=True, text=True, timeout=60, cwd=str(ROOT), env=env,
+    )
+    web_plan = {}
+    if dry_web.returncode == 0:
+        try:
+            web_plan = json.loads(dry_web.stdout)
+        except Exception as e:
+            result.fail(f"website dry-run stdout is not JSON: {e}")
+    else:
+        result.fail(f"website dry-run exit={dry_web.returncode}: {dry_web.stderr.strip()}")
+    wp = web_plan.get("website") or {}
+    if wp.get("vhost") == "www.testwerk.opensme.graphwiz.ai" and \
+            "cms-seed.sh" in (wp.get("follow_up") or ""):
+        result.ok("website manifest plans the www vhost + cms-seed follow-up")
+    else:
+        result.fail(f"website manifest plan shape wrong: {wp!r}")
+    if "website" not in plan:
+        result.ok("website-less manifest plans NO website block")
+    else:
+        result.fail("website-less manifest must not plan a website block")
 
     mods = _load_company_module()
     if mods is None:
