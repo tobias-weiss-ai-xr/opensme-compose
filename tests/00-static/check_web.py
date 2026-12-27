@@ -113,9 +113,15 @@ def main() -> int:
                      if "routers.web.rule=" in str(l)), "")
     check("www." in web_rule,
           "web serves the www.* vhost (storefront + admin share it)")
-    check("traefik.http.routers.web.tls.certresolver=mytlschallenge" in str(web.get("labels") or []),
-          "web router names the LE certresolver (tls=true alone serves the "
-          "traefik default self-signed cert on www.*)")
+    resolver_label = next((str(l) for l in (web.get("labels") or [])
+                           if "tls.certresolver=" in str(l)), "")
+    check(resolver_label
+          == 'traefik.http.routers.web.tls.certresolver=${WEB_TLS_RESOLVER:-mytlschallenge}',
+          "web router names the LE certresolver via WEB_TLS_RESOLVER "
+          f"(fleet default mytlschallenge, repo edge letsencrypt) — got: {resolver_label!r}")
+    check("${WEB_TLS_RESOLVER:-mytlschallenge}" in (ROOT / "services/cms.yml").read_text(),
+          "cms router uses the same WEB_TLS_RESOLVER default (both www "
+          "routers must name the SAME edge's resolver)")
     rest_labels = rest.get("labels") or []
     check(not any("traefik" in str(l) for l in rest_labels),
           "cms-rest still has NO traefik labels (internal JSON gateway)")
@@ -210,6 +216,11 @@ def main() -> int:
     check("build-web:" in makefile,
           "build-web target exists (the storefront image is locally built, "
           "never pulled)")
+    check("export WEB_TLS_RESOLVER := letsencrypt" in makefile
+          and "$(filter up-all up-www bootstrap-all" in makefile.replace(" ", " "),
+          "Makefile exports WEB_TLS_RESOLVER=letsencrypt for repo-edge "
+          "targets (www PROFILE, up-all, up-www, bootstrap-all — a router "
+          "naming an unknown resolver is dropped, www.* 404s)")
     cms_env = cms.get("environment") or {}
     check(cms_env.get("WEB_COMPANY_NAME") == "${WEB_COMPANY_NAME:-}"
           and cms_env.get("CMS_CONTACT_EMAIL") == "${CMS_CONTACT_EMAIL:-}",
@@ -265,6 +276,38 @@ def main() -> int:
               "the Website tile resolves CMS_URL (now the storefront home)")
         check(entry.get("host_prefix") == "www",
               "host_prefix stays www")
+
+    # ── 7. demo: the storefront is the demo's front door ─────────
+    room.info("Check 7: demo.sh boots the website tier (default ON)")
+    demo = (ROOT / "scripts" / "demo.sh").read_text()
+    check("WITH_WEBSITE=true" in demo,
+          "demo.sh defaults WITH_WEBSITE=true (the storefront is what an "
+          "SME evaluator clicks first)")
+    check("--no-website" in demo,
+          "demo.sh takes --no-website (the website tier is opt-out, "
+          "not opt-in)")
+    check("services/cms.yml" in demo and "services/web.yml" in demo,
+          "demo.sh adds cms + web fragments to the demo compose chain")
+    check("--profile cms --profile www" in demo,
+          "demo.sh activates all three profiles (standalone cms www — "
+          "missing cms/www leaves the tier silently dormant)")
+    check("export WEB_TLS_RESOLVER=letsencrypt" in demo,
+          "demo.sh exports WEB_TLS_RESOLVER=letsencrypt (the demo edge is "
+          "the in-repo one — the fleet-default resolver name would make "
+          "Traefik drop the www routers)")
+    for var in ("CMS_ADMIN_EMAIL", "CMS_ADMIN_PASSWORD", "WEB_CMS_EMAIL",
+                "WEB_CMS_PASSWORD", "WEB_COMPANY_NAME", "CMS_CONTACT_EMAIL"):
+        check(re.search(rf"^{var}=", demo, re.M) is not None,
+              f"demo.sh generates {var} (cms-seed.sh needs the CMS logins "
+              "on first boot)")
+    check("CMS_SEED_ENV_FILE" in demo and "bootstrap/cms-seed.sh" in demo,
+          "demo.sh runs cms-seed.sh (idempotent content pack + CMS "
+          "logins) after the stack is up")
+    check("/healthz" in demo and "www." in demo,
+          "demo.sh waits for the storefront /healthz through the edge")
+    check("CMS_ADMIN" in demo and "/admin" in demo,
+          "demo.sh prints the website + CMS admin URLs and login in the "
+          "credentials block")
 
     return 0 if room.summary() else 1
 

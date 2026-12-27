@@ -74,6 +74,9 @@ cd openSME-compose
 ```
 
 - **Portal:** http://localhost:8080
+- **Company website + shop:** https://www.opensme.local (CMS admin at
+  `/admin`, credentials in the printed block; self-signed demo cert —
+  map `www.opensme.local` to `127.0.0.1` alongside the other names)
 - **Zitadel & OpenCloud** over Traefik TLS (self-signed) — map their names to
   `127.0.0.1` once, then open the HTTPS URLs:
   ```bash
@@ -84,7 +87,9 @@ cd openSME-compose
 The script waits for the Portal to answer and prints a per-service health
 overview. Add `--with-demo-users` (or `make provision-demo-users`) for seeded
 demo accounts (`bootstrap/demo-users.json`, e.g. `tweiss` / `DemoPass123!`;
-no-frills eval account `testuser` / `eval2026`).
+no-frills eval account `testuser` / `eval2026`). The website tier boots by
+default (`--no-website` to skip): the demo prints the storefront URL + the
+CMS admin login and waits for the storefront through the edge.
 
 ### Manual install
 

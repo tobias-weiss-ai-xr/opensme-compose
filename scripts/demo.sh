@@ -2,12 +2,16 @@
 # ── openSME — Demo Launcher ─────────────
 # One-command setup for demo / local development.
 # Requires: Docker + Docker Compose (v2).
-# Starts: Portal, PostgreSQL, Redis, Memcached, Zitadel, OpenCloud.
+# Starts: Portal, PostgreSQL, Redis, Memcached, Zitadel, OpenCloud — plus
+# the company WEBSITE (cms + cms-rest + opensme-web storefront on
+# www.opensme.local, content-seeded by bootstrap/cms-seed.sh; --no-website
+# to skip).
 # Skips: PgBouncer, World-Office, Stalwart, SOGo (too heavy for demo).
 #
 # Usage:
 #   ./scripts/demo.sh                    # first run (creates .env)
 #   ./scripts/demo.sh --force-env        # regenerate .env with new passwords
+#   ./scripts/demo.sh --no-website       # skip the website/storefront tier
 #   ./scripts/demo.sh --with-demo-users  # provision 13 demo users after stack boot
 #   ./scripts/demo.sh --with-bpmn        # deploy sample BPMN workflows
 #   ./scripts/demo.sh --with-seed-content # show seed content location
@@ -15,8 +19,9 @@
 #   ./scripts/demo.sh --help, -h         # show this help message
 #   Combinable: ./scripts/demo.sh --with-demo-users --with-bpmn
 #
-# Services accessible at http://localhost:8080 (Portal only).
-# Zitadel and OpenCloud are routed through Traefik on localhost.
+# Services accessible at http://localhost:8080 (Portal only) and
+# https://www.opensme.local (the company website + shop; self-signed demo
+# cert). Zitadel and OpenCloud are routed through Traefik on localhost.
 # For a public demo with real HTTPS, see scripts/demo-live.sh.
 # ═══════════════════════════════════════════════
 
@@ -40,6 +45,7 @@ WITH_DEMO_USERS=false
 WITH_BPMN=false
 WITH_SEED_CONTENT=false
 WITH_APP_SEEDS=false
+WITH_WEBSITE=true   # the storefront is the demo's front door — default ON
 
 for arg in "$@"; do
   case "$arg" in
@@ -48,6 +54,7 @@ for arg in "$@"; do
       echo ""
       echo "Options:"
       echo "  --force-env         Regenerate .env with new passwords"
+      echo "  --no-website        Skip the website tier (cms + storefront on www.*)"
       echo "  --with-demo-users   Provision 13 demo users after stack is ready"
       echo "  --with-bpmn         Deploy sample BPMN workflows (if engine active)"
       echo "  --with-seed-content  Show seed content location hint"
@@ -57,6 +64,7 @@ for arg in "$@"; do
       exit 0
       ;;
     --force-env)         FORCE_ENV=true;;
+    --no-website)        WITH_WEBSITE=false;;
     --with-demo-users)   WITH_DEMO_USERS=true;;
     --with-bpmn)         WITH_BPMN=true;;
     --with-seed-content)  WITH_SEED_CONTENT=true;;
@@ -181,6 +189,17 @@ LOGIN_SESSION_COOKIE_SECRET=$(openssl rand -base64 32)
 PORTAL_OIDC_CLIENT_ID=$(pw)
 PORTAL_OIDC_CLIENT_SECRET=$(pw)
 
+# Website tier (demo shows the company storefront + shop on www.*):
+# CMS logins for bootstrap/cms-seed.sh (same contract as .env.example's
+# CMS block — plain login identities, no mailboxes), plus the identity
+# the content pack adopts into site_settings on first boot.
+CMS_ADMIN_EMAIL=admin@opensme.local
+CMS_ADMIN_PASSWORD=$(pw)
+WEB_CMS_EMAIL=web@opensme.local
+WEB_CMS_PASSWORD=$(pw)
+WEB_COMPANY_NAME=Muster GmbH
+CMS_CONTACT_EMAIL=kontakt@opensme.local
+
 # Video consultation (vc-livekit, profile "vc" — not started by the demo,
 # but compose interpolates every service regardless of profile). Both are
 # fail-closed required-variable guards, so a missing value aborts the FIRST
@@ -278,6 +297,23 @@ if ! grep -q '^PORTAL_OIDC_CLIENT_ID=' .env; then
   ok "Appended PORTAL_OIDC_CLIENT_ID/SECRET to existing .env (required placeholders)"
 fi
 
+# Website tier upgrades: older demo .env files predate the CMS logins +
+# identity — append so cms-seed.sh and the storefront work on revisit.
+if [[ "$WITH_WEBSITE" == true ]]; then
+  if ! grep -q '^CMS_ADMIN_EMAIL=' .env; then
+    printf '\nCMS_ADMIN_EMAIL=admin@opensme.local\nCMS_ADMIN_PASSWORD=%s\n' "$(pw)" >> .env
+    ok "Appended CMS_ADMIN_EMAIL/PASSWORD to existing .env (website tier)"
+  fi
+  if ! grep -q '^WEB_CMS_EMAIL=' .env; then
+    printf 'WEB_CMS_EMAIL=web@opensme.local\nWEB_CMS_PASSWORD=%s\n' "$(pw)" >> .env
+    ok "Appended WEB_CMS_EMAIL/PASSWORD to existing .env (website tier)"
+  fi
+  if ! grep -q '^WEB_COMPANY_NAME=' .env; then
+    printf 'WEB_COMPANY_NAME=Muster GmbH\nCMS_CONTACT_EMAIL=kontakt@opensme.local\n' >> .env
+    ok "Appended WEB_COMPANY_NAME/CMS_CONTACT_EMAIL to existing .env (website identity)"
+  fi
+fi
+
 # Video consultation guards (vc-livekit). Older demo .env files predate the
 # VC service; without these the next `docker compose up` aborts on the
 # ${VAR:?} interpolation before starting anything.
@@ -325,7 +361,20 @@ fi
 # zitadel-machinekey volume (used by tests/05-e2e).
 # Array (not string): each -f must stay its own argv element — quoting a
 # flat string would pass the whole flag list as ONE argument.
-CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml -f profiles/demo.dev.yml --profile standalone)
+# Chain order: base → IdP → opencloud → website (when on) → demo profile
+# LAST (its overrides — resources, labels, commands — must win).
+# WEB_TLS_RESOLVER: the demo edge is the IN-REPO one (compose-edge.yml,
+# resolver `letsencrypt`) — the cms/web labels default to the fleet-edge
+# name (mytlschallenge) and Traefik drops routers naming an unknown
+# resolver (www.* would 404).
+CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml)
+PROFILE_FLAGS=(--profile standalone)
+if [[ "$WITH_WEBSITE" == true ]]; then
+  CF+=(-f services/cms.yml -f services/web.yml)
+  PROFILE_FLAGS+=(--profile cms --profile www)
+fi
+CF+=(-f profiles/demo.dev.yml)
+export WEB_TLS_RESOLVER=letsencrypt
 info "Waiting for PostgreSQL..."
 docker compose "${CF[@]}" up -d postgres
 for _ in $(seq 1 60); do
@@ -392,13 +441,7 @@ fi
 info "Building and starting openSME (demo mode)..."
 
 # Build and start — locals always rebuild so source edits land in the image.
-docker compose \
-  -f docker-compose.yml \
-  -f idm/zitadel.yml \
-  -f opencloud/opencloud.yml \
-  -f profiles/demo.dev.yml \
-  --profile standalone \
-  up -d --build
+docker compose "${CF[@]}" "${PROFILE_FLAGS[@]}" up -d --build
 
 # Traefik was started early (above) so the IdP edge exists for the OIDC
 # client registration, but the Docker provider does not reliably pick up
@@ -406,13 +449,7 @@ docker compose \
 # -> 404 on their https routes until traefik re-evaluates). Reload once
 # with the app set settled — the edge wait below escalates if the provider
 # still missed a service.
-docker compose \
-  -f docker-compose.yml \
-  -f idm/zitadel.yml \
-  -f opencloud/opencloud.yml \
-  -f profiles/demo.dev.yml \
-  --profile standalone \
-  restart traefik
+docker compose "${CF[@]}" "${PROFILE_FLAGS[@]}" restart traefik
 
 echo ""
 ok "openSME Demo is running!"
@@ -437,13 +474,7 @@ for i in $(seq 1 15); do
   # escalating self-heal: the docker provider can miss a late-joining
   # container, so a fresh Traefik reload eventually wires every route up
   if (( i % 3 == 0 )); then
-    docker compose \
-      -f docker-compose.yml \
-      -f idm/zitadel.yml \
-      -f opencloud/opencloud.yml \
-      -f profiles/demo.dev.yml \
-      --profile standalone \
-      restart traefik >/dev/null 2>&1 || true
+    docker compose "${CF[@]}" "${PROFILE_FLAGS[@]}" restart traefik >/dev/null 2>&1 || true
   fi
   sleep 5
 done
@@ -452,6 +483,38 @@ if [[ "$EDGE_READY" == "yes" ]]; then
 else
   warn "Portal not reachable through the edge (https://${PORTAL_HOST}/health) yet."
   warn "Direct backend: docker compose ${CF[*]} logs portal"
+fi
+
+# ── Website tier: seed content + wait for the storefront ─────
+# cms-seed.sh is idempotent (safe on every revisit): installs the
+# basic content pack (pages/products/services/site settings), creates
+# the CMS logins from .env, adopts WEB_COMPANY_NAME once. It stops and
+# restarts cms if a `docker restart` alone fails (the pack loads at
+# boot). ONFAIL never fails the demo boot — a broken storefront must
+# not hide the portal.
+if [[ "$WITH_WEBSITE" == true ]]; then
+  WWW_HOST="www.${OPENSME_DOMAIN:-opensme.local}"
+  info "Installing the website content pack + CMS logins (idempotent)..."
+  if CMS_SEED_ENV_FILE="$PROJECT_DIR/.env" bash bootstrap/cms-seed.sh; then
+    ok "CMS content pack installed"
+  else
+    warn "cms-seed.sh failed — the storefront may render without content"
+  fi
+  info "Waiting for the storefront through the edge (https://${WWW_HOST})..."
+  WWW_READY="no"
+  for i in $(seq 1 12); do
+    code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 5 \
+      --resolve "${WWW_HOST}:443:127.0.0.1" \
+      "https://${WWW_HOST}/healthz" 2>/dev/null || echo 000)
+    [[ "$code" == "200" ]] && { WWW_READY="yes"; break; }
+    (( i % 4 == 0 )) && docker compose "${CF[@]}" "${PROFILE_FLAGS[@]}" restart traefik >/dev/null 2>&1 || true
+    sleep 5
+  done
+  if [[ "$WWW_READY" == "yes" ]]; then
+    ok "Storefront reachable through the edge (https://${WWW_HOST}/healthz)"
+  else
+    warn "Storefront not reachable yet — check: docker compose ${CF[*]} logs web cms"
+  fi
 fi
 
 echo ""
@@ -464,6 +527,15 @@ for c in opensme-portal opensme-zitadel opensme-opencloud \
     *)        echo -e "  ${YELLOW}…${NC} $c ($st)";;
   esac
 done
+if [[ "$WITH_WEBSITE" == true ]]; then
+  for c in opensme-cms opensme-cms-rest opensme-web; do
+    st=$(docker inspect --format '{{.State.Health.Status}}' "$c" 2>/dev/null || echo "absent")
+    case "$st" in
+      healthy)  echo -e "  ${GREEN}✓${NC} $c (healthy)";;
+      *)        echo -e "  ${YELLOW}…${NC} $c ($st)";;
+    esac
+  done
+fi
 
 # ── Demo bootstrap
 if [[ "$WITH_DEMO_USERS" == true ]]; then
@@ -498,6 +570,13 @@ fi
 ADMIN_PW=$(grep ZITADEL_ADMIN_PASSWORD .env | cut -d= -f2)
 OC_ADMIN=$(grep OC_ADMIN_PASSWORD .env | cut -d= -f2)
 TRAEFIK_HASH=$(grep TRAEFIK_USERS .env | cut -d= -f2-)
+# CMS logins ALWAYS read from .env — the single source on fresh runs and
+# upgrade-appended files alike (shell vars above only exist when this
+# invocation generated the file).
+if [[ "$WITH_WEBSITE" == true ]]; then
+  CMS_ADMIN_EMAIL=$(grep -E '^CMS_ADMIN_EMAIL=' .env | head -1 | cut -d= -f2)
+  CMS_ADMIN_PASSWORD=$(grep -E '^CMS_ADMIN_PASSWORD=' .env | head -1 | cut -d= -f2)
+fi
 TRAEFIK_PASS_DISPLAY="(see .env — TRAEFIK_USERS hash)"
 if [[ -n "${TRAEFIK_PASS:-}" ]]; then
   TRAEFIK_PASS_DISPLAY="${TRAEFIK_PASS}"
@@ -509,6 +588,12 @@ echo -e "${GREEN}  openSME Demo — Credentials${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════${NC}"
 echo ""
 echo -e "  Portal:       ${BLUE}http://localhost:8080${NC}"
+if [[ "$WITH_WEBSITE" == true ]]; then
+  echo -e "  Website:      ${BLUE}https://www.${OPENSME_DOMAIN:-opensme.local}${NC}  (self-signed demo cert)"
+  echo -e "  CMS Admin:    ${BLUE}https://www.${OPENSME_DOMAIN:-opensme.local}/admin${NC}"
+  echo -e "                User: ${CMS_ADMIN_EMAIL}"
+  echo -e "                Password: ${CMS_ADMIN_PASSWORD}"
+fi
 echo ""
 echo -e "  ${YELLOW}Zitadel Admin:${NC}"
 echo -e "    User:     admin"
@@ -524,8 +609,8 @@ echo -e "    Password: ${TRAEFIK_PASS_DISPLAY}"
 echo ""
 echo -e "${GREEN}───────────────────────────────────────────${NC}"
 echo ""
-info "To stop:   docker compose -f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml -f profiles/demo.dev.yml --profile standalone down"
-info "To follow: docker compose logs -f"
+info "To stop:   docker compose ${CF[*]} ${PROFILE_FLAGS[*]} down"
+info "To follow: docker compose ${CF[*]} logs -f"
 info "For public HTTPS demo, see scripts/demo-live.sh"
 echo ""
 # ── Seed next steps (zero-friction hints) ────

@@ -29,10 +29,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT
 
 # The compose chain booted by scripts/demo.sh (and by the E2E jobs).
+# cms/web are in the chain when the demo's website tier is on (default).
 DEMO_CHAIN = [
     "docker-compose.yml",
     "idm/zitadel.yml",
     "opencloud/opencloud.yml",
+    "services/cms.yml",
+    "services/web.yml",
     "profiles/demo.dev.yml",
 ]
 

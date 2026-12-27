@@ -140,6 +140,18 @@ COMPOSE_PROFILES += $(CALENDAR_PROFILE)
 
 FULL_COMPOSE := $(COMPOSE) $(COMPOSE_FILES) $(COMPOSE_PROFILES)
 
+# ACME resolver NAME for the cms/web www vhost labels: the in-repo edge
+# (compose-edge.yml) names its resolver `letsencrypt`, the fleet edge
+# (ansible roles/traefik) `mytlschallenge` — the label default. A router
+# naming an unknown resolver is DROPPED by Traefik (www.* 404s), so every
+# target that boots the repo edge must export WEB_TLS_RESOLVER=letsencrypt.
+ifeq ($(PROFILE),www)
+export WEB_TLS_RESOLVER := letsencrypt
+endif
+ifneq (,$(filter up-all up-www bootstrap-all,$(MAKECMDGOALS)))
+export WEB_TLS_RESOLVER := letsencrypt
+endif
+
 # ---------------------------------------------------------------------------
 # Docker Compose Operations
 # ---------------------------------------------------------------------------

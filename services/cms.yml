@@ -94,10 +94,16 @@ services:
       # PathPrefix does the actual routing work
       - "traefik.http.routers.cms.priority=100"
       - "traefik.http.routers.cms.tls=true"
-      # www.* has no cert in the fleet edge's dynamic config — without the
+      # www.* has no cert in the edge's dynamic config — without the
       # resolver the vhost serves the TRAEFIK DEFAULT CERT (self-signed,
-      # caught live 2026-12-26); every TLS vhost must name its resolver
-      - "traefik.http.routers.cms.tls.certresolver=mytlschallenge"
+      # caught live 2026-12-26); every TLS vhost must name its resolver.
+      # Resolver NAME differs per edge: the fleet edge (ansible
+      # roles/traefik) runs --certificatesresolvers.mytlschallenge, the
+      # in-repo edge (compose-edge.yml) names it letsencrypt. Default =
+      # fleet edge; repo-edge consumers (demo.sh, make up-all/up-www)
+      # export WEB_TLS_RESOLVER=letsencrypt — an unknown resolver makes
+      # Traefik DROP the router (www.* 404s).
+      - "traefik.http.routers.cms.tls.certresolver=${WEB_TLS_RESOLVER:-mytlschallenge}"
       - "traefik.http.routers.cms.entrypoints=websecure"
       # CSP + anti-sniffing + framing + referrer + permissions policy (P6)
       - "traefik.http.routers.cms.middlewares=security-headers@docker"

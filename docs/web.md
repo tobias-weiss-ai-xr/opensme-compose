@@ -98,6 +98,13 @@ The storefront is the DEFAULT tier of every new openSME instance:
   `CMS_SEED_ENV_FILE=.env bootstrap/cms-seed.sh` installs the content
   pack + CMS logins; `scripts/bootstrap.sh --company "Name"` chains it
   all.
+- **Demo:** `scripts/demo.sh` boots the storefront BY DEFAULT on
+  `www.opensme.local` (opt out with `--no-website`) and runs the
+  content-pack seed itself. Repo-edge targets (demo, `make up PROFILE=www`,
+  `up-all`, `up-www`, `bootstrap-all`) export
+  `WEB_TLS_RESOLVER=letsencrypt` — the in-repo edge names its ACME
+  resolver `letsencrypt` while the fleet edge names it `mytlschallenge`,
+  and a router naming an unknown resolver is silently dropped.
 - **Per-tenant instances:** `scripts/instance-factory.py --render`
   with `website: true` in the manifest (company.example.yml ships it
   enabled) merges the same fragments into `docker-compose.tenant.yml`,
