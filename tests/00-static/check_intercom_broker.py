@@ -27,6 +27,10 @@ openEduSuite-inspired broker contract so the design cannot silently drift:
       (secrets), INTERCOM_BROKER_CSRF cookie (SameSite=Strict, readable by
       JS), X-CSRF-Token header required on every mutating call, constant-time
       compare; logout clears the cookie
+  B13 app-token route class: static broker-held credentials for apps
+      without an OIDC resource server (Invoice Ninja X-API-TOKEN,
+      LimeSurvey admin RPC session); no audience_env, per-app MCP POST
+      allowance, surveys session-key bridge, endpoints registered
 
 The runtime journey is separate; this check is pure file inspection and runs
 on a fresh checkout.
@@ -56,6 +60,24 @@ MCP_APP_KEYS = [
     "opencloud", "sogo6", "paperless", "notes", "matrix", "calendar",
     "pipeline",
 ]
+
+# App-token class (B13): business apps whose REST API is guarded by a
+# STATIC broker-held credential instead of a Zitadel project audience.
+EXPECTED_APP_TOKEN_ROUTES = {
+    "/broker/invoice": (
+        "INTERCOM_BROKER_INVOICE_URL", "http://invoiceninja:80",
+        "app-token", "INTERCOM_BROKER_NINJA_API_TOKEN", "X-API-TOKEN",
+    ),
+    "/broker/surveys": (
+        "INTERCOM_BROKER_LIMESURVEY_URL", "http://limesurvey:8080",
+        "limesurvey-rpc", "INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD", "",
+    ),
+}
+# MCP surface of the app-token apps: reads are POST-convention RPCs on
+# LimeSurvey (RemoteControl), and Ninja list filters ride POST too, so
+# these two get a per-app POST allowance while the global MCP default
+# stays read-only (GET/HEAD/PROPFIND).
+MCP_APP_KEYS_ALL = MCP_APP_KEYS + ["invoice", "surveys"]
 
 EXPECTED_ROUTES = {
     "/broker/cloud/webdav": ("INTERCOM_BROKER_OPENCLOUD_URL", "http://opencloud:9200", "INTERCOM_BROKER_OC_PROJECT_ID"),
@@ -197,6 +219,64 @@ def main() -> int:
         if matrix.get(key) != expected:
             failures.append(f"B3: /broker/matrix {key} must be {expected!r}")
 
+    # ── B13: app-token route class ───────────────────────────────
+    # Static-credential bridges (Invoice Ninja X-API-TOKEN, LimeSurvey
+    # admin session). The credential lives in the BROKER's environment
+    # only; the contract must name the env + header so a half-wired
+    # deployment fails at the gate, not at a user's chat message.
+    for path, (target_env, default, kind, cred_env, token_header) in (
+        EXPECTED_APP_TOKEN_ROUTES.items()
+    ):
+        r = by_path.get(path)
+        if not r:
+            failures.append(f"B13: route {path!r} is missing")
+            continue
+        if r.get("target_env") != target_env:
+            failures.append(f"B13: {path} target_env must be {target_env!r}")
+        if r.get("target_default") != default:
+            failures.append(f"B13: {path} target_default must be {default!r}")
+        if r.get("kind") != kind:
+            failures.append(f"B13: {path} kind must be {kind!r}")
+        if r.get("audience_env"):
+            failures.append(
+                f"B13: {path} must NOT declare an audience_env — static "
+                "credential apps have no Zitadel project audience"
+            )
+        if kind == "app-token":
+            if r.get("token_env") != cred_env:
+                failures.append(f"B13: {path} token_env must be {cred_env!r}")
+            if r.get("token_header") != token_header:
+                failures.append(f"B13: {path} token_header must be {token_header!r}")
+        else:  # limesurvey-rpc
+            if r.get("admin_user_env") != "INTERCOM_BROKER_SURVEYS_ADMIN_USER":
+                failures.append(
+                    f"B13: {path} admin_user_env must be "
+                    "'INTERCOM_BROKER_SURVEYS_ADMIN_USER'"
+                )
+            if r.get("admin_password_env") != cred_env:
+                failures.append(f"B13: {path} admin_password_env must be {cred_env!r}")
+
+    # B13b: the app must implement the class — credential map, per-app
+    # MCP POST allowance, and the surveys session bridge.
+    app_src_b13 = (ROOT / "intercom-broker" / "app.py").read_text()
+    for needle, why in (
+        ("APP_TOKEN_ENVS", "static-credential map"),
+        ("APP_TOKEN_HEADERS", "per-app credential header"),
+        ("MCP_APP_POST", "per-app MCP POST allowance"),
+        ("surveys_session_key", "LimeSurvey session bridge"),
+        ("surveys_prepare_body", "session-key injection"),
+        ("get_session_key is not exposed", "admin credential must stay server-side"),
+        ("INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD", "surveys credential env"),
+    ):
+        if needle not in app_src_b13:
+            failures.append(f"B13: app.py missing {needle} — {why}")
+    for path in EXPECTED_APP_TOKEN_ROUTES:
+        needle = f'@app.route("{path}"'
+        if needle not in app_src_b13:
+            failures.append(
+                f"B13: {path} has no endpoint registration ({needle!r} absent)"
+            )
+
     # ── B4: image hygiene ────────────────────────────────────────────
     image = broker.get("default_image") or ""
     if not image:
@@ -318,7 +398,7 @@ def main() -> int:
         failures.append("B10: mcp.tool must be 'broker_request'")
     if mcp.get("adapter") != "openwebui_mcp":
         failures.append("B10: mcp.adapter must be 'openwebui_mcp'")
-    if mcp.get("app_keys") != MCP_APP_KEYS:
+    if mcp.get("app_keys") != MCP_APP_KEYS_ALL:
         failures.append(
             "B10: mcp.app_keys must match the broker app routes"
         )

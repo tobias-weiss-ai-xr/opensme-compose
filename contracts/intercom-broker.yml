@@ -92,6 +92,11 @@ mcp:
     - matrix
     - calendar
     - pipeline
+    - invoice
+    - surveys
+  # Per-app POST allowance (MCP_APP_POST): the global MCP method default
+  # stays read-only GET/HEAD/PROPFIND; invoice + surveys speak
+  # POST-convention RPCs even for reads, so they alone may POST.
 
 routes:
   - path: /broker/cloud/webdav
@@ -148,3 +153,30 @@ routes:
     target_default: http://pipeline:8091
     audience_env: INTERCOM_BROKER_PIPELINE_PROJECT_ID
     kind: app
+
+  # ── App-token class (B13): static broker-held credentials ──
+  # Business apps whose REST API has no OIDC resource server. The
+  # credential lives ONLY in the broker's environment (single .env
+  # source, never a browser token); errors name the variable, values
+  # are never echoed.
+  - path: /broker/invoice
+    target_env: INTERCOM_BROKER_INVOICE_URL
+    target_default: http://invoiceninja:80
+    kind: app-token
+    # Invoice Ninja REST API: X-API-TOKEN (the same token bootstrap/
+    # datev-export use as INVOICENINJA_API_TOKEN).
+    token_env: INTERCOM_BROKER_NINJA_API_TOKEN
+    token_header: X-API-TOKEN
+
+  - path: /broker/surveys
+    target_env: INTERCOM_BROKER_LIMESURVEY_URL
+    target_default: http://limesurvey:8080
+    kind: limesurvey-rpc
+    # RemoteControl JSON-RPC: the broker acquires and caches the admin
+    # session (get_session_key is NOT exposed through the broker) and
+    # injects the session key into each call's params — the same dance
+    # the portal's server-side client (portal/web/src/lib/limesurvey.ts)
+    # performs, centralized once. Admin power is the existing trust
+    # model of the signed-in portal; calls stay audit-able via /metrics.
+    admin_user_env: INTERCOM_BROKER_SURVEYS_ADMIN_USER
+    admin_password_env: INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD

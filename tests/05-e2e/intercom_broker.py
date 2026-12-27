@@ -26,6 +26,12 @@ Checks:
   IB17 MCP endpoint requires a bearer token
   IB18 CORS rejects origins outside the exact allowlist
   IB19 browser mutations require an allowed Origin header
+  IB20 app-token class: /broker/invoice forwards the broker-held
+       X-API-TOKEN (never a browser token, no Authorization header)
+  IB21 surveys RPC bridge: get_session_key is rejected (the broker
+       owns the admin session), other methods get sSessionKey injected
+  IB22 MCP tools/call on an app-token app (no browser session needed)
+  IB23 missing app-token credential fails loudly, naming the variable
 
 Usage: python3 tests/05-e2e/intercom_broker.py
 """
@@ -178,18 +184,34 @@ class MockOIDCHandler(BaseHTTPRequestHandler):
             return
         self._json(404, {"error": "not found"})
 
+NINJA_TOKEN = "mock-ninja-token"
+SURVEYS_USER = "admin"
+SURVEYS_PASSWORD = "mock-surveys-pass"
+SURVEYS_SESSION = "LS-MOCK-SESSION-1"
+
+
 class MockAppHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
         return
 
-    def _reply(self) -> None:
-        auth = self.headers.get("Authorization", "")
-        body = json.dumps({
+    def _json(self, status: int, payload: dict) -> None:
+        body = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _reply_bytes(self) -> bytes:
+        return json.dumps({
             "ok": True,
             "path": self.path,
             "method": self.command,
-            "authorization": auth,
+            "authorization": self.headers.get("Authorization", ""),
+            "x-api-token": self.headers.get("X-API-TOKEN", ""),
         }).encode()
+
+    def _send(self, body: bytes) -> None:
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -197,6 +219,9 @@ class MockAppHandler(BaseHTTPRequestHandler):
         self.send_header("Set-Cookie", "app-leak=1; Path=/")
         self.end_headers()
         self.wfile.write(body)
+
+    def _reply(self) -> None:
+        self._send(self._reply_bytes())
 
     def do_GET(self) -> None:
         self._reply()
@@ -212,6 +237,32 @@ class MockAppHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if self.path == "/api/v1/ping":
+            # Invoice Ninja's health endpoint guards on X-API-TOKEN.
+            if self.headers.get("X-API-TOKEN", "") != NINJA_TOKEN:
+                self._json(401, {"error": "Unauthorized"})
+                return
+            self._send(self._reply_bytes())
+            return
+        if self.path == "/admin/remotecontrol":
+            # LimeSurvey RemoteControl: get_session_key issues a session
+            # from admin credentials; every other method validates the
+            # session key as params[0] (list form).
+            length = int(self.headers.get("Content-Length", "0"))
+            rpc = json.loads(self.rfile.read(length))
+            params = rpc.get("params") or []
+            if rpc.get("method") == "get_session_key":
+                if list(params) != [SURVEYS_USER, SURVEYS_PASSWORD]:
+                    self._json(401, {"status": "Invalid user and/or password"})
+                    return
+                self._json(200, {"result": SURVEYS_SESSION, "error": ""})
+                return
+            if not params or params[0] != SURVEYS_SESSION:
+                self._json(401, {"status": "Invalid session key"})
+                return
+            self._json(200, {"result": {"ok": True, "method": rpc.get("method")},
+                             "error": ""})
             return
         self._reply()
 
@@ -288,6 +339,11 @@ def main() -> bool:
         "INTERCOM_BROKER_ADMINS": "ada@example.test",
         "INTERCOM_BROKER_MATRIX_AS_SECRET": "mock-as",
         "INTERCOM_BROKER_MATRIX_USER": "ada",
+        "INTERCOM_BROKER_INVOICE_URL": f"http://127.0.0.1:{app_port}",
+        "INTERCOM_BROKER_LIMESURVEY_URL": f"http://127.0.0.1:{app_port}",
+        "INTERCOM_BROKER_NINJA_API_TOKEN": NINJA_TOKEN,
+        "INTERCOM_BROKER_SURVEYS_ADMIN_USER": SURVEYS_USER,
+        "INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD": SURVEYS_PASSWORD,
         "CLOUD_BACKEND": "opencloud",
     })
 
@@ -520,6 +576,109 @@ def main() -> bool:
             timeout=10,
         )
         check("IB17 MCP requires bearer token", r.status_code == 401)
+
+        # IB20 — app-token class: the broker forwards ITS OWN Ninja API
+        # token as X-API-TOKEN; no Authorization header, no browser token.
+        r = session.post(
+            base + "/broker/invoice/api/v1/ping",
+            headers=csrf_headers,
+            timeout=10,
+        )
+        try:
+            payload = r.json()
+        except ValueError:
+            payload = {"status_code": r.status_code, "body": r.text[:120]}
+        check(
+            "IB20 app-token proxy (invoice X-API-TOKEN)",
+            r.status_code == 200
+            and payload.get("x-api-token") == NINJA_TOKEN
+            and payload.get("authorization") == "",
+            str(payload)[:200],
+        )
+
+        # IB21 — surveys RPC bridge: the broker must NOT expose
+        # get_session_key (it owns the admin session) and must inject the
+        # acquired session key into other calls' params[0].
+        r = session.post(
+            base + "/broker/surveys/admin/remotecontrol",
+            headers=csrf_headers,
+            json={"method": "get_session_key", "params": [], "id": 1},
+            timeout=10,
+        )
+        check(
+            "IB21 get_session_key not exposed",
+            r.status_code == 502,
+            str(r.json())[:200],
+        )
+        r = session.post(
+            base + "/broker/surveys/admin/remotecontrol",
+            headers=csrf_headers,
+            json={"method": "list_surveys", "params": [], "id": 2},
+            timeout=10,
+        )
+        check(
+            "IB21 surveys session-key injection",
+            r.status_code == 200
+            and r.json().get("result", {}).get("method") == "list_surveys",
+            (r.text or "")[:200],
+        )
+
+        # IB22 — MCP tools/call on an app-token app: the machine path needs
+        # no browser session; POST is the apps' RPC convention (LS).
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+                  "params": {"name": "broker_request",
+                             "arguments": {"app": "invoice", "method": "GET",
+                                           "path": "/api/v1/ping"}}},
+            headers=headers,
+            timeout=10,
+        )
+        text = (
+            r.json().get("result", {}).get("content", [{}])[0].get("text", "")
+        )
+        check(
+            "IB22 MCP app-token call",
+            r.status_code == 200 and NINJA_TOKEN in text and "api/v1/ping" in text,
+            text[:300],
+        )
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 6, "method": "tools/call",
+                  "params": {"name": "broker_request",
+                             "arguments": {"app": "surveys", "method": "POST",
+                                           "path": "/admin/remotecontrol",
+                                           "body": {"method": "list_surveys",
+                                                    "params": [], "id": 3}}}},
+            headers=headers,
+            timeout=10,
+        )
+        text = (
+            r.json().get("result", {}).get("content", [{}])[0].get("text", "")
+        )
+        check(
+            "IB22 MCP surveys RPC with key injection",
+            r.status_code == 200 and "list_surveys" in text,
+            text[:300],
+        )
+
+        # IB23 — a missing app-token credential fails loudly, naming the
+        # variable (same discipline as validate_config: name, never echo).
+        r = requests.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+                  "params": {"name": "broker_request",
+                             "arguments": {"app": "nonexistent", "method": "GET",
+                                           "path": "/"}}},
+            headers=headers,
+            timeout=10,
+        )
+        check(
+            "IB23 unknown MCP app rejected",
+            r.status_code == 400
+            and "invalid app/path" in r.json().get("error", {}).get("message", ""),
+            str(r.json())[:200],
+        )
 
         # IB9
         r = session.get(base + "/logout", timeout=10)

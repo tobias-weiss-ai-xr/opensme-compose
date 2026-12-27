@@ -118,6 +118,33 @@ TARGETS = {
     "pipeline": env("INTERCOM_BROKER_PIPELINE_URL", "http://pipeline:8091"),
 }
 CLOUD_BACKEND = env("CLOUD_BACKEND", "opencloud")
+
+# ── App-token apps: static per-app credentials ────────────────────
+# JWT-class apps authenticate per-user (RFC 8693 exchange against a
+# project audience). Business apps whose REST API is guarded by a
+# STATIC app credential have no OIDC resource server to exchange
+# against — Invoice Ninja wants X-API-TOKEN, LimeSurvey's RemoteControl
+# wants an admin session key inside the JSON-RPC body. The broker
+# forwards ITS OWN credential from its environment (single .env source,
+# never a browser-supplied token; errors name the variable, like
+# validate_config — the value is never echoed).
+APP_TOKEN_ENVS = {
+    "invoice": "INTERCOM_BROKER_NINJA_API_TOKEN",
+}
+APP_TOKEN_HEADERS = {
+    "invoice": "X-API-TOKEN",
+}
+# MCP method allowance: the default stays read-only (GET/HEAD/PROPFIND),
+# but these apps speak POST-convention RPCs even for reads (LimeSurvey
+# RemoteControl, Ninja list filters), so POST is allowed per app.
+MCP_APP_POST = {"invoice", "surveys"}
+SURVEYS_ADMIN_USER = env("INTERCOM_BROKER_SURVEYS_ADMIN_USER", "admin")
+SURVEYS_ADMIN_PASSWORD = env("INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD")
+
+TARGETS.update({
+    "invoice": env("INTERCOM_BROKER_INVOICE_URL", "http://invoiceninja:80"),
+    "surveys": env("INTERCOM_BROKER_LIMESURVEY_URL", "http://limesurvey:8080"),
+})
 MATRIX_AS_SECRET = env("INTERCOM_BROKER_MATRIX_AS_SECRET", env("MATRIX_AS_SECRET"))
 MATRIX_USER_MAP: dict[str, str] = {}
 _matrix_map_raw = env("INTERCOM_BROKER_MATRIX_USER_MAP")
@@ -138,6 +165,7 @@ BROKER_METHODS = [
 MCP_PROTOCOL_VERSION = "2025-03-26"
 MCP_APP_KEYS = [
     "opencloud", "sogo6", "paperless", "notes", "matrix", "calendar",
+    "invoice", "surveys",
 ]
 MCP_ALLOWED_METHODS = [
     m.strip().upper()
@@ -436,6 +464,84 @@ class BrokerError(Exception):
     pass
 
 
+def surveys_session_key(session: dict, sid: str) -> str:
+    """Acquire (and cache per session) a LimeSurvey RemoteControl key.
+
+    Mirrors matrix_token: the app's own protocol issues a session from a
+    broker-held credential. The admin password is never exposed through
+    any route — get_session_key is rejected outright (see
+    surveys_prepare_body).
+    """
+    if session.get("surveys_key"):
+        return session["surveys_key"]
+    if not SURVEYS_ADMIN_PASSWORD:
+        raise BrokerError(
+            "INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD is empty — surveys "
+            "bridge disabled"
+        )
+    resp = requests.post(
+        TARGETS["surveys"].rstrip("/") + "/admin/remotecontrol",
+        json={
+            "method": "get_session_key",
+            "params": [SURVEYS_ADMIN_USER, SURVEYS_ADMIN_PASSWORD],
+            "id": 0,
+        },
+        timeout=20,
+    )
+    try:
+        payload = resp.json()
+    except (ValueError, requests.RequestException) as exc:
+        raise BrokerError(f"surveys session response invalid: {exc}") from exc
+    key = payload.get("result")
+    if resp.status_code != 200 or not key or payload.get("status"):
+        raise BrokerError(
+            f"surveys session rejected: {payload.get('status') or resp.status_code}"
+        )
+    session["surveys_key"] = str(key)
+    save_session(sid, session)
+    return session["surveys_key"]
+
+
+def surveys_prepare_body(raw: bytes, session: dict, sid: str) -> bytes:
+    """Inject the broker's LimeSurvey session key into a JSON-RPC body.
+
+    RemoteControl passes the session key as params[0] (list form) or an
+    sSessionKey member (dict form). get_session_key itself is refused —
+    the broker manages that key and never hands out the admin credential.
+    """
+    try:
+        rpc = json.loads(raw or b"{}")
+    except ValueError as exc:
+        raise BrokerError("surveys body is not JSON-RPC") from exc
+    if not isinstance(rpc, dict):
+        raise BrokerError("surveys body is not a JSON-RPC object")
+    if rpc.get("method") == "get_session_key":
+        raise BrokerError(
+            "get_session_key is not exposed through the broker; call the "
+            "desired method directly and the broker attaches its session"
+        )
+    key = surveys_session_key(session, sid)
+    params = rpc.get("params")
+    if params is None:
+        params = [key]
+    elif isinstance(params, list):
+        params = [key] + params
+    elif isinstance(params, dict):
+        params = {"sSessionKey": key, **params}
+    else:
+        raise BrokerError("surveys params must be a list or object")
+    rpc["params"] = params
+    return json.dumps(rpc).encode()
+
+
+def app_token_credential(app_key: str) -> str:
+    env_name = APP_TOKEN_ENVS[app_key]
+    secret = env(env_name)
+    if not secret:
+        raise BrokerError(f"{env_name} is empty — {app_key} bridge disabled")
+    return secret
+
+
 def bearer_token() -> str:
     auth = request.headers.get("Authorization", "")
     if auth.startswith("Bearer "):
@@ -492,16 +598,6 @@ def proxy(app_key: str, rest: str) -> Response:
     if not session:
         return jsonify({"error": "authentication required"}), 401
 
-    try:
-        if app_key == "matrix":
-            token = matrix_token(session, sid)
-        elif app_key == "cloud/webdav":
-            token = exchange_app_token(session, sid, "opencloud")
-        else:
-            token = exchange_app_token(session, sid, app_key)
-    except BrokerError as exc:
-        return jsonify({"error": str(exc)}), 502
-
     headers = {}
     for key, value in request.headers.items():
         if key.lower() in {
@@ -509,14 +605,32 @@ def proxy(app_key: str, rest: str) -> Response:
         }:
             continue
         headers[key] = value
-    headers["Authorization"] = f"Bearer {token}"
+    body = request.get_data()
+
+    try:
+        if app_key == "matrix":
+            token = matrix_token(session, sid)
+            headers["Authorization"] = f"Bearer {token}"
+        elif app_key in APP_TOKEN_ENVS:
+            headers[APP_TOKEN_HEADERS[app_key]] = app_token_credential(app_key)
+        elif app_key == "surveys":
+            body = surveys_prepare_body(body, session, sid)
+            headers["Content-Type"] = "application/json"
+        elif app_key == "cloud/webdav":
+            token = exchange_app_token(session, sid, "opencloud")
+            headers["Authorization"] = f"Bearer {token}"
+        else:
+            token = exchange_app_token(session, sid, app_key)
+            headers["Authorization"] = f"Bearer {token}"
+    except BrokerError as exc:
+        return jsonify({"error": str(exc)}), 502
 
     try:
         upstream = requests.request(
             request.method,
             target_url(app_key, rest),
             headers=headers,
-            data=request.get_data(),
+            data=body,
             allow_redirects=False,
             timeout=30,
         )
@@ -856,6 +970,18 @@ def broker_pipeline(rest: str):
     return proxy("pipeline", rest)
 
 
+@app.route("/broker/invoice", defaults={"rest": ""}, methods=BROKER_METHODS)
+@app.route("/broker/invoice/<path:rest>", methods=BROKER_METHODS)
+def broker_invoice(rest: str):
+    return proxy("invoice", rest)
+
+
+@app.route("/broker/surveys", defaults={"rest": ""}, methods=BROKER_METHODS)
+@app.route("/broker/surveys/<path:rest>", methods=BROKER_METHODS)
+def broker_surveys(rest: str):
+    return proxy("surveys", rest)
+
+
 @app.get("/.well-known/oauth-protected-resource")
 def mcp_protected_resource():
     return jsonify({
@@ -924,13 +1050,24 @@ def mcp():
                 rid, error={"code": -32602, "message": "invalid app/path"},
                 status=400,
             )
-        if method_name not in MCP_ALLOWED_METHODS:
+        if method_name not in MCP_ALLOWED_METHODS and not (
+            method_name == "POST" and app_key in MCP_APP_POST
+        ):
             return mcp_response(
                 rid, error={"code": -32602, "message": "method not allowed"},
                 status=400,
             )
 
         try:
+            headers = {}
+            data = None
+            body = args.get("body")
+            if body is not None:
+                if isinstance(body, (dict, list)):
+                    headers["Content-Type"] = "application/json"
+                    data = json.dumps(body)
+                else:
+                    data = str(body)
             if app_key == "matrix":
                 session = {
                     "access_token": token,
@@ -941,18 +1078,25 @@ def mcp():
                 sid = "mcp-" + uuid.uuid4().hex
                 app_token = matrix_token(session, sid)
                 delete_session(sid)
+                headers["Authorization"] = f"Bearer {app_token}"
+            elif app_key in APP_TOKEN_ENVS:
+                headers[APP_TOKEN_HEADERS[app_key]] = app_token_credential(app_key)
+            elif app_key == "surveys":
+                session = {
+                    "access_token": token,
+                    "sub": user.get("sub", ""),
+                    "email": user.get("email", ""),
+                    "app_tokens": {},
+                }
+                sid = "mcp-" + uuid.uuid4().hex
+                raw = data.encode() if isinstance(data, str) else b""
+                data = surveys_prepare_body(raw, session, sid)
+                delete_session(sid)
+                headers["Content-Type"] = "application/json"
             else:
                 app_token = exchange_subject_token(token, app_key)
+                headers["Authorization"] = f"Bearer {app_token}"
 
-            headers = {"Authorization": f"Bearer {app_token}"}
-            data = None
-            body = args.get("body")
-            if body is not None:
-                if isinstance(body, (dict, list)):
-                    headers["Content-Type"] = "application/json"
-                    data = json.dumps(body)
-                else:
-                    data = str(body)
             upstream = requests.request(
                 method_name,
                 target_url(app_key, path),

@@ -69,6 +69,8 @@ shape is rejected with `invalid_client`. The registrar branch therefore keeps
 | `/broker/matrix/*` | `http://synapse:8008` | appservice token; mapping via `INTERCOM_BROKER_MATRIX_USER_MAP` / `INTERCOM_BROKER_MATRIX_USER` |
 | `/broker/calendar/*` | `http://calendar:3000` | `INTERCOM_BROKER_CALRS_PROJECT_ID` |
 | `/broker/pipeline/*` | `http://pipeline:8091` | `INTERCOM_BROKER_PIPELINE_PROJECT_ID` |
+| `/broker/invoice/*` | `http://invoiceninja:80` | app-token: `X-API-TOKEN` = `INVOICENINJA_API_TOKEN` (broker-held) |
+| `/broker/surveys/*` | `http://limesurvey:8080` | limesurvey-rpc: admin session via `SURVEYS_ADMIN_PASSWORD` (broker-held) |
 
 The generic WebDAV route is backend-switchable via `CLOUD_BACKEND`
 (`opencloud` / `nextcloud`), like the openEduSuite `/cloud/webdav/` route.
@@ -84,6 +86,29 @@ local-user namespace for broker logins. If the AS token is empty,
 `INTERCOM_BROKER_MATRIX_USER_MAP` (JSON email/sub → localpart) or
 `INTERCOM_BROKER_MATRIX_USER` (single service user). Only provisioned Matrix
 users in the appservice namespace can be logged in.
+
+## App-token class (static credentials)
+
+JWT-class apps above authenticate per user via Zitadel token exchange. Business
+apps whose REST API has no OIDC resource server get the **app-token class**
+instead: the broker forwards a static credential from ITS OWN environment
+(single `.env` source, never a browser-supplied token; errors name the
+variable, values are never echoed).
+
+- **Invoice Ninja** (`kind: app-token`): the same `INVOICENINJA_API_TOKEN`
+  that bootstrap/datev-export use rides as `X-API-TOKEN` on every
+  `/broker/invoice/*` call. No `Authorization` header is sent.
+- **LimeSurvey** (`kind: limesurvey-rpc`): RemoteControl JSON-RPC needs an
+  admin session key INSIDE the body. The broker acquires it once per session
+  from `INTERCOM_BROKER_SURVEYS_ADMIN_USER`/`_PASSWORD` (defaulting to the
+  portal's `SURVEYS_ADMIN_PASSWORD`), caches it, and injects it into each
+  call's `params` (list form: `params[0]`; dict form: `sSessionKey`).
+  `get_session_key` itself is NOT exposed — the admin credential stays
+  server-side, same trust model as the portal's signed-in LS client, but
+  centralized and metric-observable.
+
+Empty credential = that bridge is disabled: calls return 502 naming the
+variable; the broker still boots.
 
 ## Compose wiring (implemented optional overlay)
 
@@ -137,8 +162,30 @@ implements a minimal MCP adapter at `/mcp`:
 - Zitadel bearer auth (`Authorization: Bearer <access token>`);
 - tool `broker_request` with `app`, `method`, `path`, `body`;
 - default allowed methods `GET`, `HEAD`, `PROPFIND` (`INTERCOM_BROKER_MCP_ALLOWED_METHODS`);
-- app keys `opencloud`, `sogo6`, `paperless`, `notes`, `matrix`, `calendar`;
+  per-app POST allowance for the RPC-convention apps `invoice` and `surveys`
+  (reads on LimeSurvey RemoteControl are POSTs); everything else stays
+  read-only — the KI-Chat can list, fetch, count; humans write;
+- app keys `opencloud`, `sogo6`, `paperless`, `notes`, `matrix`, `calendar`,
+  `pipeline`, `invoice`, `surveys`;
 - discovery at `/.well-known/oauth-protected-resource`.
+
+### KI-Chat recipes (what the AI can now answer)
+
+With the OpenWebUI tool-server connection configured, the signed-in user can
+ask in natural language:
+
+- "Wie viele offene Rechnungen gibt es?" — `invoice` GET
+  `/api/v1/invoices?status=2` (broker attaches `X-API-TOKEN`);
+- "Erstelle ein Angebot für Kunde X" — `invoice` POST `/api/v1/quotes`;
+- "Welche Umfragen sind aktiv?" — `surveys` POST `/admin/remotecontrol`
+  `list_surveys` (broker injects the session key);
+- "Zeig mir die Dateiablage von Kunde Y" — `opencloud` GET via the WebDAV
+  route (unchanged).
+
+Ninja/LS admin power rides these tokens; the broker is internal-only and the
+MCP path is bearer-authenticated per user, so every call is attributable and
+rate-limited. Treat `INVOICENINJA_API_TOKEN` as an admin secret — it always
+was (bootstrap/datev).
 
 The MCP token must carry the target project-audience scopes, because the
 broker still performs Zitadel token exchange. Configure OpenWebUI MCP OAuth

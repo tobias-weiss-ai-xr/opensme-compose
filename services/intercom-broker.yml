@@ -82,6 +82,16 @@ services:
       INTERCOM_BROKER_MATRIX_USER: ${INTERCOM_BROKER_MATRIX_USER:-}
       CLOUD_BACKEND: ${CLOUD_BACKEND:-opencloud}
       INTERCOM_BROKER_MCP_ALLOWED_METHODS: ${INTERCOM_BROKER_MCP_ALLOWED_METHODS:-GET,HEAD,PROPFIND}
+      # ── App-token class (contract B13): static broker-held credentials.
+      # Single .env sources: the Ninja token is the SAME INVOICENINJA_API_TOKEN
+      # bootstrap/datev-export use; the surveys admin pair defaults to the
+      # portal's SURVEYS_ADMIN_* keys. Empty = bridge disabled (calls 502
+      # naming the variable; the broker still boots).
+      INTERCOM_BROKER_INVOICE_URL: ${INTERCOM_BROKER_INVOICE_URL:-http://invoiceninja:80}
+      INTERCOM_BROKER_LIMESURVEY_URL: ${INTERCOM_BROKER_LIMESURVEY_URL:-http://limesurvey:8080}
+      INTERCOM_BROKER_NINJA_API_TOKEN: ${INVOICENINJA_API_TOKEN:-}
+      INTERCOM_BROKER_SURVEYS_ADMIN_USER: ${INTERCOM_BROKER_SURVEYS_ADMIN_USER:-admin}
+      INTERCOM_BROKER_SURVEYS_ADMIN_PASSWORD: ${SURVEYS_ADMIN_PASSWORD:-}
     extra_hosts:
       # Server-side OIDC token/userinfo calls hit the public IdP FQDN.
       # Inside the compose network that name resolves to the Zitadel
