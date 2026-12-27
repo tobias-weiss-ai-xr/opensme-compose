@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-18T13:30:00+00:00",
-  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) \u2014 fresh scan re-derives. 2026-12-23 refresh (T-803): not_affected entries added/confirmed for the CRITICALs introduced by the open-webui v0.14.3 + promtail 3.6.11 bumps (mbedcrypto/libxml2/ksmbd/chromadb execute-path arguments verified in the images, grpc-gateway mux not served by promtail); the gotenberg Chromium SidePanel exception upgraded to not_affected on review. Remaining NEW CRITICAL/HIGH findings from the fresher trivy DB (mailcow glib, umami pnpm, apache mod_http2, grafana/zitadel grpc-gateway, orjson - upstream fixes pending or pending image bumps) are acknowledged in the refreshed ledger snapshot, not excused here.",
+  "generated_at": "2026-12-27T19:10:00+00:00",
+  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) — fresh scan re-derives. 2026-12-23 refresh (T-803): not_affected entries added/confirmed for the CRITICALs introduced by the open-webui v0.14.3 + promtail 3.6.11 bumps (mbedcrypto/libxml2/ksmbd/chromadb execute-path arguments verified in the images, grpc-gateway mux not served by promtail); the gotenberg Chromium SidePanel exception upgraded to not_affected on review. Remaining NEW CRITICAL/HIGH findings from the fresher trivy DB (mailcow glib, umami pnpm, apache mod_http2, grafana/zitadel grpc-gateway, orjson - upstream fixes pending or pending image bumps) are acknowledged in the refreshed ledger snapshot, not excused here. 2026-12-27 triage wave: 27 entries added for the fresh trivy-DB CRITICALs surfaced by the LIVE-BLOCK (litellm orjson — affected, pending litellm bump; zitadel stdlib + grafana stdlib — affected, pending go >= 1.24.13 rebuilds; limesurvey libxml2 — affected, pending Debian fix; the rest verified not_affected with in-image evidence: apachectl -M shows no http2, nosdesk backend is a static Go ELF, no tidy_/sqlite DSN call sites in limesurvey).",
   "exceptions": [
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
@@ -42,265 +42,265 @@
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2021-33391",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libtidy5deb1, installed 2:5.6.0-11, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libtidy5deb1, installed 2:5.6.0-11, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2023-24540",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.19.9, 1.20.4); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.19.9, 1.20.4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2023-45853",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg zlib1g, installed 1:1.2.13.dfsg-1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg zlib1g, installed 1:1.2.13.dfsg-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2023-45853",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg zlib1g, installed 1:1.2.13.dfsg-1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg zlib1g, installed 1:1.2.13.dfsg-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2024-24790",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.21.11, 1.22.4); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.21.11, 1.22.4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2025-68121",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.24.13, 1.25.7, 1.26.0-rc.3); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.24.13, 1.25.7, 1.26.0-rc.3); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2025-7458",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libsqlite3-0, installed 3.40.1-2+deb12u2, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libsqlite3-0, installed 3.40.1-2+deb12u2, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2025-7458",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libsqlite3-0, installed 3.40.1-2+deb12u1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libsqlite3-0, installed 3.40.1-2+deb12u1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-102268",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg PyJWT, installed 2.13.0, fix: 2.14.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg PyJWT, installed 2.13.0, fix: 2.14.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-111497",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libbrotli1, installed 1.0.9-2+b6, fix: 1.0.9-2+deb12u1); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libbrotli1, installed 1.0.9-2+b6, fix: 1.0.9-2+deb12u1); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-112393",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-112398",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-112403",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-112900",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-13221",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-135736",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg ffmpeg, installed 7:7.1.5-0+deb13u1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg ffmpeg, installed 7:7.1.5-0+deb13u1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-139120",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2026-139120",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.1.192-2, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.1.192-2, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "sogo6-server:latest",
       "vulnerability": "CVE-2026-139120",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-139281",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2026-139281",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.1.192-2, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.1.192-2, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "sogo6-server:latest",
       "vulnerability": "CVE-2026-139281",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-27962",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.6.9); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.6.9); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-31789",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libssl3, installed 3.0.16-1~deb12u1, fix: 3.0.19-1~deb12u2); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libssl3, installed 3.0.16-1~deb12u1, fix: 3.0.19-1~deb12u2); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-33845",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-42010",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-42496",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-45829",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg chromadb, installed 1.5.9, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg chromadb, installed 1.5.9, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-45833",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg chromadb, installed 1.5.9, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg chromadb, installed 1.5.9, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-6653",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "gotenberg/gotenberg:latest",
       "vulnerability": "CVE-2026-6653",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2026-6653",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.9.14+dfsg-1.3~deb12u6, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.9.14+dfsg-1.3~deb12u6, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-6653",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.9.14+dfsg-1.3~deb12u2, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.9.14+dfsg-1.3~deb12u2, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "sogo6-server:latest",
       "vulnerability": "CVE-2026-6653",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-68770",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg sentence-transformers, installed 5.5.1, fix: 5.6.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg sentence-transformers, installed 5.5.1, fix: 5.6.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-71428",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg unstructured, installed 0.22.31, fix: 0.24.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg unstructured, installed 0.22.31, fix: 0.24.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-8376",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-96639",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-96760",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.7.2, fix: 1.9.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.7.2, fix: 1.9.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "CVE-2026-96760",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.9.0); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.9.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "martialblog/limesurvey:6.17.18-261119-apache",
       "vulnerability": "CVE-2026-99362",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.1.192-2, fix: 6.1.192-3); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.1.192-2, fix: 6.1.192-3); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "matrixdotorg/synapse:v1.136.0",
       "vulnerability": "GHSA-6q48-6c7w-9gw2",
       "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg certifi, installed 2024.7.4, fix: 2026.10.18); scheduled for the next image refresh \u2014 re-flags automatically when the tag moves."
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg certifi, installed 2024.7.4, fix: 2026.10.18); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "tomsquest/docker-radicale:3.9.0.0",
       "vulnerability": "CVE-2026-123158",
       "status": "under_investigation",
-      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) — these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
     },
     {
       "image": "tomsquest/docker-radicale:3.9.0.0",
       "vulnerability": "GHSA-6q48-6c7w-9gw2",
       "status": "under_investigation",
-      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) \u2014 these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) — these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
     },
     {
       "image": "grafana/grafana:11.6.0",
@@ -423,27 +423,27 @@
       "vulnerability": "CVE-2026-135736",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "Heap OOB lives in libavfilter/vf_deband.c and triggers only via a runtime 'deband coupling' command through sendcmd/zmq filter-graph control. Trivy flags libavcodec/avformat/avutil/swresample by source-package version window; libavfilter itself is not on any execute path: the image contains no ffmpeg/ffprobe binary and no paperless pipeline constructs an ffmpeg filter graph. Revisit when Debian trixie ships the fixed libav build (upstream fixed in 9.1) or on the next paperless base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage \u2014 the vulnerable library code path is unchanged."
+      "notes": "Heap OOB lives in libavfilter/vf_deband.c and triggers only via a runtime 'deband coupling' command through sendcmd/zmq filter-graph control. Trivy flags libavcodec/avformat/avutil/swresample by source-package version window; libavfilter itself is not on any execute path: the image contains no ffmpeg/ffprobe binary and no paperless pipeline constructs an ffmpeg filter graph. Revisit when Debian trixie ships the fixed libav build (upstream fixed in 9.1) or on the next paperless base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged."
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
       "vulnerability": "CVE-2026-6653",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage \u2014 the vulnerable library code path is unchanged."
+      "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged."
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
       "vulnerability": "CVE-2026-115490",
       "status": "not_affected",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage \u2014 the vulnerable library code path is unchanged.",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged.",
       "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
       "vulnerability": "CVE-2026-116375",
       "status": "not_affected",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage \u2014 the vulnerable library code path is unchanged.",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged.",
       "justification": "vulnerable_code_not_in_execute_path"
     },
     {
@@ -508,6 +508,191 @@
       "status": "not_affected",
       "justification": "component_not_present",
       "notes": "Same linux-libc-dev flag as the open-webui CVE-2026-143060 exception: the CVE is in the kernel ksmbd module; the package present is kernel HEADERS only (component_not_present - no kernel code in the container filesystem, containers run the HOST kernel). Surfaced by the 2026-12-23 trivy-DB refresh, not by an image bump."
+    },
+    {
+      "image": "ghcr.io/berriai/litellm:v1.108.21",
+      "vulnerability": "CVE-2026-120506",
+      "status": "affected",
+      "notes": "orjson 3.11.6 sits in the affected range (3.10.6-3.13.0 serializer OOB write: nested-array closing brackets written past the reserved buffer because capacity checks are debug_assert!-compiled-out). litellm serializes model output and SSE streams through orjson on every response, so the code IS in the execute path — flagged as honest debt, not excused. Fix: bump the litellm image to a release carrying orjson >= 3.13.1 (trivy db has no fixed version yet); tracked for the next litellm re-pin, re-scan clears afterwards."
+    },
+    {
+      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "vulnerability": "CVE-2026-37236",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "grpc-gateway v1.16 serves zitadel's REST surface, but the CVE bypasses METHOD-based access control made on the rewritten method. Zitadel enforces authorization per gRPC method INSIDE the API (token scopes checked after routing), and nothing in front does method-based ACLs (fleet traefik routes by Host/Path only): an X-HTTP-Method-Override rewrite can only re-route to another registered RPC whose own authz still applies. Tracked: an upstream zitadel release rebasing grpc-gateway v2 >= 2.29.0 clears the finding from the scan."
+    },
+    {
+      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "vulnerability": "CVE-2026-111497",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Alpine brotli-libs decoder OOB write. The zitadel binary is a static Go build (no cgo linkage into libbrotli); the image never decodes brotli-compressed payloads. Debian/alpine point release (1.1.1-r0) clears it on the next base rebuild."
+    },
+    {
+      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "vulnerability": "CVE-2026-31789",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "OpenSSL 3.3.3 heap overflow is 32-BIT-ONLY (large X.509 on 32-bit systems); the image is amd64. Additionally the zitadel process is a static Go binary using Go crypto/tls — alpine's libcrypto3/libssl3 are base-image ballast no code path links into the serving binary."
+    },
+    {
+      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "vulnerability": "GHSA-r277-6w6q-xmqw",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "kin-openapi v0.126 ValidationHandler fail-open. Zitadel uses kin-openapi for spec generation/tooling, not runtime request validation: REST requests translate through grpc-gateway into proto-based gRPC calls whose validation and authz do not run through a kin-openapi ValidationHandler."
+    },
+    {
+      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "vulnerability": "CVE-2025-68121",
+      "status": "affected",
+      "notes": "Same Go-stdlib TLS session-resumption client flaw as the postgres:17.12 entry, but here the finding is the REAL runtime toolchain (zitadel is a Go binary), so it cannot be excused as buildinfo. Exposure bound: zitadel's outbound TLS in the openSME topology only reaches the internal SMTP relay and admin-configured endpoints — no untrusted server identities are dialed. Honest debt: fix = upstream zitadel release built on go >= 1.24.13, tracked for the next image bump."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-37236",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "grpc-gateway/v2 is an indirect dependency; no grpc-gateway mux is registered on grafana OSS 11.6's public HTTP listeners (the public API is served by grafana's own router). Same verification class as the promtail 3.6.11 grpc-gateway entry. The next grafana patch release rebuilt with gateway >= 2.29.0 clears the finding; tracked for bump."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-33815",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "pgx/v5 drives grafana's postgres DATASOURCE. The suite provisions grafana with prometheus + loki (HTTP) datasources only — no postgres datasource exists, the driver is dormant (memory-safety flaws in pgx result decoding are unreachable)."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-33816",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "pgx/v5 memory-safety, second CVE of the pair — see the CVE-2026-33815 entry: no postgres datasource is provisioned, driver dormant."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2026-33186",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "grpc-go authz interceptor bypass applies when grpc-go per-RPC authorization plugins are configured; grafana OSS 11.6 serves no gRPC endpoint at all."
+    },
+    {
+      "image": "grafana/grafana:11.6.0",
+      "vulnerability": "CVE-2025-68121",
+      "status": "affected",
+      "notes": "grafana's runtime Go toolchain (v1.23.7) carries the flawed crypto/tls client session-resumption path. Outbound TLS in this deployment reaches fleet-internal prometheus/loki and admin-configured webhook endpoints only. Honest debt: fix = a grafana release rebuilt on go >= 1.24.13, tracked for the next image bump."
+    },
+    {
+      "image": "lasuite/impress-backend:latest",
+      "vulnerability": "CVE-2026-58016",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "glib gio/gdbusintrospection integer underflow. The backend is a uvicorn/Python ASGI app (verified Cmd); the container runs no DBus session and no GLib mainloop, so the GDBus introspection parser is never reached. Floating tag: the next image pull carries the fixed 2.88.4-r1."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-137827",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "mod_http2 race. Verified in-image: `apachectl -M` loads NO http2 module and mods-enabled contains none — the Debian default Protocols h2 h2c http/1.1 line lives only in mods-available/http2.conf and never activates. Traffic reaches apache as HTTP/1.1 behind the fleet edge anyway."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-157425",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "linux-libc-dev is kernel HEADERS — build-time artifacts; no runtime code from the package executes in the container. Debian point release clears on base rebuild."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-157469",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "linux-libc-dev kernel headers — build-time artifacts, no runtime code executes; see the CVE-2026-157425 entry."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-139281",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "linux-libc-dev kernel headers (IPv6 fragment firewall bypass) — build-time artifacts, no runtime code executes."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-143060",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "linux-libc-dev kernel headers (ksmbd) — build-time artifacts, no runtime code executes; ksmbd is not part of the container anyway."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-99362",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "linux-libc-dev kernel headers (nfsd OOB write) — build-time artifacts, no runtime code executes."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2025-7458",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "sqlite integer overflow. php sqlite3/pdo_sqlite extensions are compiled into the image, but no sqlite DSN is configured: config-defaults ships pgsql/mysql/dblib samples only and the suite provisions LimeSurvey against the suite postgres. The sqlite driver is never opened."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2021-33391",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "HTML Tidy heap issue. The php tidy extension is loaded, but LimeSurvey core never calls tidy_* — verified: no tidy_ call sites under application/ or vendor/ (sanitization is htmLawed/HTMLPurifier; the tidy_ grep hits are the ace editor JS, HTMLPurifier config keys and tcpdf). Debian ships libtidy 5.6.0-11 unfixed (EOL upstream) — wontfix by design."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2026-6653",
+      "status": "affected",
+      "notes": "libxml2 DoS via crafted XML input; no fixed Debian version yet. The XML import surface (admin survey import) parses uploaded XML through PHP's libxml2-backed extensions, so the code is genuinely reachable. Impact bound: DoS by an admin action; debt scheduled, re-scan when the Debian point release lands."
+    },
+    {
+      "image": "martialblog/limesurvey:6.17.18-261119-apache",
+      "vulnerability": "CVE-2023-45853",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "zlib minizip integer overflow. The vulnerable symbol lives in zlib's minizip contribution; PHP's zip extension links libzip (its own bundled implementation) and no minizip call site exists in the image — the vulnerable code is not linked into any executing process."
+    },
+    {
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-111497",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Brotli decoder OOB write in Debian libbrotli1. Verified in-image: /app/backend is a static Go ELF (the whole app); Go's net/http negotiates gzip only and never links or dlopens libbrotli, and nothing in the image decodes brotli-compressed untrusted payloads. Fixed in deb12u1 — clears on base rebuild."
+    },
+    {
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-13221",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "perl-base regexp processing overflow. perl-base is the Debian base-system component; the nosdesk backend is a static Go binary (entrypoint ./backend) and the image contains no perl scripts, cron jobs or shebangs — no perl process is ever spawned."
+    },
+    {
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-42496",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "perl-archive-tar symlink path traversal requires executing Archive::Tar on attacker-supplied archives — nosdesk never spawns perl (static Go backend, no perl scripts in the image); module unreached."
+    },
+    {
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-8376",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "perl-base regexp compile heap overflow — perl-base is Debian base-system ballast here; the Go backend spawns no perl processes (see CVE-2026-13221 entry)."
+    },
+    {
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2023-45853",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "zlib minizip integer overflow. The vulnerable symbol is zlib's minizip contribution; the Go binary uses Go's own compress/flate and nothing in the image links minizip — the vulnerable code is not present in any executing process."
     }
   ]
 }
