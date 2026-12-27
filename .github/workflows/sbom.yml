@@ -132,10 +132,23 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --user pyyaml
-          curl -sSfL "https://raw.githubusercontent.com/anchore/syft/v${SYFT_VERSION}/install.sh" \
-            | sh -s -- -b "$HOME/.local/bin" "v${SYFT_VERSION}"
-          curl -sSfL "https://raw.githubusercontent.com/aquasecurity/trivy/v${TRIVY_VERSION}/contrib/install.sh" \
-            | sh -s -- -b "$HOME/.local/bin" "v${TRIVY_VERSION}"
+          # Retry: the installer CDNs occasionally 503 (CI 2026-12-27). Fail
+          # loudly only after 3 attempts — never continue with half the
+          # toolchain.
+          fetch_install() {
+            local url="$1"; shift
+            for i in 1 2 3; do
+              if curl -sSfL "$url" | sh -s -- "$@"; then return 0; fi
+              echo "install attempt $i failed, retrying in 10s" >&2
+              sleep 10
+            done
+            echo "install failed after 3 attempts: $url" >&2
+            return 1
+          }
+          fetch_install "https://raw.githubusercontent.com/anchore/syft/v${SYFT_VERSION}/install.sh" \
+            -b "$HOME/.local/bin" "v${SYFT_VERSION}"
+          fetch_install "https://raw.githubusercontent.com/aquasecurity/trivy/v${TRIVY_VERSION}/contrib/install.sh" \
+            -b "$HOME/.local/bin" "v${TRIVY_VERSION}"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           syft --version
           trivy --version
