@@ -25,6 +25,12 @@ postgres:17                                # kuvasz-db floating tag (proj=kuvasz
 
 # ── host-only suite components ────────────────────────────────────────────────
 tomsquest/docker-radicale:*                # CalDAV backend behind calrs (see .pi/skills/opensme-calrs)
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:*   # CalRS from the fleet GHCR namespace — bare calrs:* above covers only the host-built name; fnmatch needs the full ref
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:* # vc-room from the fleet GHCR namespace — same fnmatch reason
+edoburu/pgbouncer:v1.26.1-p0               # fleet tenant connection pooling (host-managed; not a suite compose service)
+registry.openedusuite.org/world-office/coauthoring-service:11bc2bb   # live host runs the content-pinned tag; inventory declares :latest (scanned separately)
+registry.openedusuite.org/world-office/docserver:11bc2bb             # ditto — openedu-landscape build pinned by content tag on the live host
+ghcr.io/open-webui/open-webui:v0.13.5      # live host still runs the old tag; repo moved to v0.14.3 — allow until the live-host converge pull lands (egress-blocked host)
 livekit/livekit-server:*                   # SFU for calendar video rooms (host-managed until profile lands)
 
 # ── locally built / hotpatched artifacts (rebuilt on the host by design) ─────

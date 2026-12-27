@@ -125,7 +125,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install tooling (pinned)
+        # set -o pipefail: `curl | sh` with a failed curl would run sh on
+        # EMPTY input, "succeed", and the next step would die on
+        # "syft: command not found" (CI 2026-12-27). Fail the install step
+        # itself so it can simply be re-run.
         run: |
+          set -euo pipefail
           python3 -m pip install --user pyyaml
           curl -sSfL "https://raw.githubusercontent.com/anchore/syft/v${SYFT_VERSION}/install.sh" \
             | sh -s -- -b "$HOME/.local/bin" "v${SYFT_VERSION}"
