@@ -355,6 +355,14 @@ def main() -> int:
           "demo-live.sh checks + prints the www.<domain> DNS row and URL")
     check("CMS_SEED_ENV_FILE" in live and "bootstrap/cms-seed.sh" in live,
           "demo-live.sh runs cms-seed.sh (content pack + CMS logins)")
+    rt = (ROOT / "tests" / "05-e2e" / "runtime_truth.py").read_text()
+    check("services/cms.yml" in rt and "services/web.yml" in rt
+          and '("standalone", "cms", "www")' in rt and "--profile" in rt
+          and "COMPOSE_PROFILES=" not in rt,
+          "runtime_truth.py declares the website tier (fragments in the "
+          "chain + CLI --profile flags — compose IGNORES the COMPOSE_PROFILES "
+          "env var once a services/*.yml fragment joins the chain, "
+          "reproduced 2026-12-27)")
 
     return 0 if room.summary() else 1
 

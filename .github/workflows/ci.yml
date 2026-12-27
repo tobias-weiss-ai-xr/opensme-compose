@@ -219,7 +219,10 @@ jobs:
           #    scripts/factory-quota.py DISK_IMG_ROOT — the factory's own
           #    constant; a container-disk path, not a secret)
           echo '/home/weiss/monitoring/' >> "$ALLOW"
-          echo '/srv/opensme/tenants/' >> "$ALLOW"
+          # NO trailing slash: scripts/factory-quota.py declares the constant
+          # as "/srv/opensme/tenants" (bare) — the fixed-string filter must
+          # match that line too, not only deeper paths.
+          echo '/srv/opensme/tenants' >> "$ALLOW"
           allow_filter() {
             if [ -s "$ALLOW" ]; then grep -vFf "$ALLOW"; else cat; fi
           }

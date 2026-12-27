@@ -35,6 +35,13 @@ def compose_args() -> list[str]:
     for f in cf.split(os.pathsep):
         if f:
             args += ["-f", f]
+    # CLI flags, NOT the COMPOSE_PROFILES env var: compose ignores the env
+    # var whenever a services/*.yml fragment (cms.yml/web.yml) joins the -f
+    # chain (reproduced 2026-12-27: 4-file chain honors it, 5/6-file chains
+    # drop every profile-gated service silently). CLI flags work in all
+    # chains — same shape demo.sh's PROFILE_FLAGS uses.
+    for p in ("standalone", "cms", "www"):
+        args += ["--profile", p]
     return args
 
 
@@ -53,11 +60,11 @@ def main() -> int:
         print()
         return 0
 
-    # what compose declares: service → image(+digest). COMPOSE_PROFILES
-    # matches the demo stack's profile set (scripts/demo.sh: standalone
-    # + cms + www — the website tier boots by default) so profile-gated
-    # services like traefik and the storefront trio are included.
-    env = dict(os.environ, COMPOSE_PROFILES="standalone cms www")
+    # what compose declares: service → image(+digest). The profile set
+    # matches the demo stack (scripts/demo.sh: standalone + cms + www —
+    # the website tier boots by default) so profile-gated services like
+    # traefik and the storefront trio are included.
+    env = dict(os.environ)
     cfg = subprocess.run(
         ["docker", "compose"] + compose_args() + ["config", "--format", "json"],
         env=env, capture_output=True, text=True, timeout=120)
