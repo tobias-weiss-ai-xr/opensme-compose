@@ -216,6 +216,10 @@ def main() -> int:
     check("build-web:" in makefile,
           "build-web target exists (the storefront image is locally built, "
           "never pulled)")
+    check("\ndemo:" in makefile and "\ndemo-dry:" in makefile
+          and "\ndemo-live:" in makefile,
+          "make demo / demo-dry / demo-live wrap the demo scripts (the "
+          "eval entry is discoverable from make help, not just the README)")
     check("export WEB_TLS_RESOLVER := letsencrypt" in makefile
           and "$(filter up-all up-www bootstrap-all" in makefile.replace(" ", " "),
           "Makefile exports WEB_TLS_RESOLVER=letsencrypt for repo-edge "
@@ -322,6 +326,11 @@ def main() -> int:
           "demo-live.sh activates the standalone edge profile (compose-edge "
           "gates traefik on it — without the flag NO edge boots, ports 80/443 "
           "dead: the dormant-profile trap)")
+    for var in ("CMS_ADMIN_EMAIL", "CMS_ADMIN_PASSWORD", "WEB_CMS_EMAIL",
+                "WEB_CMS_PASSWORD", "WEB_COMPANY_NAME", "CMS_CONTACT_EMAIL"):
+        check(re.search(rf"^{var}=", live, re.M) is not None,
+              f"demo-live.sh generates {var} in the .env heredoc (cms-seed "
+              "needs the CMS logins on first boot)")
     check("export WEB_TLS_RESOLVER=letsencrypt" in live,
           "demo-live.sh exports WEB_TLS_RESOLVER=letsencrypt (its own edge "
           "is the in-repo one with production CA)")

@@ -31,6 +31,7 @@
         specs contracts yaml-lint \
         container smoke integration e2e saga security \
         bootstrap bootstrap-all provision deprovision \
+        demo demo-dry demo-live \
         preflight verify seed seed-delete \
         bpm-deploy bpm-undeploy survey-deploy survey-delete survey-up clean help \
         up down status logs pull upgrade \
@@ -549,6 +550,18 @@ bootstrap-all:
 bootstrap-www:
 	@bash scripts/bootstrap.sh --tier www
 
+# demo        the 2-minute local eval (website tier ON, --no-website skips)
+# demo-dry    plan only: chain, profiles, tier — zero side effects
+# demo-live   public HTTPS demo on its own edge (production CA; needs DNS)
+demo:
+	@bash scripts/demo.sh
+
+demo-dry:
+	@bash scripts/demo.sh --dry-run
+
+demo-live:
+	@bash scripts/demo-live.sh
+
 preflight:
 	@bash scripts/preflight.sh
 
@@ -620,6 +633,9 @@ help:
 	@echo "    make bootstrap-all       Greenfield: .env + ALL services + provision"
 	@echo "    make bootstrap-www       Greenfield website-only: .env + www tier +"
 	@echo "                             cms-seed (--tier www)"
+	@echo "    make demo                2-minute local demo (storefront + portal)"
+	@echo "    make demo-dry            Demo plan only (chain + profiles, no boot)"
+	@echo "    make demo-live           Public HTTPS demo (own edge, real certs)"
 	@echo "    make preflight          Host/stack readiness checks (fail-fast)"
 	@echo "    make verify             Verify stack: containers + endpoints + SSO"
 	@echo "    make seed               Seed demo documents into Paperless"

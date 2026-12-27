@@ -80,7 +80,7 @@ cd openSME-compose
 - **Zitadel & OpenCloud** over Traefik TLS (self-signed) — map their names to
   `127.0.0.1` once, then open the HTTPS URLs:
   ```bash
-  echo '127.0.0.1 auth.opensme.local cloud.opensme.local' | sudo tee -a /etc/hosts
+  echo '127.0.0.1 auth.opensme.local cloud.opensme.local www.opensme.local' | sudo tee -a /etc/hosts
   # https://auth.opensme.local  ·  https://cloud.opensme.local
   ```
 
