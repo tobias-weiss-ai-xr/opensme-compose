@@ -109,10 +109,13 @@ def tier_running() -> bool:
 def rest(method: str, path: str, token: str | None = None,
          body: dict | None = None) -> tuple[int, dict | str]:
     """HTTP against the INTERNAL cms-rest gateway via a sidecar on the
-    fixed opensme-net (the gateway has no traefik labels — by design)."""
+    fixed opensme-net (the gateway has no traefik labels — by design).
+    The response body goes to STDOUT and the status code is appended as
+    the final line — docker's pull progress (stderr) would otherwise
+    masquerade as the body on cold CI runners."""
     cmd = [
         "docker", "run", "--rm", "--network", "opensme-net",
-        SIDECAR_IMAGE, "-s", "-o", "/dev/stderr", "-w", "%{http_code}",
+        SIDECAR_IMAGE, "-s", "-w", "\n%{http_code}",
         "-X", method, f"http://cms-rest:8080{path}",
         "-H", "Content-Type: application/json",
     ]
@@ -122,16 +125,18 @@ def rest(method: str, path: str, token: str | None = None,
         cmd += ["-d", json.dumps(body)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=T,
                        check=False)
-    status_text = r.stdout.strip()
-    payload = r.stderr.strip()
+    out = r.stdout.rstrip("\n")
+    if "\n" not in out:
+        return 0, f"sidecar failed: {r.stderr[-200:]}"
+    body_text, status_text = out.rsplit("\n", 1)
     try:
-        status = int(status_text)
+        status = int(status_text.strip())
     except ValueError:
         return 0, f"sidecar failed: {r.stderr[-200:]}"
     try:
-        return status, json.loads(payload)
+        return status, json.loads(body_text)
     except json.JSONDecodeError:
-        return status, payload
+        return status, body_text
 
 
 def poll_until(fn, timeout: int, label: str, result: Result) -> bool:
