@@ -92,6 +92,26 @@ for image in "${images[@]}"; do
     done
     rm -f "$OUT_DIR/${base}.cdx.tmp.json"
     if [ -z "$via" ]; then
+      # Fallback 2: some nix dockerTools layers carry PAX-header entries
+      # that the image-layer readers in trivy/syft reject with
+      # "archive/tar: invalid tar header" even though `docker export`
+      # produces the complete rootfs. Export the container filesystem and
+      # scan it with `trivy rootfs` (same vulnerability DB + scanners).
+      if command -v docker >/dev/null 2>&1; then
+        rootdir="$(mktemp -d "${TMPDIR:-/tmp}/scan-rootfs-XXXXXX")"
+        cid="$(docker create "$image" 2>/dev/null || true)"
+        if [ -n "$cid" ] && docker export "$cid" | tar -x -C "$rootdir"; then
+          if trivy rootfs --format json --scanners vuln "$rootdir" > "$scan" 2>/dev/null; then
+            via="trivy-rootfs"
+          fi
+        fi
+        if [ -n "$cid" ]; then docker rm -f "$cid" >/dev/null 2>&1 || true; fi
+        # nix store trees extract read-only (0555 dirs) — chmod before rm.
+        chmod -R u+w "$rootdir" 2>/dev/null || true
+        rm -rf "$rootdir" 2>/dev/null || true
+      fi
+    fi
+    if [ -z "$via" ]; then
       failed=$((failed + 1))
       rm -f "$scan" "$meta"
       echo "scan failed: $image" >&2
@@ -99,22 +119,43 @@ for image in "${images[@]}"; do
     fi
   fi
   python3 - "$image" "$scan" "$meta" "$trivy_version" "$via" <<'PY'
-import json, sys
+import json, subprocess, sys
 from datetime import datetime, timezone
 image, scan, meta, trivy_version, via = sys.argv[1:]
 doc = json.load(open(scan))
+source = doc.get("Metadata", {}).get("RepoTags") or []
+digest = next((d.split("@", 1)[1] for d in doc.get("Metadata", {}).get("RepoDigests") or []
+                if "@sha256:" in d), "")
+image_id = doc.get("Metadata", {}).get("ImageID", "")
+if not source and not digest:
+    # trivy rootfs (docker export) carries no image metadata — read it
+    # from the local docker image the rootfs was exported from.
+    try:
+        source = json.loads(subprocess.check_output(
+            ["docker", "image", "inspect", "--format", "{{json .RepoTags}}", image],
+            text=True, stderr=subprocess.DEVNULL).strip() or "[]")
+        for ref in json.loads(subprocess.check_output(
+                ["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", image],
+                text=True, stderr=subprocess.DEVNULL).strip() or "[]"):
+            if "@sha256:" in ref:
+                digest = ref.split("@", 1)[1]
+                break
+        image_id = subprocess.check_output(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", image],
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        pass
 meta_doc = {
     "schema": 1,
     "image": image,
     "scanned_at": datetime.now(timezone.utc).isoformat(),
     "trivy_version": trivy_version,
     "via": via,
-    "source": doc.get("Metadata", {}).get("RepoTags") or [],
+    "source": source,
     # digest of what was ACTUALLY unpacked — check_attested_digests.py fails
     # when the fleet runs another digest under the same floating tag.
-    "digest": next((d.split("@", 1)[1] for d in doc.get("Metadata", {}).get("RepoDigests") or []
-                    if "@sha256:" in d), ""),
-    "image_id": doc.get("Metadata", {}).get("ImageID", ""),
+    "digest": digest,
+    "image_id": image_id,
 }
 json.dump(meta_doc, open(meta, "w"), indent=2)
 PY

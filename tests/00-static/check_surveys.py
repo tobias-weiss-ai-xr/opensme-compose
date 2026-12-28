@@ -76,7 +76,7 @@ SURVEYS_HOST_RULE = (
     f"traefik.http.routers.surveys.rule=Host(`{SURVEYS_HOST}`)"
 )
 UNQUOTED_HOST = "rule=Host(${"
-IMAGE = "martialblog/limesurvey:${LIMESURVEY_TAG:-"
+IMAGE = "ghcr.io/tobias-weiss-ai-xr/opensme-compose/limesurvey:${LIMESURVEY_TAG:-"
 TEMPLATE_ID = "customer-feedback-v1"
 TEMPLATE_TITLE = "Ihr Feedback zur openSME Suite"
 IV_START = "<!-- CHECK-INVENTORY-BEGIN -->"
@@ -125,7 +125,7 @@ def main() -> int:
     check("opensme-net" in (svc.get("networks") or {}),
           "limesurvey joins opensme-net (no new docker networks)")
     check((svc.get("image") or "").startswith(IMAGE),
-          "the image tag stays pinned via LIMESURVEY_TAG with a versioned "
+          "the owned image stays pinned via LIMESURVEY_TAG with a versioned "
           "default (never :latest)")
     env = svc.get("environment") or {}
     check(env.get("DB_PASSWORD")

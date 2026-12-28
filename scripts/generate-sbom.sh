@@ -80,7 +80,44 @@ for image in "${images[@]}"; do
   cdx="$OUT_DIR/${base}.cdx.json"
   spdx="$OUT_DIR/${base}.spdx.json"
 
-  if syft "$image" -o cyclonedx-json > "$cdx" && syft "$image" -o spdx-json > "$spdx"; then
+  ok=0
+  # Explicit `docker:` source: bare refs make stereoscope hang on the very
+  # nix dockerTools layer tars that the rootfs fallback below handles; the
+  # docker-daemon path fails fast (18s) and lets the fallback run.
+  if syft "docker:${image}" -o cyclonedx-json > "$cdx" \
+     && syft "docker:${image}" -o spdx-json > "$spdx"; then
+    ok=1
+  else
+    rm -f "$cdx" "$spdx"
+    # Fallback: some nix dockerTools layer tars carry PAX-header entries
+    # that syft's image-layer reader rejects ("archive/tar: invalid tar
+    # header") although `docker export` yields the full rootfs. Scan the
+    # exported directory with the image's ref as source name/version so
+    # aggregate_sbom.py matches it like a normal image SBOM.
+    if [[ "$image" != *@* ]] && command -v docker >/dev/null 2>&1; then
+      ref="${image%%@*}"
+      if [[ "$ref" == *:* ]]; then
+        sbom_base="${ref%:*}"; sbom_tag="${ref##*:}"
+      else
+        sbom_base="$ref"; sbom_tag=""
+      fi
+      rootdir="$(mktemp -d "${TMPDIR:-/tmp}/sbom-rootfs-XXXXXX")"
+      cid="$(docker create "$image" 2>/dev/null || true)"
+      if [ -n "$cid" ] && docker export "$cid" | tar -x -C "$rootdir"; then
+        if syft dir:"$rootdir" --source-name "$sbom_base" --source-version "$sbom_tag" \
+             -o cyclonedx-json > "$cdx" \
+           && syft dir:"$rootdir" --source-name "$sbom_base" --source-version "$sbom_tag" \
+             -o spdx-json > "$spdx"; then
+          ok=1
+        fi
+      fi
+      if [ -n "$cid" ]; then docker rm -f "$cid" >/dev/null 2>&1 || true; fi
+      # nix store trees extract read-only (0555 dirs) — chmod before rm.
+      chmod -R u+w "$rootdir" 2>/dev/null || true
+      rm -rf "$rootdir" 2>/dev/null || true
+    fi
+  fi
+  if [ "$ok" = 1 ]; then
     generated=$((generated + 1))
     echo "SBOM: $image -> ${base}.cdx.json / ${base}.spdx.json"
   else
