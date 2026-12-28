@@ -137,10 +137,13 @@ def main() -> int:
             "affected" if f["severity"] in GATE_SEVERITIES else "under_investigation"
         )
         justification = entry.get("justification") if entry else None
+        # Upstream vulnerability titles are arbitrary free text from the
+        # Trivy DB; committed JSON must not carry them because token-shaped
+        # title strings can trip the secret-hygiene scan. Statements only
+        # need the vulnerability name, products, status and justification.
         statement = {
             "vulnerability": {
                 "name": f["vulnerability"],
-                "description": f["title"],
             },
             "products": [{"@id": f["image"]}],
             "status": status,
