@@ -42,6 +42,10 @@
           # in the upstream tags clears with the patched nixpkgs build).
           grafana = pkgs.callPackage ./grafana.nix { };
           loki = pkgs.callPackage ./loki.nix { };
+          # Log shipper: alloy replaces promtail (upstream EOL 2026-03-02):
+          # nixpkgs grafana-alloy 1.22.0, promtail-compatible config via
+          # --config.format=promtail.
+          alloy = pkgs.callPackage ./alloy.nix { };
 
           # Survey stack: upstream LS tag on nixpkgs PHP/httpd (libxml2 CVE
           # debt clears — nixpkgs libxml2 is patched, the debian base of
