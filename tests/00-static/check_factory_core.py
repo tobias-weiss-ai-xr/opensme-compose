@@ -195,6 +195,55 @@ def main() -> int:
         if stray_vols:
             room.fail(f"unprefixed volumes: {stray_vols}")
 
+        # ── 4b. pull-only tenant bundles (no build contexts) ────────────
+        room.info("Check 4b: pull-only bundle (no build:, pullable images)")
+        builds = {n: s.get("build")
+                  for n, s in (compose.get("services") or {}).items()
+                  if s.get("build")}
+        check(not builds,
+              "no rendered service carries a build: context — tenant "
+              "bundles are PULL-ONLY (a tenant host has no openSME "
+              "checkout and often no builder at all)")
+        if builds:
+            room.fail(f"build-carrying services in the bundle: {list(builds)}")
+        noimg = [n for n, s in (compose.get("services") or {}).items()
+                 if not s.get("image")]
+        check(not noimg,
+              "every rendered service pins image: (compose must never "
+              "derive an untagged project-local image for a tenant)")
+        if noimg:
+            room.fail(f"services without image pin: {noimg}")
+        check("events-gateway" not in (compose.get("services") or {}),
+              "events-gateway stays out of tenant bundles (opt-in fleet "
+              "feature, not tenant material)")
+        # version coherence: the factory's pinned tenant refs must exist
+        # in the artifacts CI actually publishes.
+        factory_src = read_text(FACTORY)
+        check("opensme-compose/portal:0.1.0" in factory_src
+              and "opensme-compose/portal-web:0.1.0" in factory_src
+              and "opensme-compose/web:0.1.0" in factory_src,
+              "factory pins the ghcr.io/.../opensme-compose/{portal,"
+              "portal-web,web} refs for the pull-only bundle")
+        portal_nix = read_text(ROOT / "nix" / "portal.nix")
+        check('version = "0.1.0"' in portal_nix,
+              "nix/portal.nix publishes portal 0.1.0 (matches the "
+              "factory's tenant pin)")
+        wf = read_text(ROOT / ".github/workflows/nix-images.yml")
+        check("-f images/web/Dockerfile" in wf
+              and "IMAGE_OWNER/web:$web_tag" in wf
+              and "-f portal/web/Dockerfile" in wf
+              and "IMAGE_OWNER/portal-web:$portal_web_tag" in wf,
+              "nix-images.yml builds web + portal-web from the repo "
+              "Dockerfiles (the tenant pull-only tier)")
+        check('version = "0.1.0"' in read_text(ROOT / "images" / "web" / "Cargo.toml")
+              and '"version": "0.1.0"' in read_text(
+                  ROOT / "portal" / "web" / "package.json"),
+              "images/web Cargo.toml + portal/web package.json publish "
+              "version 0.1.0 (matches the factory's tenant pins)")
+        check((tdir / "scripts" / "broadcast-fanout.sh").is_file(),
+              "broadcast-fanout.sh ships inside the bundle (portal-web's "
+              "source-relative bind resolves in-bundle by default)")
+
         # ── 5. secrets are referenced, never embedded ───────────────────
         room.info("Check 5: .env.<sub> carries NO cleartext secrets")
         leaked = [k for k, v in active.items()

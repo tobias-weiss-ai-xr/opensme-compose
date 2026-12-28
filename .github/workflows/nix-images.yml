@@ -135,10 +135,22 @@ jobs:
           pipeline_tag="$(tr -d '[:space:]' < pipeline/VERSION)"
           docker build -f pipeline/Dockerfile \
             -t "$REGISTRY/$IMAGE_OWNER/pipeline:$pipeline_tag" pipeline
+          # tenant pull-only tier (roadmap #1): storefront + portal web UI.
+          # Tags derive from the same source of truth the factory pins
+          # (images/web/Cargo.toml version, portal/web/package.json
+          # version) — coherence asserted by check_factory_core.py 4b.
+          web_tag="$(sed -n 's/^version = "//p' images/web/Cargo.toml | tr -d '"')"
+          portal_web_tag="$(grep -o '"version": "[^"]*' portal/web/package.json | head -1 | cut -d'"' -f4)"
+          docker build -f images/web/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/web:$web_tag" images/web
+          docker build -f portal/web/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/portal-web:$portal_web_tag" portal/web
           {
             echo "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag"
             echo "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag"
             echo "$REGISTRY/$IMAGE_OWNER/pipeline:$pipeline_tag"
+            echo "$REGISTRY/$IMAGE_OWNER/web:$web_tag"
+            echo "$REGISTRY/$IMAGE_OWNER/portal-web:$portal_web_tag"
           } >> "$RUNNER_TEMP/maintenance-tag"
 
       - name: Load, tag and push each image to ghcr.io

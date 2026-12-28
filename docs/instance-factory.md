@@ -40,10 +40,12 @@ Two consequences are deliberate:
 ```bash
 scripts/instance-factory.py --render company.yml --out tenants/
 # → tenants/<sub>/
-#      docker-compose.tenant.yml   derived from the suite compose
+#      docker-compose.tenant.yml   derived from the suite compose (PULL-ONLY:
+#                                  no build:, pinned ghcr.io image refs)
 #      .env.<sub>                  tenant env (domains, tiles)
 #      host_vars/<sub>.yaml        ansible stub for the opensme_suite role
 #      postgres-init/              copied so the dir boots standalone
+#      scripts/broadcast-fanout.sh copied in (portal-web bind mount)
 ```
 
 The manifest schema is `scripts/company.example.yml` (the SAME manifest
@@ -55,9 +57,23 @@ tile table).
 - `docker-compose.tenant.yml` — the suite `docker-compose.yml` with the
   fleet edge services removed, everything prefixed `<sub>-`, static
   per-tenant IPs dropped (subnets must not overlap between tenants on
-  one host), repo-relative bind mounts rewritten to
+  one host) and repo-relative bind mounts rewritten to
   `${OPENSME_SOURCE_DIR:-.}/…` (point it at the openSME checkout, or
   leave the default to use the copies inside the tenant dir).
+  **Pull-only (roadmap #1):** the bundle carries NO `build:` contexts —
+  a tenant host has no openSME checkout and often no builder at all.
+  Every service pins a published image instead: the factory strips
+  `build:` and forces the `ghcr.io/tobias-weiss-ai-xr/opensme-compose/
+  {portal,portal-web,web}` refs CI builds and pushes (portal via the
+  nix flake, portal-web/web from the repo Dockerfiles — versions pinned
+  coherently by `check_factory_core.py`, check 4b). The optional
+  `events-gateway` fleet feature is excluded entirely (it is opt-in
+  fleet material, not tenant material). `events-gateway` excluded, and
+  the bundle is self-contained: `postgres-init/` AND
+  `scripts/broadcast-fanout.sh` are copied in, so the default
+  `OPENSME_SOURCE_DIR=.` resolves inside the tenant dir.
+  Note: `portal:0.1.0` is published for linux/amd64 only (the nix
+  aarch64 job builds opencloud only).
 - `.env.<sub>` — `COMPOSE_PROJECT_NAME`, the tenant base
   `<sub>.<tenant_parent>`, the per-service domains in the
   `.env.example` scheme (`home.`/`cloud.`/`webmail.`/… + tenant base)

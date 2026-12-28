@@ -131,7 +131,13 @@ SOURCE_DIR_VAR = "OPENSME_SOURCE_DIR"
 # (vc-livekit) binds the HOST netns directly (7880–7882) — two tenants on
 # one host CT could never share it, so it is fleet-owned like the edge.
 EXCLUDED_SERVICES = {"traefik", "traefik-docker-proxy", "vc-livekit",
-                     "vc-room"}  # vc-room depends_on vc-livekit (host SFU
+                     "vc-room",  # vc-room depends_on vc-livekit (host SFU
+                     # whose ports two tenants can never share) — keeping
+                     # the dependent would render an invalid project
+                     # (depends_on undefined service).
+                     "events-gateway"}  # opt-in fleet feature (profiles:
+    # [events-gateway]); a tenant slice has no use for it and it only
+    # carries a build context — see TENANT_PULL_IMAGES below.
 # whose ports two tenants can never share) — keeping the dependent would
 # render an invalid project (depends_on undefined service).
 # Tenant service domains mirror the fleet .env.example convention
@@ -502,6 +508,23 @@ def _named_volumes(mounts) -> set:
     return refs
 
 
+# ── tenant pull-only image policy (roadmap #1) ──────────────────
+# Tenant bundles NEVER carry build contexts. The SUITE compose keeps
+# `build:` for the fleet/demo path (compose auto-builds locally when
+# the image is absent), but a tenant host has no openSME checkout and
+# often no builder at all (vhrz2392: no container egress). The factory
+# strips every `build:` and pins pullable ghcr.io refs — the same
+# artifacts CI publishes via nix-images.yml (portal: nix build;
+# portal-web/web: repo Dockerfile builds). Version coherence is
+# gate-enforced: check_factory_core.py Check 4b asserts these refs
+# against nix/portal.nix and the workflow publish literals.
+TENANT_PULL_IMAGES = {
+    "portal": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/portal:0.1.0",
+    "portal-web": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/portal-web:0.1.0",
+    "web": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/web:0.1.0",
+}
+
+
 def render_compose(m: dict, edge_network: str = EDGE_KEY,
                    tier: str | None = None) -> dict:
     """Suite docker-compose.yml → per-tenant compose project (dict).
@@ -548,13 +571,18 @@ def render_compose(m: dict, edge_network: str = EDGE_KEY,
             # is the built-in traefik's file provider, dropped for
             # tenants), so the edge labels are the tenant's ONLY labels.
             svc["labels"] = edge_labels(m, name, edge_network)
-        build = svc.get("build")
-        if isinstance(build, dict):
-            svc["build"] = dict(build)
-            if "context" in svc["build"]:
-                svc["build"]["context"] = _source_rel(str(svc["build"]["context"]))
-        elif isinstance(build, str):
-            svc["build"] = _source_rel(build)
+        # PULL-ONLY (roadmap #1): strip build contexts entirely and pin
+        # pullable image refs — a tenant host has no suite checkout, so
+        # ${OPENSME_SOURCE_DIR}-relative build contexts could never work.
+        svc.pop("build", None)
+        if name in TENANT_PULL_IMAGES:
+            svc["image"] = TENANT_PULL_IMAGES[name]
+        if not svc.get("image"):
+            raise RuntimeError(
+                f"render_compose: service {name!r} has neither image: nor "
+                "a TENANT_PULL_IMAGES pin — a tenant bundle must be "
+                "pullable, add the service to TENANT_PULL_IMAGES (after "
+                "publishing the artifact) or exclude it")
         if svc.get("volumes"):
             svc["volumes"] = [_source_rel_mount(v) for v in svc["volumes"]]
             used_vols |= _named_volumes(svc["volumes"])
@@ -754,6 +782,13 @@ def render(out: Path, manifest: str, tenant_parent: str | None = None,
     src = ROOT / "postgres-init"
     if src.is_dir():  # self-contained tenant dir (bind-mounted by postgres)
         shutil.copytree(src, tdir / "postgres-init", dirs_exist_ok=True)
+    # portal-web mounts scripts/broadcast-fanout.sh from the repo — ship
+    # it inside the bundle so the default OPENSME_SOURCE_DIR=. resolves
+    # in-bundle (same self-containment contract as postgres-init/).
+    bfs = ROOT / "scripts" / "broadcast-fanout.sh"
+    if bfs.is_file():
+        (tdir / "scripts").mkdir(exist_ok=True)
+        shutil.copy2(bfs, tdir / "scripts" / "broadcast-fanout.sh")
     print(f"[factory] ~ rendered tenant {sub!r} -> {tdir}")
     print(f"[factory] = run: docker compose --project-directory {tdir} "
           f"--env-file .env.{sub} -f {tdir / 'docker-compose.tenant.yml'} up -d")
@@ -795,7 +830,13 @@ def selftest() -> int:
         check("bundle files exist",
               (t1 / f".env.{sub1}").is_file() and
               (t1 / "host_vars" / f"{sub1}.yaml").is_file() and
-              (t1 / "postgres-init" / "00-create-databases.sql").is_file())
+              (t1 / "postgres-init" / "00-create-databases.sql").is_file() and
+              (t1 / "scripts" / "broadcast-fanout.sh").is_file())
+        # pull-only contract (roadmap #1): no build contexts, pullable pins
+        check("tenant bundle is pull-only",
+              all("build" not in s for s in (c1.get("services") or {}).values())
+              and c1["services"]["portal"]["image"].startswith(
+                  "ghcr.io/tobias-weiss-ai-xr/opensme-compose/"))
         t1b = render(root / "rerun", str(fixture))
         same = all((t1 / f).read_bytes() == (t1b / f).read_bytes()
                    for f in ("docker-compose.tenant.yml", f".env.{sub1}",
