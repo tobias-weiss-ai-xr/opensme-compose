@@ -148,6 +148,36 @@ def diagnose_edge(mail_host: str) -> None:
     print("[3] traefik log tail:")
     for ln in sh("docker", "logs", "opensme-traefik", "--tail", "25").splitlines():
         print("    " + ln)
+    print("[4] docker-provider catalog via the RO proxy (container count + "
+          "edge labels present?)")
+    net = sh("docker", "network", "ls", "--format", "{{.Name}}", "--filter",
+             "name=opensme-net").splitlines()
+    net = net[0].strip() if net else "compose_opensme-net"
+    catalog = sh("docker", "run", "--rm", "--network", net,
+                 "curlimages/curl:latest", "-s", "--max-time", "10",
+                 "http://traefik-docker-proxy:2375/containers/json")
+    try:
+        clist = json.loads(catalog)
+        names = sorted(n.lstrip("/") for c in clist
+                       for n in (c.get("Names") or []))
+        edge = next((c for c in clist
+                     if any(n.lstrip("/") == "opensme-traefik"
+                            for n in c.get("Names") or [])), None)
+        has_compress = bool(edge) and any(
+            k.startswith("traefik.http.middlewares.compress")
+            for k in (edge.get("Labels") or {}))
+        print(f"    catalog: {len(clist)} container(s); "
+              f"edge labels present: {bool(edge)}; "
+              f"compress middleware label: {has_compress}")
+        print("    containers: " + " ".join(names[:12]))
+    except ValueError:
+        print("    catalog UNREADABLE: " + catalog[:300])
+    print("[5] UI re-probe after diagnostics (did the edge self-heal?)")
+    print(
+        "    "
+        + sh("curl", "-sk", "-o", "/dev/null", "-w", "%{http_code}",
+             "--max-time", "10", f"https://{mail_host}/")
+    )
     print("── end edge diagnostics ──")
 
 
