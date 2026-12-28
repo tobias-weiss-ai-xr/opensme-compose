@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:7d2a299b-885d-4a6a-8002-fa9dc40b283a",
+  "serialNumber": "urn:uuid:d08004d9-7b91-4d0d-a10b-e8782d4179a3",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T14:09:57.432151+00:00",
+    "timestamp": "2026-12-28T21:23:34.876418+00:00",
     "tools": [
       {
         "type": "application",
@@ -404,6 +404,21 @@
     },
     {
       "type": "container",
+      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/alloy:1.22.0-nix-flake",
+      "bom-ref": "86bbc1ea4f62c3af",
+      "properties": [
+        {
+          "name": "openSME:image",
+          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/alloy:1.22.0-nix-flake"
+        },
+        {
+          "name": "openSME:digest",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc",
       "bom-ref": "9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc",
       "properties": [
@@ -614,21 +629,6 @@
         {
           "name": "openSME:digest",
           "value": "bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d"
-        }
-      ]
-    },
-    {
-      "type": "container",
-      "name": "grafana/promtail:3.6.11",
-      "bom-ref": "6785bcf7be40e946",
-      "properties": [
-        {
-          "name": "openSME:image",
-          "value": "grafana/promtail:3.6.11"
-        },
-        {
-          "name": "openSME:digest",
-          "value": "-"
         }
       ]
     },

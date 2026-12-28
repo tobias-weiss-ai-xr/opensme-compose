@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T14:09:57.934584+00:00",
-  "inventory_digest": "291d7cc62acfb5d816e33ed751323062db452b4af861d77a5d89567ecd333b60",
-  "inventory_scan_count": 72,
+  "generated_at": "2026-12-28T21:23:47.801465+00:00",
+  "inventory_digest": "2849b7ab5e41d6f9a7597d7d9192c9cf8e698d3361276922ba526d8b47fd02be",
+  "inventory_scan_count": 73,
   "finding_count": 20036,
   "gate_findings": 3441,
   "severity_counts": {

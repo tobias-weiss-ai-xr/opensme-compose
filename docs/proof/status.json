@@ -1,5 +1,5 @@
 {
-  "attested_images": 53,
+  "attested_images": 50,
   "components": [
     {
       "attested_live": false,
@@ -211,9 +211,9 @@
     },
     {
       "attested_live": true,
-      "critical": 1,
-      "high": 65,
-      "image": "grafana/promtail:3.6.11",
+      "critical": 0,
+      "high": 0,
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/alloy:1.22.0-nix-flake",
       "scanned": true,
       "service": "log-shipper"
     },
@@ -234,7 +234,7 @@
       "service": "metrics-exporter"
     },
     {
-      "attested_live": true,
+      "attested_live": false,
       "critical": 0,
       "high": 24,
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake",
@@ -242,7 +242,7 @@
       "service": "monitoring-loki"
     },
     {
-      "attested_live": true,
+      "attested_live": false,
       "critical": 0,
       "high": 60,
       "image": "prom/prometheus:v3.13.1",
@@ -642,8 +642,8 @@
       "service": "zitadel-login"
     }
   ],
-  "evidence_age_hours": 5.71,
-  "generated_at": "2026-12-28T19:48:36Z",
+  "evidence_age_hours": 0.01,
+  "generated_at": "2026-12-28T21:23:58Z",
   "oldest_artefact": "fleet-attestations.tsv",
   "self_monitor_checks": null,
   "stale": false,

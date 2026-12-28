@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T14:09:58.476318+00:00",
-  "inventory_digest": "ca2a34baeed8b73e915edbbb5c2765dee74b07af135243cdacede96142141991",
+  "generated_at": "2026-12-28T21:23:48.745990+00:00",
+  "inventory_digest": "4164de57ec84e2298448e4ec3bb688d610554e683022558da4156718e62fda1b",
   "summary": {
     "total_images": 73,
     "scanned": 71,
@@ -15,11 +15,11 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 91,
-    "HIGH": 3391,
-    "MEDIUM": 8888,
-    "LOW": 6659,
-    "UNKNOWN": 1071
+    "CRITICAL": 90,
+    "HIGH": 3326,
+    "MEDIUM": 8618,
+    "LOW": 6603,
+    "UNKNOWN": 1070
   },
   "images": {
     "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864": {
@@ -341,6 +341,14 @@
         "UNKNOWN": 1
       }
     },
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/alloy:1.22.0-nix-flake": {
+      "pin": "tagged",
+      "pin_ok": true,
+      "has_scan": true,
+      "owned": true,
+      "source": "host-infra",
+      "cve_tally": {}
+    },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/dev-agent:3.1.0@sha256:9edba963ce61c2378e82e487feb20ddc7e5bb6b5b6094a51d51bcdc9e641d0cc": {
       "pin": "digest-pinned",
       "pin_ok": true,
@@ -501,20 +509,6 @@
         "MEDIUM": 291,
         "UNKNOWN": 29,
         "CRITICAL": 1
-      }
-    },
-    "grafana/promtail:3.6.11": {
-      "pin": "tagged",
-      "pin_ok": true,
-      "has_scan": true,
-      "owned": false,
-      "source": "host-infra",
-      "cve_tally": {
-        "HIGH": 65,
-        "MEDIUM": 270,
-        "LOW": 56,
-        "CRITICAL": 1,
-        "UNKNOWN": 1
       }
     },
     "invoiceninja-pg:5": {
