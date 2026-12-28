@@ -246,6 +246,28 @@ def check_budgets(result: Result) -> dict:
     return tier_services
 
 
+def check_boot_budget(result: Result):
+    """The CI boot wrapper must MEASURE the demo boot and ENFORCE the
+    boot-time budget (OPENSM_BOOT_BUDGET_SECS) — a boot regression is a
+    perf regression and has to trip the gate, not just stretch the log."""
+    wrapper = ROOT / "scripts" / "ci-boot-demo.sh"
+    if not wrapper.exists():
+        result.fail("scripts/ci-boot-demo.sh missing — no CI boot-time budget")
+        return
+    txt = wrapper.read_text()
+    need = [
+        ("OPENSM_BOOT_BUDGET_SECS", "budget variable"),
+        ("boot_seconds=", "measured boot seconds"),
+        ("demo.sh", "wraps the canonical boot script"),
+    ]
+    missing = [why for needle, why in need if needle not in txt]
+    if missing:
+        result.fail(f"ci-boot-demo.sh lacks boot-time budget wiring: {', '.join(missing)}")
+    else:
+        result.ok("ci-boot-demo.sh measures boot wall time and enforces "
+                  "OPENSM_BOOT_BUDGET_SECS")
+
+
 def check_pins(result: Result):
     env = ROOT / ".env.example"
     if not env.exists():
@@ -310,6 +332,7 @@ def main():
     result.header("Layer 0: performance & efficiency invariants")
     check_invariants(result)
     tier_services = check_budgets(result)
+    check_boot_budget(result)
     check_pins(result)
     if "--write-baselines" in sys.argv:
         write_baselines(tier_services)

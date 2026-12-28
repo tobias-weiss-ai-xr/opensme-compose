@@ -69,3 +69,18 @@ Merged `docker compose` models (pure-YAML, no engine needed). Budgets are **rese
 | traefik | `${TRAEFIK_IMAGE:-traefik:v3.3}` | 1c/256M | 0.25c/128M |
 | zitadel | `ghcr.io/zitadel/zitadel:latest` | 2c/1G | 1c/512M |
 | zitadel-login | `ghcr.io/zitadel/zitadel-login:v4.20.7` | 0.5c/384M | 0.1c/128M |
+
+## CI demo boot-time budget
+
+The CI "Boot demo stack" step (`scripts/ci-boot-demo.sh`, both E2E jobs)
+measures demo.sh wall time and enforces a budget.
+
+| Parameter | Value |
+|-----------|-------|
+| Budget    | `OPENSM_BOOT_BUDGET_SECS` (default 1200 s = 20 min) |
+| Empirical baseline | ~250 s warm (2026-12-28 green run 52198545917; cold-runner image pulls can add minutes) |
+| Over-budget behavior | job fails with `::error` annotation, exit 124 |
+
+The budget exists to catch pathological hangs (unbounded health waits, pull
+storms, broken depends_on chains), not to time the happy path. Raise it only
+with evidence in the run summary.

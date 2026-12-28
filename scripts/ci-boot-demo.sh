@@ -6,14 +6,33 @@
 # readable through the public API and in the PR UI without a login.
 #
 # Usage: bash scripts/ci-boot-demo.sh [demo.sh args...]
+#
+# Boot-time budget: the wrapper measures demo.sh wall time and fails the job
+# when it exceeds OPENSM_BOOT_BUDGET_SECS (default 1200 = 20 min; warm boots
+# run ~4-5 min, the budget exists to catch pathological hangs and pull storms,
+# see docs/perf/baselines.md).
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
+budget="${OPENSM_BOOT_BUDGET_SECS:-1200}"
+start=$SECONDS
 bash "$here/demo.sh" "$@" 2>&1 | tee "$log"
 rc=${PIPESTATUS[0]}
+elapsed=$((SECONDS - start))
+
+# Boot-time budget: report regardless of outcome, enforce on success — a
+# boot that succeeds slowly is a regression the budget exists to catch.
+echo "boot_seconds=$elapsed (budget=$budget)"
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  echo "| demo boot | ${elapsed}s (budget ${budget}s) |" >> "$GITHUB_STEP_SUMMARY"
+fi
+if (( rc == 0 && elapsed > budget )); then
+  echo "::error title=boot-time budget exceeded::demo boot took ${elapsed}s, budget is ${budget}s (OPENSM_BOOT_BUDGET_SECS)"
+  exit 124
+fi
 
 if (( rc != 0 )); then
   # Annotations are single-line and capped; join the tail with %0A and
