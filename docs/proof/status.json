@@ -642,8 +642,8 @@
       "service": "zitadel-login"
     }
   ],
-  "evidence_age_hours": 0.01,
-  "generated_at": "2026-12-28T21:23:58Z",
+  "evidence_age_hours": 0.69,
+  "generated_at": "2026-12-28T22:05:18Z",
   "oldest_artefact": "fleet-attestations.tsv",
   "self_monitor_checks": null,
   "stale": false,
