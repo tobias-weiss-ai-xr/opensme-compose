@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T12:50:36.588554+00:00",
+  "generated_at": "2026-12-28T13:10:10.907806+00:00",
   "inventory_digest": "4f4f9d47cb1ff5adb5d90ee14e927785333cbc761a53e83c1b2f3ba63521ec7c",
   "summary": {
     "total_images": 74,
@@ -15,8 +15,8 @@
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 90,
-    "HIGH": 3298,
+    "CRITICAL": 91,
+    "HIGH": 3299,
     "MEDIUM": 8821,
     "LOW": 6651,
     "UNKNOWN": 1073
@@ -470,9 +470,10 @@
       "owned": false,
       "source": "upstream",
       "cve_tally": {
-        "HIGH": 40,
+        "HIGH": 41,
         "MEDIUM": 22,
-        "LOW": 14
+        "LOW": 14,
+        "CRITICAL": 1
       }
     },
     "ghcr.io/zitadel/zitadel-login:v4.23.2": {

@@ -1,7 +1,7 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "id": "urn:uuid:357bd729-552f-4fbf-968d-a4ba2733781e",
-  "timestamp": "2026-12-28T12:50:36.050279+00:00",
+  "id": "urn:uuid:f83b9bd2-ce23-4457-8eab-8bf615ffd2f8",
+  "timestamp": "2026-12-28T13:10:10.294575+00:00",
   "author": "openSME supply-chain gate",
   "statements": [
     {
@@ -54211,6 +54211,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-139877",
+        "description": "mysql2: SQL injection under the server's NO_BACKSLASH_ESCAPES SQL mode"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-139881",
         "description": "libexpat 2.2.3 through 2.11.0 contains an insufficient entropy vulnera ..."
       },
@@ -55832,7 +55844,7 @@
     {
       "vulnerability": {
         "name": "CVE-2026-140250",
-        "description": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ..."
+        "description": "tar: node-tar: Unauthorized file access via improper chained symlink validation"
       },
       "products": [
         {
@@ -57077,6 +57089,19 @@
         }
       ],
       "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145650",
+        "description": "pnpm: pnpm from 12.0.0 before 12.10.0 Path Traversal via Global Virtual Store Version"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/umami-software/umami:postgresql-latest"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "vulnerability": {
