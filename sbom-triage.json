@@ -4,111 +4,45 @@
   "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) — fresh scan re-derives. 2026-12-23 refresh (T-803): not_affected entries added/confirmed for the CRITICALs introduced by the open-webui v0.14.3 + promtail 3.6.11 bumps (mbedcrypto/libxml2/ksmbd/chromadb execute-path arguments verified in the images, grpc-gateway mux not served by promtail); the gotenberg Chromium SidePanel exception upgraded to not_affected on review. Remaining NEW CRITICAL/HIGH findings from the fresher trivy DB (mailcow glib, umami pnpm, apache mod_http2, grafana/zitadel grpc-gateway, orjson - upstream fixes pending or pending image bumps) are acknowledged in the refreshed ledger snapshot, not excused here. 2026-12-27 triage wave: 27 entries added for the fresh trivy-DB CRITICALs surfaced by the LIVE-BLOCK (litellm orjson — affected, pending litellm bump; zitadel stdlib + grafana stdlib — affected, pending go >= 1.24.13 rebuilds; limesurvey libxml2 — affected, pending Debian fix; the rest verified not_affected with in-image evidence: apachectl -M shows no http2, nosdesk backend is a static Go ELF, no tidy_/sqlite DSN call sites in limesurvey). 2026-12-28 debt paydown: litellm v1.108.35 (orjson replaced by meteorjson >= 3.13.0 upstream) pays CVE-2026-120506; zitadel v4.23.2 (go 1.26.0 toolchain >= fix 1.24.13, also carries the two 2026-12-22 HIGH account-takeover advisories) pays CVE-2025-68121 — both affected entries removed, the four per-component zitadel justifications carried to the new tag. 2026-12-28 CVE debt paydown: upstream martialblog/limesurvey:6.17.18-261119-apache (18 entries incl. affected CVE-2026-6653), grafana/grafana:11.6.0 (12 entries incl. affected CVE-2025-68121) and grafana/loki:3.0.0 (4 entries) retired by the nix-built replacements ghcr.io/tobias-weiss-ai-xr/opensme-compose/{limesurvey:6.17.19-260832-nix-flake,grafana:13.3.1-nix-flake,loki:3.7.10-nix-flake} — fresh scans show 0 CRITICAL (limesurvey 0 C/H, grafana/loki 14/24 HIGH from the Go 1.27.4/x/net/x/crypto/OpenFGA toolchain, un-triaged under baseline). 2026-12-28 umami live-sweep: fresh trivy DB flagged CRITICAL CVE-2026-145650 (pnpm 12.3.4 path traversal via global virtual store); verified not_affected (runtime entrypoint never invokes pnpm CLI, only node + prisma migrate deploy).",
   "exceptions": [
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
-      "vulnerability": "CVE-2026-46428",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "notes": "lettre CVE affects only the boring-tls backend (inverted hostname-verify boolean, GHSA-4pj9-g833-qx53). calrs builds lettre with default-features=false + tokio1-rustls-tls (Cargo.toml v1.6.0): the boring-tls module is not compiled into the binary. Upgrade to calrs >= 2.0 when the patch series (0001-0005) is rebased; tracked in docs/calendar.md."
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
-      "vulnerability": "CVE-2026-137199",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "cross-spawn 7.0.6 command injection triggers only when spawning Windows batch files (.bat/.cmd): the affected parsing lives in the win32 branch. taskfleet is a Linux container (node/npm toolchain); no path spawns batch files on win32. Keyed to the digest pin on purpose - on the next taskfleet rebuild (digest re-pin) the entry re-surfaces for review; clear it then via the rebuilt image carrying cross-spawn >= 7.1.0."
-    },
-    {
-      "image": "postgres:17.12",
-      "vulnerability": "CVE-2025-68121",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_present. The CRITICAL CVE-2025-68121 is a crypto/tls CLIENT session-resumption flaw in Go stdlib >=1.24 <1.24.13; the stdlib v1.24.6 finding is the buildinfo of the gosu binary shipped by the upstream image. gosu is a setuid exec shim (open source: tianon/gosu): it parses no TLS, opens no sockets and never reaches crypto/tls, so the vulnerable code is not present in any execute path of this image. Re-evaluate when the base image ships a gosu rebuilt against go>=1.24.13 (finding disappears from the scan on its own)."
-    },
-    {
-      "image": "mariadb:11.8.10",
-      "vulnerability": "CVE-2025-68121",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_present. The CRITICAL CVE-2025-68121 is a crypto/tls CLIENT session-resumption flaw in Go stdlib >=1.24 <1.24.13; the stdlib v1.24.6 finding is the buildinfo of the gosu binary shipped by the upstream image. gosu is a setuid exec shim (open source: tianon/gosu): it parses no TLS, opens no sockets and never reaches crypto/tls, so the vulnerable code is not present in any execute path of this image. Re-evaluate when the base image ships a gosu rebuilt against go>=1.24.13 (finding disappears from the scan on its own)."
-    },
-    {
-      "image": "postgres:17.12",
-      "vulnerability": "CVE-2026-6653",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. CVE-2026-6653 (libxml2, no upstream fix yet) is reported against libxml2 pulled in by postgresql-17's xml2 extension. The opensme databases (sogo, zitadel, opencloud, portal) never invoke xml2_* SQL functions, so libxml2 is never dlopened at runtime and cannot receive adversarial XML. Parity with the existing paperless-ngx CVE-2026-6653 exception."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2023-24540",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.19.9, 1.20.4); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
       "vulnerability": "CVE-2023-45853",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg zlib1g, installed 1:1.2.13.dfsg-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "zlib minizip integer overflow. The vulnerable symbol is zlib's minizip contribution; the Go binary uses Go's own compress/flate and nothing in the image links minizip — the vulnerable code is not present in any executing process."
     },
     {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2024-24790",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.21.11, 1.22.4); scheduled for the next image refresh — re-flags automatically when the tag moves."
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-111497",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Brotli decoder OOB write in Debian libbrotli1. Verified in-image: /app/backend is a static Go ELF (the whole app); Go's net/http negotiates gzip only and never links or dlopens libbrotli, and nothing in the image decodes brotli-compressed untrusted payloads. Fixed in deb12u1 — clears on base rebuild."
     },
     {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2025-68121",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.24.13, 1.25.7, 1.26.0-rc.3); scheduled for the next image refresh — re-flags automatically when the tag moves."
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-13221",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "perl-base regexp processing overflow. perl-base is the Debian base-system component; the nosdesk backend is a static Go binary (entrypoint ./backend) and the image contains no perl scripts, cron jobs or shebangs — no perl process is ever spawned."
     },
     {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2025-7458",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libsqlite3-0, installed 3.40.1-2+deb12u1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-42496",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "perl-archive-tar symlink path traversal requires executing Archive::Tar on attacker-supplied archives — nosdesk never spawns perl (static Go backend, no perl scripts in the image); module unreached."
+    },
+    {
+      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
+      "vulnerability": "CVE-2026-8376",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "perl-base regexp compile heap overflow — perl-base is Debian base-system ballast here; the Go backend spawns no perl processes (see CVE-2026-13221 entry)."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-102268",
       "status": "under_investigation",
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg PyJWT, installed 2.13.0, fix: 2.14.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-111497",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libbrotli1, installed 1.0.9-2+b6, fix: 1.0.9-2+deb12u1); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-112393",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-112398",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-112403",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-112900",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-13221",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
@@ -123,52 +57,10 @@
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139120",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-139281",
       "status": "under_investigation",
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139281",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-27962",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.6.9); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-31789",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libssl3, installed 3.0.16-1~deb12u1, fix: 3.0.19-1~deb12u2); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-33845",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-42010",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-42496",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
@@ -189,24 +81,6 @@
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
-      "image": "gotenberg/gotenberg:latest",
-      "vulnerability": "CVE-2026-6653",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-6653",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.9.14+dfsg-1.3~deb12u2, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-6653",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-68770",
       "status": "under_investigation",
@@ -219,122 +93,10 @@
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg unstructured, installed 0.22.31, fix: 0.24.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
     },
     {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-8376",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-96639",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
       "image": "ghcr.io/open-webui/open-webui:v0.13.5",
       "vulnerability": "CVE-2026-96760",
       "status": "under_investigation",
       "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.7.2, fix: 1.9.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "CVE-2026-96760",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.9.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "matrixdotorg/synapse:v1.136.0",
-      "vulnerability": "GHSA-6q48-6c7w-9gw2",
-      "status": "under_investigation",
-      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg certifi, installed 2024.7.4, fix: 2026.10.18); scheduled for the next image refresh — re-flags automatically when the tag moves."
-    },
-    {
-      "image": "tomsquest/docker-radicale:3.9.0.0",
-      "vulnerability": "CVE-2026-123158",
-      "status": "under_investigation",
-      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) — these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
-    },
-    {
-      "image": "tomsquest/docker-radicale:3.9.0.0",
-      "vulnerability": "GHSA-6q48-6c7w-9gw2",
-      "status": "under_investigation",
-      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) — these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
-    },
-    {
-      "image": "tomsquest/docker-radicale:3.9.0.0",
-      "vulnerability": "CVE-2026-144304",
-      "status": "under_investigation",
-      "notes": "attested-live CalDAV backend (certifi 2026.6.17). CVE-2026-144304: the emSign root CA was REMOVED from certifi 2026.10.18 after a compromise; this build still bundles it, so TLS to an emSign-issued cert would be wrongly trusted. Upstream fix = certifi>=2026.10.18 (tomsquest/docker-radicale 3.9.2.0 already carries the newer base). Scheduled for the caldav-backend image bump from 3.9.0.0 -> 3.9.2.0; tracked, not excused."
-    },
-    {
-      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
-      "vulnerability": "CVE-2025-54576",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "notes": "GHSA-7rh7-c77v-6434 (skip_auth_routes regex matched against full URI incl. query params). Requires --skip-auth-routes with regex patterns; the fleet runs NO --skip-auth-routes / --skip-auth-regex at all (services/umami.yml: only --skip-auth-preflight, a different flag). Verified 2026-12-18."
-    },
-    {
-      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
-      "vulnerability": "CVE-2026-34457",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "GHSA-5hvv-m4w4-gf6v (health-check User-Agent bypass). Requires auth_request-style integration (--ping-user-agent / --gcp-healthchecks in an auth_request subrequest setup). The fleet runs oauth2-proxy as a STANDALONE reverse proxy (--upstream=http://umami:3000, --http-address), not nginx auth_request. --ping-user-agent=Traefik/2.0 is set but inert without auth_request. Verified 2026-12-18."
-    },
-    {
-      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
-      "vulnerability": "CVE-2026-40575",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "notes": "GHSA-7x63-xv5r-3p2x (X-Forwarded-Uri spoof). Requires --reverse-proxy AND at least one --skip-auth-regex / --skip-auth-route rule. The fleet has --reverse-proxy=true but NO skip-auth-regex/route rule, so the spoofed-URI path-mismatch has no rule to mismatch against. Verified 2026-12-18."
-    },
-    {
-      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
-      "vulnerability": "CVE-2026-33186",
-      "status": "not_affected",
-      "notes": "grpc-go :path authz bypass (GHSA-p77j-4mvh-x3m3) is in the gRPC SERVER routing (Server.Serve/ServeHTTP) with path-based authz interceptors. oauth2-proxy is an HTTP OIDC reverse proxy / relying party; it does NOT run a gRPC server (the grpc lib is linked but the vulnerable server code path is never exercised). Verified 2026-12-18 against services/umami.yml (no gRPC serving). Upgrade to v7.15.2 still advisable to drop the linked grpc lib.",
-      "justification": "vulnerable_code_not_in_execute_path"
-    },
-    {
-      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
-      "vulnerability": "CVE-2025-68121",
-      "status": "not_affected",
-      "notes": "Go crypto/tls session-resumption CA-mutation issue (GO-2026-4337) requires the app to mutate Config.ClientCAs/RootCAs between the initial and resumed handshake (Config.Clone / GetConfigForClient). oauth2-proxy uses a static TLS config via the standard http.Server and never mutates TLS CAs per-handshake, so the vulnerable pattern is not in its execute path. Verified 2026-12-18. Upgrade to v7.15.2 (rebuild on Go >=1.24.13/1.25.7) still advisable.",
-      "justification": "vulnerable_code_not_in_execute_path"
-    },
-    {
-      "image": "gotenberg/gotenberg:latest",
-      "vulnerability": "CVE-2026-153128",
-      "status": "not_affected",
-      "notes": "Chrome SidePanel use-after-free (same UAF class as GHSA-rr32-5m5p-6r6j, CVSS 9.6) - requires user interaction with a crafted HTML page in a browsing context. Gotenberg is a headless document->PDF conversion service (paperless uses it for office-doc rendering), not a browser, so there is no interactive SidePanel execute path; the bundled Chromium 156.0.8078.149 predates the 159.0.8154.107 fix line (fixed chromium-common 156.0.8078.159 exists upstream - the :latest tag will pick it up on the next gotenberg refresh, which re-flags automatically). Reviewed as part of the 2026-12-23 evidence refresh.",
-      "justification": "vulnerable_code_not_in_execute_path"
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
-      "vulnerability": "CVE-2026-135736",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "Heap OOB lives in libavfilter/vf_deband.c and triggers only via a runtime 'deband coupling' command through sendcmd/zmq filter-graph control. Trivy flags libavcodec/avformat/avutil/swresample by source-package version window; libavfilter itself is not on any execute path: the image contains no ffmpeg/ffprobe binary and no paperless pipeline constructs an ffmpeg filter graph. Revisit when Debian trixie ships the fixed libav build (upstream fixed in 9.1) or on the next paperless base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged."
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
-      "vulnerability": "CVE-2026-6653",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged."
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
-      "vulnerability": "CVE-2026-115490",
-      "status": "not_affected",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged.",
-      "justification": "vulnerable_code_not_in_execute_path"
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
-      "vulnerability": "CVE-2026-116375",
-      "status": "not_affected",
-      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged.",
-      "justification": "vulnerable_code_not_in_execute_path"
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.14.3",
@@ -379,18 +141,53 @@
       "notes": "Introduced by the open-webui v0.13.5 -> v0.14.3 bump (T-801). Parity with the reviewed postgres:17.12 and paperless-ngx CVE-2026-6653 exceptions: the UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.1 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION in the image. No open-webui component parses untrusted XML with internal DTD subsets through the system library."
     },
     {
-      "image": "grafana/promtail:3.6.11",
-      "vulnerability": "CVE-2026-37236",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
+      "vulnerability": "CVE-2026-46428",
       "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "Introduced by the log-shipper bump 3.0.0 -> 3.6.11 in docs/sbom/host-images.tsv (final upstream promtail release, EOL 2026-03-02). grpc-gateway v2.28.0 is pulled transitively via the loki client dependency tree; the vulnerable X-HTTP-Method-Override handling lives in grpc-gateway's ServeMux - SERVER-side transcoding code mounted only by the loki HTTP API. promtail is a push CLIENT: its HTTP surface (/ready, /metrics, /positions, /targets) is plain net/http and never instantiates the grpc-gateway mux, so the bypass path is unreachable. No fixed promtail build will exist upstream (EOL); revisit if the log shipper moves to alloy or a rebased loki client."
+      "justification": "vulnerable_code_not_present",
+      "notes": "lettre CVE affects only the boring-tls backend (inverted hostname-verify boolean, GHSA-4pj9-g833-qx53). calrs builds lettre with default-features=false + tokio1-rustls-tls (Cargo.toml v1.6.0): the boring-tls module is not compiled into the binary. Upgrade to calrs >= 2.0 when the patch series (0001-0005) is rebased; tracked in docs/calendar.md."
     },
     {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-143060",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
+      "vulnerability": "CVE-2026-115490",
       "status": "not_affected",
-      "justification": "component_not_present",
-      "notes": "Same linux-libc-dev flag as the open-webui CVE-2026-143060 exception: the CVE is in the kernel ksmbd module; the package present is kernel HEADERS only (component_not_present - no kernel code in the container filesystem, containers run the HOST kernel). Surfaced by the 2026-12-23 trivy-DB refresh, not by an image bump."
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged.",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
+      "vulnerability": "CVE-2026-116375",
+      "status": "not_affected",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. Verified in the actual image (dpkg/apt-cache/ldd on ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.5.1-oidc): libmbedcrypto16 3.6.6 is linked ONLY by librist4 (RIST live-streaming transport), which is linked ONLY by libavformat61 (FFmpeg). paperless-ngx invokes FFmpeg exclusively for LOCAL-file media processing (document thumbnails / transcode) and never opens RIST:// streams, so the vulnerable mbedcrypto TLS 1.3 code is not on the execute path. Same rationale as the postgres:17.12 libxml2 (CVE-2026-6653) exception. Re-validate on the next paperless base-image bump. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged.",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
+      "vulnerability": "CVE-2026-135736",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Heap OOB lives in libavfilter/vf_deband.c and triggers only via a runtime 'deband coupling' command through sendcmd/zmq filter-graph control. Trivy flags libavcodec/avformat/avutil/swresample by source-package version window; libavfilter itself is not on any execute path: the image contains no ffmpeg/ffprobe binary and no paperless pipeline constructs an ffmpeg filter graph. Revisit when Debian trixie ships the fixed libav build (upstream fixed in 9.1) or on the next paperless base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
+      "vulnerability": "CVE-2026-6653",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "UAF in xmlParseInternalSubset affects the SYSTEM libxml2 2.9.14; Python XML parsing goes through the lxml 6.1.0 wheel which bundles libxml2 2.14.6 (>= 2.11.3, fixed) - verified via lxml.etree.LIBXML_COMPILED_VERSION. No pipeline component parses untrusted XML with internal DTD subsets. Revisit on upstream base refresh. | Carried to the 3.6.2-oidc rebuild (2026-12-18): same Debian 13 base, same paperless-ngx document-manager usage — the vulnerable library code path is unchanged."
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/taskfleet:1.0.0@sha256:266a6d00ea6d449e51fb83cc7a89e6ed97b3e1c904511ee978040483933a5aa3",
+      "vulnerability": "CVE-2026-137199",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "cross-spawn 7.0.6 command injection triggers only when spawning Windows batch files (.bat/.cmd): the affected parsing lives in the win32 branch. taskfleet is a Linux container (node/npm toolchain); no path spawns batch files on win32. Keyed to the digest pin on purpose - on the next taskfleet rebuild (digest re-pin) the entry re-surfaces for review; clear it then via the rebuilt image carrying cross-spawn >= 7.1.0."
+    },
+    {
+      "image": "ghcr.io/umami-software/umami:postgresql-latest",
+      "vulnerability": "CVE-2026-145650",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "pnpm 12.3.4 is shipped on PATH by the node base build tooling and engines.pnpm pins it, but the runtime entrypoint /app/scripts/start-docker.sh runs only node scripts/check-db.js (which execSyncs prisma migrate deploy from node_modules/.bin, not pnpm), update-tracker.js and node server.js. The CVE is a path-traversal in pnpm's global virtual store (12.0.0..12.10.0, fixed 12.10.0) requiring a pnpm CLI install/execute against attacker-controlled package metadata; no pnpm CLI is ever invoked in the serving process. Upstream node base bump ships pnpm >= 12.10.0 and re-derives."
     },
     {
       "image": "ghcr.io/zitadel/zitadel:v4.23.2",
@@ -400,6 +197,26 @@
       "notes": "grpc-gateway v1.16 serves zitadel's REST surface, but the CVE bypasses METHOD-based access control made on the rewritten method. Zitadel enforces authorization per gRPC method INSIDE the API (token scopes checked after routing), and nothing in front does method-based ACLs (fleet traefik routes by Host/Path only): an X-HTTP-Method-Override rewrite can only re-route to another registered RPC whose own authz still applies. Tracked: an upstream zitadel release rebasing grpc-gateway v2 >= 2.29.0 clears the finding from the scan. [carried from the v4.20.7 triage on the v4.23.2 bump — same static Go build, same grpc-gateway/kin-openapi usage; justified per-component, not per-tag.]"
     },
     {
+      "image": "gotenberg/gotenberg:latest",
+      "vulnerability": "CVE-2026-153128",
+      "status": "not_affected",
+      "notes": "Chrome SidePanel use-after-free (same UAF class as GHSA-rr32-5m5p-6r6j, CVSS 9.6) - requires user interaction with a crafted HTML page in a browsing context. Gotenberg is a headless document->PDF conversion service (paperless uses it for office-doc rendering), not a browser, so there is no interactive SidePanel execute path; the bundled Chromium 156.0.8078.149 predates the 159.0.8154.107 fix line (fixed chromium-common 156.0.8078.159 exists upstream - the :latest tag will pick it up on the next gotenberg refresh, which re-flags automatically). Reviewed as part of the 2026-12-23 evidence refresh.",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "gotenberg/gotenberg:latest",
+      "vulnerability": "CVE-2026-6653",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "grafana/promtail:3.6.11",
+      "vulnerability": "CVE-2026-37236",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "Introduced by the log-shipper bump 3.0.0 -> 3.6.11 in docs/sbom/host-images.tsv (final upstream promtail release, EOL 2026-03-02). grpc-gateway v2.28.0 is pulled transitively via the loki client dependency tree; the vulnerable X-HTTP-Method-Override handling lives in grpc-gateway's ServeMux - SERVER-side transcoding code mounted only by the loki HTTP API. promtail is a push CLIENT: its HTTP surface (/ready, /metrics, /positions, /targets) is plain net/http and never instantiates the grpc-gateway mux, so the bypass path is unreachable. No fixed promtail build will exist upstream (EOL); revisit if the log shipper moves to alloy or a rebased loki client."
+    },
+    {
       "image": "lasuite/impress-backend:latest",
       "vulnerability": "CVE-2026-58016",
       "status": "not_affected",
@@ -407,46 +224,937 @@
       "notes": "glib gio/gdbusintrospection integer underflow. The backend is a uvicorn/Python ASGI app (verified Cmd); the container runs no DBus session and no GLib mainloop, so the GDBus introspection parser is never reached. Floating tag: the next image pull carries the fixed 2.88.4-r1."
     },
     {
-      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
-      "vulnerability": "CVE-2026-111497",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "Brotli decoder OOB write in Debian libbrotli1. Verified in-image: /app/backend is a static Go ELF (the whole app); Go's net/http negotiates gzip only and never links or dlopens libbrotli, and nothing in the image decodes brotli-compressed untrusted payloads. Fixed in deb12u1 — clears on base rebuild."
-    },
-    {
-      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
-      "vulnerability": "CVE-2026-13221",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "perl-base regexp processing overflow. perl-base is the Debian base-system component; the nosdesk backend is a static Go binary (entrypoint ./backend) and the image contains no perl scripts, cron jobs or shebangs — no perl process is ever spawned."
-    },
-    {
-      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
-      "vulnerability": "CVE-2026-42496",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "perl-archive-tar symlink path traversal requires executing Archive::Tar on attacker-supplied archives — nosdesk never spawns perl (static Go backend, no perl scripts in the image); module unreached."
-    },
-    {
-      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
-      "vulnerability": "CVE-2026-8376",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "perl-base regexp compile heap overflow — perl-base is Debian base-system ballast here; the Go backend spawns no perl processes (see CVE-2026-13221 entry)."
-    },
-    {
-      "image": "ghcr.io/nosdesk/nosdesk:1.0.12",
-      "vulnerability": "CVE-2023-45853",
+      "image": "mariadb:11.8.10",
+      "vulnerability": "CVE-2025-68121",
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "notes": "zlib minizip integer overflow. The vulnerable symbol is zlib's minizip contribution; the Go binary uses Go's own compress/flate and nothing in the image links minizip — the vulnerable code is not present in any executing process."
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_present. The CRITICAL CVE-2025-68121 is a crypto/tls CLIENT session-resumption flaw in Go stdlib >=1.24 <1.24.13; the stdlib v1.24.6 finding is the buildinfo of the gosu binary shipped by the upstream image. gosu is a setuid exec shim (open source: tianon/gosu): it parses no TLS, opens no sockets and never reaches crypto/tls, so the vulnerable code is not present in any execute path of this image. Re-evaluate when the base image ships a gosu rebuilt against go>=1.24.13 (finding disappears from the scan on its own)."
     },
     {
-      "image": "ghcr.io/umami-software/umami:postgresql-latest",
-      "vulnerability": "CVE-2026-145650",
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2023-24540",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.19.9, 1.20.4); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2023-45853",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg zlib1g, installed 1:1.2.13.dfsg-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2024-24790",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.21.11, 1.22.4); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2025-68121",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg stdlib, installed v1.19.8, fix: 1.24.13, 1.25.7, 1.26.0-rc.3); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2025-7458",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libsqlite3-0, installed 3.40.1-2+deb12u1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-111497",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libbrotli1, installed 1.0.9-2+b6, fix: 1.0.9-2+deb12u1); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-112393",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-112398",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-112403",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-112900",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-13221",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-27962",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.6.9); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-31789",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libssl3, installed 3.0.16-1~deb12u1, fix: 3.0.19-1~deb12u2); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-33845",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-42010",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libgnutls30, installed 3.7.9-2+deb12u5, fix: 3.7.9-2+deb12u7); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-42496",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-6653",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.9.14+dfsg-1.3~deb12u2, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-8376",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg perl-base, installed 5.36.0-7+deb12u2, fix: 5.36.0-7+deb12u4); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-96639",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg pillow, installed 11.3.0, fix: 13.0.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "CVE-2026-96760",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg Authlib, installed 1.6.1, fix: 1.9.0); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "matrixdotorg/synapse:v1.136.0",
+      "vulnerability": "GHSA-6q48-6c7w-9gw2",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg certifi, installed 2024.7.4, fix: 2026.10.18); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "postgres:17.12",
+      "vulnerability": "CVE-2025-68121",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_present. The CRITICAL CVE-2025-68121 is a crypto/tls CLIENT session-resumption flaw in Go stdlib >=1.24 <1.24.13; the stdlib v1.24.6 finding is the buildinfo of the gosu binary shipped by the upstream image. gosu is a setuid exec shim (open source: tianon/gosu): it parses no TLS, opens no sockets and never reaches crypto/tls, so the vulnerable code is not present in any execute path of this image. Re-evaluate when the base image ships a gosu rebuilt against go>=1.24.13 (finding disappears from the scan on its own)."
+    },
+    {
+      "image": "postgres:17.12",
+      "vulnerability": "CVE-2026-6653",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "pnpm 12.3.4 is shipped on PATH by the node base build tooling and engines.pnpm pins it, but the runtime entrypoint /app/scripts/start-docker.sh runs only node scripts/check-db.js (which execSyncs prisma migrate deploy from node_modules/.bin, not pnpm), update-tracker.js and node server.js. The CVE is a path-traversal in pnpm's global virtual store (12.0.0..12.10.0, fixed 12.10.0) requiring a pnpm CLI install/execute against attacker-controlled package metadata; no pnpm CLI is ever invoked in the serving process. Upstream node base bump ships pnpm >= 12.10.0 and re-derives."
+      "notes": "OpenVEX: not_affected / vulnerable_code_not_in_execute_path. CVE-2026-6653 (libxml2, no upstream fix yet) is reported against libxml2 pulled in by postgresql-17's xml2 extension. The opensme databases (sogo, zitadel, opencloud, portal) never invoke xml2_* SQL functions, so libxml2 is never dlopened at runtime and cannot receive adversarial XML. Parity with the existing paperless-ngx CVE-2026-6653 exception."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2025-61726",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.24.12, 1.25.6); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2025-68121",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: CRITICAL on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.24.13, 1.25.7, 1.26.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-111943",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.10, 1.27.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-25679",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.8, 1.26.1); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-25681",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.47.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-27136",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.47.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-27145",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.11, 1.26.4); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-32280",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.9, 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-32281",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.9, 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-32283",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.9, 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33186",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: CRITICAL on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.77.0, fix: 1.79.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33811",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33814",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33818",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39820",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39821",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39822",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.12, 1.26.5, 1.27.0-rc.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39828",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39829",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39830",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39831",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39832",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39835",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39836",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-42499",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-42504",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.11, 1.26.4); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-42508",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-46595",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-46597",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-46600",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.47.0, fix: 0.56.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56851",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/text, installed v0.31.0, fix: 0.41.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56852",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/text, installed v0.31.0, fix: 0.39.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56853",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56854",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.45.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56858",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56859",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56860",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56862",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-78661",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.47.0, fix: 0.62.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-78667",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-78669",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-84304",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.77.0, fix: 1.83.1); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-84445",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.77.0, fix: 1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97031",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97044",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97048",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97049",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97053",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.25.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "GHSA-hrxh-6v49-42gf",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.77.0, fix: 1.82.1); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-111943",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.10, 1.27.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-25681",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.52.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-27136",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.52.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-27145",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.11, 1.26.4); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-32280",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.9, 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-32281",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.9, 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-32283",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.9, 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33810",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33811",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33814",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33818",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39820",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39821",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39822",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.12, 1.26.5, 1.27.0-rc.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39828",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39829",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39830",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39831",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39832",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39835",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39836",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-42499",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.10, 1.26.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-42504",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.11, 1.26.4); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-42508",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-46595",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-46597",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.52.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-46600",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56851",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/text, installed v0.35.0, fix: 0.41.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56852",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/text, installed v0.35.0, fix: 0.39.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56853",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56854",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.49.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56858",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56859",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56860",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56862",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78661",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.52.0, fix: 0.62.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78667",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78669",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97031",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97044",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97048",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97049",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97053",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.1, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-111943",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.10, 1.27.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-116591",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg github.com/klauspost/compress, installed v1.18.6, fix: 1.20.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-33818",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-39821",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-46600",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56851",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/text, installed v0.38.0, fix: 0.41.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56852",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/text, installed v0.38.0, fix: 0.39.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56853",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56854",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/crypto, installed v0.52.0, fix: 0.55.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56858",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56859",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56860",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56862",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.25.13, 1.26.6, 1.27.0-rc.3); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-63209",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg github.com/klauspost/compress, installed v1.18.6, fix: 1.18.7); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78661",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg golang.org/x/net, installed v0.55.0, fix: 0.62.0); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78667",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78669",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-84304",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.81.1, fix: 1.83.1); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-84445",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.81.1, fix: 1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-85280",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg github.com/go-openapi/swag/yamlutils, installed v0.26.0, fix: 0.27.1); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97031",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.9, 1.27.2); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97044",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97048",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97049",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97053",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg stdlib, installed v1.26.5, fix: 1.26.12, 1.27.5); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "GHSA-hrxh-6v49-42gf",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-28: HIGH on attested-live host-infra image (pkg google.golang.org/grpc, installed v1.81.1, fix: 1.82.1); scheduled for the next upstream refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
+      "vulnerability": "CVE-2025-54576",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "GHSA-7rh7-c77v-6434 (skip_auth_routes regex matched against full URI incl. query params). Requires --skip-auth-routes with regex patterns; the fleet runs NO --skip-auth-routes / --skip-auth-regex at all (services/umami.yml: only --skip-auth-preflight, a different flag). Verified 2026-12-18."
+    },
+    {
+      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
+      "vulnerability": "CVE-2025-68121",
+      "status": "not_affected",
+      "notes": "Go crypto/tls session-resumption CA-mutation issue (GO-2026-4337) requires the app to mutate Config.ClientCAs/RootCAs between the initial and resumed handshake (Config.Clone / GetConfigForClient). oauth2-proxy uses a static TLS config via the standard http.Server and never mutates TLS CAs per-handshake, so the vulnerable pattern is not in its execute path. Verified 2026-12-18. Upgrade to v7.15.2 (rebuild on Go >=1.24.13/1.25.7) still advisable.",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
+      "vulnerability": "CVE-2026-33186",
+      "status": "not_affected",
+      "notes": "grpc-go :path authz bypass (GHSA-p77j-4mvh-x3m3) is in the gRPC SERVER routing (Server.Serve/ServeHTTP) with path-based authz interceptors. oauth2-proxy is an HTTP OIDC reverse proxy / relying party; it does NOT run a gRPC server (the grpc lib is linked but the vulnerable server code path is never exercised). Verified 2026-12-18 against services/umami.yml (no gRPC serving). Upgrade to v7.15.2 still advisable to drop the linked grpc lib.",
+      "justification": "vulnerable_code_not_in_execute_path"
+    },
+    {
+      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
+      "vulnerability": "CVE-2026-34457",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "notes": "GHSA-5hvv-m4w4-gf6v (health-check User-Agent bypass). Requires auth_request-style integration (--ping-user-agent / --gcp-healthchecks in an auth_request subrequest setup). The fleet runs oauth2-proxy as a STANDALONE reverse proxy (--upstream=http://umami:3000, --http-address), not nginx auth_request. --ping-user-agent=Traefik/2.0 is set but inert without auth_request. Verified 2026-12-18."
+    },
+    {
+      "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
+      "vulnerability": "CVE-2026-40575",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "notes": "GHSA-7x63-xv5r-3p2x (X-Forwarded-Uri spoof). Requires --reverse-proxy AND at least one --skip-auth-regex / --skip-auth-route rule. The fleet has --reverse-proxy=true but NO skip-auth-regex/route rule, so the spoofed-URI path-mismatch has no rule to mismatch against. Verified 2026-12-18."
+    },
+    {
+      "image": "sogo6-server:latest",
+      "vulnerability": "CVE-2026-139120",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "sogo6-server:latest",
+      "vulnerability": "CVE-2026-139281",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg linux-libc-dev, installed 6.12.118-1, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "sogo6-server:latest",
+      "vulnerability": "CVE-2026-143060",
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "notes": "Same linux-libc-dev flag as the open-webui CVE-2026-143060 exception: the CVE is in the kernel ksmbd module; the package present is kernel HEADERS only (component_not_present - no kernel code in the container filesystem, containers run the HOST kernel). Surfaced by the 2026-12-23 trivy-DB refresh, not by an image bump."
+    },
+    {
+      "image": "sogo6-server:latest",
+      "vulnerability": "CVE-2026-6653",
+      "status": "under_investigation",
+      "notes": "live-sweep 2026-12-02T12:00Z: CRITICAL on an attested-live fleet image (pkg libxml2, installed 2.12.7+dfsg+really2.9.14-2.1+deb13u3, fix: none published); scheduled for the next image refresh — re-flags automatically when the tag moves."
+    },
+    {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "CVE-2026-123158",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) — these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
+    },
+    {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "CVE-2026-144304",
+      "status": "under_investigation",
+      "notes": "attested-live CalDAV backend (certifi 2026.6.17). CVE-2026-144304: the emSign root CA was REMOVED from certifi 2026.10.18 after a compromise; this build still bundles it, so TLS to an emSign-issued cert would be wrongly trusted. Upstream fix = certifi>=2026.10.18 (tomsquest/docker-radicale 3.9.2.0 already carries the newer base). Scheduled for the caldav-backend image bump from 3.9.0.0 -> 3.9.2.0; tracked, not excused."
+    },
+    {
+      "image": "tomsquest/docker-radicale:3.9.0.0",
+      "vulnerability": "GHSA-6q48-6c7w-9gw2",
+      "status": "under_investigation",
+      "notes": "host-infra sweep 2026-12-03: CRITICAL surfaced by the first scan of curated host images (docs/sbom/host-images.tsv) — these RUN on openedusuite.org as systemd/docker-managed services, outside compose/Ansible image policy; remediation = upstream image refresh cycle, re-flags on tag move."
     }
   ]
 }

@@ -131,7 +131,8 @@ pkgs.dockerTools.streamLayeredImage {
       fi
     done
     mkdir -p var/lib/grafana var/lib/grafana/log var/lib/grafana/plugins \
-             etc/grafana/provisioning
+             etc/grafana/provisioning tmp
+    chmod 1777 tmp   # plugin installer writes temp zips here (Grafana 13)
     chown -R 472:472 var/lib
     cat etc/passwd > etc/passwd.tmp && rm -f etc/passwd \
       && mv etc/passwd.tmp etc/passwd && chmod 0444 etc/passwd

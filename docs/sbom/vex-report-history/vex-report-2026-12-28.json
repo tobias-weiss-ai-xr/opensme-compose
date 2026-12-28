@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T13:10:10.294575+00:00",
-  "inventory_digest": "c63e4f8649775fd34a1f98273ebf3c2bbf8b68af729eca132fd53fc952d375f2",
+  "generated_at": "2026-12-28T14:09:57.934584+00:00",
+  "inventory_digest": "291d7cc62acfb5d816e33ed751323062db452b4af861d77a5d89567ecd333b60",
   "inventory_scan_count": 72,
-  "finding_count": 19812,
-  "gate_findings": 3318,
+  "finding_count": 20036,
+  "gate_findings": 3441,
   "severity_counts": {
-    "CRITICAL": 91,
-    "HIGH": 3257,
-    "LOW": 6645,
-    "MEDIUM": 8755,
+    "CRITICAL": 93,
+    "HIGH": 3378,
+    "LOW": 6655,
+    "MEDIUM": 8846,
     "UNKNOWN": 1064
   },
   "per_image": {
@@ -167,11 +167,6 @@
       "MEDIUM": 21,
       "UNKNOWN": 2
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake": {
-      "HIGH": 7,
-      "MEDIUM": 3,
-      "UNKNOWN": 1
-    },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1": {
       "HIGH": 12,
       "LOW": 13,
@@ -313,12 +308,23 @@
       "MEDIUM": 158,
       "UNKNOWN": 19
     },
-    "prom/node-exporter:latest": {
+    "prom/blackbox-exporter:v0.28.0": {
+      "CRITICAL": 2,
+      "HIGH": 51,
+      "LOW": 3,
+      "MEDIUM": 40,
       "UNKNOWN": 1
     },
-    "prom/prometheus:latest": {
-      "HIGH": 1,
-      "MEDIUM": 2,
+    "prom/node-exporter:v1.11.1": {
+      "HIGH": 48,
+      "LOW": 2,
+      "MEDIUM": 34,
+      "UNKNOWN": 1
+    },
+    "prom/prometheus:v3.13.1": {
+      "HIGH": 30,
+      "LOW": 5,
+      "MEDIUM": 22,
       "UNKNOWN": 1
     },
     "python:3.12-alpine": {
@@ -17420,6 +17426,18 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-61726",
+        "description": "golang: net/url: Memory exhaustion in query parameter parsing in net/url"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -17564,6 +17582,18 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-61728",
+        "description": "golang: archive/zip: Excessive CPU consumption when building archive index in archive/zip"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -17697,6 +17727,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-61730",
+        "description": "crypto/tls: Handshake messages may be processed at the incorrect encryption level in crypto/tls"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
         }
       ],
       "status": "under_investigation"
@@ -18266,6 +18308,18 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-68121",
+        "description": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -27660,6 +27714,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111943",
+        "description": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111943",
+        "description": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-111943",
+        "description": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -32348,6 +32438,18 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116591",
+        "description": "github.com/klauspost/compress/zstd: klauspost/compress: Denial of Service via crafted zstd compressed input"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -42592,18 +42694,6 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-128085",
-        "description": "go.opentelemetry.io/otel/sdk: go.opentelemetry.io/otel/sdk/log: go.opentelemetry.io/otel/trace: OpenTelemetry-Go: Denial of Service via attribute truncation bypass using Unicode replacement characters"
-      },
-      "products": [
-        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1"
         }
       ],
@@ -42629,6 +42719,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-128085",
+        "description": "go.opentelemetry.io/otel/sdk: go.opentelemetry.io/otel/sdk/log: go.opentelemetry.io/otel/trace: OpenTelemetry-Go: Denial of Service via attribute truncation bypass using Unicode replacement characters"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -46378,18 +46480,6 @@
         }
       ],
       "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-137181",
-        "description": "github.com/openfga/openfga: OpenFGA: Unauthorized access via request evaluation timeouts and query caching"
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "affected"
     },
     {
       "vulnerability": {
@@ -69513,6 +69603,18 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-25679",
+        "description": "net/url: Incorrect parsing of IPv6 host literals in net/url"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -69561,6 +69663,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-25680",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service due to excessive HTML parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-25680",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service due to excessive HTML parsing"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -69601,6 +69727,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-25681",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Arbitrary code execution via Cross-Site Scripting"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-25681",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Arbitrary code execution via Cross-Site Scripting"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -69717,6 +69867,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27136",
+        "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via HTML parsing bypass"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27136",
+        "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via HTML parsing bypass"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -69789,6 +69963,18 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27139",
+        "description": "os: FileInfo can escape from a Root in golang os module"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -69850,6 +70036,18 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27142",
+        "description": "html/template: URLs in meta content attribute actions are not escaped in html/template"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
         }
       ],
       "status": "under_investigation"
@@ -69937,6 +70135,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27145",
+        "description": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-27145",
+        "description": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -70785,6 +71007,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32280",
+        "description": "crypto/x509: crypto/tls: golang: Go: Denial of Service vulnerability in certificate chain building"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32280",
+        "description": "crypto/x509: crypto/tls: golang: Go: Denial of Service vulnerability in certificate chain building"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -70857,6 +71103,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32281",
+        "description": "crypto/x509: golang: Go crypto/x509: Denial of Service via inefficient certificate chain validation"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32281",
+        "description": "crypto/x509: golang: Go crypto/x509: Denial of Service via inefficient certificate chain validation"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -70929,6 +71199,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32282",
+        "description": "golang: internal/syscall/unix: Root.Chmod can follow symlinks out of the root"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32282",
+        "description": "golang: internal/syscall/unix: Root.Chmod can follow symlinks out of the root"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -71001,6 +71295,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32283",
+        "description": "crypto/tls: golang: Go crypto/tls: Denial of Service via multiple TLS 1.3 key update messages"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32283",
+        "description": "crypto/tls: golang: Go crypto/tls: Denial of Service via multiple TLS 1.3 key update messages"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -71073,6 +71391,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32288",
+        "description": "archive/tar: golang: Go's archive/tar package: Denial of Service via maliciously-crafted archive"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32288",
+        "description": "archive/tar: golang: Go's archive/tar package: Denial of Service via maliciously-crafted archive"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -71145,7 +71487,43 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32289",
+        "description": "html/template: golang: html/template: Cross-Site Scripting (XSS) via improper context and brace depth tracking in JS template literals"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-32289",
+        "description": "html/template: golang: html/template: Cross-Site Scripting (XSS) via improper context and brace depth tracking in JS template literals"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33186",
+        "description": "google.golang.org/grpc/grpc-go: google.golang.org/grpc/authz: gRPC-Go: Authorization bypass due to improper HTTP/2 path validation"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
         }
       ],
       "status": "under_investigation"
@@ -71273,6 +71651,18 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-33810",
+        "description": "crypto/x509: golang: Go crypto/x509: Certificate validation bypass due to incorrect DNS constraint application"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-33811",
         "description": "net: golang: Go net package: Denial of Service via long CNAME response in LookupCNAME"
       },
@@ -71342,6 +71732,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33811",
+        "description": "net: golang: Go net package: Denial of Service via long CNAME response in LookupCNAME"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33811",
+        "description": "net: golang: Go net package: Denial of Service via long CNAME response in LookupCNAME"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -71458,6 +71872,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33814",
+        "description": "net/http/internal/http2: golang: golang.org/x/net: Go HTTP/2: Denial of Service via malformed SETTINGS_MAX_FRAME_SIZE frame"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33814",
+        "description": "net/http/internal/http2: golang: golang.org/x/net: Go HTTP/2: Denial of Service via malformed SETTINGS_MAX_FRAME_SIZE frame"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -71534,6 +71972,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33818",
+        "description": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33818",
+        "description": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-33818",
+        "description": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -72721,6 +73195,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39820",
+        "description": "net/mail: golang: Go net/mail: Denial of Service via crafted email inputs"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39820",
+        "description": "net/mail: golang: Go net/mail: Denial of Service via crafted email inputs"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -72829,6 +73327,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39821",
+        "description": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39821",
+        "description": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39821",
+        "description": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -72913,6 +73447,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39822",
+        "description": "golang: Go os.Root: Symlink following vulnerability allows directory traversal"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39822",
+        "description": "golang: Go os.Root: Symlink following vulnerability allows directory traversal"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -72986,6 +73544,30 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39823",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via improper URL escaping in meta tag content"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39823",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via improper URL escaping in meta tag content"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -73117,6 +73699,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39824",
+        "description": "golang.org/x/sys/windows: golang: golang.org/x/sys/windows: Data integrity issue due to string length overflow"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39824",
+        "description": "golang.org/x/sys/windows: golang: golang.org/x/sys/windows: Data integrity issue due to string length overflow"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -73201,6 +73807,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39825",
+        "description": "net/http/httputil: golang: net/http/httputil: ReverseProxy forwards hidden query parameters, potentially bypassing security controls"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39825",
+        "description": "net/http/httputil: golang: net/http/httputil: ReverseProxy forwards hidden query parameters, potentially bypassing security controls"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -73274,6 +73904,30 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39826",
+        "description": "html/template: golang: html/template: Cross-site scripting due to incorrect script tag escaping"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39826",
+        "description": "html/template: golang: html/template: Cross-site scripting due to incorrect script tag escaping"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -73309,6 +73963,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39827",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via repeated rejected channel openings"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39827",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via repeated rejected channel openings"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -73333,6 +74011,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39828",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Unauthorized command execution via discarded SSH permissions"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39828",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Unauthorized command execution via discarded SSH permissions"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -73349,6 +74051,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39829",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted public key with excessive parameters"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39829",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted public key with excessive parameters"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -73373,6 +74099,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39830",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via resource leak from unsolicited SSH responses"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39830",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via resource leak from unsolicited SSH responses"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -73397,6 +74147,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39831",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Security key bypass due to missing user presence check"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39831",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Security key bypass due to missing user presence check"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -73421,6 +74195,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39832",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to improper handling of key restrictions"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39832",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to improper handling of key restrictions"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -73442,6 +74240,30 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39833",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to unenforced key confirmation"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39833",
+        "description": "golang.org/x/crypto/ssh/agent: golang.org/x/crypto/ssh/agent: Security bypass due to unenforced key confirmation"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -73466,6 +74288,30 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39834",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service due to integer overflow in SSH channel write"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39834",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service due to integer overflow in SSH channel write"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -73493,6 +74339,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39835",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via crafted SSH certificate"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39835",
+        "description": "golang.org/x/crypto/ssh: golang: golang.org/x/crypto/ssh: Denial of Service via crafted SSH certificate"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -73577,6 +74447,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39836",
+        "description": "net: golang: Go net package: Denial of Service via NUL byte in Dial and LookupPort on Windows"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-39836",
+        "description": "net: golang: Go net package: Denial of Service via NUL byte in Dial and LookupPort on Windows"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -74178,6 +75072,18 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40898",
+        "description": "github.com/quic-go/quic-go: quic-go: Denial of Service via excessive memory allocation in HTTP/3 trailers"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -75123,6 +76029,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42499",
+        "description": "net/mail: golang: net/mail: Denial of Service via pathological email address parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42499",
+        "description": "net/mail: golang: net/mail: Denial of Service via pathological email address parsing"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -75171,6 +76101,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42502",
+        "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via unexpected HTML tree rendering"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42502",
+        "description": "golang.org/x/net/html: golang: golang.org/x/net/html: Cross-Site Scripting via unexpected HTML tree rendering"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -75255,6 +76209,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42504",
+        "description": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42504",
+        "description": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -75328,6 +76306,30 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42505",
+        "description": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42505",
+        "description": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -75387,6 +76389,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42506",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting (XSS) via arbitrary HTML parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42506",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting (XSS) via arbitrary HTML parsing"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -75460,6 +76486,30 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42507",
+        "description": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42507",
+        "description": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -75487,6 +76537,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42508",
+        "description": "golang.org/x/crypto/ssh/knownhosts: golang: golang.org/x/crypto/ssh/knownhosts: Revocation bypass via unchecked SignatureKey"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-42508",
+        "description": "golang.org/x/crypto/ssh/knownhosts: golang: golang.org/x/crypto/ssh/knownhosts: Revocation bypass via unchecked SignatureKey"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -76092,6 +77166,30 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-46595",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authorization bypass due to skipped source-address validation"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46595",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authorization bypass due to skipped source-address validation"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-46597",
         "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted AES-GCM packet decoder inputs"
       },
@@ -76101,6 +77199,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46597",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted AES-GCM packet decoder inputs"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46597",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted AES-GCM packet decoder inputs"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -76122,6 +77244,30 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46598",
+        "description": "golang.org/x/crypto/ssh/agent: golang: golang.org/x/crypto/ssh/agent: Denial of Service via malformed input"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46598",
+        "description": "golang.org/x/crypto/ssh/agent: golang: golang.org/x/crypto/ssh/agent: Denial of Service via malformed input"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
         }
       ],
       "status": "under_investigation"
@@ -76173,6 +77319,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46600",
+        "description": "golang.org/x/net/dns/dnsmessage: golang.org/x/net/dns/dnsmessage: Denial of Service via invalid DNS record parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46600",
+        "description": "golang.org/x/net/dns/dnsmessage: golang.org/x/net/dns/dnsmessage: Denial of Service via invalid DNS record parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-46600",
+        "description": "golang.org/x/net/dns/dnsmessage: golang.org/x/net/dns/dnsmessage: Denial of Service via invalid DNS record parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -80357,6 +81539,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56851",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via out-of-bounds slice error in Nickname profile"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56851",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via out-of-bounds slice error in Nickname profile"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56851",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via out-of-bounds slice error in Nickname profile"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -80373,6 +81591,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56852",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via invalid UTF-8 input"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56852",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via invalid UTF-8 input"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56852",
+        "description": "golang.org/x/text: golang.org/x/text: Denial of Service via invalid UTF-8 input"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -80465,6 +81719,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56853",
+        "description": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56853",
+        "description": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56853",
+        "description": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -80481,6 +81771,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56854",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56854",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56854",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -80502,6 +81828,42 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56855",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56855",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56855",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -80609,6 +81971,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56857",
+        "description": "os: golang: golang: Directory traversal via Windows junction handling"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56857",
+        "description": "os: golang: golang: Directory traversal via Windows junction handling"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56857",
+        "description": "os: golang: golang: Directory traversal via Windows junction handling"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -80693,6 +82091,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56858",
+        "description": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -80777,6 +82211,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859",
+        "description": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859",
+        "description": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56859",
+        "description": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -80861,6 +82331,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56860",
+        "description": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56860",
+        "description": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56860",
+        "description": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -80937,6 +82443,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56862",
+        "description": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56862",
+        "description": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56862",
+        "description": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -81030,6 +82572,42 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56866",
+        "description": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56866",
+        "description": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-56866",
+        "description": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -82485,6 +84063,18 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-63209",
+        "description": "github.com/klauspost/compress: klauspost/compress: Denial of Service via integer overflow in dictionary processing"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -86876,6 +88466,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78659",
+        "description": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78659",
+        "description": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78659",
+        "description": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -86997,6 +88623,42 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78660",
+        "description": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78660",
+        "description": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78660",
+        "description": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -87104,10 +88766,34 @@
       },
       "products": [
         {
-          "@id": "prom/prometheus:latest"
+          "@id": "prom/blackbox-exporter:v0.28.0"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service via crafted HTML input"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78661",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Denial of Service via crafted HTML input"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -87140,6 +88826,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78662",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via channel request flooding"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78662",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via channel request flooding"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78662",
+        "description": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via channel request flooding"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -87272,6 +88994,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78663",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78663",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78663",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -87360,6 +89118,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667",
+        "description": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667",
+        "description": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78667",
+        "description": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -87492,6 +89286,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669",
+        "description": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669",
+        "description": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78669",
+        "description": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -88221,6 +90051,18 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-81870",
+        "description": "github.com/open-telemetry/opentelemetry-go: OpenTelemetry-Go: Information disclosure via exporter configuration logging"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -89265,6 +91107,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84303",
+        "description": "github.com/grpc/grpc-go: gRPC-Go: RBAC policy bypass and validation evasion via mixed-case header matching"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84303",
+        "description": "github.com/grpc/grpc-go: gRPC-Go: RBAC policy bypass and validation evasion via mixed-case header matching"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -89289,6 +91155,30 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84304",
+        "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via HTTP/2 DATA Frame Fragmentation"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84304",
+        "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via HTTP/2 DATA Frame Fragmentation"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -89305,6 +91195,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84445",
+        "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via malformed RPC requests"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84445",
+        "description": "google.golang.org/grpc: gRPC-Go: Denial of Service via malformed RPC requests"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -90949,6 +92863,18 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-85280",
+        "description": "CVE-2026-85280 affecting package kubevirt-openvmm for versions less than 1.9.0-5"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -100797,6 +102723,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94439",
+        "description": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94439",
+        "description": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94439",
+        "description": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -100893,6 +102855,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94440",
+        "description": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94440",
+        "description": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94440",
+        "description": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -100978,6 +102976,42 @@
       "products": [
         {
           "@id": "postgres:17.12"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448",
+        "description": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448",
+        "description": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94448",
+        "description": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -103641,6 +105675,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030",
+        "description": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030",
+        "description": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97030",
+        "description": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -103729,6 +105799,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031",
+        "description": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031",
+        "description": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97031",
+        "description": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -103869,6 +105975,42 @@
       },
       "products": [
         {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97032",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97032",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97032",
+        "description": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification"
+      },
+      "products": [
+        {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
         }
       ],
@@ -103882,18 +106024,6 @@
       "products": [
         {
           "@id": "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864"
-        }
-      ],
-      "status": "affected"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97044",
-        "description": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion"
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
         }
       ],
       "status": "affected"
@@ -103933,6 +106063,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044",
+        "description": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044",
+        "description": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97044",
+        "description": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -104037,7 +106203,31 @@
       },
       "products": [
         {
-          "@id": "prom/prometheus:latest"
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97045",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting via improper namespace handling during HTML rendering"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97045",
+        "description": "golang.org/x/net/html: golang.org/x/net/html: Cross-Site Scripting via improper namespace handling during HTML rendering"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -104073,18 +106263,6 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97047",
-        "description": "A malicious backend returning a very large number of trailers could ca ..."
-      },
-      "products": [
-        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake"
         }
       ],
@@ -104110,6 +106288,42 @@
       "products": [
         {
           "@id": "grafana/promtail:3.6.11"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "description": "A malicious backend returning a very large number of trailers could ca ..."
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "description": "A malicious backend returning a very large number of trailers could ca ..."
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97047",
+        "description": "A malicious backend returning a very large number of trailers could ca ..."
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -104145,18 +106359,6 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "affected"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97048",
-        "description": "A maliciously-crafted Content-Type or Content-Disposition header could ..."
-      },
-      "products": [
-        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake"
         }
       ],
@@ -104185,6 +106387,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048",
+        "description": "A maliciously-crafted Content-Type or Content-Disposition header could ..."
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048",
+        "description": "A maliciously-crafted Content-Type or Content-Disposition header could ..."
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97048",
+        "description": "A maliciously-crafted Content-Type or Content-Disposition header could ..."
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -104217,18 +106455,6 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "affected"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97049",
-        "description": "A Content-Disposition header containing a small field and/or file name ..."
-      },
-      "products": [
-        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake"
         }
       ],
@@ -104257,6 +106483,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049",
+        "description": "A Content-Disposition header containing a small field and/or file name ..."
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049",
+        "description": "A Content-Disposition header containing a small field and/or file name ..."
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049",
+        "description": "A Content-Disposition header containing a small field and/or file name ..."
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -104289,18 +106551,6 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "affected"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97050",
-        "description": "When using the ReportErrorsWithLegacySemantics(true) option (always se ..."
-      },
-      "products": [
-        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake"
         }
       ],
@@ -104314,18 +106564,6 @@
       "products": [
         {
           "@id": "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864"
-        }
-      ],
-      "status": "affected"
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97053",
-        "description": "Under certain circumstances, an HTTPS proxy could observe the content  ..."
-      },
-      "products": [
-        {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
         }
       ],
       "status": "affected"
@@ -104365,6 +106603,42 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053",
+        "description": "Under certain circumstances, an HTTPS proxy could observe the content  ..."
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053",
+        "description": "Under certain circumstances, an HTTPS proxy could observe the content  ..."
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053",
+        "description": "Under certain circumstances, an HTTPS proxy could observe the content  ..."
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -104553,7 +106827,31 @@
       },
       "products": [
         {
-          "@id": "prom/prometheus:latest"
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97054",
+        "description": "net/http: golang: net/http: Denial of Service via race condition when handling oversized HTTP/1 requests"
+      },
+      "products": [
+        {
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97054",
+        "description": "net/http: golang: net/http: Denial of Service via race condition when handling oversized HTTP/1 requests"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -108544,6 +110842,18 @@
     },
     {
       "vulnerability": {
+        "name": "GHSA-gcjh-h69q-9w9g",
+        "description": "cel-go: JSON Private Fields Exposed via NativeTypes and ParseStructTag"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "GHSA-hrxh-6v49-42gf",
         "description": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities"
       },
@@ -108553,6 +110863,30 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-hrxh-6v49-42gf",
+        "description": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities"
+      },
+      "products": [
+        {
+          "@id": "prom/blackbox-exporter:v0.28.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-hrxh-6v49-42gf",
+        "description": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -108777,18 +111111,6 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        }
-      ],
-      "status": "under_investigation"
-    },
-    {
-      "vulnerability": {
-        "name": "GO-2026-5932",
-        "description": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues"
-      },
-      "products": [
-        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1"
         }
       ],
@@ -108849,7 +111171,7 @@
       },
       "products": [
         {
-          "@id": "prom/node-exporter:latest"
+          "@id": "prom/blackbox-exporter:v0.28.0"
         }
       ],
       "status": "under_investigation"
@@ -108861,7 +111183,19 @@
       },
       "products": [
         {
-          "@id": "prom/prometheus:latest"
+          "@id": "prom/node-exporter:v1.11.1"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GO-2026-5932",
+        "description": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues"
+      },
+      "products": [
+        {
+          "@id": "prom/prometheus:v3.13.1"
         }
       ],
       "status": "under_investigation"
@@ -111665,6 +113999,14 @@
       "severity": "CRITICAL"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2025-68121",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
+      "severity": "CRITICAL"
+    },
+    {
       "image": "ghcr.io/mailcow/sogo:5.12.13-1",
       "vulnerability": "CVE-2025-7458",
       "package": "libsqlite3-0",
@@ -111862,6 +114204,14 @@
       "package": "dovecot-submissiond",
       "installed": "2.3.21.1-r0",
       "fixed": "2.4.4-r0",
+      "severity": "CRITICAL"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33186",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.77.0",
+      "fixed": "1.79.3",
       "severity": "CRITICAL"
     },
     {
@@ -112653,6 +115003,14 @@
       "vulnerability": "CVE-2025-61726",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.24.12, 1.25.6",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2025-61726",
+      "package": "stdlib",
+      "installed": "v1.25.5",
       "fixed": "1.24.12, 1.25.6",
       "severity": "HIGH"
     },
@@ -115453,6 +117811,30 @@
       "vulnerability": "CVE-2026-111943",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.26.10, 1.27.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-111943",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.10, 1.27.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-111943",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.10, 1.27.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-111943",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.10, 1.27.3",
       "severity": "HIGH"
     },
@@ -118389,6 +120771,14 @@
       "vulnerability": "CVE-2026-116591",
       "package": "github.com/klauspost/compress",
       "installed": "v1.18.5",
+      "fixed": "1.20.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-116591",
+      "package": "github.com/klauspost/compress",
+      "installed": "v1.18.6",
       "fixed": "1.20.2",
       "severity": "HIGH"
     },
@@ -121950,14 +124340,6 @@
       "package": "libc6",
       "installed": "2.41-12+deb13u5",
       "fixed": "2.41-12+deb13u6",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-137181",
-      "package": "github.com/openfga/openfga",
-      "installed": "v1.18.3",
-      "fixed": "1.23.0",
       "severity": "HIGH"
     },
     {
@@ -125969,6 +128351,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-25679",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.8, 1.26.1",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-25679",
       "package": "stdlib",
@@ -126001,6 +128391,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-25681",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-25681",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-25681",
       "package": "golang.org/x/net",
@@ -126026,6 +128432,22 @@
     },
     {
       "image": "grafana/promtail:3.6.11",
+      "vulnerability": "CVE-2026-27136",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-27136",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
       "vulnerability": "CVE-2026-27136",
       "package": "golang.org/x/net",
       "installed": "v0.52.0",
@@ -126085,6 +128507,22 @@
       "vulnerability": "CVE-2026-27145",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.25.11, 1.26.4",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-27145",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.11, 1.26.4",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-27145",
+      "package": "stdlib",
+      "installed": "v1.26.1",
       "fixed": "1.25.11, 1.26.4",
       "severity": "HIGH"
     },
@@ -126329,6 +128767,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-32280",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.9, 1.26.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-32280",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.9, 1.26.2",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-32280",
       "package": "stdlib",
@@ -126377,6 +128831,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-32281",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.9, 1.26.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-32281",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.9, 1.26.2",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-32281",
       "package": "stdlib",
@@ -126421,6 +128891,22 @@
       "vulnerability": "CVE-2026-32283",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.25.9, 1.26.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-32283",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.9, 1.26.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-32283",
+      "package": "stdlib",
+      "installed": "v1.26.1",
       "fixed": "1.25.9, 1.26.2",
       "severity": "HIGH"
     },
@@ -126601,6 +129087,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33810",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.2",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/mailcow/dovecot:2.3.21.1-5",
       "vulnerability": "CVE-2026-33811",
       "package": "stdlib",
@@ -126645,6 +129139,22 @@
       "vulnerability": "CVE-2026-33811",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33811",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33811",
+      "package": "stdlib",
+      "installed": "v1.26.1",
       "fixed": "1.25.10, 1.26.3",
       "severity": "HIGH"
     },
@@ -126729,6 +129239,38 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33814",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.53.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33814",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33814",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.53.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33814",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-33814",
       "package": "golang.org/x/net",
@@ -126789,6 +129331,30 @@
       "vulnerability": "CVE-2026-33818",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-33818",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-33818",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-33818",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
       "severity": "HIGH"
     },
@@ -126929,6 +129495,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39820",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39820",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39820",
       "package": "stdlib",
@@ -127025,6 +129607,54 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39821",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.57.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39821",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39821",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.57.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39821",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-39821",
+      "package": "golang.org/x/net",
+      "installed": "v0.55.0",
+      "fixed": "0.57.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-39821",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39821",
       "package": "golang.org/x/net",
@@ -127089,6 +129719,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39822",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.12, 1.26.5, 1.27.0-rc.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39822",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.12, 1.26.5, 1.27.0-rc.2",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39822",
       "package": "stdlib",
@@ -127105,6 +129751,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39828",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39828",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39828",
       "package": "golang.org/x/crypto",
@@ -127121,6 +129783,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39829",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39829",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39829",
       "package": "golang.org/x/crypto",
@@ -127137,6 +129815,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39830",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39830",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39830",
       "package": "golang.org/x/crypto",
@@ -127153,6 +129847,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39831",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39831",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39831",
       "package": "golang.org/x/crypto",
@@ -127169,6 +129879,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39832",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39832",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-39832",
       "package": "golang.org/x/crypto",
@@ -127178,6 +129904,22 @@
     },
     {
       "image": "grafana/promtail:3.6.11",
+      "vulnerability": "CVE-2026-39835",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39835",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
       "vulnerability": "CVE-2026-39835",
       "package": "golang.org/x/crypto",
       "installed": "v0.49.0",
@@ -127237,6 +129979,22 @@
       "vulnerability": "CVE-2026-39836",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-39836",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-39836",
+      "package": "stdlib",
+      "installed": "v1.26.1",
       "fixed": "1.25.10, 1.26.3",
       "severity": "HIGH"
     },
@@ -128017,6 +130775,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-42499",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-42499",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.10, 1.26.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-42499",
       "package": "stdlib",
@@ -128073,6 +130847,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-42504",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.11, 1.26.4",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-42504",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.11, 1.26.4",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-42504",
       "package": "stdlib",
@@ -128082,6 +130872,22 @@
     },
     {
       "image": "grafana/promtail:3.6.11",
+      "vulnerability": "CVE-2026-42508",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-42508",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
       "vulnerability": "CVE-2026-42508",
       "package": "golang.org/x/crypto",
       "installed": "v0.49.0",
@@ -128217,7 +131023,39 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-46595",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-46595",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "grafana/promtail:3.6.11",
+      "vulnerability": "CVE-2026-46597",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-46597",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.52.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
       "vulnerability": "CVE-2026-46597",
       "package": "golang.org/x/crypto",
       "installed": "v0.49.0",
@@ -128277,6 +131115,46 @@
       "vulnerability": "CVE-2026-46600",
       "package": "stdlib",
       "installed": "v1.26.2",
+      "fixed": "1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-46600",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.56.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-46600",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.56.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-46600",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-46600",
+      "package": "golang.org/x/net",
+      "installed": "v0.55.0",
+      "fixed": "0.56.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-46600",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.6, 1.27.0-rc.3",
       "severity": "HIGH"
     },
@@ -129025,6 +131903,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56851",
+      "package": "golang.org/x/text",
+      "installed": "v0.31.0",
+      "fixed": "0.41.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56851",
+      "package": "golang.org/x/text",
+      "installed": "v0.35.0",
+      "fixed": "0.41.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56851",
+      "package": "golang.org/x/text",
+      "installed": "v0.38.0",
+      "fixed": "0.41.0",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-56851",
       "package": "golang.org/x/text",
@@ -129037,6 +131939,30 @@
       "vulnerability": "CVE-2026-56852",
       "package": "golang.org/x/text",
       "installed": "v0.35.0",
+      "fixed": "0.39.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56852",
+      "package": "golang.org/x/text",
+      "installed": "v0.31.0",
+      "fixed": "0.39.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56852",
+      "package": "golang.org/x/text",
+      "installed": "v0.35.0",
+      "fixed": "0.39.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56852",
+      "package": "golang.org/x/text",
+      "installed": "v0.38.0",
       "fixed": "0.39.0",
       "severity": "HIGH"
     },
@@ -129097,6 +132023,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56853",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56853",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56853",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-56853",
       "package": "stdlib",
@@ -129109,6 +132059,30 @@
       "vulnerability": "CVE-2026-56854",
       "package": "golang.org/x/crypto",
       "installed": "v0.49.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56854",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.45.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56854",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.49.0",
+      "fixed": "0.55.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56854",
+      "package": "golang.org/x/crypto",
+      "installed": "v0.52.0",
       "fixed": "0.55.0",
       "severity": "HIGH"
     },
@@ -129169,6 +132143,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56858",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56858",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56858",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-56858",
       "package": "stdlib",
@@ -129225,6 +132223,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56859",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56859",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56859",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-56859",
       "package": "stdlib",
@@ -129281,6 +132303,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56860",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56860",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56860",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-56860",
       "package": "stdlib",
@@ -129333,6 +132379,30 @@
       "vulnerability": "CVE-2026-56862",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-56862",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-56862",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-56862",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
       "severity": "HIGH"
     },
@@ -129573,6 +132643,14 @@
       "vulnerability": "CVE-2026-63209",
       "package": "github.com/klauspost/compress",
       "installed": "v1.18.3",
+      "fixed": "1.18.7",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-63209",
+      "package": "github.com/klauspost/compress",
+      "installed": "v1.18.6",
       "fixed": "1.18.7",
       "severity": "HIGH"
     },
@@ -134793,10 +137871,26 @@
       "severity": "HIGH"
     },
     {
-      "image": "prom/prometheus:latest",
+      "image": "prom/blackbox-exporter:v0.28.0",
       "vulnerability": "CVE-2026-78661",
       "package": "golang.org/x/net",
-      "installed": "v0.61.0",
+      "installed": "v0.47.0",
+      "fixed": "0.62.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78661",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.62.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78661",
+      "package": "golang.org/x/net",
+      "installed": "v0.55.0",
       "fixed": "0.62.0",
       "severity": "HIGH"
     },
@@ -134861,6 +137955,30 @@
       "vulnerability": "CVE-2026-78667",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-78667",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78667",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78667",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.9, 1.27.2",
       "severity": "HIGH"
     },
@@ -135005,6 +138123,54 @@
       "vulnerability": "CVE-2026-78669",
       "package": "stdlib",
       "installed": "v1.24.6",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-78669",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.60.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-78669",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78669",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.60.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-78669",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78669",
+      "package": "golang.org/x/net",
+      "installed": "v0.55.0",
+      "fixed": "0.60.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-78669",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.9, 1.27.2",
       "severity": "HIGH"
     },
@@ -135161,6 +138327,22 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-84304",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.77.0",
+      "fixed": "1.83.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-84304",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.81.1",
+      "fixed": "1.83.1",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-84304",
       "package": "google.golang.org/grpc",
@@ -135173,6 +138355,22 @@
       "vulnerability": "CVE-2026-84445",
       "package": "google.golang.org/grpc",
       "installed": "v1.80.0",
+      "fixed": "1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-84445",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.77.0",
+      "fixed": "1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-84445",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.81.1",
       "fixed": "1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e",
       "severity": "HIGH"
     },
@@ -135573,6 +138771,14 @@
       "vulnerability": "CVE-2026-85280",
       "package": "github.com/go-openapi/swag/yamlutils",
       "installed": "v0.25.5",
+      "fixed": "0.27.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-85280",
+      "package": "github.com/go-openapi/swag/yamlutils",
+      "installed": "v0.26.0",
       "fixed": "0.27.1",
       "severity": "HIGH"
     },
@@ -137521,6 +140727,30 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97031",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97031",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97031",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.26.9, 1.27.2",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-97031",
       "package": "stdlib",
@@ -137533,22 +140763,6 @@
       "vulnerability": "CVE-2026-97044",
       "package": "stdlib",
       "installed": "v1.27.3",
-      "fixed": "1.26.12, 1.27.5",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-97044",
-      "package": "golang.org/x/net",
-      "installed": "v0.62.0",
-      "fixed": "0.64.0",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-97044",
-      "package": "stdlib",
-      "installed": "v1.27.4",
       "fixed": "1.26.12, 1.27.5",
       "severity": "HIGH"
     },
@@ -137601,6 +140815,54 @@
       "severity": "HIGH"
     },
     {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97044",
+      "package": "golang.org/x/net",
+      "installed": "v0.47.0",
+      "fixed": "0.64.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97044",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97044",
+      "package": "golang.org/x/net",
+      "installed": "v0.52.0",
+      "fixed": "0.64.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97044",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97044",
+      "package": "golang.org/x/net",
+      "installed": "v0.55.0",
+      "fixed": "0.64.0",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97044",
+      "package": "stdlib",
+      "installed": "v1.26.5",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
       "image": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2",
       "vulnerability": "CVE-2026-97044",
       "package": "golang.org/x/net",
@@ -137641,14 +140903,6 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-97048",
-      "package": "stdlib",
-      "installed": "v1.27.4",
-      "fixed": "1.26.12, 1.27.5",
-      "severity": "HIGH"
-    },
-    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake",
       "vulnerability": "CVE-2026-97048",
       "package": "stdlib",
@@ -137669,6 +140923,30 @@
       "vulnerability": "CVE-2026-97048",
       "package": "stdlib",
       "installed": "v1.26.2",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97048",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97048",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97048",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.12, 1.27.5",
       "severity": "HIGH"
     },
@@ -137689,14 +140967,6 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-97049",
-      "package": "stdlib",
-      "installed": "v1.27.4",
-      "fixed": "1.26.12, 1.27.5",
-      "severity": "HIGH"
-    },
-    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake",
       "vulnerability": "CVE-2026-97049",
       "package": "stdlib",
@@ -137717,6 +140987,30 @@
       "vulnerability": "CVE-2026-97049",
       "package": "stdlib",
       "installed": "v1.26.2",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97049",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97049",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97049",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.12, 1.27.5",
       "severity": "HIGH"
     },
@@ -137737,14 +141031,6 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-97050",
-      "package": "stdlib",
-      "installed": "v1.27.4",
-      "fixed": "1.27.5",
-      "severity": "HIGH"
-    },
-    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/loki:3.7.10-nix-flake",
       "vulnerability": "CVE-2026-97050",
       "package": "stdlib",
@@ -137757,14 +141043,6 @@
       "vulnerability": "CVE-2026-97053",
       "package": "stdlib",
       "installed": "v1.27.3",
-      "fixed": "1.26.12, 1.27.5",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "vulnerability": "CVE-2026-97053",
-      "package": "stdlib",
-      "installed": "v1.27.4",
       "fixed": "1.26.12, 1.27.5",
       "severity": "HIGH"
     },
@@ -137789,6 +141067,30 @@
       "vulnerability": "CVE-2026-97053",
       "package": "stdlib",
       "installed": "v1.26.2",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "CVE-2026-97053",
+      "package": "stdlib",
+      "installed": "v1.25.5",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/node-exporter:v1.11.1",
+      "vulnerability": "CVE-2026-97053",
+      "package": "stdlib",
+      "installed": "v1.26.1",
+      "fixed": "1.26.12, 1.27.5",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "CVE-2026-97053",
+      "package": "stdlib",
+      "installed": "v1.26.5",
       "fixed": "1.26.12, 1.27.5",
       "severity": "HIGH"
     },
@@ -138061,6 +141363,22 @@
       "vulnerability": "GHSA-hrxh-6v49-42gf",
       "package": "google.golang.org/grpc",
       "installed": "v1.80.0",
+      "fixed": "1.82.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/blackbox-exporter:v0.28.0",
+      "vulnerability": "GHSA-hrxh-6v49-42gf",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.77.0",
+      "fixed": "1.82.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "prom/prometheus:v3.13.1",
+      "vulnerability": "GHSA-hrxh-6v49-42gf",
+      "package": "google.golang.org/grpc",
+      "installed": "v1.81.1",
       "fixed": "1.82.1",
       "severity": "HIGH"
     },

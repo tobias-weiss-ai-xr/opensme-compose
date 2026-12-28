@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:afd56876-6a30-4f36-aeb9-38ab06d47b19",
+  "serialNumber": "urn:uuid:7d2a299b-885d-4a6a-8002-fa9dc40b283a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T12:48:03.725363+00:00",
+    "timestamp": "2026-12-28T14:09:57.432151+00:00",
     "tools": [
       {
         "type": "application",
@@ -442,21 +442,6 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake",
-      "bom-ref": "f88f60f8aa44142e",
-      "properties": [
-        {
-          "name": "openSME:image",
-          "value": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/grafana:13.3.1-nix-flake"
-        },
-        {
-          "name": "openSME:digest",
-          "value": "-"
-        }
-      ]
-    },
-    {
-      "type": "container",
       "name": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1",
       "bom-ref": "dfc2961a8226e9923d80f706bfbcbf59938c541844034df415bab4d0ac19b7ae",
       "properties": [
@@ -844,12 +829,12 @@
     },
     {
       "type": "container",
-      "name": "prom/node-exporter:latest",
-      "bom-ref": "d12e0315c7624a42",
+      "name": "prom/node-exporter:v1.11.1",
+      "bom-ref": "7bc4d2b62ef2ad2b",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "prom/node-exporter:latest"
+          "value": "prom/node-exporter:v1.11.1"
         },
         {
           "name": "openSME:digest",
@@ -859,12 +844,12 @@
     },
     {
       "type": "container",
-      "name": "prom/prometheus:latest",
-      "bom-ref": "d1c7d570d195c9fd",
+      "name": "prom/prometheus:v3.13.1",
+      "bom-ref": "e54dd7f2b16b0eed",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "prom/prometheus:latest"
+          "value": "prom/prometheus:v3.13.1"
         },
         {
           "name": "openSME:digest",
