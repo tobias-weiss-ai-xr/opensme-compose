@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # nix/ — Nix-built stack images
 
-This directory defines four container images with Nix (`pkgs.dockerTools`,
+This directory defines seven container images with Nix (`pkgs.dockerTools`,
 `streamLayeredImage`):
 
 | Package | Image / tag | Source | What it replaces |
@@ -14,6 +14,9 @@ This directory defines four container images with Nix (`pkgs.dockerTools`,
 | `vc-room` | `vc-room:1.0.0` | `images/vc-room/` (Flask + vendored LiveKit SDK) | `images/vc-room/Dockerfile` build |
 | `portal` | `portal:0.1.0` | `portal/` (Rust, opensme-portal crate) | `portal/Dockerfile` build |
 | `calrs` | `calrs:1.6.0-openSME` | upstream `olivierlambert/calrs` v1.6.0 + `images/calrs/patches/0001..0005` | `images/calrs/Dockerfile` build |
+| `grafana` | `grafana:13.3.1-nix-flake` | nixpkgs `grafana` (Go toolchain patched) | `grafana/grafana:11.6.0` |
+| `loki` | `loki:3.7.10-nix-flake` | nixpkgs `grafana-loki` (Go toolchain patched) | `grafana/loki:3.0.0` |
+| `limesurvey` | `limesurvey:6.17.19-260832-nix-flake` | LimeSurvey 6.17.19 upstream tag on nixpkgs PHP 8.4/httpd | `martialblog/limesurvey:6.17.18-261119-apache` |
 
 ## Building from this flake
 

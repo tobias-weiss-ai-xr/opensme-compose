@@ -38,6 +38,16 @@
           portal = pkgs.callPackage ./portal.nix { srcRoot = ./..; inherit rustPkgs; };
           calrs = pkgs.callPackage ./calrs.nix { inherit rustPkgs; };
 
+          # Fleet monitoring images (nixpkgs builds — Go toolchain CVE debt
+          # in the upstream tags clears with the patched nixpkgs build).
+          grafana = pkgs.callPackage ./grafana.nix { };
+          loki = pkgs.callPackage ./loki.nix { };
+
+          # Survey stack: upstream LS tag on nixpkgs PHP/httpd (libxml2 CVE
+          # debt clears — nixpkgs libxml2 is patched, the debian base of
+          # martialblog/limesurvey is not).
+          limesurvey = pkgs.callPackage ./limesurvey.nix { };
+
           default = self.packages.${system}.opencloud;
         };
 
