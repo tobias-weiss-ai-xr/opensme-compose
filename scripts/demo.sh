@@ -27,17 +27,10 @@
 
 set -euo pipefail
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
-info()  { echo -e "${BLUE}[INFO]${NC} $1"; }
-ok()    { echo -e "${GREEN}[OK]${NC}   $1"; }
-warn()  { echo -e "${YELLOW}[WARN]${NC} $1"; }
-err()   { echo -e "${RED}[ERR]${NC}  $1"; }
+# Shared demo plumbing (colors, log helpers, pw(), chain builder)
+SCRIPT_DIR_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/demo-common.sh
+source "$SCRIPT_DIR_SELF/demo-common.sh"
 
 # ── Parse flags FIRST so --help works ──────────
 FORCE_ENV=false
@@ -108,21 +101,8 @@ cd "$PROJECT_DIR"
 
 # Array (not string): each -f must stay its own argv element — quoting a
 # flat string would pass the whole flag list as ONE argument.
-# Chain order: base → IdP → opencloud → website (when on) → demo profile
-# LAST (its overrides — resources, labels, commands — must win).
 # Defined BEFORE the dry-run branch so the plan can print the real chain.
-# WEB_TLS_RESOLVER: the demo edge is the IN-REPO one (compose-edge.yml,
-# resolver `letsencrypt`) — the cms/web labels default to the fleet-edge
-# name (mytlschallenge) and Traefik drops routers naming an unknown
-# resolver (www.* would 404).
-CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml)
-PROFILE_FLAGS=(--profile standalone)
-if [[ "$WITH_WEBSITE" == true ]]; then
-  CF+=(-f services/cms.yml -f services/web.yml)
-  PROFILE_FLAGS+=(--profile cms --profile www)
-fi
-CF+=(-f profiles/demo.dev.yml)
-export WEB_TLS_RESOLVER=letsencrypt
+demo_build_chain "profiles/demo.dev.yml" "$WITH_WEBSITE"
 
 # ── Dry run: plan only, zero side effects ─────
 # Mirrors scripts/bootstrap.sh --dry-run: show the compose chain, profile
@@ -141,13 +121,7 @@ if [[ "$DRY_RUN" == true ]]; then
 fi
 
 # ── Generate .env if not exists ───────────────
-# Random password generator (needed by the generation block below AND the
-# upgrade-append block — must be defined unconditionally)
-# openssl rand -base64 is ~1/600 likely to produce a digit-less string, which
-# Zitadel's setup REJECTS (password complexity policy: HasNumber) — CI hit
-# `migration failed … HasNumber` once. Guarantee at least one digit so boot
-# is deterministic.
-pw() { local p; p=$(openssl rand -base64 24 | tr -d '\n'); case "$p" in *[0-9]*) ;; *) p="${p}9" ;; esac; printf '%s' "$p"; }
+# Random password generator lives in scripts/demo-common.sh (pw()).
 
 if [[ "$FORCE_ENV" == true ]] || [[ ! -f .env ]]; then
   info "Generating .env with random passwords..."

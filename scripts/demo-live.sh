@@ -30,19 +30,10 @@
 
 set -euo pipefail
 
-# Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-NC='\033[0m'
-
-info()  { echo -e "${BLUE}[INFO]${NC} $1"; }
-ok()    { echo -e "${GREEN}[OK]${NC}   $1"; }
-warn()  { echo -e "${YELLOW}[WARN]${NC} $1"; }
-err()   { echo -e "${RED}[ERR]${NC}  $1"; }
-step()  { echo -e "${CYAN}── ${1} ──${NC}"; }
+# Shared demo plumbing (colors, log helpers, pw(), chain builder)
+SCRIPT_DIR_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/demo-common.sh
+source "$SCRIPT_DIR_SELF/demo-common.sh"
 
 # ── Prerequisites ──────────────────────────────────
 step "Checking prerequisites"
@@ -259,24 +250,7 @@ done
 # ── Build and start ─────────────────────────────────
 step "Building and starting openSME (live demo)"
 
-# The live-demo edge is the IN-REPO one (compose-edge.yml, ACME resolver
-# `letsencrypt` — production CA via TRAEFIK_ACME_CA_SERVER above). The
-# cms/web www vhost labels default to the fleet-edge resolver name
-# (`mytlschallenge`); a router naming an unknown resolver is dropped and
-# the storefront 404s.
-export WEB_TLS_RESOLVER=letsencrypt
-
-CF=(-f docker-compose.yml -f idm/zitadel.yml -f opencloud/opencloud.yml)
-# `standalone` activates the in-stack Traefik edge (compose-edge.yml gates
-# it on that profile — the dormant-profile trap: without the flag compose
-# `config` succeeds but NO edge boots, ports 80/443 dead). cms + www
-# activate the website tier (cms/cms-rest carry [cms], web carries [www]).
-PROFILE_FLAGS=(--profile standalone)
-if [[ "$WITH_WEBSITE" == true ]]; then
-  CF+=(-f services/cms.yml -f services/web.yml)
-  PROFILE_FLAGS+=(--profile cms --profile www)
-fi
-CF+=(-f profiles/demo.live.yml)
+demo_build_chain "profiles/demo.live.yml" "$WITH_WEBSITE"
 
 info "Compose files:"
 for f in "${CF[@]}"; do

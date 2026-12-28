@@ -301,21 +301,26 @@ def main() -> int:
     # ── 7. demo: the storefront is the demo's front door ─────────
     room.info("Check 7: demo.sh boots the website tier (default ON)")
     demo = (ROOT / "scripts" / "demo.sh").read_text()
+    common = (ROOT / "scripts" / "demo-common.sh").read_text()
     check("WITH_WEBSITE=true" in demo,
           "demo.sh defaults WITH_WEBSITE=true (the storefront is what an "
           "SME evaluator clicks first)")
     check("--no-website" in demo,
           "demo.sh takes --no-website (the website tier is opt-out, "
           "not opt-in)")
-    check("services/cms.yml" in demo and "services/web.yml" in demo,
-          "demo.sh adds cms + web fragments to the demo compose chain")
-    check("--profile cms --profile www" in demo,
-          "demo.sh activates all three profiles (standalone cms www — "
-          "missing cms/www leaves the tier silently dormant)")
-    check("export WEB_TLS_RESOLVER=letsencrypt" in demo,
-          "demo.sh exports WEB_TLS_RESOLVER=letsencrypt (the demo edge is "
-          "the in-repo one — the fleet-default resolver name would make "
-          "Traefik drop the www routers)")
+    check("demo-common.sh" in demo,
+          "demo.sh sources the shared demo plumbing (scripts/"
+          "demo-common.sh — chain builder + pw() + log helpers)")
+    check("services/cms.yml" in common and "services/web.yml" in common
+          and "--profile cms --profile www" in common
+          and "PROFILE_FLAGS=(--profile standalone)" in common,
+          "demo-common.sh builds the chain with cms + web fragments and "
+          "all three profiles (standalone cms www — missing cms/www leaves "
+          "the tier silently dormant)")
+    check("export WEB_TLS_RESOLVER=letsencrypt" in common,
+          "demo-common.sh exports WEB_TLS_RESOLVER=letsencrypt (both demo "
+          "edges are the in-repo one — the fleet-default resolver name "
+          "would make Traefik drop the www routers)")
     for var in ("CMS_ADMIN_EMAIL", "CMS_ADMIN_PASSWORD", "WEB_CMS_EMAIL",
                 "WEB_CMS_PASSWORD", "WEB_COMPANY_NAME", "CMS_CONTACT_EMAIL"):
         check(re.search(rf"^{var}=", demo, re.M) is not None,
@@ -336,21 +341,20 @@ def main() -> int:
     check("WITH_WEBSITE=true" in live and "--no-website" in live,
           "demo-live.sh boots the website tier by default (--no-website "
           "skips) — the public demo shows the storefront")
-    check("services/cms.yml" in live and "services/web.yml" in live
-          and "--profile cms --profile www" in live,
-          "demo-live.sh adds cms + web fragments with all three profiles")
-    check("PROFILE_FLAGS=(--profile standalone)" in live,
-          "demo-live.sh activates the standalone edge profile (compose-edge "
-          "gates traefik on it — without the flag NO edge boots, ports 80/443 "
-          "dead: the dormant-profile trap)")
+    check("demo-common.sh" in live,
+          "demo-live.sh sources the shared demo plumbing (scripts/"
+          "demo-common.sh — the live chain differs only in the overlay: "
+          "demo.live.yml)")
+    check('demo_build_chain "profiles/demo.live.yml"' in live,
+          "demo-live.sh builds its chain through demo-common.sh with the "
+          "demo.live.yml overlay")
     for var in ("CMS_ADMIN_EMAIL", "CMS_ADMIN_PASSWORD", "WEB_CMS_EMAIL",
                 "WEB_CMS_PASSWORD", "WEB_COMPANY_NAME", "CMS_CONTACT_EMAIL"):
         check(re.search(rf"^{var}=", live, re.M) is not None,
               f"demo-live.sh generates {var} in the .env heredoc (cms-seed "
               "needs the CMS logins on first boot)")
-    check("export WEB_TLS_RESOLVER=letsencrypt" in live,
-          "demo-live.sh exports WEB_TLS_RESOLVER=letsencrypt (its own edge "
-          "is the in-repo one with production CA)")
+    # WEB_TLS_RESOLVER for demo-live is covered by the demo-common.sh
+    # check above (same export serves both demo edges).
     check("www.${OPENSME_DOMAIN}" in live,
           "demo-live.sh checks + prints the www.<domain> DNS row and URL")
     check("CMS_SEED_ENV_FILE" in live and "bootstrap/cms-seed.sh" in live,
