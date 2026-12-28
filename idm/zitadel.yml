@@ -20,7 +20,7 @@ x-service-defaults: &service-defaults
 services:
   zitadel:
     <<: *service-defaults
-    image: ${ZITADEL_IMAGE:-ghcr.io/zitadel/zitadel:v4.20.7}
+    image: ${ZITADEL_IMAGE:-ghcr.io/zitadel/zitadel:v4.23.2}
     container_name: opensme-zitadel
     # 2026-12-15: pin the numeric UID the process actually runs as. The image
     # declares User: zitadel (a NAME) that is not resolvable in the container's
@@ -207,7 +207,7 @@ services:
 # provisioning step, idempotent across re-boots.
   zitadel-login:
     <<: *service-defaults
-    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/zitadel/zitadel-login:v4.20.7}
+    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/zitadel/zitadel-login:v4.23.2}
     container_name: opensme-zitadel-login
     # numeric UID the process runs as (nextjs = 1001); the image's name-User
     # is not resolvable in the container passwd on runc hosts — same class as

@@ -22,7 +22,7 @@ invoiceninja-web	nginx:alpine	25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e72339
 invoiceninja-worker	invoiceninja-pg:5	f8a6ce75297f14cc82829fb78081ae01cd673a14a7f5f1f60f2244aa53a64ab5	local-build
 limesurvey	martialblog/limesurvey:6.17.18-261119-apache	47a0e31b61b293aea7ded85b6a0e040ea375c8830653c99a8e43da74a87f8221	upstream
 limesurvey-cloud-sync	rclone/rclone:latest	62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134	upstream
-litellm	ghcr.io/berriai/litellm:v1.108.21	3feea1510aece7a1a867268a802559a800d3eaad56bd658fd4f917c15cac70e1	upstream
+litellm	ghcr.io/berriai/litellm:v1.108.35	131a01b2ca3ae85d279c5d99b5e97de4aceaee3167d15de8fd344baef80d3556	upstream
 memcached-mailcow	memcached:alpine	6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32	upstream
 mysql-mailcow	mariadb:10.11	c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71	upstream
 netfilter-mailcow	ghcr.io/mailcow/netfilter:1.67	0a43e9918bff57da13788abe1d69693f77e5e46dfaff2667d97300a1d2aa9d22	upstream
@@ -39,7 +39,7 @@ openwebui	ghcr.io/open-webui/open-webui:v0.14.3	49abb55aed2a250949a39c37078a997b
 paperless-cloud-sync	rclone/rclone:latest	62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134	upstream
 paperless-gotenberg	gotenberg/gotenberg:latest	bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d	upstream
 paperless-ngx	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc	69b5c95caa040efa68b2333258c3ab68ad587e84cfeee2f5981cdac01900d394	owned
-paperless-tika	apache/tika:latest	12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864	upstream
+paperless-tika	apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864	12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864	upstream
 paperless-xoauth-sidecar	ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc	69b5c95caa040efa68b2333258c3ab68ad587e84cfeee2f5981cdac01900d394	owned
 php-fpm-mailcow	ghcr.io/mailcow/phpfpm:8.2.36-1	a922ba78c485f658f8181a552ec009ea35d9a5f448cc13b881835ffb19e7ff9c	upstream
 pipeline	ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0	8afa8deb66a226565a12ab93f1145306ec6b90194cfcbdc61ba6d85e0b8d2530	owned
@@ -70,8 +70,8 @@ web	opensme/web:0.1.0	78f10f10768db35b6b7c9b76b0aa0a5a0b69a5f85b9f6bb0aec0158549
 worldoffice-coauthoring	registry.openedusuite.org/world-office/coauthoring-service:latest	-	upstream
 worldoffice-collaboration	registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix	5c4170cfdad3b535e3b964c827dbfaba01c0045c1f20eb7b3336114f3133e239	owned
 worldoffice-docserver	registry.openedusuite.org/world-office/docserver:latest	-	upstream
-zitadel	ghcr.io/zitadel/zitadel:v4.20.7	8afcc157c0b9ba233cfe73fbd10903f35cc89c7ba6c926cd3992696046167b0c	upstream
-zitadel-login	ghcr.io/zitadel/zitadel-login:v4.20.7	bd2e5dc03e638bd8c8185fe790da42208c5318b29534f4bc1a334dc258ce2f3d	upstream
+zitadel	ghcr.io/zitadel/zitadel:v4.23.2	4faf6b9c782592d2292f608baa730b9f93d24bba0104d0eb77475e7f6be95323	upstream
+zitadel-login	ghcr.io/zitadel/zitadel-login:v4.23.2	a1fb209813750e6ca03b04d204c90c854d9b41ad3faa9951895ad9dc493873bf	upstream
 edge-traefik	traefik:v2.11	-	host-infra
 log-shipper	grafana/promtail:3.6.11	-	host-infra
 metrics-exporter	prom/node-exporter:latest	-	host-infra

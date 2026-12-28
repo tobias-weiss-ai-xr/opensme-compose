@@ -21,12 +21,12 @@
   "components": [
     {
       "type": "container",
-      "name": "apache/tika:latest",
+      "name": "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864",
       "bom-ref": "12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "apache/tika:latest"
+          "value": "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864"
         },
         {
           "name": "openSME:digest",
@@ -66,16 +66,16 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/berriai/litellm:v1.108.21",
-      "bom-ref": "3feea1510aece7a1a867268a802559a800d3eaad56bd658fd4f917c15cac70e1",
+      "name": "ghcr.io/berriai/litellm:v1.108.35",
+      "bom-ref": "131a01b2ca3ae85d279c5d99b5e97de4aceaee3167d15de8fd344baef80d3556",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/berriai/litellm:v1.108.21"
+          "value": "ghcr.io/berriai/litellm:v1.108.35"
         },
         {
           "name": "openSME:digest",
-          "value": "3feea1510aece7a1a867268a802559a800d3eaad56bd658fd4f917c15cac70e1"
+          "value": "131a01b2ca3ae85d279c5d99b5e97de4aceaee3167d15de8fd344baef80d3556"
         }
       ]
     },
@@ -528,31 +528,31 @@
     },
     {
       "type": "container",
-      "name": "ghcr.io/zitadel/zitadel-login:v4.20.7",
-      "bom-ref": "bd2e5dc03e638bd8c8185fe790da42208c5318b29534f4bc1a334dc258ce2f3d",
+      "name": "ghcr.io/zitadel/zitadel-login:v4.23.2",
+      "bom-ref": "a1fb209813750e6ca03b04d204c90c854d9b41ad3faa9951895ad9dc493873bf",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/zitadel/zitadel-login:v4.20.7"
+          "value": "ghcr.io/zitadel/zitadel-login:v4.23.2"
         },
         {
           "name": "openSME:digest",
-          "value": "bd2e5dc03e638bd8c8185fe790da42208c5318b29534f4bc1a334dc258ce2f3d"
+          "value": "a1fb209813750e6ca03b04d204c90c854d9b41ad3faa9951895ad9dc493873bf"
         }
       ]
     },
     {
       "type": "container",
-      "name": "ghcr.io/zitadel/zitadel:v4.20.7",
-      "bom-ref": "8afcc157c0b9ba233cfe73fbd10903f35cc89c7ba6c926cd3992696046167b0c",
+      "name": "ghcr.io/zitadel/zitadel:v4.23.2",
+      "bom-ref": "4faf6b9c782592d2292f608baa730b9f93d24bba0104d0eb77475e7f6be95323",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "ghcr.io/zitadel/zitadel:v4.20.7"
+          "value": "ghcr.io/zitadel/zitadel:v4.23.2"
         },
         {
           "name": "openSME:digest",
-          "value": "8afcc157c0b9ba233cfe73fbd10903f35cc89c7ba6c926cd3992696046167b0c"
+          "value": "4faf6b9c782592d2292f608baa730b9f93d24bba0104d0eb77475e7f6be95323"
         }
       ]
     },

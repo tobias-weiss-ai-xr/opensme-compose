@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T19:53:42.608307+00:00",
-  "inventory_digest": "4e440d854ed4da4c0541d41dc024e947a54c933e31158fb0de72fb8412243cb0",
+  "generated_at": "2026-12-28T06:22:12.053578+00:00",
+  "inventory_digest": "3c857aa3c186b965c3c45630ed41daffb75bb3bcef4e8e3ff3f7d8874ffc324d",
   "summary": {
     "total_images": 74,
     "scanned": 72,
@@ -9,28 +9,28 @@
     "local_build_skipped": 2
   },
   "pinning": {
-    "digest_pinned": 71,
+    "digest_pinned": 72,
     "tagged": 51,
-    "allowlisted": 20,
+    "allowlisted": 19,
     "fail": 0
   },
   "cve_totals": {
-    "CRITICAL": 109,
-    "HIGH": 3762,
-    "MEDIUM": 10740,
-    "LOW": 7854,
-    "UNKNOWN": 1116
+    "CRITICAL": 110,
+    "HIGH": 3775,
+    "MEDIUM": 10738,
+    "LOW": 7845,
+    "UNKNOWN": 1114
   },
   "images": {
-    "apache/tika:latest": {
-      "pin": "allowlisted",
+    "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864": {
+      "pin": "digest-pinned",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "source": "upstream",
       "cve_tally": {
-        "HIGH": 2,
-        "MEDIUM": 125,
+        "HIGH": 12,
+        "MEDIUM": 138,
         "LOW": 6
       }
     },
@@ -61,15 +61,15 @@
         "UNKNOWN": 18
       }
     },
-    "ghcr.io/berriai/litellm:v1.108.21": {
+    "ghcr.io/berriai/litellm:v1.108.35": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "source": "upstream",
       "cve_tally": {
-        "MEDIUM": 8,
-        "LOW": 4
+        "MEDIUM": 4,
+        "HIGH": 1
       }
     },
     "ghcr.io/dkluhzeb/crap-cms:0.1.0-alpha.9": {
@@ -444,29 +444,29 @@
         "LOW": 14
       }
     },
-    "ghcr.io/zitadel/zitadel-login:v4.20.7": {
+    "ghcr.io/zitadel/zitadel-login:v4.23.2": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "source": "upstream",
       "cve_tally": {
-        "HIGH": 30,
-        "MEDIUM": 26,
-        "LOW": 9,
-        "UNKNOWN": 2
+        "HIGH": 26,
+        "MEDIUM": 13,
+        "LOW": 4
       }
     },
-    "ghcr.io/zitadel/zitadel:v4.20.7": {
+    "ghcr.io/zitadel/zitadel:v4.23.2": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
       "source": "upstream",
       "cve_tally": {
-        "MEDIUM": 4,
-        "UNKNOWN": 1,
-        "HIGH": 1
+        "MEDIUM": 6,
+        "CRITICAL": 1,
+        "HIGH": 7,
+        "UNKNOWN": 1
       }
     },
     "gotenberg/gotenberg:latest": {

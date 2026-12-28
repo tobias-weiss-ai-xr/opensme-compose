@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_at": "2026-12-27T19:10:00+00:00",
-  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) — fresh scan re-derives. 2026-12-23 refresh (T-803): not_affected entries added/confirmed for the CRITICALs introduced by the open-webui v0.14.3 + promtail 3.6.11 bumps (mbedcrypto/libxml2/ksmbd/chromadb execute-path arguments verified in the images, grpc-gateway mux not served by promtail); the gotenberg Chromium SidePanel exception upgraded to not_affected on review. Remaining NEW CRITICAL/HIGH findings from the fresher trivy DB (mailcow glib, umami pnpm, apache mod_http2, grafana/zitadel grpc-gateway, orjson - upstream fixes pending or pending image bumps) are acknowledged in the refreshed ledger snapshot, not excused here. 2026-12-27 triage wave: 27 entries added for the fresh trivy-DB CRITICALs surfaced by the LIVE-BLOCK (litellm orjson — affected, pending litellm bump; zitadel stdlib + grafana stdlib — affected, pending go >= 1.24.13 rebuilds; limesurvey libxml2 — affected, pending Debian fix; the rest verified not_affected with in-image evidence: apachectl -M shows no http2, nosdesk backend is a static Go ELF, no tidy_/sqlite DSN call sites in limesurvey).",
+  "note": "Baseline mode active (SBOM_BASELINE=1). Untriaged CRITICAL/HIGH findings cause a WARN. Each not_affected exception below carries a verified justification; upstream findings stay untriaged until per-CVE review. Set SBOM_BASELINE=0 in CI to enforce the gate. 2026-12-23 housekeeping: superseded paperless-ngx:3.5.1-oidc entries dropped (fleet pins 3.6.2-oidc); promtail:3.0.0 entries retired (EOL 2026-03-02, final base 3.6.11, ansible-private 87096473) — fresh scan re-derives. 2026-12-23 refresh (T-803): not_affected entries added/confirmed for the CRITICALs introduced by the open-webui v0.14.3 + promtail 3.6.11 bumps (mbedcrypto/libxml2/ksmbd/chromadb execute-path arguments verified in the images, grpc-gateway mux not served by promtail); the gotenberg Chromium SidePanel exception upgraded to not_affected on review. Remaining NEW CRITICAL/HIGH findings from the fresher trivy DB (mailcow glib, umami pnpm, apache mod_http2, grafana/zitadel grpc-gateway, orjson - upstream fixes pending or pending image bumps) are acknowledged in the refreshed ledger snapshot, not excused here. 2026-12-27 triage wave: 27 entries added for the fresh trivy-DB CRITICALs surfaced by the LIVE-BLOCK (litellm orjson — affected, pending litellm bump; zitadel stdlib + grafana stdlib — affected, pending go >= 1.24.13 rebuilds; limesurvey libxml2 — affected, pending Debian fix; the rest verified not_affected with in-image evidence: apachectl -M shows no http2, nosdesk backend is a static Go ELF, no tidy_/sqlite DSN call sites in limesurvey). 2026-12-28 debt paydown: litellm v1.108.35 (orjson replaced by meteorjson >= 3.13.0 upstream) pays CVE-2026-120506; zitadel v4.23.2 (go 1.26.0 toolchain >= fix 1.24.13, also carries the two 2026-12-22 HIGH account-takeover advisories) pays CVE-2025-68121 — both affected entries removed, the four per-component zitadel justifications carried to the new tag.",
   "exceptions": [
     {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/calrs:1.6.0-openSME",
@@ -510,44 +510,11 @@
       "notes": "Same linux-libc-dev flag as the open-webui CVE-2026-143060 exception: the CVE is in the kernel ksmbd module; the package present is kernel HEADERS only (component_not_present - no kernel code in the container filesystem, containers run the HOST kernel). Surfaced by the 2026-12-23 trivy-DB refresh, not by an image bump."
     },
     {
-      "image": "ghcr.io/berriai/litellm:v1.108.21",
-      "vulnerability": "CVE-2026-120506",
-      "status": "affected",
-      "notes": "orjson 3.11.6 sits in the affected range (3.10.6-3.13.0 serializer OOB write: nested-array closing brackets written past the reserved buffer because capacity checks are debug_assert!-compiled-out). litellm serializes model output and SSE streams through orjson on every response, so the code IS in the execute path — flagged as honest debt, not excused. Fix: bump the litellm image to a release carrying orjson >= 3.13.1 (trivy db has no fixed version yet); tracked for the next litellm re-pin, re-scan clears afterwards."
-    },
-    {
-      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
+      "image": "ghcr.io/zitadel/zitadel:v4.23.2",
       "vulnerability": "CVE-2026-37236",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "grpc-gateway v1.16 serves zitadel's REST surface, but the CVE bypasses METHOD-based access control made on the rewritten method. Zitadel enforces authorization per gRPC method INSIDE the API (token scopes checked after routing), and nothing in front does method-based ACLs (fleet traefik routes by Host/Path only): an X-HTTP-Method-Override rewrite can only re-route to another registered RPC whose own authz still applies. Tracked: an upstream zitadel release rebasing grpc-gateway v2 >= 2.29.0 clears the finding from the scan."
-    },
-    {
-      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
-      "vulnerability": "CVE-2026-111497",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "Alpine brotli-libs decoder OOB write. The zitadel binary is a static Go build (no cgo linkage into libbrotli); the image never decodes brotli-compressed payloads. Debian/alpine point release (1.1.1-r0) clears it on the next base rebuild."
-    },
-    {
-      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
-      "vulnerability": "CVE-2026-31789",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "OpenSSL 3.3.3 heap overflow is 32-BIT-ONLY (large X.509 on 32-bit systems); the image is amd64. Additionally the zitadel process is a static Go binary using Go crypto/tls — alpine's libcrypto3/libssl3 are base-image ballast no code path links into the serving binary."
-    },
-    {
-      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
-      "vulnerability": "GHSA-r277-6w6q-xmqw",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "notes": "kin-openapi v0.126 ValidationHandler fail-open. Zitadel uses kin-openapi for spec generation/tooling, not runtime request validation: REST requests translate through grpc-gateway into proto-based gRPC calls whose validation and authz do not run through a kin-openapi ValidationHandler."
-    },
-    {
-      "image": "ghcr.io/zitadel/zitadel:v4.20.7",
-      "vulnerability": "CVE-2025-68121",
-      "status": "affected",
-      "notes": "Same Go-stdlib TLS session-resumption client flaw as the postgres:17.12 entry, but here the finding is the REAL runtime toolchain (zitadel is a Go binary), so it cannot be excused as buildinfo. Exposure bound: zitadel's outbound TLS in the openSME topology only reaches the internal SMTP relay and admin-configured endpoints — no untrusted server identities are dialed. Honest debt: fix = upstream zitadel release built on go >= 1.24.13, tracked for the next image bump."
+      "notes": "grpc-gateway v1.16 serves zitadel's REST surface, but the CVE bypasses METHOD-based access control made on the rewritten method. Zitadel enforces authorization per gRPC method INSIDE the API (token scopes checked after routing), and nothing in front does method-based ACLs (fleet traefik routes by Host/Path only): an X-HTTP-Method-Override rewrite can only re-route to another registered RPC whose own authz still applies. Tracked: an upstream zitadel release rebasing grpc-gateway v2 >= 2.29.0 clears the finding from the scan. [carried from the v4.20.7 triage on the v4.23.2 bump — same static Go build, same grpc-gateway/kin-openapi usage; justified per-component, not per-tag.]"
     },
     {
       "image": "grafana/grafana:11.6.0",

@@ -17,7 +17,6 @@ rclone/rclone:latest | upstream rolling image used by archive/sync sidecars
 lasuite/impress-backend:latest | upstream rolling image
 lasuite/impress-frontend:latest | upstream rolling image
 lasuite/impress-y-provider:latest | upstream rolling image
-apache/tika:latest | upstream rolling image
 gotenberg/gotenberg:latest | upstream rolling image
 mcuadros/ofelia:latest | mailcow watchdog scheduler; upstream compose exposes only a rolling latest tag
 prom/node-exporter:latest | exporter tracks upstream latest; pinned minor exists but distro-side hardening cadence is what matters — CVE drift caught by the scanner itself

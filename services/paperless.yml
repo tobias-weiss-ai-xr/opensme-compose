@@ -229,7 +229,10 @@ services:
 
   paperless-tika:
     <<: *service-defaults
-    image: ${TIKA_IMAGE:-apache/tika:latest}
+    # Digest-pinned (no-latest gate): the fleet-inventory digest of the
+    # apache/tika:latest tag the live host ran at pin time (2026-12-28).
+    # Bump = resolve the new latest digest + fleet-inventory regen.
+    image: ${TIKA_IMAGE:-apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864}
     container_name: opensme-tika
     restart: unless-stopped
     profiles: ["tika"]
