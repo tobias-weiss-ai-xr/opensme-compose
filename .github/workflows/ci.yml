@@ -399,6 +399,14 @@ jobs:
             grep -E "✗|Traceback|File \"|Error" /tmp/stories.log | head -12 | sed 's/%/%25/g' | awk '{printf "::error::%s%%0A\n", $0}' || true
           fi
           exit "$rc"
+      - name: Run storefront content journey (website tier)
+        # The company website is the public face of every instance: admin
+        # creates page/product/service over the internal rest gateway, the
+        # storefront renders them (after the web tier's TTL cache expires),
+        # the contact inquiry persists, the honeypot swallows spam, and the
+        # edge never proxies the rest gateway. Skips cleanly when the
+        # website tier is off.
+        run: bash scripts/ci-e2e-step.sh python3 tests/05-e2e/storefront.py opensme.local
       - name: Run saga navigation smoke (no tile to nowhere)
         # Every tile the portal renders must lead to a URL that answers, and
         # /api/feeds degrades to empty columns instead of erroring. The full

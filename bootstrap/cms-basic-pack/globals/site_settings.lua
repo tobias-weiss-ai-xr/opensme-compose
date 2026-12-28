@@ -94,11 +94,22 @@ crap.globals.define("site_settings", {
 -- never shows "Meine Firma". Guarded against clobbering: the name is
 -- only taken while it is nil, empty or still the scaffold default — any
 -- admin edit (a real company name) always wins.
+-- The RUNTIME API (crap.globals.get/update, crap.env, crap.log) exists
+-- only in the SERVE runtime. The CLI (crap-cms user create/list —
+-- cms-seed.sh's idempotent logins) validates globals with a smaller
+-- sandbox where the runtime API is entirely absent — guard, or every
+-- CLI command dies with "attempt to call a nil value (field 'get')".
+if crap.globals == nil or type(crap.globals.get) ~= "function" then
+    return
+end
 local settings = crap.globals.get("site_settings")
 if settings ~= nil then
     local cn = settings.company_name
     if cn == nil or cn == "" or cn == "Meine Firma" then
-        local env_name = crap.env.get("WEB_COMPANY_NAME") or ""
+        local env_name = ""
+        if crap.env ~= nil and type(crap.env.get) == "function" then
+            env_name = crap.env.get("WEB_COMPANY_NAME") or ""
+        end
         if env_name ~= "" and env_name ~= cn then
             -- pcall: a boot-time write must never crash the CMS — degrade
             -- to a log line and leave the scaffold in place instead.
@@ -114,7 +125,10 @@ if settings ~= nil then
 end
 local settings = crap.globals.get("site_settings")
 if settings ~= nil and (settings.contact_email == nil or settings.contact_email == "") then
-    local env_mail = crap.env.get("CMS_CONTACT_EMAIL") or ""
+    local env_mail = ""
+    if crap.env ~= nil and type(crap.env.get) == "function" then
+        env_mail = crap.env.get("CMS_CONTACT_EMAIL") or ""
+    end
     if env_mail ~= "" then
         local ok, err = pcall(crap.globals.update, "site_settings",
                               { contact_email = env_mail })
