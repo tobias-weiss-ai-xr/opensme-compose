@@ -1057,6 +1057,19 @@ MUTATIONS = [
               "remain in scripts/backup.sh",
     },
     {
+        "name": "dev-agent-scrub-prompt-bypassed",
+        "file": "monitoring/nix/dev-agent-files/dev_agent.py",
+        "old": "    logs_str = scrub(logs[-2000:]) if logs else \"(no logs available)\"",
+        "new": "    logs_str = logs[-2000:] if logs else \"(no logs available)\"  # BROKEN: raw logs to the LLM",
+        "check": "tests/00-static/check_agent.py",
+        "why": "T-444 secret scrubbing: a prompt path that bypasses scrub() "
+              "re-exposes container-log secrets (credential key=value pairs, "
+              "bearer tokens, URL userinfo, JWTs, private IPs, internal "
+              "hostnames) to whichever LLM backend is configured; the Go bot "
+              "anonymizes, so the python observer's prompt choke point must "
+              "stay pinned to scrub()",
+    },
+    {
         "name": "restore-applies-postgres",
         "file": "scripts/restore.sh",
         "old": 'gunzip -c "$ACTUAL_FILE"',

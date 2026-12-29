@@ -24,9 +24,23 @@ Date: 2026 · Scope: `monitoring/nix/dev-agent-files/dev_agent.py`, `monitoring/
    throwaway volume. Align it with F2 (and ideally resolve the volume via `docker compose config`).
 2. **Warmup timeout vs start-period** — the warmup still uses `OLLAMA_TIMEOUT` (180s) while the
    compose healthcheck start-period is 60s; consider a dedicated short warmup timeout or async warmup.
-3. **PYTHON agent has no secret/token anonymizer** — logs sent to the LLM may contain secrets;
-   the Go bot has an anonymizer (`DEV_AGENT_HOSTNAMES`), the python observer has none. Evaluate
-   scrubbing before `build_analysis_prompt`.
+3. **CLOSED (T-444) python observer secret scrubber**: `dev_agent.py` now ships a stdlib-only
+   `scrub()` (anonymizer parity with the Go bot): credential key=value / key: value pairs
+   (password, passwd, pwd, secret, token, api key, access/refresh token, client secret,
+   authorization, bearer, cookie, session, credential), Authorization/Bearer header values,
+   URLs with userinfo (scheme user:pass host), JWTs, long key-shaped base64/hex runs, RFC1918
+   addresses, internal container hostnames and user paths are replaced with the explicit
+   `[REDACTED]` marker (no secret prefix is kept). `build_analysis_prompt()`, the single place
+   the outbound LLM payload is assembled, passes every container field, inspect-derived error
+   text and log line through `scrub()` before formatting, so no future caller can reach the LLM
+   backend with raw container data; counters, exit codes, restart counts, severities and
+   container-name suffixes survive, and the JSON response contract the model is asked for is
+   unchanged. Scrubbing is idempotent, never raises on odd input (odd input is returned
+   unchanged and never logged), caps work per string, and can be disabled for tests via
+   `DEV_AGENT_SCRUB=0` (default ON, documented in the module). Gated by
+   `tests/00-static/check_agent.py` (source-level prompt-path pin plus behavioural
+   scrub/prompt assertions) and the `dev-agent-scrub-prompt-bypassed` mutation tooth in
+   `tests/00-static/check_mutations.py`; the Go bot is untouched.
 4. **Type the state-volume lookup** — the extension could discover the real volume instead of
    hardcoding (e.g. `docker compose config --format json`), eliminating F2-class regressions under
    custom `COMPOSE_PROJECT_NAME`.

@@ -17,6 +17,7 @@ Reconcile loop:
 import http.server
 import json
 import os
+import re
 import signal
 import subprocess
 import threading
@@ -198,6 +199,187 @@ def should_skip_logs(container):
     return state in SKIP_LOGS_STATUSES
 
 
+# --- Secret scrubber (outbound LLM privacy) ---------------------------------
+# Container logs routinely carry credentials (connection URLs with userinfo,
+# JWTs, Authorization headers, credential key=value dumps) and internal
+# topology (RFC1918 addresses, compose service hostnames, user paths). The
+# Go dev-maintenance-bot anonymizes everything it sends to a model; this
+# scrubber gives the python observer parity, honouring the dev-agent
+# contract line in contracts/agents.yml (privacy.strip: secrets,
+# private_ips, internal_hostnames, user_paths).
+#
+# Env knob: DEV_AGENT_SCRUB=0 (or false/no/off) disables scrubbing for
+# tests that need raw payloads. Default ON: nothing credential-shaped may
+# reach whichever LLM backend is configured.
+SCRUB_ENABLED = os.environ.get("DEV_AGENT_SCRUB", "1").strip().lower() not in (
+    "0", "false", "no", "off",
+)
+
+# Explicit replacement marker. No prefix of the original material is kept:
+# even four surviving characters of a credential are a partial leak.
+REDACTED = "[REDACTED]"
+
+# Work caps. The patterns are linear (plain alternations, no nested
+# quantifiers), but a pathological multi-megabyte line must never stall the
+# reconcile loop: text beyond SCRUB_MAX_CHARS is dropped whole (never
+# half-scrubbed), and nesting deeper than SCRUB_MAX_DEPTH is returned
+# as-is. The prompt slices logs to their last 2000 chars before scrubbing,
+# so these caps are safety nets for odd callers, not the normal path.
+SCRUB_MAX_CHARS = 20000
+SCRUB_MAX_DEPTH = 8
+
+# Credential key=value / "key": "value" pairs. Key names mirror the
+# outbound payload catalog (tests/06-security/llm_outbound.py) and the KB
+# PII scan (tests/00-static/check_agent.py); longer alternatives first so
+# access_token is not eaten by a bare token match. The key itself survives
+# (it tells the model WHICH field was a credential); only the value goes.
+_SCRUB_KV_RE = re.compile(
+    r"(?i)\b((?:api[_-]?key|apikey|access[_-]?key|accesskey|access[_-]?token|"
+    r"refresh[_-]?token|client[_-]?secret|private[_-]?key|authorization|"
+    r"proxy[_-]?authorization|credential|cookie|session|bearer|password|"
+    r"passwd|passphrase|pwd|pass|secret|token|auth)[\"']?\s*[:=]\s*[\"']?)"
+    r"[^\s\"',;}\[\]]+"
+)
+
+# Authorization-style header values (Bearer <token>, Basic <b64>).
+_SCRUB_AUTH_RE = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9\-._~+/=]{8,}")
+
+# URLs with userinfo (scheme://user:pass@host): the scheme and host
+# survive (that is diagnostic value), the user:pass part goes. Covers db
+# connection strings (postgres/redis/mysql/amqp/...) and any http(s) URL
+# with embedded credentials.
+_SCRUB_USERINFO_RE = re.compile(
+    r"(?i)(\b[a-z][a-z0-9+.\-]*://)[^\s/@\"']+:[^\s/@\"']+@"
+)
+
+# JWTs (header.payload.signature, base64url segments starting eyJ).
+_SCRUB_JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
+
+# Long base64/hex runs that look like keys, shared secrets or cert blobs.
+# Thresholds sit above anything structural the analysis needs (container
+# short-ids are 12 hex chars, UUID segments at most 12).
+_SCRUB_B64_RE = re.compile(
+    r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{40,}={0,2}(?![A-Za-z0-9+/=])"
+)
+_SCRUB_HEX_RE = re.compile(r"(?<![0-9a-fA-F])[0-9a-fA-F]{32,}(?![0-9a-fA-F])")
+
+# RFC1918 private ranges plus link-local and loopback. Octets stay escaped
+# so this file never contains a literal private address.
+_SCRUB_IP_RE = re.compile(
+    r"\b(?:10\.(?:\d{1,3}\.){2}\d{1,3}"
+    r"|172\.(?:1[6-9]|2\d|3[01])\.(?:\d{1,3}\.)\d{1,3}"
+    r"|192\.168\.(?:\d{1,3}\.)\d{1,3}"
+    r"|169\.254\.(?:\d{1,3}\.)\d{1,3}"
+    r"|127\.(?:\d{1,3}\.){2}\d{1,3})\b"
+)
+
+# Internal container hostnames: the compose service catalog with optional
+# internal domain suffixes, PLUS any hostname carrying an internal-domain
+# suffix (db.internal, mail.lan, cache.docker): same strip approach as the
+# outbound catalog in tests/06-security/llm_outbound.py; the Go bot's list
+# is NOT duplicated here. Container names keep their service suffix
+# ("...-portal"), which carries the diagnostic value; only the internal
+# hostname token goes.
+_SCRUB_HOST_RE = re.compile(
+    r"\b(?:opensme|opendesk-sme|sogo6?|paperless|zitadel|stalwart|postgres|"
+    r"redis|traefik|kalender|opencloud|invoice-ninja|dev-agent|"
+    r"dev-maintenance-bot|predictive-agent|taskfleet|ollama|pgbouncer|"
+    r"gotenberg|memcached)"
+    r"(?:\.local|\.internal|\.home\.arpa|\.lan|\.compose|\.opensme|\.docker)?\b"
+    r"|\b[a-z0-9][a-z0-9-]{1,}"
+    r"\.(?:local|internal|home\.arpa|lan|compose|docker)\b",
+    re.IGNORECASE,
+)
+
+# Absolute user paths (identity material, contract: user_paths).
+_SCRUB_HOME_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9_.-]+|/root\b")
+
+# Dict keys whose VALUE is a credential by construction: scrubbing nested
+# structures must not rely on key and value sharing one string.
+_SCRUB_KEY_NAMES = {
+    "password", "passwd", "passphrase", "pwd", "pass", "secret", "token",
+    "apikey", "accesskey", "accesstoken", "refreshtoken", "clientsecret",
+    "privatekey", "authorization", "auth", "bearer", "cookie", "session",
+    "credential",
+}
+
+
+def _scrub_text(text):
+    """Apply every scrub pattern to one string. Never raises."""
+    if not text:
+        return text
+    if len(text) > SCRUB_MAX_CHARS:
+        # Cap work per string: the tail is dropped whole, never half-scrubbed.
+        text = text[:SCRUB_MAX_CHARS]
+    # Order matters: JWTs, URL userinfo and header values first (their
+    # shapes are more specific), then generic key=value, then key-shaped
+    # base64/hex runs, then topology (IPs, hostnames, user paths).
+    text = _SCRUB_JWT_RE.sub(REDACTED, text)
+    text = _SCRUB_USERINFO_RE.sub(lambda m: m.group(1) + REDACTED + "@", text)
+    text = _SCRUB_AUTH_RE.sub(lambda m: m.group(1) + " " + REDACTED, text)
+    text = _SCRUB_KV_RE.sub(lambda m: m.group(1) + REDACTED, text)
+    text = _SCRUB_B64_RE.sub(REDACTED, text)
+    text = _SCRUB_HEX_RE.sub(REDACTED, text)
+    text = _SCRUB_IP_RE.sub(REDACTED, text)
+    text = _SCRUB_HOST_RE.sub(REDACTED, text)
+    text = _SCRUB_HOME_RE.sub(REDACTED, text)
+    return text
+
+
+def _scrub_value(value, depth):
+    """Recursively scrub strings inside nested dict/list structures."""
+    if depth > SCRUB_MAX_DEPTH:
+        return value
+    if isinstance(value, str):
+        return _scrub_text(value)
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            key_name = ""
+            if isinstance(key, str):
+                key_name = key.strip().strip("\"'").replace("_", "").replace("-", "").lower()
+            if key_name in _SCRUB_KEY_NAMES and isinstance(item, (str, int, float)):
+                # The key itself says the value is a credential: replace
+                # scalars wholesale instead of pattern-matching the value.
+                out[key] = REDACTED
+            else:
+                out[key] = _scrub_value(item, depth + 1)
+        return out
+    if isinstance(value, (list, tuple)):
+        return type(value)(_scrub_value(v, depth + 1) for v in value)
+    return value
+
+
+def scrub(value):
+    """Redact credential-shaped material before it can reach an LLM prompt.
+
+    Accepts a string or a nested dict/list/tuple structure (values are
+    scrubbed recursively; dict keys are kept so the shape stays readable).
+    Replaced with the explicit [REDACTED] marker: credential key=value and
+    key: value pairs (password, token, secret, api key, bearer,
+    authorization, cookie, session, ...), Authorization/Bearer header
+    values, URL userinfo (scheme user:pass host), JWTs, long key-shaped
+    base64/hex runs, RFC1918/private addresses, internal container
+    hostnames and user paths. Counters, exit codes, restart counts,
+    severities and container-name suffixes survive, so root-cause analysis
+    stays useful.
+
+    Contract: stdlib-only, idempotent (scrub(scrub(x)) == scrub(x)),
+    never raises on odd input: anything it cannot scrub is returned
+    unchanged and nothing is logged (printing the input would re-leak the
+    very material being hidden). Work per string is capped
+    (SCRUB_MAX_CHARS). DEV_AGENT_SCRUB=0 disables scrubbing (tests only).
+    """
+    if not SCRUB_ENABLED:
+        return value
+    try:
+        return _scrub_value(value, 0)
+    except Exception:
+        # A scrubber failure must not take down the reconcile loop, and the
+        # failing input must never be printed.
+        return value
+
+
 # ─── LLM analysis ────────────────────────────────────────────────────────────
 def call_ollama(prompt, model=None):
     """Call Ollama LLM for analysis. Returns analysis text or empty string."""
@@ -296,22 +478,36 @@ def call_llm(prompt, model=None):
 
 
 def build_analysis_prompt(container, logs, inspect_info):
-    """Build the LLM prompt for root-cause analysis."""
-    name = container.get("name", "unknown")
-    image = container.get("image", "unknown")
-    status = container.get("status", "unknown")
-    state = container.get("state", "unknown")
-    health = container.get("health", "")
+    """Build the LLM prompt for root-cause analysis.
+
+    Privacy choke point: this is the single place the outbound LLM payload
+    is assembled, so every value that originates outside this module
+    container name/image/status/state/health, the inspect-derived state
+    and error text, and the log tail - passes through scrub() BEFORE it is
+    formatted into the prompt. No caller can reach call_llm() with raw
+    container data. The static instruction text and the JSON response
+    contract below are NOT scrubbed (they carry no data); the agent's own
+    HTTP error strings never enter this path, so they stay untouched too.
+    """
+    name = scrub(container.get("name", "unknown"))
+    image = scrub(container.get("image", "unknown"))
+    status = scrub(container.get("status", "unknown"))
+    state = scrub(container.get("state", "unknown"))
+    health = scrub(container.get("health", ""))
 
     inspect_str = ""
     if inspect_info:
+        # Nested structure: scrub() walks the dict values (keys survive,
+        # so exit code / OOM / restart counters stay readable).
+        clean_inspect = scrub(inspect_info)
         inspect_str = f"""
-Exit code: {inspect_info.get('exit_code', 'N/A')}
-OOM killed: {inspect_info.get('oom_killed', False)}
-Restart count: {inspect_info.get('restart_count', '0')}
-Error: {inspect_info.get('error', 'none')}"""
+Exit code: {clean_inspect.get('exit_code', 'N/A')}
+OOM killed: {clean_inspect.get('oom_killed', False)}
+Restart count: {clean_inspect.get('restart_count', '0')}
+Error: {clean_inspect.get('error', 'none')}"""
 
-    logs_str = logs[-2000:] if logs else "(no logs available)"
+    # Log tail: slice first (bounds the work), then scrub every line.
+    logs_str = scrub(logs[-2000:]) if logs else "(no logs available)"
 
     return f"""You are a container debugging expert. Analyze this unhealthy Docker container and provide a root cause.
 
