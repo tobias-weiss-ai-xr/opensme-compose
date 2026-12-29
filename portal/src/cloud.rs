@@ -115,6 +115,112 @@ pub fn http_status(err: &str) -> Option<u16> {
     digits.parse().ok()
 }
 
+// ── Bridge tenancy (per-user namespace) ──────────────────────────────
+//
+// The cloud bridge authenticates the caller through the portal session but
+// talks to OpenCloud with ONE service account, so the service account's
+// own ACLs cannot separate portal users. The bridge therefore scopes every
+// request into a per-subject subtree of that account:
+//
+//     <dav base>/portal-users/<sha256(prefix + sub)[..32]>/...
+//
+// Every bridge route builds its client through `scoped_to()`, so a caller
+// can only ever address paths INSIDE their own namespace (relative input is
+// still validated by `validate_path`, which rejects absolute paths and
+// `..` before any URL is built). The subject hash is a random-looking
+// stable id: the namespace never embeds an e-mail address or a user id.
+//
+// This is bridge-level isolation, not account-level isolation: a
+// compromised service account sees every namespace in the cloud, and the
+// follow-up is act-as-user access (Zitadel token exchange) which removes
+// the shared account entirely. Until then the honest limit is documented
+// in docs/opencloud.md.
+
+/// Root directory (under the configured WebDAV base) that holds the
+/// per-subject namespaces.
+pub const BRIDGE_ROOT: &str = "portal-users";
+
+/// Domain separator for the namespace hash: changing it would orphan every
+/// existing namespace, so it is a constant, not a config knob.
+const BRIDGE_NAMESPACE_PREFIX: &str = "opensme-cloud-bridge|";
+
+/// Per-user namespace for a session subject: `portal-users/<hash>`.
+///
+/// Stable across restarts (same sub -> same directory) and opaque (a
+/// truncated sha256, so no user id or e-mail appears in a path).
+pub fn bridge_namespace(sub: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(BRIDGE_NAMESPACE_PREFIX.as_bytes());
+    hasher.update(sub.trim().as_bytes());
+    let digest = hasher.finalize();
+    let hex: String = digest.iter().take(16).map(|b| format!("{b:02x}")).collect();
+    format!("{BRIDGE_ROOT}/{hex}")
+}
+
+/// True when the deployment explicitly opts into the LEGACY shared-root
+/// behaviour (`CLOUD_BRIDGE_SHARED_ROOT=true|1|yes|on`).
+///
+/// Default is per-user scoping. The legacy mode exists only so an existing
+/// pilot can keep its previously uploaded files reachable while it
+/// migrates; it exposes every portal user to the whole service-account
+/// tree, so main.rs warns loudly at boot when it is on.
+pub fn bridge_shared_root(env: impl Fn(&str) -> Option<String>) -> bool {
+    matches!(
+        env("CLOUD_BRIDGE_SHARED_ROOT")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase()
+            .as_str(),
+        "1" | "true" | "yes" | "on"
+    )
+}
+
+/// Ordered MKCOL plan for a namespace: the root first, then each segment
+/// (`["portal-users", "portal-users/<hash>"]`).
+///
+/// WebDAV cannot create a nested collection in one call, so the bridge
+/// ensures the tree bottom-up before its first write. Pure + ordered, so
+/// the sequence is unit-testable without a server.
+pub fn namespace_mkcol_plan(namespace: &str) -> Result<Vec<String>, String> {
+    let ns = validate_namespace(namespace)?;
+    let mut plan = Vec::new();
+    let mut current = String::new();
+    for segment in ns.split('/') {
+        if !current.is_empty() {
+            current.push('/');
+        }
+        current.push_str(segment);
+        plan.push(current.clone());
+    }
+    Ok(plan)
+}
+
+/// Validate a namespace produced by [`bridge_namespace`] (or supplied by a
+/// caller that already resolved one): segments of `[a-z0-9_-]`, no empty
+/// segment, no `.`/`..`, no leading slash.
+pub fn validate_namespace(namespace: &str) -> Result<String, String> {
+    let trimmed = namespace.trim().trim_matches('/');
+    if trimmed.is_empty() {
+        return Err("namespace is empty".to_string());
+    }
+    if trimmed.contains("//") || trimmed.starts_with('/') {
+        return Err("namespace must not be empty-segmented or absolute".to_string());
+    }
+    for segment in trimmed.split('/') {
+        if segment.is_empty() || segment == "." || segment == ".." {
+            return Err("namespace contains an unsafe segment".to_string());
+        }
+        if !segment
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+        {
+            return Err("namespace segment has an unsafe character".to_string());
+        }
+    }
+    Ok(trimmed.to_string())
+}
+
 // ── OCS response types (typed mirrors of the OCS v2 JSON envelope) ───
 
 /// OCS API meta block: `{"status":...,"statuscode":...,"message":...}`.
@@ -794,6 +900,62 @@ impl CloudFiles {
             pass: self.pass.clone(),
             http: self.http.clone(),
         }
+    }
+
+    /// Scope this client to one bridge namespace (see [`bridge_namespace`]).
+    ///
+    /// Only the DAV base path changes; credentials stay the service
+    /// account's. An invalid namespace is an ERROR, never a silent fallback
+    /// to the unscoped root: falling back would hand a caller the whole
+    /// account, which is exactly the bug this function exists to prevent.
+    pub fn scoped_to(&self, namespace: &str) -> Result<Self, String> {
+        let ns = validate_namespace(namespace)?;
+        let base = self.dav_base.trim_end_matches('/');
+        Ok(Self {
+            dav_base: format!("{base}/{ns}"),
+            share_url: self.share_url.clone(),
+            user: self.user.clone(),
+            pass: self.pass.clone(),
+            http: self.http.clone(),
+        })
+    }
+
+    /// Create the per-user namespace tree if it is not there yet.
+    ///
+    /// Only meaningful on a scoped client: `portal-users` and its hash
+    /// child are created with MKCOL, bottom-up, and "already exists"
+    /// (405/301) is not an error. Every other failure bubbles up, so a
+    /// write never silently lands in a directory the bridge cannot read
+    /// back.
+    pub async fn ensure_namespace(&self) -> Result<(), String> {
+        let Some(namespace) = self.namespace() else {
+            return Err("client is not scoped to a bridge namespace".to_string());
+        };
+        for dir in namespace_mkcol_plan(&namespace)? {
+            let url = dav_url(&self.dav_base, &dir)?;
+            let mkcol = reqwest::Method::from_bytes(b"MKCOL").expect("valid method");
+            let res = self
+                .http
+                .request(mkcol, &url)
+                .basic_auth(&self.user, Some(&self.pass))
+                .send()
+                .await
+                .map_err(|e| format!("MKCOL {dir} unreachable: {e}"))?;
+            match res.status().as_u16() {
+                200..=299 | 301 | 405 => {}
+                code => return Err(format!("MKCOL {dir} failed: HTTP {code}")),
+            }
+        }
+        Ok(())
+    }
+
+    /// Namespace this client is scoped to, when its base already carries
+    /// one (`.../portal-users/<hash>`). Used by tests and diagnostics.
+    pub fn namespace(&self) -> Option<String> {
+        let base = self.dav_base.trim_end_matches('/');
+        let marker = format!("/{BRIDGE_ROOT}/");
+        let at = base.rfind(&marker)?;
+        Some(format!("{BRIDGE_ROOT}/{}", &base[at + marker.len()..]))
     }
 
     /// Adopt the app's shared HTTP client so cloud traffic follows the
@@ -1661,5 +1823,126 @@ mod tests {
     fn ocs_constants_are_the_documented_paths() {
         assert_eq!(OCS_API_V2, "/ocs/v2.php");
         assert_eq!(OCS_SHARE_API, "/ocs/v2.php/apps/files_sharing/api/v1");
+    }
+
+    // ── bridge tenancy (per-user namespace) ─────────────────────────
+
+    #[test]
+    fn bridge_namespace_is_stable_opaque_and_per_subject() {
+        let a = bridge_namespace("sub-alice");
+        let b = bridge_namespace("sub-alice");
+        let c = bridge_namespace("sub-bob");
+        assert_eq!(a, b, "the same subject always resolves to the same tree");
+        assert_ne!(a, c, "two subjects never share a namespace");
+        assert!(a.starts_with(&format!("{BRIDGE_ROOT}/")), "{a}");
+        let leaf = a.trim_start_matches(&format!("{BRIDGE_ROOT}/"));
+        assert_eq!(leaf.len(), 32, "truncated sha256 hex, got {leaf}");
+        assert!(
+            leaf.chars().all(|ch| ch.is_ascii_hexdigit()),
+            "namespace leaf is hex, got {leaf}"
+        );
+        // Opaque: neither the subject nor the domain separator leaks.
+        assert!(!a.contains("alice") && !a.contains("sub-alice"), "{a}");
+        assert_ne!(bridge_namespace(""), a, "the empty subject is its own tree");
+    }
+
+    #[test]
+    fn validate_namespace_rejects_traversal_and_unsafe_segments() {
+        assert_eq!(
+            validate_namespace("portal-users/deadbeef").unwrap(),
+            "portal-users/deadbeef"
+        );
+        assert_eq!(
+            validate_namespace("/portal-users/deadbeef/").unwrap(),
+            "portal-users/deadbeef"
+        );
+        for bad in [
+            "",
+            "   ",
+            "..",
+            "portal-users/../..",
+            "portal-users//deadbeef",
+            "portal-users/DEADBEEF",
+            "portal-users/dead beef",
+            "portal-users/..%2fetc",
+        ] {
+            assert!(
+                validate_namespace(bad).is_err(),
+                "namespace {bad:?} must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn scoped_to_appends_the_namespace_and_keeps_credentials() {
+        let base = CloudFiles::from_parts(
+            "http://opensme-opencloud:9200/remote.php/dav/files/uploader".to_string(),
+            "uploader".to_string(),
+            "service-secret".to_string(),
+            reqwest::Client::new(),
+        );
+        let ns = bridge_namespace("sub-alice");
+        let scoped = base.scoped_to(&ns).unwrap();
+        assert_eq!(
+            scoped.dav_base,
+            format!(
+                "http://opensme-opencloud:9200/remote.php/dav/files/uploader/{ns}"
+            )
+        );
+        assert_eq!(scoped.user, "uploader");
+        assert_eq!(scoped.pass, "service-secret");
+        assert_eq!(scoped.namespace().as_deref(), Some(ns.as_str()));
+        // The share endpoint is NOT namespaced: OCS shares take the path
+        // relative to the dav base, so the tree prefix comes from the path.
+        assert_eq!(scoped.share_url, base.share_url);
+        // Unscoped clients report no namespace.
+        assert_eq!(base.namespace(), None);
+    }
+
+    #[test]
+    fn scoped_to_never_falls_back_to_the_unscoped_root() {
+        let base = CloudFiles::from_parts(
+            "http://opensme-opencloud:9200/remote.php/dav/files/uploader".to_string(),
+            "uploader".to_string(),
+            "service-secret".to_string(),
+            reqwest::Client::new(),
+        );
+        assert!(base.scoped_to("").is_err());
+        assert!(base.scoped_to("../").is_err());
+        // A traversal attempt inside a scoped client is still rejected by
+        // the shared URL guard, so the namespace cannot be escaped even if
+        // a caller smuggles a path.
+        let scoped = base.scoped_to(&bridge_namespace("sub-alice")).unwrap();
+        assert!(dav_url(&scoped.dav_base, "../sub-bob/x").is_err());
+        assert!(dav_url(&scoped.dav_base, "/etc/passwd").is_err());
+        assert!(dav_url(&scoped.dav_base, "notes/a.txt").is_ok());
+    }
+
+    #[test]
+    fn namespace_mkcol_plan_creates_the_tree_bottom_up() {
+        let ns = bridge_namespace("sub-alice");
+        let plan = namespace_mkcol_plan(&ns).unwrap();
+        assert_eq!(plan.len(), 2, "root + one hash segment: {plan:?}");
+        assert_eq!(plan[0], BRIDGE_ROOT);
+        assert_eq!(plan[1], ns);
+        assert!(plan[1].starts_with(&format!("{}/", plan[0])));
+        assert!(namespace_mkcol_plan("../escape").is_err());
+        assert!(namespace_mkcol_plan("").is_err());
+    }
+
+    #[test]
+    fn bridge_shared_root_is_an_explicit_opt_in() {
+        let on = |v: &'static str| move |key: &str| (key == "CLOUD_BRIDGE_SHARED_ROOT").then(|| v.to_string());
+        assert!(!bridge_shared_root(|_| None), "default is per-user");
+        for v in ["1", "true", "TRUE", "yes", "on", " true "] {
+            assert!(bridge_shared_root(on(v)), "{v:?} must enable legacy mode");
+        }
+        for v in ["0", "false", "no", "off", ""] {
+            assert!(!bridge_shared_root(on(v)), "{v:?} must keep per-user");
+        }
+        // A different key never enables the legacy mode.
+        assert!(!bridge_shared_root(|key| {
+            (key == "SOMETHING_ELSE").then(|| "true".to_string())
+        }));
     }
 }

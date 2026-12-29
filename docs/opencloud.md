@@ -73,12 +73,17 @@ LimeSurvey sync sidecar idles). Requires
 | `CLOUD_WEBDAV_USER` | Basic-auth username for the WebDAV service account (created in OpenCloud's IDM). Often the same as `OC_ADMIN_USERNAME` for a single-account setup. | — (empty) | no | `uploader` | portal, `limesurvey-cloud-sync` |
 | `CLOUD_WEBDAV_PASS` | Basic-auth password for the WebDAV service account. Keep secret; rotate via the OpenCloud IDM. | — (empty) | no | `s3cr3t-dav` | portal, `limesurvey-cloud-sync` |
 
-> **Security boundary (shared service account):** the portal cloud bridge
-> authenticates as one WebDAV service account. Every signed-in portal user
-> can therefore read/write that account's WebDAV tree. This is acceptable for
-> a single-tenant deployment, but it is not per-user isolation. Per-user
-> OIDC bearer or dedicated per-user credentials are a future hardening step,
-> not implemented here.
+> **Security boundary (shared service account, per-user namespace):** the
+> portal cloud bridge authenticates as one WebDAV service account, so the
+> account's own ACLs cannot separate portal users. The bridge therefore
+> scopes every request into `<CLOUD_WEBDAV_URL>/portal-users/<hash>` derived
+> from the signed-in session subject (see §2.1a): a user can only address
+> their own subtree through `/api/cloud/*` and `/files`. The remaining limit
+> is ACCOUNT level, not bridge level: a compromised `CLOUD_WEBDAV_PASS` sees
+> every namespace, and the follow-up is act-as-user access via Zitadel token
+> exchange (the intercom-broker pattern), which removes the shared account
+> entirely. `CLOUD_BRIDGE_SHARED_ROOT=true` restores the old whole-tree
+> behaviour for a migration and is warned about at boot.
 | `CLOUD_SHARE_URL` | Optional override for the OCS shares API endpoint (public share-link creation). Default is derived from `CLOUD_WEBDAV_URL`'s host. Set only when the shares endpoint differs from the WebDAV host. | derived from `CLOUD_WEBDAV_URL` | no | `http://opensme-opencloud:9200/ocs/v2.php/apps/files_sharing/api/v1/shares` | portal (`portal/src/cloud.rs`) |
 
 > **WebDAV/OCS endpoints**
@@ -167,6 +172,47 @@ Flow:
 
 > `OPENCLOUD_ENABLE_BASIC_AUTH=true` is **required** — without it the
 > Basic-auth DAV account 500s ("missing claim 'name'"; see §3.2).
+
+### 2.1a Cloud bridge tenancy: one namespace per portal user
+
+The bridge authenticates the caller through the portal session but talks to
+OpenCloud with ONE service account (`CLOUD_WEBDAV_USER`), so the account's
+own ACLs cannot separate portal users. The bridge therefore scopes every
+request into a per-subject subtree of that account:
+
+```
+<CLOUD_WEBDAV_URL>/portal-users/<sha256(prefix + session.sub)[..32]>/...
+```
+
+- **Where tenancy is decided**: `cloud::bridge_namespace(session.sub)` in
+  `portal/src/cloud.rs`, resolved once per request by
+  `cloud_routes::scoped_cloud()`. Both the JSON API (`/api/cloud/*`) and the
+  no-JS picker page (`/files`) use that resolver, so the two surfaces cannot
+  drift.
+- **No on-behalf parameter exists**: nothing in the bridge accepts a target
+  user, and the old `cloud.for_user(username)` cross-user DAV path builder is
+  not used by any bridge route. A caller can only address paths INSIDE their
+  own namespace, and `validate_path` still rejects absolute paths and `..`
+  before a URL is built.
+- **Opaque directories**: the segment is a truncated sha256 of the subject,
+  so no user id or e-mail address appears in a cloud path. The namespace is
+  created lazily (MKCOL `portal-users` then the hash child) before the first
+  write; an existing collection is not an error.
+- **Legacy shared root**: `CLOUD_BRIDGE_SHARED_ROOT=true` restores the
+  pre-isolation behaviour (every signed-in user sees the whole
+  service-account tree through the bridge). It exists only so an existing
+  pilot can reach previously uploaded files while it migrates; the portal
+  logs a warning at boot while it is on. Default is per-user.
+- **Honest limit (documented, not hidden)**: this is BRIDGE-level isolation.
+  The service account still owns every namespace inside the cloud, so a
+  compromised `CLOUD_WEBDAV_PASS` sees all of them, and files uploaded before
+  the change stay in the old shared root. The follow-up that removes the
+  shared account entirely is act-as-user access: exchange the user's own
+  token for an OpenCloud project audience (the same Zitadel token exchange
+  the intercom broker uses) and address the user's real drive. Until that
+  lands, per-user namespaces are the isolation the bridge can enforce, and
+  the operator tools (`scripts/gdpr-export.py`, `scripts/gdpr-erase.py`)
+  remain the audited path for a subject's complete data.
 
 ### 2.2 LimeSurvey → OpenCloud WebDAV (rclone mirror sidecar)
 
@@ -460,4 +506,5 @@ OC_S3_SECRET_KEY=CHANGEME_minio
 |---------|------|--------|---------|
 | 1.0 | 2026-11-09 | Autonomous Agent (T-OCC-011) | Initial comprehensive environment variable documentation, integration patterns, and troubleshooting runbook |
 | 1.1 | 2026-11-18 | Tobias Weiss | §3.11: OpenCloud access-log `duration=` is a connection-age artifact (Traefik keep-alive pool), not latency — the Traefik edge log is the source of truth (suite-monitor C5, static guard M9) |
+| 1.3 | 2026-12-29 | Autonomous Agent (T-447) | §2.1a cloud bridge tenancy: every portal user is scoped to `portal-users/<hash>` of the service account by `cloud::bridge_namespace(session.sub)`, both the JSON API and the no-JS picker resolve through `cloud_routes::scoped_cloud()`, the cross-user `for_user()` helper is gone from the bridge, namespaces are created lazily and `CLOUD_BRIDGE_SHARED_ROOT=true` is the loud, explicit legacy escape hatch; the account-level follow-up (act-as-user token exchange) is named as the limit |
 | 1.2 | 2026-12-26 | Autonomous Agent (T-206) | §2.5 rewritten for the World-Office WOPI trio (`worldoffice-collaboration` sidecar + `worldoffice-docserver` + `worldoffice-coauthoring`); §1.1 `OPENCLOUD_DOMAIN` row no longer claims the office wiring (now `WORLD_OFFICE_DOMAIN`); `OC_JWT_SECRET` is set explicitly in `.env` as the shared signer key |

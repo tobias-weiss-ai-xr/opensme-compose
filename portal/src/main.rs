@@ -212,6 +212,18 @@ async fn main() {
         "starting opensme-portal"
     );
 
+    // Bridge tenancy: per-user namespaces are the default. The legacy
+    // shared-root mode exposes every portal user to the whole service-account
+    // tree, so it must never be silent (docs/opencloud.md, migration only).
+    if config.cloud.is_some() && cloud::bridge_shared_root(|key| std::env::var(key).ok()) {
+        tracing::warn!(
+            "CLOUD_BRIDGE_SHARED_ROOT is enabled: every signed-in user can \
+             browse the WHOLE cloud service-account tree through /api/cloud/* \
+             and /files. Per-user namespaces (portal-users/<hash>) are the \
+             default; unset CLOUD_BRIDGE_SHARED_ROOT after migrating files."
+        );
+    }
+
     // Startup check: log warning if opencloud env vars are set but service is unreachable
     if let Some(ref cloud) = config.cloud {
         let healthy = cloud.check_health().await;
@@ -859,6 +871,49 @@ mod tests {
         assert!(body.contains(r#"id="cf-mkdir""#));
         assert!(body.contains(r#"id="cf-done""#));
         assert!(body.contains("Abbrechen"));
+    }
+
+    #[test]
+    fn cloud_bridge_scopes_every_request_to_the_caller_namespace() {
+        // Tenancy comes from the SESSION SUBJECT, never from a parameter:
+        // two sessions get two disjoint DAV bases, and neither base is the
+        // shared root.
+        std::env::remove_var("CLOUD_BRIDGE_SHARED_ROOT");
+        let cfg = cloud_cfg(Some(cloud::CloudFiles::from_parts(
+            "http://opensme-opencloud:9200/remote.php/dav/files/uploader".to_string(),
+            "uploader".to_string(),
+            "service-secret".to_string(),
+            reqwest::Client::new(),
+        )));
+        let alice = crate::session::Session {
+            sub: "sub-alice".to_string(),
+            name: "alice".to_string(),
+            email: "alice@example.test".to_string(),
+            exp: i64::MAX,
+        };
+        let bob = crate::session::Session {
+            sub: "sub-bob".to_string(),
+            ..alice.clone()
+        };
+        let alice_cloud = cloud_routes::scoped_cloud(&cfg, &alice)
+            .expect("a configured cloud resolves a scoped client");
+        let bob_cloud =
+            cloud_routes::scoped_cloud(&cfg, &bob).expect("scoped client for bob");
+        let alice_ns = cloud::bridge_namespace(&alice.sub);
+        let bob_ns = cloud::bridge_namespace(&bob.sub);
+        assert_ne!(alice_ns, bob_ns);
+        assert!(alice_cloud.dav_base.ends_with(&alice_ns));
+        assert!(bob_cloud.dav_base.ends_with(&bob_ns));
+        assert!(
+            !alice_cloud.dav_base.ends_with("/uploader"),
+            "the shared root is never the bridge base"
+        );
+        // The legacy escape hatch is explicit and opt-in.
+        std::env::set_var("CLOUD_BRIDGE_SHARED_ROOT", "true");
+        let legacy = cloud_routes::scoped_cloud(&cfg, &alice).unwrap();
+        std::env::remove_var("CLOUD_BRIDGE_SHARED_ROOT");
+        assert!(legacy.dav_base.ends_with("/uploader"));
+        assert_eq!(legacy.namespace(), None);
     }
 
     #[tokio::test]

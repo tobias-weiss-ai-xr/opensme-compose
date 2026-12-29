@@ -14,6 +14,7 @@ use std::sync::Arc;
 use crate::cloud;
 use crate::cloud_routes::cloud_dir_or_root;
 use crate::config::AppConfig;
+use crate::session;
 use crate::landing::html_escape;
 
 /// /files query: current directory (`path`, blank = dav root) plus the
@@ -278,12 +279,13 @@ pub(crate) fn render_cloud_files(
 /// paths answer 400 with the same document + notice.
 pub(crate) async fn handle_files(
     State(config): State<Arc<AppConfig>>,
+    axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Query(q): axum::extract::Query<CloudFilesPageQuery>,
 ) -> impl IntoResponse {
     let picker = q.picker.as_deref() == Some("1");
     let (dir, entries, notice, status) = match cloud_dir_or_root(&q.path) {
         Err(e) => (String::new(), Vec::new(), Some(e), StatusCode::BAD_REQUEST),
-        Ok(dir) => match &config.cloud {
+        Ok(dir) => match crate::cloud_routes::scoped_cloud(&config, &session) {
             None => (
                 dir,
                 Vec::new(),

@@ -90,6 +90,29 @@ pub(crate) fn cloud_not_configured() -> axum::response::Response {
         .into_response()
 }
 
+/// Resolve the client the CALLER may touch.
+///
+/// Tenancy is decided HERE, once, from the session subject: the returned
+/// client is scoped to `cloud::bridge_namespace(&session.sub)`, so every
+/// route below can only address paths inside the caller's own subtree. A
+/// caller-supplied username is never an input (there is no on-behalf
+/// parameter anywhere in the bridge), and an invalid namespace is a hard
+/// `None` (503) rather than a fallback to the unscoped root.
+///
+/// `CLOUD_BRIDGE_SHARED_ROOT=true` restores the pre-isolation behaviour for
+/// an existing pilot and is warned about at boot (main.rs).
+pub(crate) fn scoped_cloud(
+    config: &AppConfig,
+    session: &session::Session,
+) -> Option<cloud::CloudFiles> {
+    let base = config.cloud.as_ref()?;
+    if cloud::bridge_shared_root(|key| std::env::var(key).ok()) {
+        return Some(base.clone());
+    }
+    let namespace = cloud::bridge_namespace(&session.sub);
+    base.scoped_to(&namespace).ok()
+}
+
 /// Map a `cloud::CloudFiles` error string onto a status + JSON body:
 /// upstream 404 → 404, 405/409/423 (exists/locked per RFC 4918) → 409,
 /// other upstream 4xx → 400, upstream 5xx and transport failures
@@ -122,13 +145,14 @@ pub(crate) fn cloud_mkdir_error(err: &str) -> axum::response::Response {
 /// GET /api/cloud/files?path=<dir> — Depth:1 listing, dirs first.
 pub(crate) async fn handle_cloud_list(
     State(config): State<Arc<AppConfig>>,
+    axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Query(q): axum::extract::Query<CloudPathQuery>,
 ) -> impl IntoResponse {
     let dir = match cloud_dir_or_root(&q.path) {
         Ok(d) => d,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
     match cloud.list(&dir).await {
@@ -145,13 +169,14 @@ pub(crate) async fn handle_cloud_list(
 /// Returns CloudFileInfo entries with name, path, size, last_modified, etc.
 pub(crate) async fn handle_cloud_list_files(
     State(config): State<Arc<AppConfig>>,
+    axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Query(q): axum::extract::Query<CloudPathQuery>,
 ) -> impl IntoResponse {
     let dir = match cloud_dir_or_root(&q.path) {
         Ok(d) => d,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
     match cloud.list_files(&dir).await {
@@ -167,6 +192,7 @@ pub(crate) async fn handle_cloud_list_files(
 /// POST /api/cloud/files?path=<dir>&name=<n> — mkdir (409 on exists).
 pub(crate) async fn handle_cloud_mkdir(
     State(config): State<Arc<AppConfig>>,
+    axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Query(q): axum::extract::Query<CloudCreateQuery>,
 ) -> impl IntoResponse {
     let dir = match cloud_dir_or_root(&q.path) {
@@ -177,9 +203,12 @@ pub(crate) async fn handle_cloud_mkdir(
         Ok(n) => n,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
+    if let Err(e) = cloud.ensure_namespace().await {
+        return cloud_error(&e);
+    }
     let full = cloud_child(&dir, &name);
     match cloud.mkdir(&full).await {
         Ok(()) => (
@@ -215,9 +244,12 @@ pub(crate) async fn handle_cloud_upload(
     if bytes.len() as u64 > intercom::MAX_UPLOAD {
         return cloud_bad(&format!("upload exceeds {} bytes", intercom::MAX_UPLOAD));
     }
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
+    if let Err(e) = cloud.ensure_namespace().await {
+        return cloud_error(&e);
+    }
     let full = cloud_child(&dir, &name);
     let content_type = headers
         .get(axum::http::header::CONTENT_TYPE)
@@ -256,6 +288,7 @@ pub(crate) async fn handle_cloud_upload(
 /// intercom/polls file routes, since these bytes render in portal origin.
 pub(crate) async fn handle_cloud_download(
     State(config): State<Arc<AppConfig>>,
+    axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Query(q): axum::extract::Query<CloudPathQuery>,
 ) -> impl IntoResponse {
     use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
@@ -263,7 +296,7 @@ pub(crate) async fn handle_cloud_download(
         Ok(p) => p,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
     match cloud.download(&path).await {
@@ -299,13 +332,14 @@ pub(crate) async fn handle_cloud_download(
 /// DELETE /api/cloud/file?path=<file> — 204 / 404 / 400.
 pub(crate) async fn handle_cloud_delete(
     State(config): State<Arc<AppConfig>>,
+    axum::extract::Extension(session): axum::extract::Extension<session::Session>,
     axum::extract::Query(q): axum::extract::Query<CloudPathQuery>,
 ) -> impl IntoResponse {
     let path = match cloud::validate_path(&q.path) {
         Ok(p) => p,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
     match cloud.delete(&path).await {
@@ -325,11 +359,10 @@ pub(crate) async fn handle_cloud_mkdir_post(
         Ok(p) => p,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
-    let user_cloud = cloud.for_user(session.sub.clone());
-    match user_cloud.create_directory(&path).await {
+    match cloud.create_directory(&path).await {
         Ok(()) => {
             let _ = config
                 .event_bus
@@ -358,11 +391,10 @@ pub(crate) async fn handle_cloud_delete_file(
         Ok(p) => p,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
-    let user_cloud = cloud.for_user(session.sub.clone());
-    match user_cloud.delete_file(&path).await {
+    match cloud.delete_file(&path).await {
         Ok(()) => {
             let _ = config
                 .event_bus
@@ -394,7 +426,7 @@ pub(crate) async fn handle_cloud_share(
         Ok(p) => p,
         Err(e) => return cloud_bad(&e),
     };
-    let Some(cloud) = &config.cloud else {
+    let Some(cloud) = scoped_cloud(&config, &session) else {
         return cloud_not_configured();
     };
     match cloud.create_share(&path).await {

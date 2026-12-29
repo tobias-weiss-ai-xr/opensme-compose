@@ -70,6 +70,16 @@ Status and direction of the openSME Compose distribution.
   untouched; the operator tools `scripts/gdpr-export.py` +
   `scripts/gdpr-erase.py` stay as the manual fallback.
 
+- **Cloud bridge tenant isolation** — the portal cloud bridge talks to
+  OpenCloud with one Basic-auth service account, so the account's ACLs could
+  not separate portal users. Fixed at the bridge: every request is scoped to
+  `portal-users/<hash-of-session-sub>` (opaque, lazily created, shared root
+  only behind the loud `CLOUD_BRIDGE_SHARED_ROOT` migration flag), which is
+  pinned by `tests/00-static/check_cloud_bridge.py` plus mutation teeth.
+  **Remaining follow-up (account level):** act-as-user access via Zitadel
+  token exchange (the intercom-broker pattern), which removes the shared
+  credential entirely — see `docs/opencloud.md` §2.1a.
+
 ## Backlog / ideas
 
 - **Agentic AI integration** — remaining sagas/epics (AS1–AS6, AD–AH); the

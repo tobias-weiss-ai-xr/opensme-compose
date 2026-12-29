@@ -1145,6 +1145,31 @@ MUTATIONS = [
               "check_export_service.py must go red",
     },
     {
+        "name": "cloud-bridge-shared-root-restored",
+        "file": "portal/src/cloud_routes.rs",
+        "old": "    if cloud::bridge_shared_root(|key| std::env::var(key).ok()) {\n        return Some(base.clone());\n    }",
+        "new": "    return Some(base.clone());",
+        "check": "tests/00-static/check_cloud_bridge.py",
+        "why": "the portal cloud bridge must scope every request into the "
+              "caller's own per-user namespace: the shared-root mode is an "
+              "explicit, warned-about migration escape hatch. Returning the "
+              "unscoped client unconditionally hands every signed-in user "
+              "the whole service-account tree through /api/cloud/* and "
+              "/files, so the scoping assertions in check_cloud_bridge.py "
+              "must go red",
+    },
+    {
+        "name": "cloud-bridge-namespace-fallback-to-root",
+        "file": "portal/src/cloud.rs",
+        "old": "        let ns = validate_namespace(namespace)?;",
+        "new": "        let ns = validate_namespace(namespace).unwrap_or_default();",
+        "check": "tests/00-static/check_cloud_bridge.py",
+        "why": "an invalid namespace must be an ERROR, never a silent fallback "
+              "to the unscoped DAV root: falling back would let a malformed or "
+              "hostile namespace resolve to the shared account root, which is "
+              "exactly the cross-user exposure the tenancy work removed",
+    },
+    {
         "name": "export-service-activation-gate-dropped",
         "file": "export-service/app.py",
         "old": '            self._json(503, not_activated_body(state["env"]))\n\n        def do_HEAD',
