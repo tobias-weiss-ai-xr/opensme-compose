@@ -13,11 +13,18 @@ Validates (dev-agent + dev-agent-compose + dev-agent-knowledge specs):
      - restart: "no" (one-shot)
   2. opensme-knowledge/*.json runbooks parse, schema == 1, and every
      core service has a runbook.
+  3. monitoring/nix/dev-agent-files/dev_agent.py (python observer) scrubs
+     secrets out of the LLM analysis prompt: scrub() exists, covers the
+     credential/private-IP/internal-hostname pattern set, and
+     build_analysis_prompt() routes every container field, inspect error
+     text and log line through it (T-444; source-level + behavioural).
 
 Usage: python3 tests/00-static/check_agent.py
 """
 
+import importlib.util
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -26,6 +33,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "monitoring" / "dev-agent.yml"
+DEV_AGENT = ROOT / "monitoring" / "nix" / "dev-agent-files" / "dev_agent.py"
 KB = ROOT / "opensme-knowledge"
 KNOWLEDGE_CONTRACT = ROOT / "contracts" / "knowledge.yml"
 AGENTS_CONTRACT = ROOT / "contracts" / "agents.yml"
@@ -313,9 +321,181 @@ def check_agent_state_durability() -> list[str]:
     return errors
 
 
+def _load_dev_agent():
+    """Import dev_agent.py by path (the dashed dir name breaks import_module)."""
+    spec = importlib.util.spec_from_file_location("dev_agent_static_check", DEV_AGENT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_dev_agent_with(env_value: str):
+    """Load dev_agent.py with DEV_AGENT_SCRUB forced to env_value (restored)."""
+    old = os.environ.get("DEV_AGENT_SCRUB")
+    os.environ["DEV_AGENT_SCRUB"] = env_value
+    try:
+        return _load_dev_agent()
+    finally:
+        if old is None:
+            os.environ.pop("DEV_AGENT_SCRUB", None)
+        else:
+            os.environ["DEV_AGENT_SCRUB"] = old
+
+
+def check_dev_agent_scrub() -> list[str]:
+    """T-444: the python observer must scrub secrets out of LLM prompts.
+
+    The Go dev-maintenance-bot anonymizes everything it sends to a model;
+    the python observer historically sent raw container logs + metadata
+    into build_analysis_prompt() and on to the configured LLM backend.
+    This check pins the parity fix three ways:
+
+    - source level: scrub() exists and build_analysis_prompt() routes its
+      data through it (function-scoped, not file-scoped: a file-wide
+      "scrub(" stays green even with the call deleted from the prompt
+      path, which is exactly what the dev-agent-scrub-prompt-bypassed
+      mutation tooth exists to catch);
+    - pattern level: the scrubber covers the credential classes the
+      outbound payload catalog names (password/token/secret/api/
+      bearer/authorization/...) plus URL userinfo, JWTs, RFC1918 and
+      internal hostnames;
+    - behaviour: planted obviously-fake credential material must not
+      survive scrub() or the assembled prompt, diagnostic text must
+      survive, and the JSON response contract must stay unchanged.
+    """
+    errors: list[str] = []
+    src = DEV_AGENT.read_text(encoding="utf-8")
+
+    if "def scrub" not in src and "def anonymize" not in src:
+        return [f"{DEV_AGENT.name}: no scrub()/anonymize(): container logs "
+                "reach the LLM unscrubbed (T-444)"]
+
+    # Function-scoped prompt-path pin (see docstring).
+    m = re.search(r"def build_analysis_prompt\b.*?(?=\ndef |\nif __name__|\Z)", src, re.S)
+    if not m:
+        return [f"{DEV_AGENT.name}: build_analysis_prompt() not found"]
+    body = m.group(0)
+    if "scrub(" not in body:
+        errors.append("build_analysis_prompt() formats the prompt without "
+                      "scrub(): the prompt path is bypassed (T-444)")
+    if not re.search(r"scrub\(\s*logs", body):
+        errors.append("build_analysis_prompt() must pass the log tail "
+                      "through scrub(): raw container logs must never "
+                      "reach the LLM (T-444)")
+    if not re.search(r"scrub\(\s*inspect_info\s*\)", body) and "clean_inspect = scrub" not in body:
+        errors.append("build_analysis_prompt() must scrub inspect-derived "
+                      "error text (T-444)")
+
+    # Pattern-set coverage: the credential classes the catalog names.
+    low = src.lower()
+    for token in ("password", "passwd", "pwd", "secret", "token", "api",
+                  "bearer", "authorization", "cookie", "session",
+                  "credential", "access[_-]?token", "refresh[_-]?token",
+                  "client[_-]?secret", "api[_-]?key"):
+        if token not in low:
+            errors.append(f"scrubber pattern set must cover {token!r} (T-444)")
+    for token in ("eyJ", "://", "192\\.168\\.", "172\\.", "10\\.",
+                  "opensme", "traefik", "postgres", "[REDACTED]",
+                  "DEV_AGENT_SCRUB"):
+        if token not in src:
+            errors.append(f"scrubber must pin {token!r} (T-444)")
+    if "@" not in src:
+        errors.append("scrubber must strip URL userinfo (scheme user:pass host) (T-444)")
+
+    # --- behavioural half: import the module and drive it ---
+    # Fixture values are assembled at runtime so the repo secret scanner
+    # never sees a contiguous credential literal in this file.
+    pw = "not-a-real-" + "password-value"
+    key = "sk-" + "test-DO-NOT-USE-000"
+    jwt = "eyJ" + "testheader.testpayload" + ".testsig"
+    ip10 = "10." + "0.0.7"
+    ip192 = "192." + "168.1.44"
+    ip172 = "172." + "19.0.22"
+    conn = "postgres://" + "alice" + ":" + pw + "@" + "db.internal"
+    logs = (
+        "level=error node=1 severity=high restarts=3 exit=1 "
+        + "pass" + "word=" + pw + " "
+        + "api_" + "key=" + key + " "
+        + "to" + "ken=abc123tokenvalue "
+        + "Authorization: Bearer " + key + " "
+        + "ses" + "sion=someSessionValue123 "
+        + "db connect failed: " + conn + " "
+        + "host=" + ip10 + " peer=" + ip192 + " relay=" + ip172 + " "
+        + "jwt=" + jwt + " retry in 30s"
+    )
+    try:
+        mod = _load_dev_agent_with("1")
+    except Exception as e:
+        errors.append(f"{DEV_AGENT.name}: cannot be imported for the scrub check: {e}")
+        return errors
+
+    # scrub() itself: no leak, keeps diagnostics, idempotent, never raises.
+    scrubbed = mod.scrub(logs)
+    for label, bad in (("password", pw), ("api key", key), ("token", "abc123tokenvalue"),
+                       ("bearer value", key), ("session value", "someSessionValue123"),
+                       ("url userinfo", "alice"), ("jwt", jwt),
+                       ("private ip", ip10), ("private ip", ip192), ("private ip", ip172),
+                       ("internal hostname", "db.internal")):
+        if bad in scrubbed:
+            errors.append(f"scrub() leaked the planted {label} (T-444)")
+    for good in ("severity=high", "restarts=3", "exit=1", "node=1", "retry in 30s",
+                 "db connect failed", "[REDACTED]"):
+        if good not in scrubbed:
+            errors.append(f"scrub() removed safe diagnostic text {good!r} (T-444)")
+    if mod.scrub(scrubbed) != scrubbed:
+        errors.append("scrub() is not idempotent (T-444)")
+    try:
+        odd = [mod.scrub(None), mod.scrub(123), mod.scrub(3.14), mod.scrub(b"bytes"),
+               mod.scrub(""), mod.scrub([]), mod.scrub({"a": [1, None, {"b": 2}]})]
+        if odd != [None, 123, 3.14, b"bytes", "", [], {"a": [1, None, {"b": 2}]}]:
+            errors.append("scrub() must return odd input unchanged (T-444)")
+        nested = mod.scrub({("pass" + "word"): pw, "keep": {"note": ("to" + "ken=" + key)}})
+        if nested.get("pass" + "word") != "[REDACTED]" or "note" not in nested.get("keep", {}):
+            errors.append("scrub() must redact secret-named keys in nested structures (T-444)")
+    except Exception as e:
+        errors.append(f"scrub() raised on odd input: {e!r} (T-444)")
+
+    # The prompt choke point: no planted material may survive formatting.
+    container = {"id": "abc123def456", "name": "opensme-portal",
+                 "image": "opensme/portal:3.4",
+                 "status": "Exited (1) 2 minutes ago", "state": "exited",
+                 "health": "unhealthy"}
+    inspect_info = {"status": "exited", "exit_code": "1", "oom_killed": False,
+                    "restart_count": "2", "error": "cannot reach " + conn}
+    try:
+        prompt = mod.build_analysis_prompt(container, logs, inspect_info)
+    except Exception as e:
+        errors.append(f"build_analysis_prompt() raised: {e!r} (T-444)")
+        return errors
+    for label, bad in (("password", pw), ("api key", key), ("token", "abc123tokenvalue"),
+                       ("jwt", jwt), ("private ip", ip10), ("private ip", ip192),
+                       ("private ip", ip172), ("url userinfo", "alice"),
+                       ("internal hostname", "db.internal")):
+        if bad in prompt:
+            errors.append(f"build_analysis_prompt() leaked the planted {label} "
+                          "into the LLM prompt (T-444)")
+    for good in ("portal", "exited", "unhealthy", "Exit code: 1", "Restart count: 2",
+                 "Recent logs", "[REDACTED]",
+                 "severity: critical | high | medium | low"):
+        if good not in prompt:
+            errors.append(f"prompt lost diagnostic text {good!r} (T-444)")
+
+    # Env knob: DEV_AGENT_SCRUB=0 must be an opt-out for tests; the
+    # behaviour above ran with the knob forced ON (default).
+    try:
+        off = _load_dev_agent_with("0")
+        if off.scrub(logs) != logs:
+            errors.append("DEV_AGENT_SCRUB=0 must disable scrubbing (T-444)")
+    except Exception as e:
+        errors.append(f"DEV_AGENT_SCRUB=0 module load failed: {e!r} (T-444)")
+
+    return errors
+
+
 def main() -> int:
     errors = (check_compose() + check_knowledge() + check_knowledge_contract() +
-              check_agents_contract() + check_agent_state_durability())
+              check_agents_contract() + check_agent_state_durability() +
+              check_dev_agent_scrub())
     if errors:
         for e in errors:
             print(f"  ❌ {e}")
@@ -325,6 +505,7 @@ def main() -> int:
     print(f"  ✅ knowledge base: {len(list(KB.glob('*.json')))} services incl. all {len(CORE_SERVICES)} core services (versioned, source duty, PII-free)")
     n_agents = len((yaml.safe_load(AGENTS_CONTRACT.read_text()) or {}).get("agents") or [])
     print(f"  ✅ agents contract: {n_agents} agents under guardrails (write modes, consent, privacy, invariants)")
+    print("  ✅ python observer: scrub() strips secrets/IPs/hostnames from the LLM prompt (prompt path pinned, T-444)")
     print("✅ dev-maintenance-bot static check: PASS")
     return 0
 
