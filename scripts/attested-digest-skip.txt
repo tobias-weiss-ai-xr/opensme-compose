@@ -46,6 +46,12 @@ ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1           # REB
 # skipped to silence them — there is no registry-pullable, digest-pinned
 # inventory row for the evidence side to compare against (host-images.tsv
 # documents the same compose-*/openedu* local-build split).
+# Deliberately NOT in this block — those stay as live WARNs on purpose,
+# because they ARE registry-pullable suite images that must be scanned and
+# digest-pinned instead of skipped: the two content-pinned world-office
+# services, the owned nix-built opencloud image, and the open-webui ref
+# still sitting on its pre-convergence tag. Re-scan/converge them; never
+# widen this list to absorb their warnings.
 compose-portal                                           # portal (Rust) built in place on the host from source; local image id, no registry digest to compare
 compose-portal-web                                       # portal web assets built in place on the host from source; same local-build identity
 edoburu/pgbouncer:v1.26.1-p0                             # fleet tenant connection pool, host-managed (docker/systemd) outside the suite inventory
