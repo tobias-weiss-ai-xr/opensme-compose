@@ -39,3 +39,27 @@ ghcr.io/tobias-weiss-ai-xr/opensme-compose/pipeline:0.1.0          # REBUILDABLE
                          # ran the first push; bump with the next feature release
 ghcr.io/tobias-weiss-ai-xr/opensme-compose/predictive-agent:4.2.1   # REBUILDABLE tag (issue #41 family); bumped 4.1.0→4.2.0 for Matrix reporting
 ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1           # REBUILDABLE tag (issue #41); nix-images republishes under the same tag between fleet pulls — bump per release like the 0.1.0→0.2.0→0.2.1 series
+# ── 2026-12-29: attested-but-never-scanned side-stack refs, reviewed live.
+# These run on the fleet host but are NOT scannable suite inventory: host
+# infra managed outside the suite, host-only components, in-place local
+# builds, and neighbouring stacks sharing the docker daemon. No scan was
+# skipped to silence them — there is no registry-pullable, digest-pinned
+# inventory row for the evidence side to compare against (host-images.tsv
+# documents the same compose-*/openedu* local-build split).
+# Deliberately NOT in this block — those stay as live WARNs on purpose,
+# because they ARE registry-pullable suite images that must be scanned and
+# digest-pinned instead of skipped: the two content-pinned world-office
+# services, the owned nix-built opencloud image, and the open-webui ref
+# still sitting on its pre-convergence tag. Re-scan/converge them; never
+# widen this list to absorb their warnings.
+compose-portal                                           # portal (Rust) built in place on the host from source; local image id, no registry digest to compare
+compose-portal-web                                       # portal web assets built in place on the host from source; same local-build identity
+edoburu/pgbouncer:v1.26.1-p0                             # fleet tenant connection pool, host-managed (docker/systemd) outside the suite inventory
+ghcr.io/project-zot/zot-linux-amd64:v2.1.14              # fleet OCI mirror running outside the suite; inventory references floating latest (host-images.tsv row)
+ghcr.io/tobias-weiss-ai-xr/opensme-compose/vc-room:1.0.0 # host-only tiny-webRTC component (images/vc-room local build, docs/vc.md)
+kuvaszmonitoring/kuvasz:4.9.0                            # neighbour kuvasz monitoring stack on the same host, not owned by this suite
+livekit/livekit-server:v1.13.11                          # host-managed SFU (docs/vc.md) until a dedicated profile lands in the inventory
+openedu-landscape:latest                                 # host-built promo/landing render image; local build, not scannable from CI
+openedu:latest                                           # host-built promo/landing render image; local build, not scannable from CI
+opensme/web:0.1.0                                        # local-build inventory row (fleet-inventory.tsv source=local-build); cannot pull a registry to scan it
+postgres:17                                              # kuvasz-db floating major tag of the neighbouring kuvasz stack (suite postgres is the pinned 17.12 above)
