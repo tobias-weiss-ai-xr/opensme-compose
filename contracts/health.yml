@@ -45,6 +45,7 @@ rules:
       - vc-livekit
       - vc-room
       - intercom-broker
+      - export-service
 
   - type: healthcheck-exempt
     services:

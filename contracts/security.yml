@@ -47,6 +47,7 @@ rules:
       - vc-livekit
       - vc-room
       - intercom-broker
+      - export-service
       - ai
       - ai-bot
       - litellm
@@ -83,6 +84,7 @@ rules:
       - monitoring/ollama.yml
       - monitoring/taskfleet.yml
       - services/intercom-broker.yml
+      - services/export-service.yml
       - services/ai.yml
       - services/ai-bot.yml
       - services/litellm.yml

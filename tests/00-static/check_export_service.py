@@ -701,14 +701,130 @@ def main() -> int:
     check("prompt" in mutations and "single-use" in mutations,
           "the teeth are named for what they break (step-up prompt params, "
           "single-use token consumption)")
-    check(not COMPOSE_OVERLAY.exists(),
-          "services/export-service.yml does not exist yet (the image is not "
-          "built, so the canonical SBOM inventory must not grow)")
+    check(COMPOSE_OVERLAY.exists(),
+          "services/export-service.yml ships the overlay (image built and "
+          "published, so the canonical SBOM inventory covers it)")
+    # -- R14: deployable HTTP shell + overlay posture --------------------
+    room.info("Check 14 (R14): HTTP shell is inert and leak-free, overlay "
+              "posture (internal, no ports, pinned image), CI publishes it")
+    overlay = read_text(COMPOSE_OVERLAY)
+    check('profiles: ["export"]' in overlay,
+          "overlay is profile-gated (an un-included compose file must not "
+          "start an inert service)")
+    check("traefik.http.routers" not in overlay
+          and "traefik.enable=true" not in overlay,
+          "overlay declares no Traefik router (internal-only posture; the "
+          "public edge lands with the OIDC wiring)")
+    check("ports:" not in overlay.split("services:")[0]
+          and "\n    ports:" not in overlay,
+          "overlay publishes no host port")
+    check("cap_drop:" in overlay and "no-new-privileges:true" in overlay,
+          "overlay drops capabilities and sets no-new-privileges")
+    check("read_only: true" in overlay,
+          "overlay runs the container on a read-only root filesystem")
+    check("export-archive-data:/var/lib/opensme/export" in overlay,
+          "overlay mounts the named archive volume")
+    image_line = [ln.strip() for ln in overlay.splitlines()
+                  if ln.strip().startswith("image:")]
+    check(bool(image_line) and ":0.1.0" in image_line[0],
+          "overlay pins an explicit image tag (never a floating latest)")
+    version = (ROOT / "export-service" / "VERSION").read_text(
+        encoding="utf-8").strip()
+    check(f":{version}" in image_line[0] and f":{version}" in overlay,
+          "the pinned tag equals export-service/VERSION (one source of truth)")
+    dockerfile = read_text(ROOT / "export-service" / "Dockerfile")
+    check("USER 1000:1000" in dockerfile and "HEALTHCHECK" in dockerfile,
+          "the image runs non-root and ships a liveness healthcheck")
+    check("--serve" in dockerfile,
+          "the image CMD serves the HTTP shell (healthz + inert API)")
+    workflow = read_text(ROOT / ".github" / "workflows" / "nix-images.yml")
+    check("export-service/Dockerfile" in workflow and "export-service/VERSION" in workflow,
+          "CI builds and pushes the image, tag derived from VERSION")
+    check("export-service/**" in workflow,
+          "CI is triggered by export-service changes")
+
+    # The HTTP shell must be inert: healthz answers with the activation
+    # STATE only (names, never values), everything else 503.
+    sentinel = "planted-config-value-must-not-leak"
+    env = {
+        "EXPORT_OIDC_ISSUER": sentinel,
+        "EXPORT_OIDC_CLIENT_ID": "client-id-value-must-not-leak",
+        "EXPORT_OIDC_CLIENT_SECRET": "client-secret-value-must-not-leak",
+        "EXPORT_SESSION_SECRET": "session-secret-value-must-not-leak",
+        "EXPORT_DOWNLOAD_HMAC_KEY": "hmac-key-value-must-not-leak",
+        "EXPORT_PUBLIC_URL": "https://export.example.test",
+    }
+    state = mod.activation(env)
+    check(state["configured"] is True and state["missing"] == [],
+          "activation() reports configured when every required name is set")
+    check(state["activated"] is False,
+          "activation() never claims activated while the OIDC login wiring "
+          "is unimplemented (fail-closed, no half-open login path)")
+    payload = mod.health_payload(env)
+    check(payload["status"] == "ok" and payload["schemaVersion"] == 1,
+          "healthz payload reports liveness + the pinned schema version")
+    blob = json.dumps(payload) + json.dumps(mod.not_activated_body(env))
+    check(sentinel not in blob
+          and "client-secret-value-must-not-leak" not in blob
+          and "hmac-key-value-must-not-leak" not in blob,
+          "healthz and the 503 body never echo a configuration VALUE")
+    partial = mod.activation({"EXPORT_PUBLIC_URL": "https://x.test"})
+    check(partial["configured"] is False
+          and "EXPORT_SESSION_SECRET" in partial["missing"],
+          "activation() names the missing variables (actionable, not silent)")
+
+    import http.server
+    import threading
+    import urllib.error
+    import urllib.request
+
+    server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), mod.make_handler(env))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base_url = "http://127.0.0.1:%d" % server.server_address[1]
+
+    def fetch(path, method="GET"):
+        req = urllib.request.Request(base_url + path, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read().decode("utf-8", "replace")
+
+    try:
+        code, body = fetch("/healthz")
+        check(code == 200 and '"status": "ok"' in body,
+              "GET /healthz answers 200 with the activation state")
+        check(sentinel not in body,
+              "the served /healthz body carries no configuration value")
+        code, body = fetch("/")
+        check(code == 200 and "scripts/gdpr-export.py" in body,
+              "GET / points at the operator fallback while inert")
+        for path, method in (("/api/exports", "POST"),
+                             ("/api/exports/job-1", "GET"),
+                             ("/download/job-1", "GET"),
+                             ("/anything", "GET"),
+                             ("/api/erase", "POST")):
+            code, body = fetch(path, method=method)
+            check(code == 503 and '"error": "not-activated"' in body,
+                  f"{method} {path} answers 503 not-activated while inert "
+                  f"(got {code})")
+            check("no such route" not in body,
+                  f"{method} {path} never claims a route exists (the service "
+                  "has no erase/auth surface yet)")
+        code, body = fetch("/healthz")
+        check("Cache-Control" not in body, "healthz stays a plain JSON body")
+    finally:
+        server.shutdown()
+        server.server_close()
+
     copyleft_marker = "AG" + "PL"
     for label, text in (("app.py", source),
                         ("check_export_service.py", Path(__file__).read_text(
                             encoding="utf-8")),
-                        ("docs/data-export.md", doc)):
+                        ("docs/data-export.md", doc),
+                        ("services/export-service.yml", overlay)):
         check("\u2014" not in text and copyleft_marker not in text,
               f"{label} is plain ASCII with no em dashes and no copyleft "
               "license prose")

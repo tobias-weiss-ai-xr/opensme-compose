@@ -1145,6 +1145,32 @@ MUTATIONS = [
               "check_export_service.py must go red",
     },
     {
+        "name": "export-service-activation-gate-dropped",
+        "file": "export-service/app.py",
+        "old": '            self._json(503, not_activated_body(state["env"]))\n\n        def do_HEAD',
+        "new": '            self._json(200, {"error": "activated"}); return\n\n        def do_HEAD',
+        "check": "tests/00-static/check_export_service.py",
+        "why": "the deployable HTTP shell must stay INERT until the OIDC "
+              "login round trip and the source collectors exist: every "
+              "non-healthz path answers 503 not-activated. Answering 200 "
+              "would advertise a self-service export endpoint that cannot "
+              "authenticate anyone and cannot collect anything, so the "
+              "served-503 and no-route-claim assertions in "
+              "check_export_service.py must go red",
+    },
+    {
+        "name": "export-service-healthz-config-leak",
+        "file": "export-service/app.py",
+        "old": '        "missing": state["missing"],\n        "activated": state["activated"],',
+        "new": '        "missing": state["missing"],\n        "values": dict(env or {}),\n        "activated": state["activated"],',
+        "check": "tests/00-static/check_export_service.py",
+        "why": "the liveness probe is unauthenticated by definition: it may "
+              "report WHICH configuration names are missing, never a value. "
+              "Echoing the environment would publish the OIDC client secret, "
+              "the session secret and the download HMAC key on /healthz, so "
+              "the no-configuration-value assertions must go red",
+    },
+    {
         "name": "export-download-token-single-use-dropped",
         "file": "export-service/app.py",
         "old": "    used_set.add(digest)",

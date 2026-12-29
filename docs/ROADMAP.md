@@ -53,7 +53,10 @@ Status and direction of the openSME Compose distribution.
   policy. **Design landed (clean-room adaptation of the openEduSuite
   reference, re-derived for this Zitadel + single-node Compose stack):
   [docs/superpowers/specs/2026-12-29-self-service-data-export-design.md](superpowers/specs/2026-12-29-self-service-data-export-design.md).**
-  **The offline core is implemented and pinned:
+  **The offline core and a deliberately inert HTTP shell are
+  implemented, and the compose overlay `services/export-service.yml` ships
+  the pinned image (internal-only, profile-gated, every API route answers
+  503 not-activated until the OIDC login wiring lands):
   [docs/data-export.md](data-export.md) documents the manifest
   schemaVersion 1 contract, redaction, step-up `prompt=login`/`max_age=0`,
   the single-use one-time download token, the 72 h retention/deletion

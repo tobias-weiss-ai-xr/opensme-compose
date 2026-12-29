@@ -1,0 +1,114 @@
+# -- Global defaults ----------------------------------
+# Inherited by every service in this file via: <<: *service-defaults
+x-service-defaults: &service-defaults
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "3"
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+# ===============================================================
+# openSME - self-service personal data export (GDPR Art. 15 / Art. 20)
+# ===============================================================
+# Contract: docs/data-export.md (scope, manifest schemaVersion 1,
+# retention, deletion) and the design note
+# docs/superpowers/specs/2026-12-29-self-service-data-export-design.md.
+#
+# POSTURE - deployed, INTERNAL, and deliberately INERT:
+#   * no Traefik router and no host ports (the public edge overlay lands
+#     with the OIDC login wiring, the same posture as intercom-broker);
+#   * /healthz answers 200 with the activation state, EVERY API route
+#     answers 503 "not-activated" until the OIDC login round trip and the
+#     per-source collectors are implemented;
+#   * no privileged credential exists: the design routes every collector
+#     through act-as-user (Zitadel token exchange / XOAUTH2 / appservice),
+#     so the service never gains a read-anyone capability.
+#
+# While inert, the operator path stays the Art. 15/17 tool:
+#   scripts/gdpr-export.py <user> --out bundle.json
+#   scripts/gdpr-erase.py  <user> --dry-run
+#
+# Include via:
+#   COMPOSE_FILE="docker-compose.yml:services/export-service.yml"
+#   docker compose --profile export up -d export-service
+# ===============================================================
+
+services:
+  export-service:
+    <<: *service-defaults
+    image: ${EXPORT_SERVICE_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0}
+    container_name: opensme-export-service
+    profiles: ["export"]
+    restart: unless-stopped
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    read_only: true
+    # Writable points: the named archive volume plus tmpfs for the stdlib
+    # HTTP server's temp needs (read_only root filesystem).
+    volumes:
+      - export-archive-data:/var/lib/opensme/export
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+    environment:
+      # Bind + volume knobs. EXPORT_BIND_HOST stays inside the compose
+      # network: no host port is published by this overlay.
+      EXPORT_BIND_HOST: "0.0.0.0"
+      EXPORT_BIND_PORT: "8080"
+      EXPORT_ARCHIVE_DIR: /var/lib/opensme/export
+      # read_only root filesystem: never try to write __pycache__
+      PYTHONDONTWRITEBYTECODE: "1"
+      # Retention / lifecycle contract (docs/data-export.md). Values may be
+      # tuned per deployment; the defaults are the documented ones.
+      EXPORT_ARCHIVE_TTL_HOURS: ${EXPORT_ARCHIVE_TTL_HOURS:-72}
+      EXPORT_RATE_LIMIT_HOURS: ${EXPORT_RATE_LIMIT_HOURS:-24}
+      EXPORT_MAX_ARCHIVE_GB: ${EXPORT_MAX_ARCHIVE_GB:-10}
+      # Job state (Redis logical DB 6 - the documented choice; 0 Celery/
+      # SOGo6, 1 Notes, 2 Paperless/ticketing, 5 intercom-broker).
+      EXPORT_REDIS_URL: ${EXPORT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/6}
+      # OIDC identity. Empty by default: /healthz reports the missing names
+      # and the API stays 503 (fail-closed, never a half-open login path).
+      EXPORT_OIDC_ISSUER: ${EXPORT_OIDC_ISSUER:-}
+      EXPORT_OIDC_AUTHORIZE_URL: ${EXPORT_OIDC_AUTHORIZE_URL:-}
+      EXPORT_OIDC_CLIENT_ID: ${EXPORT_OIDC_CLIENT_ID:-}
+      EXPORT_OIDC_CLIENT_SECRET: ${EXPORT_OIDC_CLIENT_SECRET:-}
+      EXPORT_SESSION_SECRET: ${EXPORT_SESSION_SECRET:-}
+      EXPORT_DOWNLOAD_HMAC_KEY: ${EXPORT_DOWNLOAD_HMAC_KEY:-}
+      EXPORT_PUBLIC_URL: ${EXPORT_PUBLIC_URL:-}
+      # Mailer is env-gated and OFF by default (the design's decision):
+      # enabling it needs a working SMTP smoke test first.
+      EXPORT_MAIL_ENABLED: ${EXPORT_MAIL_ENABLED:-false}
+      EXPORT_SMTP_HOST: ${EXPORT_SMTP_HOST:-}
+      EXPORT_SMTP_PORT: ${EXPORT_SMTP_PORT:-587}
+      EXPORT_SMTP_FROM: ${EXPORT_SMTP_FROM:-}
+    extra_hosts:
+      # The IdP hostname resolves inside the compose network to the Zitadel
+      # container's plain port; server-side discovery/token calls need the
+      # TLS edge, so pin it to host-gateway (same pattern as
+      # intercom-broker, sogo6 and paperless).
+      - "${ZITADEL_DOMAIN:-auth.opensme.graphwiz.ai}:${IDP_HOST_GATEWAY:-host-gateway}"
+    networks:
+      - opensme-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+
+volumes:
+  # Archive staging (72 h TTL). Named so scripts/backup.sh --volumes can
+  # cover it once self-service is activated; nothing here is a system of
+  # record while the API stays inert.
+  export-archive-data:

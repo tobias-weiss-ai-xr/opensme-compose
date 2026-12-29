@@ -85,9 +85,14 @@ KNOWN_VOLUMES=(
   camunda-data
   dev-agent-state dev-maintenance-bot-state predictive-agent-state
   taskfleet-state openwebui-data
-  # Deliberately excluded (re-downloadable model cache, too large to
-  # back up): ai-models ollama-models — guarded by
-  # tests/00-static/check_backup.py
+  # Deliberately excluded: re-downloadable model caches (ai-models,
+  # ollama-models) and the self-service export staging volume
+  # (export-archive-data). Guarded by tests/00-static/check_backup.py.
+  #
+  # export-archive-data holds a user's archive for 72 h and is then swept.
+  # Backing it up would create a SECOND copy of personal data outside the
+  # documented retention window (Art. 5(1)(c) minimization): the archive is
+  # re-requestable at any time, so it is staging, not a system of record.
 )
 
 # ── Parse arguments ───────────────────────────

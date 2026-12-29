@@ -40,6 +40,7 @@ on:
       - images/paperless-oidc/**
       - pipeline/**
       - intercom-broker/**
+      - export-service/**
       - go.mod
       - go.sum
       - internal/**
@@ -137,6 +138,12 @@ jobs:
           pipeline_tag="$(tr -d '[:space:]' < pipeline/VERSION)"
           docker build -f pipeline/Dockerfile \
             -t "$REGISTRY/$IMAGE_OWNER/pipeline:$pipeline_tag" pipeline
+          # Self-service GDPR export service (stdlib python, no deps): the
+          # tag comes from export-service/VERSION, the same source of truth
+          # the compose overlay pins (services/export-service.yml).
+          export_tag="$(tr -d '[:space:]' < export-service/VERSION)"
+          docker build -f export-service/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/export-service:$export_tag" export-service
           # tenant pull-only tier (roadmap #1): storefront + portal web UI.
           # Tags derive from the same source of truth the factory pins
           # (images/web/Cargo.toml version, portal/web/package.json
@@ -150,6 +157,7 @@ jobs:
           {
             echo "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag"
             echo "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag"
+            echo "$REGISTRY/$IMAGE_OWNER/export-service:$export_tag"
             echo "$REGISTRY/$IMAGE_OWNER/pipeline:$pipeline_tag"
             echo "$REGISTRY/$IMAGE_OWNER/web:$web_tag"
             echo "$REGISTRY/$IMAGE_OWNER/portal-web:$portal_web_tag"
@@ -310,8 +318,12 @@ jobs:
             -t "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag-arm64" images/paperless-oidc
           docker build -f intercom-broker/Dockerfile \
             -t "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag-arm64" intercom-broker
+          export_tag="$(tr -d '[:space:]' < export-service/VERSION)"
+          docker build -f export-service/Dockerfile \
+            -t "$REGISTRY/$IMAGE_OWNER/export-service:$export_tag-arm64" export-service
           docker push "$REGISTRY/$IMAGE_OWNER/paperless-ngx:$paperless_tag-arm64"
           docker push "$REGISTRY/$IMAGE_OWNER/intercom-broker:$intercom_tag-arm64"
+          docker push "$REGISTRY/$IMAGE_OWNER/export-service:$export_tag-arm64"
 
       - name: Verify pushed tags (best effort)
         env:

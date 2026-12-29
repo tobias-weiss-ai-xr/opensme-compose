@@ -1312,14 +1312,179 @@ def selftest() -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# HTTP layer (stdlib only): healthz plus a fail-closed, inert API surface
+# ---------------------------------------------------------------------------
+
+#: Variables the live deployment must set before self-service can be turned
+#: on at all. Only NAMES are ever reported, never values.
+REQUIRED_ENV = (
+    "EXPORT_OIDC_ISSUER",
+    "EXPORT_OIDC_CLIENT_ID",
+    "EXPORT_OIDC_CLIENT_SECRET",
+    "EXPORT_SESSION_SECRET",
+    "EXPORT_DOWNLOAD_HMAC_KEY",
+    "EXPORT_PUBLIC_URL",
+)
+
+#: Why the API answers 503 even when every variable is present: the OIDC
+#: login round trip and the per-source collector transports are the NEXT
+#: rollout slice (open questions 1-6 of the design doc). Shipping a service
+#: that LOOKS live but serves nobody would be worse than an honest 503.
+ACTIVATION_PENDING = "oidc-login-and-collectors-not-implemented"
+
+
+def activation(env=None) -> dict:
+    """Report configuration presence + why the API is still inert.
+
+    Pure: the caller passes the environment. Never returns a value, only
+    variable names, so a health probe cannot leak material.
+    """
+    source = env if env is not None else {}
+    missing = [
+        name for name in REQUIRED_ENV
+        if not str(source.get(name, "")).strip()
+    ]
+    return {
+        "configured": not missing,
+        "missing": missing,
+        "activated": False,
+        "reason": ACTIVATION_PENDING,
+    }
+
+
+def health_payload(env=None) -> dict:
+    """The /healthz body: liveness plus the activation state, no material."""
+    state = activation(env)
+    return {
+        "status": "ok",
+        "service": "export-service",
+        "schemaVersion": SCHEMA_VERSION,
+        "configured": state["configured"],
+        "missing": state["missing"],
+        "activated": state["activated"],
+        "reason": state["reason"],
+        "operatorFallback": "scripts/gdpr-export.py",
+    }
+
+
+INDEX_TEXT = (
+    "openSME self-service data export (GDPR Art. 15 / Art. 20)\n"
+    "\n"
+    "This deployment is not activated yet: the OIDC login round trip and\n"
+    "the per-source collectors are not implemented in this rollout, so the\n"
+    "API answers 503 instead of pretending to serve users.\n"
+    "\n"
+    "Until then, use the operator path:\n"
+    "  scripts/gdpr-export.py <user> --out bundle.json   (Art. 15)\n"
+    "  scripts/gdpr-erase.py <user> --dry-run            (Art. 17)\n"
+    "\n"
+    "Contract: docs/data-export.md\n"
+)
+
+
+def not_activated_body(env=None) -> dict:
+    state = activation(env)
+    return {
+        "error": "not-activated",
+        "detail": "self-service export is deployed but not activated: "
+                  "the OIDC login round trip and the source collectors are "
+                  "the next rollout slice; use scripts/gdpr-export.py",
+        "missing": state["missing"],
+        "operatorFallback": "scripts/gdpr-export.py",
+    }
+
+
+def make_handler(env=None, core=None):
+    """Build a BaseHTTPRequestHandler subclass bound to one environment map.
+
+    Routing is intentionally tiny and fail-closed: only /healthz and the
+    index answer 200, every other path answers 503 with the activation
+    reason. No request can reach the core until activation lands.
+    """
+    import http.server
+
+    state = {"env": dict(env or {}) if env is not None else {}}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        server_version = "opensme-export-service"
+        sys_version = ""
+
+        def _send(self, status, body, content_type):
+            raw = body.encode("utf-8") if isinstance(body, str) else body
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(raw)
+
+        def _json(self, status, payload):
+            self._send(status, json.dumps(payload, sort_keys=True) + "\n",
+                       "application/json")
+
+        def do_GET(self):  # noqa: N802 - stdlib naming
+            path = (self.path or "/").split("?", 1)[0].rstrip("/") or "/"
+            if path == "/healthz":
+                self._json(200, health_payload(state["env"]))
+                return
+            if path == "/":
+                self._send(200, INDEX_TEXT, "text/plain; charset=utf-8")
+                return
+            self._json(503, not_activated_body(state["env"]))
+
+        def do_HEAD(self):  # noqa: N802 - stdlib naming
+            self.do_GET()
+
+        def _reject(self):
+            self._json(503, not_activated_body(state["env"]))
+
+        do_POST = do_PUT = do_DELETE = do_PATCH = _reject
+
+        def log_message(self, fmt, *args):
+            # One line per request, no headers, no bodies, no query strings
+            # beyond the path already used for routing.
+            print("export-service: %s" % (fmt % args), file=sys.stderr)
+
+    return Handler
+
+
+def serve(host="0.0.0.0", port=8080, env=None, ready=None):
+    """Serve the HTTP layer on a ThreadingHTTPServer; returns the server."""
+    import http.server
+
+    handler = make_handler(env)
+    server = http.server.ThreadingHTTPServer((host, int(port)), handler)
+    if ready is not None:
+        ready(server)
+    server.serve_forever()
+    return server
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--selftest" in argv:
         print(json.dumps(selftest(), indent=2, sort_keys=True))
         return 0
+    if "--serve" in argv:
+        env = dict(os.environ)
+        host = env.get("EXPORT_BIND_HOST", "0.0.0.0")
+        port = int(env.get("EXPORT_BIND_PORT", "8080"))
+        state = activation(env)
+        print("export-service: listening on %s:%d (configured=%s, "
+              "activated=%s, missing=%s)"
+              % (host, port, state["configured"], state["activated"],
+                 ",".join(state["missing"]) or "-"), flush=True)
+        try:
+            serve(host, port, env)
+        except KeyboardInterrupt:
+            return 0
+        return 0
     print(__doc__.splitlines()[0])
-    print("offline core only: no port is bound in this rollout step")
-    print("run with --selftest for the offline journey evidence")
+    print("offline core + inert HTTP shell: run with --serve to bind "
+          "EXPORT_BIND_PORT, or --selftest for the offline journey evidence")
     return 0
 
 

@@ -47,6 +47,7 @@ rules:
       - taskfleet
       - camunda
       - intercom-broker
+      - export-service
       - ai
       - ai-bot
       - litellm

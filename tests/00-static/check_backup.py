@@ -9,9 +9,10 @@ opencloud-lib were all missing from backups). This check makes the gap
 class impossible to reintroduce: it parses the fragments itself and fails
 on ANY difference against backup.sh.
 
-Model caches (huge, re-downloadable) are the only allowed exclusions and
-must be documented in backup.sh itself, so the list and this check cannot
-drift independently.
+Allowed exclusions are re-downloadable caches (huge) and deliberately
+non-retained personal-data staging (a backup would be a second copy outside
+the documented retention window); each must be documented in backup.sh
+itself, so the list and this check cannot drift independently.
 """
 
 import re
@@ -40,6 +41,8 @@ FRAGMENT_GLOBS = [
 EXCLUDED = {
     "ai-models": "re-downloadable model cache",
     "ollama-models": "re-downloadable model cache",
+    "export-archive-data": "72 h export staging; a backup would retain a "
+                           "second copy of personal data past its window",
 }
 
 

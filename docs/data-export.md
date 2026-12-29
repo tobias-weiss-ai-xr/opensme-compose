@@ -11,16 +11,27 @@ how long it lives, and what is still pending. The design is
 [docs/superpowers/specs/2026-12-29-self-service-data-export-design.md](superpowers/specs/2026-12-29-self-service-data-export-design.md)
 (clean-room re-derivation for this Zitadel + single-node Compose stack).
 
-**Rollout status: the offline core is implemented, the compose/HTTP rollout
-is pending.** `export-service/app.py` carries the full offline-testable core
-(manifest builder, redaction, one-time tokens, step-up URL, job lifecycle,
-TTL sweeper, rate limit, byte cap, offline source registry, pure request
-dispatcher) and is pinned by
-`tests/00-static/check_export_service.py` (Layer 0). The compose overlay
-`services/export-service.yml` is deliberately NOT added yet: it would put a
-canonical image into `docs/sbom/fleet-inventory.tsv` before that image
-exists, builds and can be scanned. The overlay, the container build and the
-SBOM/scan evidence follow as a separate rollout step.
+**Rollout status: the offline core and the deployable HTTP shell are
+implemented; the OIDC login wiring is the next slice.** `export-service/app.py`
+carries the offline-testable core (manifest builder, redaction, one-time
+tokens, step-up URL, job lifecycle, TTL sweeper, rate limit, byte cap,
+offline source registry, request dispatcher) plus a stdlib HTTP shell
+(`--serve`) that binds `EXPORT_BIND_PORT`. The shell is deliberately
+**inert**: `GET /healthz` answers 200 with the activation state (which
+required variable NAMES are still empty, never a value), `GET /` points at
+the operator fallback, and every other path answers `503 not-activated`.
+There is no half-open login path: the OIDC round trip and the per-source
+collector transports (design open questions 1 to 6) are the next slice, so
+the service cannot pretend to serve a user before it can authenticate one.
+
+The compose overlay `services/export-service.yml` ships with the image
+(`ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service`, tag from
+`export-service/VERSION`), the named volume `export-archive-data`, the
+pinned Redis logical DB 6, a non-root read-only container and no Traefik
+router. It is profile-gated (`--profile export`), so a plain
+`docker compose up` never starts it. Once the image is published it enters
+the canonical SBOM inventory and the scan/VEX evidence chain like every
+other owned image.
 
 ## Scope
 
