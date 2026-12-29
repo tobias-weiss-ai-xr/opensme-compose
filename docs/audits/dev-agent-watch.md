@@ -22,8 +22,28 @@ Date: 2026 · Scope: `monitoring/nix/dev-agent-files/dev_agent.py`, `monitoring/
 1. **Smoke test volume name** — `tests/03-smoke/check_dev_agent.sh:12` still hardcodes
    `opensme_dev-maintenance-bot-state`; it passes only because `docker run -v` auto-creates a
    throwaway volume. Align it with F2 (and ideally resolve the volume via `docker compose config`).
-2. **Warmup timeout vs start-period** — the warmup still uses `OLLAMA_TIMEOUT` (180s) while the
-   compose healthcheck start-period is 60s; consider a dedicated short warmup timeout or async warmup.
+2. **CLOSED (T-445) warmup timeout vs start-period**: the startup warmup no longer
+   rides the 180s request budget. `dev_agent.py` declares a dedicated
+   `WARMUP_TIMEOUT = int(os.environ.get("DEV_AGENT_WARMUP_TIMEOUT", "45"))` and
+   `warmup()` passes it down (`call_llm("Hello", timeout=WARMUP_TIMEOUT)`), while
+   `call_ollama()` / `call_openai()` still default to `OLLAMA_TIMEOUT` when no
+   explicit timeout is passed, so the normal analysis request path is unchanged.
+   A warmup timeout is a soft failure: exactly one `[WARN]` line, the elapsed
+   time (the timeout value) recorded in metrics as `warmup_seconds` /
+   `model_warmup_seconds`, and serving continues, so `startup_complete` flips
+   without waiting for the model, so a cold backend can no longer hold the
+   container in "starting" past the healthcheck start-period. The overlay
+   passes `DEV_AGENT_WARMUP_TIMEOUT` (default 45s, with a comment explaining
+   the start-period relationship) and its dev-agent healthcheck declares
+   `start_period: 60s`, which covers the warmup default; the probe itself
+   stays disabled by default (the 2026-12-10 OpenVZ runc-exec quirk, see
+   b4915ab) but is now a knob (`DEV_AGENT_HEALTHCHECK_DISABLE`), so a host
+   that re-enables it inherits the same start-period budget. No other
+   service, resource limit or port was touched. Gated by
+   `tests/00-static/check_agent.py` (module default <= 60s, warmup call uses
+   `WARMUP_TIMEOUT`, request path keeps `OLLAMA_TIMEOUT`, overlay pass-through
+   and `start_period >=` default) plus the `dev-agent-warmup-timeout-reverted`
+   tooth in `tests/00-static/check_mutations.py`.
 3. **CLOSED (T-444) python observer secret scrubber**: `dev_agent.py` now ships a stdlib-only
    `scrub()` (anonymizer parity with the Go bot): credential key=value / key: value pairs
    (password, passwd, pwd, secret, token, api key, access/refresh token, client secret,

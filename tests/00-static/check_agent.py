@@ -18,6 +18,11 @@ Validates (dev-agent + dev-agent-compose + dev-agent-knowledge specs):
      credential/private-IP/internal-hostname pattern set, and
      build_analysis_prompt() routes every container field, inspect error
      text and log line through it (T-444; source-level + behavioural).
+  4. the python observer's startup LLM warmup is bounded by a dedicated
+     WARMUP_TIMEOUT (env DEV_AGENT_WARMUP_TIMEOUT, default 45s) that fits
+     the compose healthcheck start-period (60s), while the normal request
+     path keeps the OLLAMA_TIMEOUT budget; the overlay passes the knob
+     through and its start_period covers the default (T-445).
 
 Usage: python3 tests/00-static/check_agent.py
 """
@@ -46,7 +51,13 @@ CORE_SERVICES = {
     "operaton", "common",
 }
 SERVICE = "dev-maintenance-bot"
+DEV_AGENT_SERVICE = "dev-agent"
 WRITE_MODES = {"none", "draft", "consent", "approved"}
+# The compose healthcheck start-period the dev-agent warmup must fit into
+# (monitoring/dev-agent.yml: start_period: 60s). Kept as a constant here so
+# the warmup default and the overlay budget are checked against the same
+# number the audit pinned (DA-1 follow-up 2 / T-445).
+START_PERIOD_BUDGET = 60
 
 
 def has_docker_host_tcp(env) -> bool:
@@ -331,15 +342,20 @@ def _load_dev_agent():
 
 def _load_dev_agent_with(env_value: str):
     """Load dev_agent.py with DEV_AGENT_SCRUB forced to env_value (restored)."""
-    old = os.environ.get("DEV_AGENT_SCRUB")
-    os.environ["DEV_AGENT_SCRUB"] = env_value
+    return _load_dev_agent_with_env("DEV_AGENT_SCRUB", env_value)
+
+
+def _load_dev_agent_with_env(var: str, value: str):
+    """Load dev_agent.py with one env var forced (restored afterwards)."""
+    old = os.environ.get(var)
+    os.environ[var] = value
     try:
         return _load_dev_agent()
     finally:
         if old is None:
-            os.environ.pop("DEV_AGENT_SCRUB", None)
+            os.environ.pop(var, None)
         else:
-            os.environ["DEV_AGENT_SCRUB"] = old
+            os.environ[var] = old
 
 
 def check_dev_agent_scrub() -> list[str]:
@@ -492,10 +508,189 @@ def check_dev_agent_scrub() -> list[str]:
     return errors
 
 
+def _duration_seconds(value) -> int | None:
+    """Parse a compose duration string ("60s", "1m", "1m30s") into seconds."""
+    if value is None:
+        return None
+    units = {"ms": 0.001, "us": 0.000001, "s": 1, "m": 60, "h": 3600}
+    total = 0.0
+    found = False
+    for amount, unit in re.findall(r"(\d+(?:\.\d+)?)(ms|us|s|m|h)\b", str(value)):
+        found = True
+        total += float(amount) * units[unit]
+    return round(total) if found else None
+
+
+def check_dev_agent_warmup_budget() -> list[str]:
+    """T-445: the startup LLM warmup must fit the healthcheck start-period.
+
+    The python observer's startup warmup used the OLLAMA_TIMEOUT request
+    budget (180s) while the compose healthcheck start-period is only 60s,
+    so a cold LLM backend held startup_complete hostage past the
+    start-period and Docker reported the container "unhealthy" while it was
+    merely booting. Pins the contract four ways:
+
+    - module: a dedicated WARMUP_TIMEOUT exists, env-tunable via
+      DEV_AGENT_WARMUP_TIMEOUT, with a default that fits the 60s
+      start-period budget;
+    - call site: the warmup call passes that budget down (and never the
+      long OLLAMA_TIMEOUT), records warmup_seconds/model_warmup_seconds in
+      metrics and cannot abort startup (soft failure);
+    - request path: call_ollama()/call_openai() still default to
+      OLLAMA_TIMEOUT when no explicit timeout is passed;
+    - overlay: the dev-agent service passes DEV_AGENT_WARMUP_TIMEOUT
+      through and its healthcheck start_period covers the warmup default.
+    """
+    errors: list[str] = []
+    src = DEV_AGENT.read_text(encoding="utf-8")
+
+    # ── module: dedicated, env-tunable, start-period-sized default ──
+    m = re.search(
+        r'WARMUP_TIMEOUT\s*=\s*int\(\s*os\.environ\.get\(\s*["\']'
+        r'(?P<env>DEV_AGENT_WARMUP_TIMEOUT)["\']\s*,\s*["\'](?P<default>\d+)["\']',
+        src,
+    )
+    if not m:
+        return [f"{DEV_AGENT.name}: WARMUP_TIMEOUT must be declared as "
+                "int(os.environ.get('DEV_AGENT_WARMUP_TIMEOUT', '<seconds>')) "
+                "so the warmup budget is env-tunable (T-445)"]
+    default = int(m.group("default"))
+    if default > START_PERIOD_BUDGET:
+        errors.append(f"{DEV_AGENT.name}: WARMUP_TIMEOUT default {default}s "
+                      f"exceeds the {START_PERIOD_BUDGET}s compose healthcheck "
+                      "start-period, so a cold backend still flips the "
+                      "container unhealthy during boot (T-445)")
+    if default <= 0:
+        errors.append(f"{DEV_AGENT.name}: WARMUP_TIMEOUT default must be "
+                      "positive (T-445)")
+
+    # ── call site: the warmup uses the warmup budget, not the request budget ──
+    warm = re.search(r"def warmup\b.*?(?=\ndef |\nif __name__|\Z)", src, re.S)
+    if warm is None:
+        # older shape: the warmup lived inline in reconcile_loop()
+        warm = re.search(r"# Warmup the LLM model.*?(?=\n\n)", src, re.S)
+    if warm is None:
+        return [f"{DEV_AGENT.name}: warmup() not found (T-445)"]
+    body = warm.group(0)
+    # The docstring prose ("dispatches through call_llm() ...") must not
+    # satisfy the call-site pin, so drop it before scanning the code.
+    body = re.sub(r'"""(?:.|\n)*?"""', "", body, count=1)
+    call = re.search(r"call_llm\s*\([^)]*\)", body)
+    if call is None:
+        errors.append("warmup() must warm the configured backend through "
+                      "call_llm() (T-445)")
+    else:
+        if "WARMUP_TIMEOUT" not in call.group(0):
+            errors.append("the warmup call must pass WARMUP_TIMEOUT, got "
+                          f"{call.group(0).strip()!r}; a warmup on the "
+                          "OLLAMA_TIMEOUT request budget outlives the 60s "
+                          "healthcheck start-period (T-445)")
+        if "OLLAMA_TIMEOUT" in call.group(0):
+            errors.append("the warmup call must not use the OLLAMA_TIMEOUT "
+                          "request budget: 180s of cold-model warmup pushes "
+                          "startup_complete past the 60s healthcheck "
+                          "start-period and the container flaps unhealthy "
+                          "during boot (T-445)")
+    if "except Exception" not in body:
+        errors.append("warmup() must be a soft failure: swallow the backend "
+                      "error and keep serving instead of aborting startup "
+                      "(T-445)")
+    for key in ("warmup_seconds", "model_warmup_seconds"):
+        if f'metrics["{key}"]' not in body:
+            errors.append(f"warmup() must record {key} in metrics so a "
+                          "timeout is observable instead of silent (T-445)")
+
+    # ── request path: the analysis calls keep the OLLAMA_TIMEOUT budget ──
+    for fn in ("call_ollama", "call_openai"):
+        fbody = re.search(rf"def {fn}\b.*?(?=\ndef |\nif __name__|\Z)", src, re.S)
+        if fbody is None:
+            errors.append(f"{DEV_AGENT.name}: {fn}() not found (T-445)")
+            continue
+        if "timeout or OLLAMA_TIMEOUT" not in fbody.group(0):
+            errors.append(f"{fn}() must default its timeout to "
+                          "OLLAMA_TIMEOUT so the normal request path keeps "
+                          "the full analysis budget (T-445)")
+
+    # ── behaviour: the module really reads DEV_AGENT_WARMUP_TIMEOUT ──
+    try:
+        env_name = m.group("env")
+        os.environ.pop(env_name, None)
+        mod = _load_dev_agent()
+        if mod.WARMUP_TIMEOUT != default:
+            errors.append(f"WARMUP_TIMEOUT must default to {default}s, got "
+                          f"{mod.WARMUP_TIMEOUT}s (T-445)")
+        if mod.WARMUP_TIMEOUT > START_PERIOD_BUDGET:
+            errors.append(f"WARMUP_TIMEOUT={mod.WARMUP_TIMEOUT}s exceeds the "
+                          f"{START_PERIOD_BUDGET}s start-period budget (T-445)")
+        tuned = _load_dev_agent_with_env(env_name, "12")
+        if tuned.WARMUP_TIMEOUT != 12:
+            errors.append("DEV_AGENT_WARMUP_TIMEOUT must override the warmup "
+                          f"budget, got {tuned.WARMUP_TIMEOUT}s (T-445)")
+        for key in ("warmup_seconds", "model_warmup_seconds"):
+            if key not in mod.metrics:
+                errors.append(f"metrics must expose {key} (T-445)")
+    except Exception as e:
+        errors.append(f"{DEV_AGENT.name}: cannot be imported for the warmup "
+                      f"check: {e}")
+
+    # ── overlay: pass-through + start-period covers the warmup default ──
+    doc = yaml.safe_load(OVERLAY.read_text()) or {}
+    svc = (doc.get("services") or {}).get(DEV_AGENT_SERVICE)
+    if svc is None:
+        errors.append(f"{OVERLAY.name}: service '{DEV_AGENT_SERVICE}' missing "
+                      "(T-445)")
+        return errors
+    env = svc.get("environment") or {}
+    if isinstance(env, dict):
+        passed = env.get("DEV_AGENT_WARMUP_TIMEOUT")
+    else:
+        passed = next((str(e).split("=", 1)[1]
+                       for e in env
+                       if str(e).strip().startswith("DEV_AGENT_WARMUP_TIMEOUT=")), None)
+    if passed is None:
+        errors.append(f"{OVERLAY.name}: {DEV_AGENT_SERVICE} must pass "
+                      "DEV_AGENT_WARMUP_TIMEOUT through so operators can "
+                      "tune the warmup budget (T-445)")
+    else:
+        # mapping form "${DEV_AGENT_WARMUP_TIMEOUT:-45}" or a bare "45";
+        # "${DEV_AGENT_WARMUP_TIMEOUT}" (default from .env) still passes the
+        # presence pin above, only the value comparison is skipped.
+        text = str(passed).strip()
+        dm = (re.search(r"\$\{\s*DEV_AGENT_WARMUP_TIMEOUT\s*:-\s*(\d+)\s*\}", text)
+              or re.fullmatch(r"(\d+)", text))
+        if dm is None:
+            errors.append(f"{OVERLAY.name}: DEV_AGENT_WARMUP_TIMEOUT must "
+                          f"carry a numeric default, got {text!r} (T-445)")
+        else:
+            value = int(dm.group(1))
+            if value > START_PERIOD_BUDGET:
+                errors.append(f"{OVERLAY.name}: DEV_AGENT_WARMUP_TIMEOUT "
+                              f"default {value}s exceeds the "
+                              f"{START_PERIOD_BUDGET}s start-period (T-445)")
+            if value != default:
+                errors.append(f"{OVERLAY.name}: DEV_AGENT_WARMUP_TIMEOUT "
+                              f"default {value}s disagrees with the module "
+                              f"default {default}s (T-445)")
+
+    hc = svc.get("healthcheck") or {}
+    start_period = _duration_seconds(hc.get("start_period"))
+    if start_period is None:
+        errors.append(f"{OVERLAY.name}: {DEV_AGENT_SERVICE} healthcheck must "
+                      "declare start_period (the warmup budget has to fit "
+                      "inside it) (T-445)")
+    elif start_period < default:
+        errors.append(f"{OVERLAY.name}: healthcheck start_period "
+                      f"{start_period}s is shorter than the WARMUP_TIMEOUT "
+                      f"default {default}s; the start-period must cover the "
+                      "warmup or the container flaps unhealthy on cold boot "
+                      "(T-445)")
+    return errors
+
+
 def main() -> int:
     errors = (check_compose() + check_knowledge() + check_knowledge_contract() +
               check_agents_contract() + check_agent_state_durability() +
-              check_dev_agent_scrub())
+              check_dev_agent_scrub() + check_dev_agent_warmup_budget())
     if errors:
         for e in errors:
             print(f"  ❌ {e}")
@@ -506,6 +701,8 @@ def main() -> int:
     n_agents = len((yaml.safe_load(AGENTS_CONTRACT.read_text()) or {}).get("agents") or [])
     print(f"  ✅ agents contract: {n_agents} agents under guardrails (write modes, consent, privacy, invariants)")
     print("  ✅ python observer: scrub() strips secrets/IPs/hostnames from the LLM prompt (prompt path pinned, T-444)")
+    print(f"  ✅ python observer: startup warmup bounded by WARMUP_TIMEOUT (DEV_AGENT_WARMUP_TIMEOUT) "
+          f"inside the {START_PERIOD_BUDGET}s healthcheck start-period; requests keep OLLAMA_TIMEOUT (T-445)")
     print("✅ dev-maintenance-bot static check: PASS")
     return 0
 
