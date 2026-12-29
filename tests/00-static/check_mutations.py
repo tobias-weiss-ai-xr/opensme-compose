@@ -387,6 +387,20 @@ MUTATIONS = [
                "(7 services on undeclared tags) it exists to catch",
     },
     {
+        "name": "fleet-attest-allowlist-reason-dropped",
+        "file": "scripts/fleet-attest-allowlist.txt",
+        "old": "traefik:v2.11                              # host edge proxy (profiles/system-traefik.yml is host-only)",
+        "new": "traefik:v2.11",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "the attestation allowlist is what permits a LIVE image to "
+               "run outside the canonical inventory, so an entry whose "
+               "inline reason is stripped (any non-comment line without "
+               "`pattern # reason`) must fail the gate — an unreasoned "
+               "allowlist entry is an unaudited hole in what the fleet "
+               "may run, and check_sbom.py plus the fleet-attest.py "
+               "missing-reason abort are the teeth that refuse it",
+    },
+    {
         "name": "chat-registration-token-optional",
         "file": "services/tuwunel.yml",
         "old": "TUWUNEL_REGISTRATION_TOKEN: ${CHAT_REGISTRATION_TOKEN:?CHAT_REGISTRATION_TOKEN must be set in .env}",

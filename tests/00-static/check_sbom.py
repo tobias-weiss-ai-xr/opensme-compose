@@ -28,6 +28,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -46,6 +47,7 @@ REQUIRED_SCRIPTS = [
     "scripts/scan-sbom.sh",
     "scripts/build_vex.py",
     "scripts/check_sbom_freshness.py",
+    "scripts/fleet-attest-allowlist.txt",
     "scripts/check_attested_digests.py",
     "scripts/attested-digest-skip.txt",
     "sbom-triage.json",
@@ -258,6 +260,67 @@ def main() -> int:
             failures.append("pin gate failed: " + detail)
     except Exception as exc:
         failures.append(f"pin gate could not run: {exc}")
+
+    # ── 3b. fleet-attest allowlist reason discipline ───────────────────
+    # The attestation allowlist is what permits a LIVE image to run outside
+    # the canonical inventory, so every non-comment line must state WHY it
+    # is allowed: `pattern # reason` with a non-empty reason (same
+    # discipline as the no-latest allowlist above). fleet-attest.py must
+    # agree: it aborts (non-zero exit) on any unreasoned entry instead of
+    # silently treating it as a bare pattern.
+    fa_allow = ROOT / "scripts" / "fleet-attest-allowlist.txt"
+    if not fa_allow.exists():
+        failures.append("missing scripts/fleet-attest-allowlist.txt")
+    else:
+        fa_entries = [
+            line for line in fa_allow.read_text().splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        if not fa_entries:
+            failures.append("fleet-attest allowlist is empty")
+        for line in fa_entries:
+            pat, sep, reason = line.partition("#")
+            if not sep or not reason.strip() or not pat.strip():
+                failures.append(
+                    "fleet-attest allowlist entry lacks a visible reason: "
+                    f"{line.strip()}"
+                )
+
+    # exercise the fleet-attest validation path: an unreasoned allowlist
+    # entry must abort the run, a reasoned entry must parse to (pat, reason)
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "fleet_attest_under_test", ROOT / "scripts" / "fleet-attest.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "unreasoned.txt"
+            bad.write_text("traefik:v2.11\n", encoding="utf-8")
+            try:
+                mod.load_allowlist(bad)
+                failures.append(
+                    "fleet-attest.py accepted an allowlist entry without a "
+                    "reason (must abort with a missing-reason error)"
+                )
+            except SystemExit as exc:
+                if "missing reason" not in str(exc):
+                    failures.append(
+                        "fleet-attest.py abort message lacks 'missing "
+                        f"reason': {exc}"
+                    )
+            good = Path(td) / "reasoned.txt"
+            good.write_text(
+                "# comment\n\ntraefik:v2.11 # host edge proxy\n",
+                encoding="utf-8",
+            )
+            parsed = mod.load_allowlist(good)
+            if parsed != [("traefik:v2.11", "host edge proxy")]:
+                failures.append(
+                    f"fleet-attest.py allowlist parser wrong: {parsed}"
+                )
+    except Exception as exc:
+        failures.append(f"fleet-attest allowlist parser exercise failed: {exc}")
 
     # ── owned-CRITICAL + scan-coverage gate (committed audit evidence) ──
     check_audit_gate(failures)

@@ -74,6 +74,33 @@ def observed(host: str, key: str | None) -> list[tuple[str, str, str]]:
     return rows
 
 
+def load_allowlist(path: Path) -> list[tuple[str, str]]:
+    """Parse `pattern # reason` entries from an allowlist file.
+
+    Blank and comment lines are ignored. Every non-comment line MUST carry
+    `pattern # reason` with a non-empty reason: an unreasoned entry is an
+    unaudited hole in what the live fleet may run, so the run aborts with a
+    non-zero exit and an error naming the line and pattern instead of
+    silently accepting the line as a bare pattern.
+    """
+    if not path.exists():
+        return []
+    out: list[tuple[str, str]] = []
+    for n, ln in enumerate(path.read_text().splitlines(), 1):
+        pat, sep, reason = ln.partition("#")
+        pat = pat.strip()
+        reason = reason.strip()
+        if not pat:
+            continue  # blank or pure comment line
+        if not sep or not reason:
+            raise SystemExit(
+                f"fleet-attest: allowlist line {n} ({pat}) missing reason - "
+                "every non-comment allowlist entry needs `pattern # reason`"
+            )
+        out.append((pat, reason))
+    return out
+
+
 def norm(ref: str) -> str:
     """Canonicalise for comparison: strip digest + docker.io/library noise."""
     ref = ref.split("@", 1)[0]
@@ -98,12 +125,11 @@ def main() -> int:
     inv = {norm(ln.split("\t")[1]) for ln in
            Path(a.inventory).read_text().splitlines()
            if ln and not ln.startswith("#") and "\t" in ln} - {"image"}
-    allowed = [ln.split("#", 1)[0].strip()
-               for ln in Path(a.allowlist).read_text().splitlines()
-               if ln.split("#", 1)[0].strip()] \
-        if Path(a.allowlist).exists() else []
+    allowed = load_allowlist(Path(a.allowlist))
 
     seen, offenders = {}, []
+    allowlisted: list[tuple[str, str]] = []
+    canonical = 0
     for cfg_image, digest in observed(a.host, a.key):
         n = norm(cfg_image)
         # a tag-configured container may pull a floating tag: identity is the
@@ -111,7 +137,13 @@ def main() -> int:
         if n in seen:
             continue
         seen[n] = digest
-        if n in inv or any(fnmatch.fnmatch(n, pat) for pat in allowed):
+        if n in inv:
+            canonical += 1
+            continue
+        hit = next((pat for pat, _ in allowed
+                    if fnmatch.fnmatch(n, pat)), None)
+        if hit is not None:
+            allowlisted.append((cfg_image, hit))
             continue
         offenders.append(cfg_image)
 
@@ -125,13 +157,17 @@ def main() -> int:
         lines.append(f"{n}\t{d or '-'}\t{a.host}")
     out.write_text("\n".join(lines) + "\n")
     print(f"fleet-attest: {len(seen)} running image(s) attested -> {out}")
+    print(f"fleet-attest: {canonical} canonical inventory match(es), "
+          f"{len(allowlisted)} allowlisted")
+    for ref, pat in sorted(allowlisted):
+        print(f"fleet-attest: allowlisted {ref} (via {pat})")
     if offenders:
         print("fleet-attest: NOT in canonical inventory or allowlist:",
               file=sys.stderr)
         for o in sorted(set(offenders)):
             print(f"  ✗ {o}", file=sys.stderr)
         return 1
-    print("fleet-attest: all running images canonical")
+    print("fleet-attest: all running images canonical or allowlisted")
     return 0
 
 
