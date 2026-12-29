@@ -1091,6 +1091,37 @@ MUTATIONS = [
               "check_gdpr_erase.py must go red",
     },
     {
+        "name": "export-stepup-prompt-params-dropped",
+        "file": "export-service/app.py",
+        "old": '    params["prompt"] = "login"\n    params["max_age"] = "0"',
+        "new": '    params["prompt"] = "none"\n    params["max_age"] = "3600"',
+        "check": "tests/00-static/check_export_service.py",
+        "why": "the self-service GDPR export gate (Art. 15/20): the "
+              "download step-up must force a FRESH Zitadel login "
+              "(prompt=login and max_age=0) so an existing portal session "
+              "is never enough to fetch an archive and no token is minted "
+              "without a new authorization-code round trip; softening the "
+              "prompt parameters turns re-authentication into session "
+              "reuse, so the step-up URL assertions and the "
+              "no-token-without-fresh-login assertion in "
+              "check_export_service.py must go red",
+    },
+    {
+        "name": "export-download-token-single-use-dropped",
+        "file": "export-service/app.py",
+        "old": "    used_set.add(digest)",
+        "new": "    pass  # BROKEN: single-use accounting dropped",
+        "check": "tests/00-static/check_export_service.py",
+        "why": "the self-service GDPR export gate (Art. 15/20): the "
+              "one-time download token is single-use by contract — the "
+              "used-set mutation is what makes a second presentation "
+              "fail, so dropping it turns a one-time link into a "
+              "reusable, forwardable URL to the whole personal-data "
+              "archive; the reuse-rejected, used-set-mutated and "
+              "second-consume-is-403 assertions in "
+              "check_export_service.py must go red",
+    },
+    {
         "name": "secret-rotation-dry-run-calls-api",
         "file": "scripts/rotate-client-secret.py",
         "old": "OFFLINE_DRY_RUN = True",
