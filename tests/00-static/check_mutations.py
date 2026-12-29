@@ -1083,6 +1083,18 @@ MUTATIONS = [
               "the agent is merely starting up",
     },
     {
+        "name": "dev-agent-state-volume-hardcoded",
+        "file": "tests/03-smoke/check_dev_agent.sh",
+        "old": '  STATE_VOL="${COMPOSE_PROJECT_NAME:-opensme-compose}_dev-maintenance-bot-state"',
+        "new": '  STATE_VOL="opensme_dev-maintenance-bot-state"  # BROKEN: docker run -v auto-creates an empty volume',
+        "check": "tests/00-static/check_agent.py",
+        "why": "T-446 state-volume resolution: re-hardcoding the unprefixed "
+              "name makes `docker run -v` silently auto-create a throwaway "
+              "EMPTY volume, so the smoke check passes while reading none of "
+              "the bot's persisted state. A renamed or missing volume is "
+              "masked by the auto-created empty one instead of being caught",
+    },
+    {
         "name": "restore-applies-postgres",
         "file": "scripts/restore.sh",
         "old": 'gunzip -c "$ACTUAL_FILE"',

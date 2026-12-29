@@ -13,6 +13,8 @@
 // - /reject:   HITL decision with a mandatory reason (the feedback signal)
 // - /feedback: the loop's aggregate — counts + rejection reasons
 import { execSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 
@@ -23,9 +25,74 @@ const IMAGE = process.env.DEV_MAINTENANCE_BOT_IMAGE ?? "opensme-dev-maintenance-
 // the overlay creates opensme-compose_dev-maintenance-bot-state, NOT the
 // bare "opensme_dev-maintenance-bot-state" name. Override via
 // DEV_AGENT_STATE_VOL when a custom COMPOSE_PROJECT_NAME is in use.
-const STATE_VOL =
-	process.env.DEV_AGENT_STATE_VOL ?? "opensme-compose_dev-maintenance-bot-state";
+// The real value is discovered when possible (T-446): resolveStateVolume()
+// below asks `docker compose config` for the volume the dev-maintenance-bot
+// service actually mounts at /var/lib/opensme and only falls back to the
+// project-prefixed default when compose cannot answer.
 const API_PORT = process.env.DEV_AGENT_API_PORT ?? "8082";
+
+/** Repo root (where docker-compose.yml + monitoring/dev-agent.yml live).
+ *  pi usually starts there, but walk up a few levels so a nested cwd
+ *  still resolves the compose files. */
+function composeRoot(): string {
+	let dir = process.cwd();
+	for (let i = 0; i < 6; i++) {
+		if (
+			existsSync(join(dir, "docker-compose.yml")) &&
+			existsSync(join(dir, "monitoring", "dev-agent.yml"))
+		) {
+			return dir;
+		}
+		const parent = dirname(dir);
+		if (parent === dir) break;
+		dir = parent;
+	}
+	return process.cwd();
+}
+
+/** Resolve the dev-maintenance-bot state volume name (T-446):
+ *  1. DEV_AGENT_STATE_VOL override,
+ *  2. the volume `docker compose config` reports for the
+ *     dev-maintenance-bot service's /var/lib/opensme mount,
+ *  3. the project-prefixed default (compose prefix + volume name).
+ *  Synchronous (execSync), timeout-bounded and wrapped so any failure
+ *  (no docker, no compose files, unparsable config) falls back to the
+ *  default instead of throwing. */
+function resolveStateVolume(): string {
+	if (process.env.DEV_AGENT_STATE_VOL) return process.env.DEV_AGENT_STATE_VOL;
+	try {
+		// --profile maintenance: the service is profile-gated, so without
+		// it compose omits it from the config output.
+		const cfg = execSync(
+			"docker compose --profile maintenance -f docker-compose.yml -f monitoring/dev-agent.yml config --format json",
+			{
+				encoding: "utf8",
+				timeout: 10_000,
+				cwd: composeRoot(),
+				stdio: ["ignore", "pipe", "ignore"],
+			},
+		);
+		const doc = JSON.parse(cfg) as {
+			services?: Record<string, { volumes?: { source?: string; target?: string }[] }>;
+			volumes?: Record<string, { name?: string }>;
+		};
+		const svc = doc.services?.["dev-maintenance-bot"];
+		for (const vol of svc?.volumes ?? []) {
+			if (vol?.target === "/var/lib/opensme" && vol.source) {
+				// the service entry carries the logical (unprefixed) name;
+				// the real project-prefixed volume name is in the top-level
+				// volumes map
+				return doc.volumes?.[vol.source]?.name ?? vol.source;
+			}
+		}
+	} catch {
+		// docker/compose unavailable or config unparsable: fall back below
+	}
+	// fallback: compose project prefix + volume name (stack default)
+	return `${process.env.COMPOSE_PROJECT_NAME ?? "opensme-compose"}_dev-maintenance-bot-state`;
+}
+
+const STATE_VOL = resolveStateVolume();
 
 /** Query the agent CLI against its state volume (no running container needed). */
 function agentStatus(): string {
