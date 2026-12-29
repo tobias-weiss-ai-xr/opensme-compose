@@ -53,10 +53,19 @@ Status and direction of the openSME Compose distribution.
   policy. **Design landed (clean-room adaptation of the openEduSuite
   reference, re-derived for this Zitadel + single-node Compose stack):
   [docs/superpowers/specs/2026-12-29-self-service-data-export-design.md](superpowers/specs/2026-12-29-self-service-data-export-design.md).**
-  Implementation (dedicated `export-service` overlay, act-as-user collectors,
-  step-up one-time download, 72 h TTL sweeper) follows; the operator tools
-  `scripts/gdpr-export.py` + `scripts/gdpr-erase.py` stay as the manual
-  fallback.
+  **The offline core is implemented and pinned:
+  [docs/data-export.md](data-export.md) documents the manifest
+  schemaVersion 1 contract, redaction, step-up `prompt=login`/`max_age=0`,
+  the single-use one-time download token, the 72 h retention/deletion
+  sweeper, the 24 h rate limit, the 10 GiB cap, the offline source registry
+  and the Radicale exclusion; the code is `export-service/app.py` (pure
+  stdlib, offline, no port bound) with the Layer-0 gate
+  `tests/00-static/check_export_service.py` and two mutation teeth.** The
+  compose/HTTP rollout (dedicated `export-service` overlay, live
+  act-as-user collectors, step-up download page) stays PENDING until the
+  image is built, published and scanned, so the SBOM fleet inventory is
+  untouched; the operator tools `scripts/gdpr-export.py` +
+  `scripts/gdpr-erase.py` stay as the manual fallback.
 
 ## Backlog / ideas
 

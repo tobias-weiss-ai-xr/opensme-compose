@@ -84,6 +84,7 @@ directories:
 | [calendar.md](calendar.md) | Public calendar (calrs + Radicale): booking pages, free/busy-only privacy contract, resource rooms + per-org group calendars via the radicale rights file (P3-3), deploy steps |
 | [seed-data.md](seed-data.md) | Sandbox seed-data coverage matrix: every essential live aspect → its seed transport (identity, BPMN, paperless, survey, calendar, opencloud files, invoice demo data, notes doc) + onboarding-created surfaces |
 | [COMPLIANCE.md](COMPLIANCE.md) | Compliance reporting (`make compliance`), report formats, scheduling, and the Zitadel OIDC client-secret rotation policy (90d cadence, vault-only hand-over) |
+| [data-export.md](data-export.md) | Self-service GDPR data export (Art. 15/20): offline core in `export-service/app.py` (schemaVersion 1 `manifest.json`, redaction, step-up `prompt=login`+`max_age=0`, single-use one-time download token, 72 h retention/deletion, 24 h rate limit, 10 GiB cap, act-as-user collectors, Radicale excluded) with the compose/HTTP rollout pending; `scripts/gdpr-export.py` + `scripts/gdpr-erase.py` stay the operator fallback |
 | [ROADMAP.md](ROADMAP.md) | Current scope, in-flight work, backlog, perf-budget targets |
 | [opencloud.md](opencloud.md) | OpenCloud deployment: OIDC, DAV, Office integration and the production S3 overlay |
 | [opencloud-integration-matrix.md](opencloud-integration-matrix.md) | OpenCloud integration campaign matrix (tasks, results, skipped items) |
