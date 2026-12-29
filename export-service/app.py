@@ -73,6 +73,7 @@ import calendar
 import hashlib
 import hmac
 import json
+import os
 import re
 import sys
 import time
@@ -1304,7 +1305,7 @@ def selftest() -> dict:
         "jobState": job["state"],
         "manifest": job["manifest"],
         "stepUpUrl": redirect,
-        "tokenIssued": bool(token),
+        "tokenIssued": bool(download_ticket),
         "tokenConsumed": consumed,
         "tokenReuseRejected": not reused,
         "swept": swept,

@@ -726,7 +726,8 @@ def main() -> int:
           "overlay mounts the named archive volume")
     image_line = [ln.strip() for ln in overlay.splitlines()
                   if ln.strip().startswith("image:")]
-    check(bool(image_line) and ":0.1.0" in image_line[0],
+    check(bool(image_line) and ":" in image_line[0].rsplit("/", 1)[-1]
+          and "latest" not in image_line[0],
           "overlay pins an explicit image tag (never a floating latest)")
     version = (ROOT / "export-service" / "VERSION").read_text(
         encoding="utf-8").strip()
@@ -772,6 +773,73 @@ def main() -> int:
     check(partial["configured"] is False
           and "EXPORT_SESSION_SECRET" in partial["missing"],
           "activation() names the missing variables (actionable, not silent)")
+
+    # The shipped entrypoints must run, not just import: `--selftest` and
+    # `--serve` are the two things Docker/CI invoke, and a NameError there
+    # only surfaces at runtime (found live: `os` and a stale local name).
+    import socket as _socket
+    import subprocess
+    import urllib.request
+    import sys as _sys
+    import time as _time
+
+    selftest_run = subprocess.run(
+        [_sys.executable, str(APP), "--selftest"],
+        capture_output=True, text=True, timeout=120)
+    check(selftest_run.returncode == 0,
+          "--selftest exits 0 (the shipped self-journey entrypoint runs): "
+          + (selftest_run.stderr or "")[-400:])
+    try:
+        selftest_doc = json.loads(selftest_run.stdout)
+    except Exception:
+        selftest_doc = {}
+    check(selftest_doc.get("tokenReuseRejected") is True
+          and selftest_doc.get("tokenConsumed") is True,
+          "--selftest reports a consumed and a rejected-reuse ticket")
+    check(selftest_doc.get("jobState") in ("ready", "expired")
+          and bool(selftest_doc.get("swept")),
+          "--selftest reaches a ready archive and then sweeps it after the "
+          "72 h TTL")
+
+    with _socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        free_port = probe.getsockname()[1]
+    serve_env = dict(env)
+    serve_env["EXPORT_BIND_PORT"] = str(free_port)
+    serve_env["EXPORT_BIND_HOST"] = "127.0.0.1"
+    serve_proc = subprocess.Popen(
+        [_sys.executable, str(APP), "--serve"],
+        env={**dict(__import__("os").environ), **serve_env},
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        served = False
+        for _ in range(60):
+            _time.sleep(0.2)
+            try:
+                with urllib.request.urlopen(
+                        f"http://127.0.0.1:{free_port}/healthz", timeout=2) as r:
+                    served = r.status == 200
+                if served:
+                    break
+            except Exception:
+                continue
+        if not served:
+            _err = ""
+            try:
+                serve_proc.terminate()
+                _out, _err = serve_proc.communicate(timeout=5)
+            except Exception:
+                _out = ""
+            check(False, "--serve binds the port and answers /healthz (the "
+                         "Dockerfile CMD path runs end to end); rc="
+                         + str(serve_proc.returncode) + " stdout="
+                         + (_out or "")[-300:] + " stderr=" + (_err or "")[-300:])
+    finally:
+        serve_proc.terminate()
+        try:
+            serve_proc.wait(timeout=10)
+        except Exception:
+            serve_proc.kill()
 
     import http.server
     import threading

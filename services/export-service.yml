@@ -39,7 +39,7 @@ x-service-defaults: &service-defaults
 services:
   export-service:
     <<: *service-defaults
-    image: ${EXPORT_SERVICE_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0}
+    image: ${EXPORT_SERVICE_IMAGE:-ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1}
     container_name: opensme-export-service
     profiles: ["export"]
     restart: unless-stopped
