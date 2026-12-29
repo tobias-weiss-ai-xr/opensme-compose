@@ -1,7 +1,7 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "id": "urn:uuid:6e1fe233-2eb5-4faf-8c78-b24624c422cb",
-  "timestamp": "2026-12-29T15:31:55.093571+00:00",
+  "id": "urn:uuid:885eac7c-2249-4d53-bbf8-2fe6c23b19d4",
+  "timestamp": "2026-12-29T23:28:21.447409+00:00",
   "author": "openSME supply-chain gate",
   "statements": [
     {
@@ -13607,6 +13607,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47273"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1"
         }
       ],
@@ -14984,6 +14995,17 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-60876"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -32085,6 +32107,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc"
         }
       ],
@@ -35969,6 +36002,17 @@
       "products": [
         {
           "@id": "vectorim/element-web:latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "affected"
@@ -66582,6 +66626,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-38753"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
@@ -66608,6 +66663,17 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-38755"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -76212,6 +76278,17 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59890"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -101450,6 +101527,17 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-xmj3-9gf7-h52w"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "under_investigation"

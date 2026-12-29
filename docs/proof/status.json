@@ -138,6 +138,14 @@
       "service": "element-web"
     },
     {
+      "attested_live": false,
+      "critical": 0,
+      "high": 5,
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "scanned": true,
+      "service": "export-service"
+    },
+    {
       "attested_live": true,
       "critical": 0,
       "high": 12,
@@ -642,13 +650,13 @@
       "service": "zitadel-login"
     }
   ],
-  "evidence_age_hours": 0.21,
-  "generated_at": "2026-12-29T15:32:02Z",
+  "evidence_age_hours": 8.15,
+  "generated_at": "2026-12-29T23:28:22Z",
   "oldest_artefact": "fleet-attestations.tsv",
   "self_monitor_checks": null,
   "stale": false,
   "vex_summary": {
-    "justified": 9461,
+    "justified": 9469,
     "untriaged_critical_live": 0
   }
 }

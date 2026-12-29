@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T15:31:55.093571+00:00",
-  "inventory_digest": "1c098aa8de5f0a33994234205d8dac0402bbb44b7fcf4c2e757318c5c7c1285b",
-  "inventory_scan_count": 73,
-  "finding_count": 20048,
-  "gate_findings": 3444,
+  "generated_at": "2026-12-29T23:28:21.447409+00:00",
+  "inventory_digest": "5b2027498a4b439c346785164844dc11c2c2305f527655c6630ddc34b07532a2",
+  "inventory_scan_count": 74,
+  "finding_count": 20064,
+  "gate_findings": 3449,
   "severity_counts": {
     "CRITICAL": 93,
-    "HIGH": 3384,
-    "LOW": 6655,
-    "MEDIUM": 8848,
+    "HIGH": 3389,
+    "LOW": 6659,
+    "MEDIUM": 8855,
     "UNKNOWN": 1068
   },
   "per_image": {
@@ -166,6 +166,11 @@
       "LOW": 9,
       "MEDIUM": 21,
       "UNKNOWN": 2
+    },
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0": {
+      "HIGH": 5,
+      "LOW": 4,
+      "MEDIUM": 7
     },
     "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1": {
       "HIGH": 12,
@@ -14040,6 +14045,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-47273"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1"
         }
       ],
@@ -15417,6 +15433,17 @@
       "products": [
         {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-60876"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -32518,6 +32545,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-119586"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc"
         }
       ],
@@ -36402,6 +36440,17 @@
       "products": [
         {
           "@id": "vectorim/element-web:latest"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124747"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "affected"
@@ -67015,6 +67064,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-38753"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/umami-software/umami:postgresql-latest"
         }
       ],
@@ -67041,6 +67101,17 @@
         }
       ],
       "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-38755"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -76645,6 +76716,17 @@
       "products": [
         {
           "@id": "ghcr.io/mailcow/olefy:1.16"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-59890"
+      },
+      "products": [
+        {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
         }
       ],
       "status": "under_investigation"
@@ -101893,6 +101975,17 @@
       },
       "products": [
         {
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "GHSA-xmj3-9gf7-h52w"
+      },
+      "products": [
+        {
           "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/intercom-broker:0.2.1"
         }
       ],
@@ -105318,6 +105411,14 @@
     },
     {
       "image": "ghcr.io/mailcow/olefy:1.16",
+      "vulnerability": "CVE-2025-47273",
+      "package": "setuptools",
+      "installed": "70.3.0",
+      "fixed": "78.1.1",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
       "vulnerability": "CVE-2025-47273",
       "package": "setuptools",
       "installed": "70.3.0",
@@ -112541,6 +112642,14 @@
       "severity": "HIGH"
     },
     {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "vulnerability": "CVE-2026-119586",
+      "package": "sqlite-libs",
+      "installed": "3.54.1-r0",
+      "fixed": "3.54.1-r1",
+      "severity": "HIGH"
+    },
+    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
       "vulnerability": "CVE-2026-119586",
       "package": "libsqlite3-0",
@@ -113810,6 +113919,30 @@
       "package": "libssl3",
       "installed": "3.5.9-r0",
       "fixed": "3.5.9-r2",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "vulnerability": "CVE-2026-124747",
+      "package": "busybox",
+      "installed": "1.38.0-r9",
+      "fixed": "1.38.0-r12",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "vulnerability": "CVE-2026-124747",
+      "package": "busybox-binsh",
+      "installed": "1.38.0-r9",
+      "fixed": "1.38.0-r12",
+      "severity": "HIGH"
+    },
+    {
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "vulnerability": "CVE-2026-124747",
+      "package": "ssl_client",
+      "installed": "1.38.0-r9",
+      "fixed": "1.38.0-r12",
       "severity": "HIGH"
     },
     {
