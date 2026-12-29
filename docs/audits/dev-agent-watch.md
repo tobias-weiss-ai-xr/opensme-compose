@@ -19,9 +19,21 @@ Date: 2026 · Scope: `monitoring/nix/dev-agent-files/dev_agent.py`, `monitoring/
 
 ## Recommended follow-ups (deferred by design)
 
-1. **Smoke test volume name** — `tests/03-smoke/check_dev_agent.sh:12` still hardcodes
-   `opensme_dev-maintenance-bot-state`; it passes only because `docker run -v` auto-creates a
-   throwaway volume. Align it with F2 (and ideally resolve the volume via `docker compose config`).
+1. **CLOSED (T-446) smoke test volume name**: `tests/03-smoke/check_dev_agent.sh` no longer
+   hardcodes the unprefixed `opensme_dev-maintenance-bot-state` name (it only ever passed
+   because `docker run -v` auto-creates a throwaway EMPTY volume). The script now resolves the
+   real volume, in order: an explicit `DEV_AGENT_STATE_VOL` override, else the
+   `dev-maintenance-bot` service's `/var/lib/opensme` volume derived from
+   `docker compose -f docker-compose.yml -f monitoring/dev-agent.yml --profile maintenance
+   config --format json` (compose reports the logical name on the service entry; the real
+   project-prefixed name comes from the top-level volumes map), else the
+   `${COMPOSE_PROJECT_NAME:-opensme-compose}_dev-maintenance-bot-state` default with a clear
+   informational line when compose config is unavailable. The resolved volume must already
+   exist (`docker volume inspect`): a missing or renamed volume fails the check with an
+   actionable message instead of being silently auto-created and masked. Image build, one-shot
+   run, healthz and evidence probes are unchanged and still consume `STATE_VOL`. Gated by
+   `tests/00-static/check_agent.py` plus the `dev-agent-state-volume-hardcoded` tooth in
+   `tests/00-static/check_mutations.py`.
 2. **CLOSED (T-445) warmup timeout vs start-period**: the startup warmup no longer
    rides the 180s request budget. `dev_agent.py` declares a dedicated
    `WARMUP_TIMEOUT = int(os.environ.get("DEV_AGENT_WARMUP_TIMEOUT", "45"))` and
@@ -61,9 +73,18 @@ Date: 2026 · Scope: `monitoring/nix/dev-agent-files/dev_agent.py`, `monitoring/
    `tests/00-static/check_agent.py` (source-level prompt-path pin plus behavioural
    scrub/prompt assertions) and the `dev-agent-scrub-prompt-bypassed` mutation tooth in
    `tests/00-static/check_mutations.py`; the Go bot is untouched.
-4. **Type the state-volume lookup** — the extension could discover the real volume instead of
-   hardcoding (e.g. `docker compose config --format json`), eliminating F2-class regressions under
-   custom `COMPOSE_PROJECT_NAME`.
+4. **CLOSED (T-446) typed the state-volume lookup**: the pi extension
+   (`.pi/extensions/opensme-dev-agent.ts`) replaces the constant-only lookup with
+   `resolveStateVolume()`: `DEV_AGENT_STATE_VOL` override, else the
+   `dev-maintenance-bot` service's `/var/lib/opensme` volume parsed from
+   `docker compose config --format json` (run from the repo root, synchronous via `execSync`,
+   bounded by a 10s timeout, wrapped so any failure falls back instead of throwing), else the
+   project-prefixed default (`${COMPOSE_PROJECT_NAME:-opensme-compose}_dev-maintenance-bot-state`).
+   This eliminates F2-class regressions under a custom `COMPOSE_PROJECT_NAME`, and the command
+   semantics of /status, /heal, /diag, /drafts, /approve, /reject and /feedback are unchanged.
+   Gated by `tests/00-static/check_agent.py` (override knob + discovery/fallback path pinned)
+   together with the smoke-check half in follow-up 1 and the same
+   `dev-agent-state-volume-hardcoded` tooth.
 5. **Expose `CACHE_MAX_ENTRIES` in `monitoring/dev-agent.yml`** if operators want to tune it.
 
 ## Verified clean

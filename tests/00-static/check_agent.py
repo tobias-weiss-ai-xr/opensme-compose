@@ -23,6 +23,13 @@ Validates (dev-agent + dev-agent-compose + dev-agent-knowledge specs):
      the compose healthcheck start-period (60s), while the normal request
      path keeps the OLLAMA_TIMEOUT budget; the overlay passes the knob
      through and its start_period covers the default (T-445).
+  5. the dev-agent state volume is RESOLVED, never hardcoded: the smoke
+     check (tests/03-smoke/check_dev_agent.sh) honors DEV_AGENT_STATE_VOL,
+     else derives the dev-maintenance-bot service's /var/lib/opensme volume
+     from `docker compose config --format json`, else falls back to the
+     project-prefixed default, and refuses to run when the resolved volume
+     does not exist; the pi extension keeps the override knob plus the same
+     discovery/fallback path (T-446).
 
 Usage: python3 tests/00-static/check_agent.py
 """
@@ -42,6 +49,8 @@ DEV_AGENT = ROOT / "monitoring" / "nix" / "dev-agent-files" / "dev_agent.py"
 KB = ROOT / "opensme-knowledge"
 KNOWLEDGE_CONTRACT = ROOT / "contracts" / "knowledge.yml"
 AGENTS_CONTRACT = ROOT / "contracts" / "agents.yml"
+SMOKE_CHECK = ROOT / "tests" / "03-smoke" / "check_dev_agent.sh"
+PI_EXTENSION = ROOT / ".pi" / "extensions" / "opensme-dev-agent.ts"
 CORE_SERVICES = {
     # Core set per openspec dev-agent-knowledge: the 8 pillar services plus
     # operaton and common (cross-cutting) — matches internal/knowledge's
@@ -58,6 +67,12 @@ WRITE_MODES = {"none", "draft", "consent", "approved"}
 # the warmup default and the overlay budget are checked against the same
 # number the audit pinned (DA-1 follow-up 2 / T-445).
 START_PERIOD_BUDGET = 60
+# The stale unprefixed volume name both the smoke check and the pi extension
+# used to hardcode (DA-1 F2 / T-446): `docker run -v` silently auto-creates
+# a missing named volume as an EMPTY one, so every lookup "worked" while
+# reading none of the bot's persisted state. Assembled from parts so this
+# file does not carry the contiguous literal either.
+UNPREFIXED_STATE_VOL = "opensme_" + "dev-maintenance-bot-state"
 
 
 def has_docker_host_tcp(env) -> bool:
@@ -687,10 +702,108 @@ def check_dev_agent_warmup_budget() -> list[str]:
     return errors
 
 
+def check_dev_agent_state_volume() -> list[str]:
+    """T-446: the dev-agent state volume must be resolved, never hardcoded.
+
+    `docker run -v name:target` silently auto-creates a missing named volume
+    as an EMPTY volume, so both the smoke check and the pi extension "worked"
+    against the unprefixed name while reading none of the bot's persisted
+    state (DA-1 F2 / follow-ups 1 and 4): a renamed or missing volume was
+    masked instead of caught. Pins:
+
+    - smoke check: the volume is resolved (DEV_AGENT_STATE_VOL override,
+      then the dev-maintenance-bot service's /var/lib/opensme volume from
+      `docker compose config --format json`, then the project-prefixed
+      default), the resolved name is still consumed as STATE_VOL by the
+      docker run calls, and the script refuses to run when the resolved
+      volume does not exist (docker volume inspect) instead of letting
+      docker auto-create an empty one;
+    - pi extension: the DEV_AGENT_STATE_VOL override knob stays, plus a
+      discovery/fallback path (synchronous execSync compose config parse,
+      timeout-bounded, wrapped so any failure falls back to the
+      project-prefixed default instead of throwing).
+    """
+    errors: list[str] = []
+    if not SMOKE_CHECK.is_file():
+        return [f"{SMOKE_CHECK}: smoke check missing (T-446)"]
+    smoke = SMOKE_CHECK.read_text(encoding="utf-8")
+
+    if UNPREFIXED_STATE_VOL in smoke:
+        errors.append("check_dev_agent.sh: hardcodes the unprefixed state volume "
+                      f"name {UNPREFIXED_STATE_VOL!r}; docker run -v silently "
+                      "auto-creates it as an EMPTY volume and masks the real "
+                      "(renamed) volume (T-446)")
+    if "DEV_AGENT_STATE_VOL" not in smoke:
+        errors.append("check_dev_agent.sh: must honor the DEV_AGENT_STATE_VOL "
+                      "override so a custom COMPOSE_PROJECT_NAME can be pinned "
+                      "(T-446)")
+    if "docker compose" not in smoke or "config --format json" not in smoke:
+        errors.append("check_dev_agent.sh: must resolve the state volume via "
+                      "`docker compose config --format json` instead of "
+                      "hardcoding it (T-446)")
+    if "/var/lib/opensme" not in smoke:
+        errors.append("check_dev_agent.sh: compose-based resolution must read "
+                      "the dev-maintenance-bot volume mounted at "
+                      "/var/lib/opensme (T-446)")
+    if "COMPOSE_PROJECT_NAME" not in smoke:
+        errors.append("check_dev_agent.sh: the compose-config fallback must be "
+                      "the project-prefixed default "
+                      "(${COMPOSE_PROJECT_NAME:-opensme-compose}) (T-446)")
+    if "docker volume inspect" not in smoke:
+        errors.append("check_dev_agent.sh: must verify the resolved volume "
+                      "exists (docker volume inspect): never let docker "
+                      "run -v auto-create an empty volume and mask a renamed "
+                      "one (T-446)")
+    if "STATE_VOL=" not in smoke or "$STATE_VOL:/var/lib/opensme" not in smoke:
+        errors.append("check_dev_agent.sh: the resolved name must stay in "
+                      "STATE_VOL and feed the docker run mounts (T-446)")
+
+    if not PI_EXTENSION.is_file():
+        errors.append(f"{PI_EXTENSION}: pi extension missing (T-446)")
+        return errors
+    ext = PI_EXTENSION.read_text(encoding="utf-8")
+    if "DEV_AGENT_STATE_VOL" not in ext:
+        errors.append("opensme-dev-agent.ts: must keep the DEV_AGENT_STATE_VOL "
+                      "override knob (T-446)")
+    if "function resolveStateVolume" not in ext or \
+            "const STATE_VOL = resolveStateVolume();" not in ext:
+        errors.append("opensme-dev-agent.ts: must resolve the state volume "
+                      "through a resolver instead of a constant-only lookup "
+                      "(T-446)")
+        return errors
+    # Pin the resolver body itself: override, synchronous execSync discovery,
+    # bounded timeout, never-throwing fallback to the project-prefixed default.
+    start = ext.index("function resolveStateVolume")
+    end = ext.index("const STATE_VOL = resolveStateVolume();")
+    resolver = ext[start:end]
+    if "execSync" not in resolver or "config --format json" not in resolver:
+        errors.append("opensme-dev-agent.ts: the resolver must discover the "
+                      "volume via `docker compose config --format json` "
+                      "(execSync) (T-446)")
+    if "/var/lib/opensme" not in resolver or "dev-maintenance-bot" not in resolver:
+        errors.append("opensme-dev-agent.ts: the resolver must read the "
+                      "dev-maintenance-bot service's /var/lib/opensme volume "
+                      "(T-446)")
+    if "timeout" not in resolver:
+        errors.append("opensme-dev-agent.ts: the compose-config discovery must "
+                      "be bounded by a timeout (T-446)")
+    if "try" not in resolver or "catch" not in resolver:
+        errors.append("opensme-dev-agent.ts: the resolver must be wrapped so "
+                      "any failure falls back instead of throwing (T-446)")
+    if "COMPOSE_PROJECT_NAME" not in resolver or \
+            "_dev-maintenance-bot-state" not in resolver:
+        errors.append("opensme-dev-agent.ts: the resolver must fall back to "
+                      "the project-prefixed default "
+                      "(${COMPOSE_PROJECT_NAME:-opensme-compose}"
+                      "_dev-maintenance-bot-state) (T-446)")
+    return errors
+
+
 def main() -> int:
     errors = (check_compose() + check_knowledge() + check_knowledge_contract() +
               check_agents_contract() + check_agent_state_durability() +
-              check_dev_agent_scrub() + check_dev_agent_warmup_budget())
+              check_dev_agent_scrub() + check_dev_agent_warmup_budget() +
+              check_dev_agent_state_volume())
     if errors:
         for e in errors:
             print(f"  ❌ {e}")
@@ -703,6 +816,9 @@ def main() -> int:
     print("  ✅ python observer: scrub() strips secrets/IPs/hostnames from the LLM prompt (prompt path pinned, T-444)")
     print(f"  ✅ python observer: startup warmup bounded by WARMUP_TIMEOUT (DEV_AGENT_WARMUP_TIMEOUT) "
           f"inside the {START_PERIOD_BUDGET}s healthcheck start-period; requests keep OLLAMA_TIMEOUT (T-445)")
+    print("  ✅ state volume: smoke check + pi extension resolve the compose volume "
+          "(DEV_AGENT_STATE_VOL override, docker compose config discovery, project-prefixed fallback) "
+          "and refuse docker-run auto-created empties (T-446)")
     print("✅ dev-maintenance-bot static check: PASS")
     return 0
 
