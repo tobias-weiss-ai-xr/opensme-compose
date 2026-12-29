@@ -71,6 +71,14 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3-30b-a3b:latest}
       OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-180}
+      # Startup warmup budget (T-445), deliberately BELOW the healthcheck
+      # start_period below: a cold LLM backend may not hold the agent's
+      # startup warmup hostage for the full OLLAMA_TIMEOUT (180s): the
+      # start-period (60s) would expire first and Docker would report the
+      # container "unhealthy" while it is merely booting. Default 45s leaves
+      # 15s of slack; a warmup timeout is soft (one warning + metrics, the
+      # agent keeps serving).
+      DEV_AGENT_WARMUP_TIMEOUT: ${DEV_AGENT_WARMUP_TIMEOUT:-45}
       SAIA_API_URL: ${SAIA_API_URL:-}
       SAIA_API_KEY: ${SAIA_API_KEY:-}
       SAIA_MODEL: ${SAIA_MODEL:-qwen3.5-35b-a3b}
@@ -92,6 +100,15 @@ services:
       OPERATOR_HEALTH_PROBE_BIND_ADDRESS: ${DEV_AGENT_HEALTH_BIND_ADDRESS:-127.0.0.1:8081}
       TZ: ${TZ:-Europe/Berlin}
     healthcheck:
+      # Budget declaration (authoritative the moment the probe is enabled):
+      # the python observer's startup LLM warmup is bounded by
+      # DEV_AGENT_WARMUP_TIMEOUT (45s default) so it can never outlive the
+      # start_period below, so keep start_period >= that default.
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
       # DISABLED on purpose (2026-12-10): every `docker exec` into this image
       # dies on the OpenVZ node kernel — runc init reads /etc/{passwd,group}
       # through a bind path the VE rejects:
@@ -102,7 +119,10 @@ services:
       # a permanent "unhealthy" badge only produces false wedges for the
       # predictive reconciler. Liveness signal: the container's log stream
       # (promtail docker_sd, job=docker) + predictive-agent's own triage.
-      disable: true
+      # The disable defaults to ON (node quirk) but is now a knob, so a host
+      # whose kernel accepts `docker exec` into this image can re-enable the
+      # probe and inherit the start_period budget above unchanged.
+      disable: ${DEV_AGENT_HEALTHCHECK_DISABLE:-true}
     networks:
       - opensme-net
       - docker-daemon-ro

@@ -1070,6 +1070,19 @@ MUTATIONS = [
               "stay pinned to scrub()",
     },
     {
+        "name": "dev-agent-warmup-timeout-reverted",
+        "file": "monitoring/nix/dev-agent-files/dev_agent.py",
+        "old": '        reply = call_llm("Hello", timeout=WARMUP_TIMEOUT)',
+        "new": '        reply = call_llm("Hello", timeout=OLLAMA_TIMEOUT)  # BROKEN: warmup back on the 180s request budget',
+        "check": "tests/00-static/check_agent.py",
+        "why": "T-445 warmup budget: putting the startup warmup back on the "
+              "180s OLLAMA_TIMEOUT request budget lets a cold LLM backend "
+              "hold startup_complete hostage past the compose healthcheck's "
+              "60s start-period, so every slow boot flaps the container to "
+              "'unhealthy' (the DA-1 F3 / follow-up-2 failure mode) while "
+              "the agent is merely starting up",
+    },
+    {
         "name": "restore-applies-postgres",
         "file": "scripts/restore.sh",
         "old": 'gunzip -c "$ACTUAL_FILE"',

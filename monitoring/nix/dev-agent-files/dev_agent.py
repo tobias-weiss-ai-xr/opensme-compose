@@ -34,6 +34,14 @@ WATCH_NAMESPACES = os.environ.get("OPERATOR_WATCH_NAMESPACES", "opensme,default"
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://ollama:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3-30b-a3b:latest")
 OLLAMA_TIMEOUT = int(os.environ.get("OLLAMA_TIMEOUT", "180"))
+# Startup warmup budget, deliberately separate from the request budget above:
+# the compose healthcheck start-period is 60s, so the warmup must NOT inherit
+# OLLAMA_TIMEOUT (180s), because a cold LLM backend would hold startup_complete
+# hostage long past the start-period and Docker would report the container
+# "unhealthy" while it is merely booting. 45s leaves 15s of slack inside the
+# start-period; a warmup that hits this bound is a soft failure (warning +
+# metrics, serving continues).
+WARMUP_TIMEOUT = int(os.environ.get("DEV_AGENT_WARMUP_TIMEOUT", "45"))
 RECONCILE_INTERVAL = int(os.environ.get("RECONCILE_INTERVAL", "60"))
 ANALYSIS_TTL = int(os.environ.get("ANALYSIS_TTL", "300"))
 ANALYSIS_TTL_MAX = int(os.environ.get("ANALYSIS_TTL_MAX", "1200"))
@@ -95,6 +103,7 @@ metrics = {
     "cache_misses_total": 0,
     "llm_calls_total": 0,
     "llm_errors_total": 0,
+    "warmup_seconds": 0,
     "model_warmup_seconds": 0,
 }
 
@@ -381,8 +390,12 @@ def scrub(value):
 
 
 # ─── LLM analysis ────────────────────────────────────────────────────────────
-def call_ollama(prompt, model=None):
-    """Call Ollama LLM for analysis. Returns analysis text or empty string."""
+def call_ollama(prompt, model=None, timeout=None):
+    """Call Ollama LLM for analysis. Returns analysis text or empty string.
+
+    `timeout` defaults to the OLLAMA_TIMEOUT request budget; only the
+    startup warmup passes the shorter WARMUP_TIMEOUT (T-445).
+    """
     model = model or OLLAMA_MODEL
     url = f"{OLLAMA_URL.rstrip('/')}/api/generate"
     payload = json.dumps({
@@ -397,7 +410,7 @@ def call_ollama(prompt, model=None):
     }).encode()
     try:
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-        resp = urllib.request.urlopen(req, timeout=OLLAMA_TIMEOUT)
+        resp = urllib.request.urlopen(req, timeout=timeout or OLLAMA_TIMEOUT)
         data = json.loads(resp.read())
         return data.get("response", "").strip()
     except Exception as e:
@@ -406,7 +419,7 @@ def call_ollama(prompt, model=None):
         return ""
 
 
-def call_openai(prompt, api_url=None, api_key=None, model=None):
+def call_openai(prompt, api_url=None, api_key=None, model=None, timeout=None):
     """Call an OpenAI-compatible API (LiteLLM, vLLM, SAIA, TUD, OpenAI).
 
     Works with any endpoint that implements POST /v1/chat/completions or
@@ -415,6 +428,9 @@ def call_openai(prompt, api_url=None, api_key=None, model=None):
     - Local vLLM endpoint (http://localhost:8000/v1)
     - Local llama.cpp endpoint (http://localhost:8080/v1)
     - SAIA, TUD, OpenAI cloud APIs
+
+    `timeout` defaults to the OLLAMA_TIMEOUT request budget; only the
+    startup warmup passes the shorter WARMUP_TIMEOUT (T-445).
     """
     api_url = api_url or OPENAI_API_URL
     api_key = api_key or OPENAI_API_KEY
@@ -432,7 +448,7 @@ def call_openai(prompt, api_url=None, api_key=None, model=None):
         headers["Authorization"] = f"Bearer {api_key}"
     try:
         req = urllib.request.Request(endpoint, data=payload, headers=headers)
-        resp = urllib.request.urlopen(req, timeout=OLLAMA_TIMEOUT)
+        resp = urllib.request.urlopen(req, timeout=timeout or OLLAMA_TIMEOUT)
         data = json.loads(resp.read())
         choices = data.get("choices", [])
         if choices:
@@ -444,17 +460,19 @@ def call_openai(prompt, api_url=None, api_key=None, model=None):
         return ""
 
 
-def call_saia(prompt, model=None):
+def call_saia(prompt, model=None, timeout=None):
     """Call SAIA LLM API (OpenAI-compatible)."""
-    return call_openai(prompt, api_url=SAIA_API_URL, api_key=SAIA_API_KEY, model=model or SAIA_MODEL)
+    return call_openai(prompt, api_url=SAIA_API_URL, api_key=SAIA_API_KEY,
+                       model=model or SAIA_MODEL, timeout=timeout)
 
 
-def call_tud(prompt, model=None):
+def call_tud(prompt, model=None, timeout=None):
     """Call TUD LLM API (OpenAI-compatible)."""
-    return call_openai(prompt, api_url=TUD_API_URL, api_key=TUD_API_KEY, model=model or TUD_MODEL)
+    return call_openai(prompt, api_url=TUD_API_URL, api_key=TUD_API_KEY,
+                       model=model or TUD_MODEL, timeout=timeout)
 
 
-def call_llm(prompt, model=None):
+def call_llm(prompt, model=None, timeout=None):
     """Dispatch LLM call based on LLM_BACKEND env var.
 
     Backends:
@@ -462,19 +480,23 @@ def call_llm(prompt, model=None):
     - openai:  OpenAI-compatible (OPENAI_API_URL/chat/completions) — works with LiteLLM, vLLM, llama.cpp
     - saia:    SAIA cloud API (OpenAI-compatible)
     - tud:     TUD LLM service (OpenAI-compatible)
+
+    `timeout` is optional: request-path callers omit it and get the full
+    OLLAMA_TIMEOUT budget; only warmup() passes WARMUP_TIMEOUT so a cold
+    backend cannot outlive the healthcheck start-period (T-445).
     """
     backend = LLM_BACKEND.lower()
     if backend == "ollama":
-        return call_ollama(prompt, model)
+        return call_ollama(prompt, model, timeout)
     elif backend == "openai":
-        return call_openai(prompt, model=model)
+        return call_openai(prompt, model=model, timeout=timeout)
     elif backend == "saia":
-        return call_saia(prompt, model)
+        return call_saia(prompt, model, timeout)
     elif backend == "tud":
-        return call_tud(prompt, model)
+        return call_tud(prompt, model, timeout)
     else:
         # Default to ollama for unknown backends
-        return call_ollama(prompt, model)
+        return call_ollama(prompt, model, timeout)
 
 
 def build_analysis_prompt(container, logs, inspect_info):
@@ -677,21 +699,56 @@ def reconcile():
         pass
 
 
+def warmup():
+    """Best-effort, time-bounded startup warmup of the LLM backend.
+
+    Dispatches through call_llm() so the warmup targets the configured
+    backend (ollama | openai | saia | tud) instead of always dialing
+    OLLAMA_URL. The call is bounded by WARMUP_TIMEOUT (env
+    DEV_AGENT_WARMUP_TIMEOUT, default 45s), NOT by the OLLAMA_TIMEOUT
+    request budget: the compose healthcheck start-period is 60s, and a
+    cold backend given the full 180s would hold startup_complete hostage
+    past it, so Docker flips the container to "unhealthy" while it is
+    merely booting.
+
+    A warmup timeout is a SOFT failure: exactly one warning line, the
+    elapsed time (the timeout value) recorded in metrics as
+    warmup_seconds / model_warmup_seconds, and serving continues; the
+    first real analysis request still gets the full OLLAMA_TIMEOUT budget.
+
+    Returns the elapsed seconds.
+    """
+    global model_warmup_time
+    t0 = time.time()
+    reply = ""
+    try:
+        reply = call_llm("Hello", timeout=WARMUP_TIMEOUT)
+    except Exception:
+        # call_llm() already swallows its own backend errors; this belt only
+        # guards against the dispatch itself raising so warmup can never
+        # abort startup.
+        pass
+    model_warmup_time = time.time() - t0
+    metrics["warmup_seconds"] = round(model_warmup_time, 2)
+    metrics["model_warmup_seconds"] = round(model_warmup_time, 2)
+    if not reply:
+        print(f"[WARN] LLM warmup incomplete after {model_warmup_time:.1f}s "
+              f"(DEV_AGENT_WARMUP_TIMEOUT={WARMUP_TIMEOUT}s, "
+              f"backend={LLM_BACKEND}): backend cold, slow or unreachable; "
+              "continuing to serve, analysis requests keep the "
+              f"OLLAMA_TIMEOUT={OLLAMA_TIMEOUT}s budget", flush=True)
+    else:
+        print(f"[INFO] Model warmup: {model_warmup_time:.1f}s", flush=True)
+    return model_warmup_time
+
+
 def reconcile_loop():
     """Background reconcile loop."""
     global startup_complete
-    # Warmup the LLM model. Dispatch through call_llm() so the warmup targets
-    # the configured backend (ollama | openai | saia | tud) instead of always
-    # dialing OLLAMA_URL — previously a saia/tud/openai deployment warmed up
-    # (and possibly stalled on) the wrong endpoint before serving probes.
-    t0 = time.time()
-    try:
-        call_llm("Hello")
-    except Exception:
-        pass
-    model_warmup_time = time.time() - t0
-    metrics["model_warmup_seconds"] = round(model_warmup_time, 2)
-    print(f"[INFO] Model warmup: {model_warmup_time:.1f}s", flush=True)
+    # Warmup the LLM model: bounded by WARMUP_TIMEOUT (default 45s), not the
+    # 180s request budget, so it always fits the 60s healthcheck start-period.
+    # A timeout stays soft (warning + metrics, startup continues).
+    warmup()
 
     startup_complete = True
     while not shutting_down:
