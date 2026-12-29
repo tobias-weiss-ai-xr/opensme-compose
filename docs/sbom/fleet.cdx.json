@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:d08004d9-7b91-4d0d-a10b-e8782d4179a3",
+  "serialNumber": "urn:uuid:0abba121-b366-48f7-b5a0-9808e4862604",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T21:23:34.876418+00:00",
+    "timestamp": "2026-12-29T15:19:13.451077+00:00",
     "tools": [
       {
         "type": "application",
@@ -979,12 +979,12 @@
     },
     {
       "type": "container",
-      "name": "registry.openedusuite.org/world-office/coauthoring-service:latest",
+      "name": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb",
       "bom-ref": "9638199210663279",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "value": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         },
         {
           "name": "openSME:digest",
@@ -994,12 +994,12 @@
     },
     {
       "type": "container",
-      "name": "registry.openedusuite.org/world-office/docserver:latest",
+      "name": "registry.openedusuite.org/world-office/docserver:11bc2bb",
       "bom-ref": "210cca556cb0f0a2",
       "properties": [
         {
           "name": "openSME:image",
-          "value": "registry.openedusuite.org/world-office/docserver:latest"
+          "value": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         },
         {
           "name": "openSME:digest",

@@ -138,8 +138,6 @@ rules:
       - ollama/ollama:latest
       - casbin/casdoor:latest
       - salvoxia/sogo:latest
-      - registry.openedusuite.org/world-office/docserver:latest
-      - registry.openedusuite.org/world-office/coauthoring-service:latest
       # worldoffice-collab reuses the pinned opencloud image (no :latest)
       - gotenberg/gotenberg:latest
       - apache/tika:latest

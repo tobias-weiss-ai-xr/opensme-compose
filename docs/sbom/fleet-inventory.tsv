@@ -67,9 +67,9 @@ umami-oauth2-proxy	quay.io/oauth2-proxy/oauth2-proxy:v7.8.2	6f01695a729a2f88d7bc
 unbound-mailcow	ghcr.io/mailcow/unbound:1.26.2-1	988c091f7efaf5ca14a4f9f70e8912ef3718b1b24237ac504bd5131fd3ced026	upstream
 watchdog-mailcow	ghcr.io/mailcow/watchdog:2.13	0eccc183c4aec13faed8fb335128443b9353574029cee4ec2464dddfad24c727	upstream
 web	opensme/web:0.1.0	78f10f10768db35b6b7c9b76b0aa0a5a0b69a5f85b9f6bb0aec015854934c59f	local-build
-worldoffice-coauthoring	registry.openedusuite.org/world-office/coauthoring-service:latest	-	upstream
+worldoffice-coauthoring	registry.openedusuite.org/world-office/coauthoring-service:11bc2bb	-	upstream
 worldoffice-collaboration	registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix	5c4170cfdad3b535e3b964c827dbfaba01c0045c1f20eb7b3336114f3133e239	owned
-worldoffice-docserver	registry.openedusuite.org/world-office/docserver:latest	-	upstream
+worldoffice-docserver	registry.openedusuite.org/world-office/docserver:11bc2bb	-	upstream
 zitadel	ghcr.io/zitadel/zitadel:v4.23.2	4faf6b9c782592d2292f608baa730b9f93d24bba0104d0eb77475e7f6be95323	upstream
 zitadel-login	ghcr.io/zitadel/zitadel-login:v4.23.2	a1fb209813750e6ca03b04d204c90c854d9b41ad3faa9951895ad9dc493873bf	upstream
 edge-traefik	traefik:v2.11	-	host-infra

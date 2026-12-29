@@ -1,7 +1,7 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "id": "urn:uuid:2d3f6907-93ee-44e3-8b71-3def68263601",
-  "timestamp": "2026-12-28T22:05:17.280178+00:00",
+  "id": "urn:uuid:6e1fe233-2eb5-4faf-8c78-b24624c422cb",
+  "timestamp": "2026-12-29T15:31:55.093571+00:00",
   "author": "openSME supply-chain gate",
   "statements": [
     {
@@ -219,7 +219,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -230,7 +230,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -472,7 +472,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -483,7 +483,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -769,7 +769,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -780,7 +780,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -967,7 +967,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -978,7 +978,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1132,7 +1132,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1143,7 +1143,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1308,7 +1308,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1319,7 +1319,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1671,7 +1671,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1682,7 +1682,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1968,7 +1968,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -1979,7 +1979,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -2067,7 +2067,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -2177,7 +2177,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -2188,7 +2188,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -2815,7 +2815,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -2826,7 +2826,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -3035,7 +3035,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -3046,7 +3046,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -3211,7 +3211,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -3222,7 +3222,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -3959,7 +3959,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -3970,7 +3970,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4124,7 +4124,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4135,7 +4135,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4267,7 +4267,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4278,7 +4278,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4553,7 +4553,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4564,7 +4564,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4740,7 +4740,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4751,7 +4751,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4927,7 +4927,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -4938,7 +4938,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -5114,7 +5114,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -5125,7 +5125,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -6005,7 +6005,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -6016,7 +6016,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -6258,7 +6258,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -6269,7 +6269,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -6951,7 +6951,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -6962,7 +6962,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -7204,7 +7204,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -7215,7 +7215,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -7336,7 +7336,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -7347,7 +7347,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -7743,7 +7743,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -7754,7 +7754,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -7974,7 +7974,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -7985,7 +7985,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8150,7 +8150,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8161,7 +8161,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8326,7 +8326,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8337,7 +8337,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8403,7 +8403,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8414,7 +8414,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -8701,10 +8701,10 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -8712,10 +8712,10 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -9020,7 +9020,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9031,7 +9031,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9207,7 +9207,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9218,7 +9218,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9416,7 +9416,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9427,7 +9427,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9482,7 +9482,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9493,7 +9493,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9526,7 +9526,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9537,7 +9537,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9746,7 +9746,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9757,7 +9757,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9911,7 +9911,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -9922,7 +9922,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10538,7 +10538,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10549,7 +10549,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10703,7 +10703,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10714,7 +10714,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10791,7 +10791,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10901,7 +10901,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -10912,7 +10912,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -11660,7 +11660,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12067,7 +12067,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12078,7 +12078,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12320,7 +12320,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12331,7 +12331,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12397,7 +12397,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12408,7 +12408,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12496,7 +12496,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12507,7 +12507,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12628,7 +12628,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -12639,7 +12639,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -13068,7 +13068,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -13079,7 +13079,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -13222,7 +13222,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -13233,7 +13233,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -14223,7 +14223,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -14234,7 +14234,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -14950,7 +14950,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -14961,7 +14961,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -15258,7 +15258,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -15269,7 +15269,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -16680,7 +16680,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -16691,7 +16691,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -17230,7 +17230,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -17241,7 +17241,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -18539,7 +18539,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -18550,7 +18550,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -19683,7 +19683,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -19694,7 +19694,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20002,7 +20002,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20013,7 +20013,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20244,7 +20244,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20255,7 +20255,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20629,7 +20629,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20640,7 +20640,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20893,7 +20893,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -20904,7 +20904,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -21476,7 +21476,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -21487,7 +21487,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -21949,7 +21949,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -21960,7 +21960,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -22807,7 +22807,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -22818,7 +22818,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23225,7 +23225,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23236,7 +23236,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23456,7 +23456,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23467,7 +23467,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23753,7 +23753,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23764,7 +23764,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23973,7 +23973,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -23984,7 +23984,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -24677,7 +24677,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -24688,7 +24688,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -24787,7 +24787,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -24798,7 +24798,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -25107,7 +25107,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -25118,7 +25118,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -25393,7 +25393,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -25404,7 +25404,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -25536,7 +25536,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25547,7 +25547,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25679,7 +25679,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25690,7 +25690,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25822,7 +25822,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25833,7 +25833,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25965,7 +25965,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -25976,7 +25976,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26108,7 +26108,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26119,7 +26119,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26251,7 +26251,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26262,7 +26262,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26394,7 +26394,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26405,7 +26405,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26537,7 +26537,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26548,7 +26548,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26680,7 +26680,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -26691,7 +26691,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -27538,7 +27538,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -27549,7 +27549,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -27736,7 +27736,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -27747,7 +27747,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -28099,7 +28099,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -28110,7 +28110,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -28464,7 +28464,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -28475,7 +28475,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -28805,7 +28805,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -28816,7 +28816,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -29874,7 +29874,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -29885,7 +29885,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -29951,7 +29951,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -29962,7 +29962,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -30050,7 +30050,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -30061,7 +30061,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -30303,7 +30303,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -30314,7 +30314,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -32536,7 +32536,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -32836,7 +32836,7 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -32921,7 +32921,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -32932,7 +32932,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -32987,7 +32987,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -32998,7 +32998,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -33427,7 +33427,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -33438,7 +33438,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -33878,7 +33878,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -33889,7 +33889,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -34571,7 +34571,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -34582,7 +34582,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -34791,7 +34791,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -34802,7 +34802,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -35110,7 +35110,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -35121,7 +35121,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -35473,7 +35473,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -35484,7 +35484,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -36155,7 +36155,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -36166,7 +36166,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -37783,7 +37783,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -37794,7 +37794,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38025,7 +38025,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38036,7 +38036,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38245,7 +38245,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38256,7 +38256,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38454,7 +38454,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38465,7 +38465,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38641,7 +38641,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -38652,7 +38652,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -39312,7 +39312,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -39323,7 +39323,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -39499,7 +39499,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -39510,7 +39510,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -39554,7 +39554,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -39565,7 +39565,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -40821,7 +40821,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -40832,7 +40832,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -40920,7 +40920,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -40931,7 +40931,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -40997,7 +40997,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -41008,7 +41008,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -41140,7 +41140,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -41283,7 +41283,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -41426,7 +41426,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -41569,7 +41569,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -41712,7 +41712,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -41833,7 +41833,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -41954,7 +41954,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -42185,7 +42185,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -42285,7 +42285,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -42417,7 +42417,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -42428,7 +42428,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -42494,7 +42494,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -42505,7 +42505,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -42648,7 +42648,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -42659,7 +42659,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -43033,7 +43033,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -43044,7 +43044,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49490,7 +49490,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49501,7 +49501,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49567,7 +49567,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49578,7 +49578,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49644,7 +49644,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49655,7 +49655,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49743,7 +49743,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -49754,7 +49754,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -52043,7 +52043,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -52054,7 +52054,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -52098,7 +52098,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -52109,7 +52109,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -52142,7 +52142,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -52153,7 +52153,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -52186,7 +52186,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -52197,7 +52197,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -52263,7 +52263,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -52274,7 +52274,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54005,7 +54005,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54332,7 +54333,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54343,7 +54344,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54409,7 +54410,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -54420,7 +54421,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -54515,6 +54516,50 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-147836"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-147836"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-147837"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-147837"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-148636"
       },
       "products": [
@@ -54563,7 +54608,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54574,7 +54619,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54640,7 +54685,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54651,7 +54696,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -54816,7 +54861,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -54827,7 +54872,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -55036,7 +55081,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -55047,7 +55092,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -55773,7 +55818,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -55784,7 +55829,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -55850,7 +55895,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -55861,7 +55906,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -56312,7 +56357,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -56323,7 +56368,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -56400,7 +56445,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -57778,7 +57823,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58185,7 +58231,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -60789,7 +60836,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -60800,7 +60847,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -61306,7 +61353,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -61317,7 +61364,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -61526,7 +61573,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -61537,7 +61584,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -61823,7 +61870,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -61834,7 +61881,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62065,7 +62112,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62076,7 +62123,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62241,7 +62288,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62252,7 +62299,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62439,7 +62486,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62450,7 +62497,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62560,7 +62607,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62571,7 +62618,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62725,7 +62772,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62736,7 +62783,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62846,7 +62893,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -62857,7 +62904,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -63011,7 +63058,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -63022,7 +63069,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -64001,7 +64048,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -64012,7 +64059,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -64089,7 +64136,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -64100,7 +64147,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -64562,7 +64609,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -64573,7 +64620,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -68350,7 +68397,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -68361,7 +68408,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -68670,7 +68717,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -68681,7 +68728,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -68725,7 +68772,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -68736,7 +68783,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -69000,7 +69047,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -69011,7 +69058,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -70873,7 +70920,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -70884,7 +70931,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -71995,7 +72042,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -72006,7 +72053,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -72061,7 +72108,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -72072,7 +72119,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -72655,7 +72702,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -72666,7 +72713,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -72798,7 +72845,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -72809,7 +72856,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -72941,7 +72988,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -72952,7 +72999,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -73117,7 +73164,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73128,7 +73175,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73304,7 +73351,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73315,7 +73362,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73491,7 +73538,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73502,7 +73549,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73634,7 +73681,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73645,7 +73692,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73722,7 +73769,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -73733,7 +73780,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -74052,7 +74099,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -74063,7 +74110,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -74228,7 +74275,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -74239,7 +74286,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -75482,7 +75529,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -75493,7 +75540,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -75647,7 +75694,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -75658,7 +75705,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -75911,7 +75958,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -75922,7 +75969,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76098,7 +76145,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76109,7 +76156,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76505,7 +76552,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76516,7 +76563,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76549,7 +76596,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76560,7 +76607,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76593,7 +76640,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -76604,7 +76651,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -76791,7 +76838,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -76802,7 +76849,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -77066,7 +77113,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -77077,7 +77124,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -77531,10 +77578,10 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
-      "status": "affected"
+      "status": "under_investigation"
     },
     {
       "vulnerability": {
@@ -77828,7 +77875,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -77839,7 +77886,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -77960,7 +78007,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -77971,7 +78018,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -78818,7 +78865,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -78829,7 +78876,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -78961,7 +79008,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -78972,7 +79019,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -79467,7 +79514,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -79984,7 +80031,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -80094,7 +80141,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -80105,7 +80152,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -81678,7 +81725,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -81689,7 +81736,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -81898,7 +81945,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -81909,7 +81956,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -82437,7 +82484,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -82448,7 +82495,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -82701,7 +82748,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -82712,7 +82759,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -82844,7 +82891,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -82855,7 +82902,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -83054,7 +83101,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -83065,7 +83112,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -83318,7 +83365,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -83329,7 +83376,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -84275,7 +84322,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -84286,7 +84333,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -84649,7 +84696,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -84660,7 +84707,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -85177,7 +85224,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -85518,7 +85565,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -85969,7 +86016,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -86211,7 +86258,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -86442,7 +86489,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -86596,7 +86643,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -86607,7 +86654,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -86728,7 +86775,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -86739,7 +86786,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -86871,7 +86918,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -86882,7 +86929,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87168,7 +87215,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87179,7 +87226,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87300,7 +87347,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87311,7 +87358,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87410,7 +87457,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87421,7 +87468,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87531,7 +87578,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87542,7 +87589,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87674,7 +87721,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87685,7 +87732,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87806,7 +87853,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87817,7 +87864,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87938,7 +87985,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -87949,7 +87996,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -88521,7 +88568,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -88532,7 +88579,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -88741,7 +88788,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -88752,7 +88799,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -89698,7 +89745,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -89709,7 +89756,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -89918,7 +89965,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -89929,7 +89976,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -89995,7 +90042,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -90006,7 +90053,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -90072,7 +90119,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -90083,7 +90130,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -90171,7 +90218,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -90182,7 +90229,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -91469,7 +91516,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -91480,7 +91527,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -91975,7 +92022,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -91986,7 +92033,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -92118,7 +92165,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -92129,7 +92176,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -92250,7 +92297,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -92261,7 +92308,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -92393,7 +92440,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -92404,7 +92451,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -93405,7 +93452,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -93416,7 +93463,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -94252,7 +94299,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -94263,7 +94310,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -94472,7 +94519,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -94483,7 +94530,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -94692,7 +94739,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "affected"
@@ -94703,7 +94750,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "affected"
@@ -94912,7 +94959,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -94923,7 +94970,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -95110,7 +95157,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -95121,7 +95168,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -95308,7 +95355,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -95319,7 +95366,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -96199,7 +96246,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -96210,7 +96257,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -96877,6 +96924,17 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-97044"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-97045"
       },
       "products": [
@@ -97086,6 +97144,17 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-97047"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-97048"
       },
       "products": [
@@ -97174,6 +97243,17 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-97048"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-97049"
       },
       "products": [
@@ -97256,6 +97336,17 @@
       "products": [
         {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97049"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
         }
       ],
       "status": "affected"
@@ -97284,6 +97375,17 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-97050"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-97053"
       },
       "products": [
@@ -97366,6 +97468,17 @@
       "products": [
         {
           "@id": "quay.io/oauth2-proxy/oauth2-proxy:v7.8.2"
+        }
+      ],
+      "status": "affected"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-97053"
+      },
+      "products": [
+        {
+          "@id": "registry.openedusuite.org/openedusuite-nix/opencloud:9.1.0-nix"
         }
       ],
       "status": "affected"
@@ -97717,7 +97830,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -97728,7 +97841,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -101611,7 +101724,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -101622,7 +101735,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -101787,7 +101900,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -101798,7 +101911,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -101963,7 +102076,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -101974,7 +102087,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102139,7 +102252,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102150,7 +102263,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102238,7 +102351,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102249,7 +102362,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102447,7 +102560,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102458,7 +102571,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102524,7 +102637,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102535,7 +102648,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102700,7 +102813,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102711,7 +102824,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102898,7 +103011,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -102909,7 +103022,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103096,7 +103209,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103107,7 +103220,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103272,7 +103385,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103283,7 +103396,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103448,7 +103561,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103459,7 +103572,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103624,7 +103737,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103635,7 +103748,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103800,7 +103913,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/coauthoring-service:latest"
+          "@id": "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb"
         }
       ],
       "status": "under_investigation"
@@ -103811,7 +103924,7 @@
       },
       "products": [
         {
-          "@id": "registry.openedusuite.org/world-office/docserver:latest"
+          "@id": "registry.openedusuite.org/world-office/docserver:11bc2bb"
         }
       ],
       "status": "under_investigation"

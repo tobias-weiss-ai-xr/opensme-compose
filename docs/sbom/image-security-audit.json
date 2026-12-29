@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-28T21:23:48.745990+00:00",
-  "inventory_digest": "4164de57ec84e2298448e4ec3bb688d610554e683022558da4156718e62fda1b",
+  "generated_at": "2026-12-29T15:32:02.874491+00:00",
+  "inventory_digest": "ef6082ebec1b05774feaad6ffe1b4216a80f350f79b70b95d33623dbfdb10dd2",
   "summary": {
     "total_images": 73,
     "scanned": 71,
@@ -10,16 +10,16 @@
   },
   "pinning": {
     "digest_pinned": 72,
-    "tagged": 52,
-    "allowlisted": 17,
+    "tagged": 54,
+    "allowlisted": 15,
     "fail": 0
   },
   "cve_totals": {
     "CRITICAL": 90,
-    "HIGH": 3326,
-    "MEDIUM": 8618,
+    "HIGH": 3332,
+    "MEDIUM": 8620,
     "LOW": 6603,
-    "UNKNOWN": 1070
+    "UNKNOWN": 1074
   },
   "images": {
     "apache/tika@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864": {
@@ -801,13 +801,13 @@
       "owned": false,
       "source": "owned",
       "cve_tally": {
-        "HIGH": 1,
-        "MEDIUM": 3,
+        "HIGH": 7,
+        "MEDIUM": 5,
         "UNKNOWN": 1
       }
     },
-    "registry.openedusuite.org/world-office/coauthoring-service:latest": {
-      "pin": "allowlisted",
+    "registry.openedusuite.org/world-office/coauthoring-service:11bc2bb": {
+      "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
@@ -816,12 +816,12 @@
         "LOW": 192,
         "HIGH": 114,
         "MEDIUM": 208,
-        "UNKNOWN": 11,
+        "UNKNOWN": 13,
         "CRITICAL": 2
       }
     },
-    "registry.openedusuite.org/world-office/docserver:latest": {
-      "pin": "allowlisted",
+    "registry.openedusuite.org/world-office/docserver:11bc2bb": {
+      "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,
       "owned": false,
@@ -830,7 +830,7 @@
         "LOW": 186,
         "HIGH": 108,
         "MEDIUM": 200,
-        "UNKNOWN": 10,
+        "UNKNOWN": 12,
         "CRITICAL": 1
       }
     },

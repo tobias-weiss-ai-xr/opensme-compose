@@ -9,8 +9,6 @@ sogo6-server:latest | locally built fork image; digest is the local image ID
 sogo6-ui:latest | locally built fork image; digest is the local image ID
 ollama/ollama:latest | upstream publishes rolling tags
 registry.hrz.uni-marburg.de/dockerio-cache/chrislusf/seaweedfs:latest | upstream rolling image in optional minio overlay
-registry.openedusuite.org/world-office/docserver:latest | in-house Rust WOPI docserver (own registry, tracked intentionally)
-registry.openedusuite.org/world-office/coauthoring-service:latest | in-house co-authoring service (own registry, tracked intentionally)
 cryptpad/cryptpad:latest | upstream rolling image
 vectorim/element-web:latest | upstream rolling image
 rclone/rclone:latest | upstream rolling image used by archive/sync sidecars

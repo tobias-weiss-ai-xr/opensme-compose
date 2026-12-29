@@ -52,7 +52,7 @@ services:
       memory: 1G
 
   worldoffice-docserver:
-    image: registry.openedusuite.org/world-office/docserver:latest
+    image: registry.openedusuite.org/world-office/docserver:11bc2bb
     compose_file: opencloud/opencloud.yml
     required: false
     host_ports: []
@@ -68,7 +68,7 @@ services:
       memory: 2G
 
   worldoffice-coauthoring:
-    image: registry.openedusuite.org/world-office/coauthoring-service:latest
+    image: registry.openedusuite.org/world-office/coauthoring-service:11bc2bb
     compose_file: opencloud/opencloud.yml
     required: false
     host_ports: []

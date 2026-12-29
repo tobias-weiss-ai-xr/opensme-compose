@@ -355,7 +355,7 @@ services:
   #     entry point for the office.<domain> vhost.
   worldoffice-docserver:
     <<: *service-defaults
-    image: registry.openedusuite.org/world-office/docserver:${WORLD_OFFICE_IMAGE_TAG:-latest}
+    image: registry.openedusuite.org/world-office/docserver:${WORLD_OFFICE_IMAGE_TAG:-11bc2bb}
     container_name: opensme-worldoffice-docserver
     restart: unless-stopped
     entrypoint: ["/bin/sh"]
@@ -410,7 +410,7 @@ services:
   #     live co-editing.
   worldoffice-coauthoring:
     <<: *service-defaults
-    image: registry.openedusuite.org/world-office/coauthoring-service:${WORLD_OFFICE_IMAGE_TAG:-latest}
+    image: registry.openedusuite.org/world-office/coauthoring-service:${WORLD_OFFICE_IMAGE_TAG:-11bc2bb}
     container_name: opensme-worldoffice-coauthoring
     restart: unless-stopped
     environment:
