@@ -263,6 +263,18 @@ jobs:
   e2e:
     name: E2E — SSO flows (demo stack)
     runs-on: ubuntu-latest
+    # Both heavyweight Docker-stack journeys in this workflow and the mailcow
+    # run in mailcow.yml publish host :443 through their edge Traefik. Hosted
+    # runners DO pack jobs onto one VM (verified 2026-12-30: the SSO and mail
+    # jobs both failed within 5 s of each other while the mailcow stack held
+    # the port), so the jobs must serialize. The shared, ref-scoped group does
+    # that across workflows; cancel-in-progress stays FALSE so a queued job is
+    # never cancelled mid-boot (a cancelled boot leaves containers holding the
+    # port). The "Free host :443" pre-flight then only has to clear genuinely
+    # stale leftovers.
+    concurrency:
+      group: docker-e2e-${{ github.ref }}
+      cancel-in-progress: false
     # 40m was tight and got hit on a slow day (CI 2026-11-30: portability
     # journey cancelled at ~40m with every completed journey green) — the
     # job boots a full multi-service demo stack; give it headroom.
@@ -520,6 +532,18 @@ jobs:
   mail:
     name: E2E — mail profile (Stalwart + SOGo webmail)
     runs-on: ubuntu-latest
+    # Both heavyweight Docker-stack journeys in this workflow and the mailcow
+    # run in mailcow.yml publish host :443 through their edge Traefik. Hosted
+    # runners DO pack jobs onto one VM (verified 2026-12-30: the SSO and mail
+    # jobs both failed within 5 s of each other while the mailcow stack held
+    # the port), so the jobs must serialize. The shared, ref-scoped group does
+    # that across workflows; cancel-in-progress stays FALSE so a queued job is
+    # never cancelled mid-boot (a cancelled boot leaves containers holding the
+    # port). The "Free host :443" pre-flight then only has to clear genuinely
+    # stale leftovers.
+    concurrency:
+      group: docker-e2e-${{ github.ref }}
+      cancel-in-progress: false
     timeout-minutes: 30
     # The demo stack boots no mail service on purpose (scripts/demo.sh skips
     # Stalwart and SOGo: too heavy for a two-minute evaluation), which left the

@@ -23,6 +23,17 @@ jobs:
   mailcow:
     name: mailcow — delivery round trip
     runs-on: ubuntu-latest
+    # This journey and the two stack-booting jobs in ci.yml publish host :443 through their edge Traefik. Hosted
+    # runners DO pack jobs onto one VM (verified 2026-12-30: the SSO and mail
+    # jobs both failed within 5 s of each other while the mailcow stack held
+    # the port), so the jobs must serialize. The shared, ref-scoped group does
+    # that across workflows; cancel-in-progress stays FALSE so a queued job is
+    # never cancelled mid-boot (a cancelled boot leaves containers holding the
+    # port). The "Free host :443" pre-flight then only has to clear genuinely
+    # stale leftovers.
+    concurrency:
+      group: docker-e2e-${{ github.ref }}
+      cancel-in-progress: false
     timeout-minutes: 50
     steps:
       - name: Checkout (with mailcow submodule)

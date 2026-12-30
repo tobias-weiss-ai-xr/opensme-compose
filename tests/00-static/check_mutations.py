@@ -1145,6 +1145,19 @@ MUTATIONS = [
               "check_export_service.py must go red",
     },
     {
+        "name": "ci-stack-jobs-concurrency-group-dropped",
+        "file": ".github/workflows/mailcow.yml",
+        "old": "    concurrency:\n      group: docker-e2e-${{ github.ref }}\n      cancel-in-progress: false\n",
+        "new": "",
+        "check": "tests/00-static/check_ci_host_ports.py",
+        "why": "the mailcow and ci.yml stack journeys each publish host :443 "
+              "for their edge Traefik and hosted runners DO pack jobs onto one "
+              "VM (2026-12-30: the SSO and mail jobs both died within five "
+              "seconds of each other). The shared ref-scoped concurrency group "
+              "is what serializes them, so dropping it must turn "
+              "check_ci_host_ports.py red",
+    },
+    {
         "name": "ci-host-port-preflight-softened",
         "file": ".github/workflows/mailcow.yml",
         "old": "            echo \"::error:::443 is still bound after cleanup\"\n            ss -ltnp 2>/dev/null | grep ':443 ' || true\n            exit 1\n",

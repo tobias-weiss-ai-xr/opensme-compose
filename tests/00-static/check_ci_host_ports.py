@@ -85,6 +85,29 @@ def main() -> int:
           f"expected the demo, mail-profile and mailcow journey jobs, found "
           f"{[f'{w}:{j}' for w, j, _ in stack_jobs]}")
 
+    # Serialization: the stack jobs share ONE ref-scoped concurrency group
+    # (verified necessary on 2026-12-30: hosted runners packed the SSO and
+    # mail jobs onto the VM that already ran the mailcow stack).
+    groups = {}
+    for name, job_id, job in stack_jobs:
+        conc = job.get("concurrency")
+        check(isinstance(conc, dict) and bool(conc.get("group")),
+              f"{name}:{job_id} boots a Compose stack publishing :443 and "
+              "must declare a job-level concurrency group")
+        if isinstance(conc, dict):
+            check(conc.get("cancel-in-progress") is False,
+                  f"{name}:{job_id} must NOT cancel a half-booted stack "
+                  "(cancel-in-progress: false) - a cancelled boot leaves "
+                  "containers holding the port")
+            groups[f"{name}:{job_id}"] = str(conc.get("group"))
+    unique_groups = set(groups.values())
+    check(len(unique_groups) == 1,
+          "every stack-booting job must share ONE concurrency group so the "
+          f"journeys serialize (got {sorted(unique_groups)})")
+    check(all("${{ github.ref }}" in g for g in unique_groups),
+          "the shared group must be ref-scoped, so two branches still run "
+          "in parallel")
+
     for name, job_id, job in stack_jobs:
         steps = job_steps(job)
         texts = [step_texts(s) for s in steps]
