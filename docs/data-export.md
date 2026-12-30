@@ -11,27 +11,87 @@ how long it lives, and what is still pending. The design is
 [docs/superpowers/specs/2026-12-29-self-service-data-export-design.md](superpowers/specs/2026-12-29-self-service-data-export-design.md)
 (clean-room re-derivation for this Zitadel + single-node Compose stack).
 
-**Rollout status: the offline core and the deployable HTTP shell are
-implemented; the OIDC login wiring is the next slice.** `export-service/app.py`
-carries the offline-testable core (manifest builder, redaction, one-time
-tokens, step-up URL, job lifecycle, TTL sweeper, rate limit, byte cap,
-offline source registry, request dispatcher) plus a stdlib HTTP shell
-(`--serve`) that binds `EXPORT_BIND_PORT`. The shell is deliberately
-**inert**: `GET /healthz` answers 200 with the activation state (which
-required variable NAMES are still empty, never a value), `GET /` points at
-the operator fallback, and every other path answers `503 not-activated`.
-There is no half-open login path: the OIDC round trip and the per-source
-collector transports (design open questions 1 to 6) are the next slice, so
-the service cannot pretend to serve a user before it can authenticate one.
+**Rollout status: the offline core, the deployable HTTP shell and the OIDC
+login round trip are implemented; the login is wired behind an explicit
+activation switch that ships OFF.** `export-service/app.py` carries the
+offline-testable core (manifest builder, redaction, one-time tokens,
+step-up URL, job lifecycle, TTL sweeper, rate limit, byte cap, offline
+source registry, request dispatcher), the stdlib HTTP shell (`--serve`)
+that binds `EXPORT_BIND_PORT`, and the Zitadel authorization-code login
+(state cookie, code exchange, userinfo, HMAC-signed session cookie). The
+switch is `EXPORT_SELF_SERVICE_ENABLED` (values `1`/`true`/`yes`/`on`,
+default **off**), and activation requires it **and** every name in
+`REQUIRED_ENV` (`EXPORT_OIDC_ISSUER`, `EXPORT_OIDC_CLIENT_ID`,
+`EXPORT_OIDC_CLIENT_SECRET`, `EXPORT_SESSION_SECRET`,
+`EXPORT_DOWNLOAD_HMAC_KEY`, `EXPORT_PUBLIC_URL`) to be non-empty, so a
+half-configured deployment can never look live.
+
+While the switch is off (the shipped posture in `.env.example` and
+`services/export-service.yml`), `GET /healthz` answers 200 with the
+activation state (which required variable NAMES are still empty, never a
+value), `GET /` points at the operator fallback, and every other path
+answers `503 not-activated`. Once activated, `/login` starts the OIDC
+round trip, every `/api` and `/download` route requires a verified session
+cookie (401, never a 503 that would look like a misconfiguration), and the
+live collector serves the **identity source only**: every other source is
+honestly recorded as `unavailable` in the manifest with the
+machine-readable `collector-not-implemented` reason (see below).
 
 The compose overlay `services/export-service.yml` ships with the image
 (`ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service`, tag from
 `export-service/VERSION`), the named volume `export-archive-data`, the
-pinned Redis logical DB 6, a non-root read-only container and no Traefik
-router. It is profile-gated (`--profile export`), so a plain
-`docker compose up` never starts it. Once the image is published it enters
-the canonical SBOM inventory and the scan/VEX evidence chain like every
-other owned image.
+pinned Redis logical DB 6, a non-root read-only container, no Traefik
+router and the switch passed through with the default `false`. It is
+profile-gated (`--profile export`), so a plain `docker compose up` never
+starts it. The image is part of the canonical SBOM inventory and the
+scan/VEX evidence chain like every other owned image.
+
+## Activation and the login flow
+
+Turning self-service on is a deliberate operator action, not a
+configuration side effect:
+
+1. Create the Zitadel OIDC client for the export service with the redirect
+   URI `<EXPORT_PUBLIC_URL>/callback` (the same client is used for the
+   plain login and the download step-up; both code deliveries land on
+   `/callback`).
+2. Set the four secrets: `EXPORT_OIDC_CLIENT_SECRET`,
+   `EXPORT_SESSION_SECRET` (HMAC key of the session cookie),
+   `EXPORT_DOWNLOAD_HMAC_KEY` (HMAC key of the one-time download token)
+   plus `EXPORT_OIDC_ISSUER`, `EXPORT_OIDC_CLIENT_ID` and
+   `EXPORT_PUBLIC_URL`.
+3. Set `EXPORT_SELF_SERVICE_ENABLED=true`. `/healthz` now reports
+   `"activated": true` with the identity-only reason; while anything is
+   missing it keeps reporting the NAMES that are missing and every API
+   path stays `503 not-activated`.
+
+The login round trip is a plain OIDC authorization-code flow, pure stdlib:
+
+- `GET /login` mints a CSPRNG OAuth `state`, binds it in a short-lived
+  (5 minute) `HttpOnly`/`SameSite=Lax`/`Secure` (on https) cookie and
+  302-redirects to the Zitadel authorize endpoint with
+  `response_type=code`, `client_id`, `redirect_uri`, `scope=openid profile
+  email` and the state.
+- `GET /callback` verifies that the echoed `state` equals the state cookie
+  (constant-time comparison). A tampered, missing or unaccompanied state
+  is a crafted callback (login CSRF / session fixation) and is rejected
+  with `400` and **no** session cookie. On a match the service exchanges
+  the code at the token endpoint and calls userinfo **through the `_http`
+  transport seam** (never a bare socket, no new dependency), then mints
+  its own stateless HMAC-SHA256 session cookie (`HttpOnly`,
+  `SameSite=Lax`, `Path=/`, `Secure` on https, 12 h TTL) and redirects to
+  `/`.
+- `GET /logout` clears both cookies and redirects to `/`.
+- Every `/api` and `/download` route then requires the verified session
+  cookie; a missing, forged, expired or wrong-secret cookie is `401`.
+
+The download path keeps the fresh-login step-up: `GET /download/<jobId>`
+redirects to the authorize endpoint with `prompt=login` and `max_age=0`
+(so an existing session is never enough) and a state bound to that job.
+When that fresh round trip comes home, the callback records the step-up
+for the caller's own job, mints the one-time ticket and lands on
+`GET /download/<jobId>/consume?token=<ticket>`, which is single-use,
+user-bound and expiry-bound (see below).
 
 ## Scope
 
@@ -49,23 +109,39 @@ artifacts (archive, job record, token entry) on expiry. Erasure stays in
 
 | Source | Archive content | Status in the manifest |
 |---|---|---|
-| Identity profile (Zitadel) | `identity/identity.json` (profile, org memberships, PAT/machine-key counts) | `ok` |
-| Mail (Stalwart) | `mail/<folder>/`, one `.eml` per message | `ok` after the XOAUTH2 path is verified |
-| Calendars (SOGo6) | `calendar/<calendar>.ics` | `unavailable` until the DAV act-as-user path is verified |
-| Contacts (SOGo6) | `contacts/<book>.vcf` | `unavailable` until verified |
-| Files (OpenCloud) | `files/...` with paths preserved, plus a files JSON index | `ok` after the token exchange is verified |
-| Chat account data (Tuwunel/Matrix) | `matrix/` profile, account data, room list; **no message bodies** | `ok` after the appservice namespace is verified |
-| Documents (Paperless) | `paperless/` metadata + files owned by or tagged for the user | `ok` or `unavailable` |
-| Radicale public bookings | nothing | `skipped` by design (see below) |
+| Identity profile (Zitadel) | `identity/identity.json` (profile, org memberships, PAT/machine-key counts) | `ok` in live mode (claims already in hand) |
+| Mail (Stalwart) | `mail/<folder>/`, one `.eml` per message | `unavailable` (`collector-not-implemented`) until the XOAUTH2 path is wired |
+| Calendars (SOGo6) | `calendar/<calendar>.ics` | `unavailable` (`collector-not-implemented`) until the DAV act-as-user path is verified |
+| Contacts (SOGo6) | `contacts/<book>.vcf` | `unavailable` (`collector-not-implemented`) until verified |
+| Files (OpenCloud) | `files/...` with paths preserved, plus a files JSON index | `unavailable` (`collector-not-implemented`) until the token exchange is wired |
+| Chat account data (Tuwunel/Matrix) | `matrix/` profile, account data, room list; **no message bodies** | `unavailable` (`collector-not-implemented`) until the appservice namespace is verified |
+| Documents (Paperless) | `paperless/` metadata + files owned by or tagged for the user | `unavailable` (`collector-not-implemented`) until the token exchange is wired |
+| Radicale public bookings | nothing | `unavailable` (`collector-not-implemented`, the scope note is the human note) |
+
+### Why only identity is exported today
+
+The login round trip already put the identity claims in hand (userinfo), so
+the identity collector runs without any additional transport: it exports
+exactly what the IdP vouched for, nothing invented. Every other source has
+**no live collector in this rollout**: the manifest records each one as
+`unavailable` with a reason string that begins with the machine-readable
+`collector-not-implemented` code plus a short human note pointing at the
+operator fallback. No source is marked `ok` without a collector, no data is
+fabricated, and `unavailable`/`skipped` remain recorded scope decisions
+(the archive is not flagged `partial` for them). Users who need those
+sources today use `scripts/gdpr-export.py`.
 
 ### Why Radicale is excluded
 
 The Radicale store is an internal-only CalDAV store for public bookings,
 resource rooms and org-shared trees; it holds no per-user personal data that
 Art. 15 or Art. 20 requires to be exported. Pulling it would export other
-people's public bookings. The manifest records the exclusion as a `skipped`
-entry with a reason string, so an auditor sees a scope decision instead of an
-omission.
+people's public bookings. The manifest records the exclusion so an auditor
+sees a scope decision instead of an omission: as a `skipped` entry with a
+reason string in the offline registry, and in live mode as an
+`unavailable` entry whose reason starts with `collector-not-implemented`
+and keeps the same scope note as the human note (in live mode that store
+has no collector either).
 
 ## Archive layout and `manifest.json` (schemaVersion 1)
 
@@ -98,13 +174,20 @@ is stable: field names may only gain fields additively, readers gate on
 
 Status meanings: `ok` (full collection), `partial` (the source answered but
 some items failed), `unavailable` (no verified act-as-user path in this
-stack, or no data for this user), `failed` (transport error, recorded
-honestly and never fatal to the whole export), `skipped-size-cap` (the 10 GiB
-archive cap stopped collection), `skipped` (out of scope by design, e.g.
-Radicale). `partial` at the top level is true when any source is `partial`,
-`failed` or `skipped-size-cap`; `unavailable` and `skipped` are recorded
-scope decisions and do not make the archive partial. A source is never
-silently omitted: the manifest always names the whole registry.
+stack, no data for this user, or no live collector yet), `failed`
+(transport error, recorded honestly and never fatal to the whole export),
+`skipped-size-cap` (the 10 GiB archive cap stopped collection), `skipped`
+(out of scope by design, e.g. Radicale in the offline registry). `partial`
+at the top level is true when any source is `partial`, `failed` or
+`skipped-size-cap`; `unavailable` and `skipped` are recorded scope
+decisions and do not make the archive partial. A source is never silently
+omitted: the manifest always names the whole registry.
+
+The `reason` string is the machine-readable part first: a source without a
+live collector begins its reason with `collector-not-implemented` followed
+by a short human note (e.g. `collector-not-implemented: mail stays with the
+operator fallback scripts/gdpr-export.py until the XOAUTH2 collector is
+wired`), so tooling can key on the code and the user still reads why.
 
 Supported formats: `.eml` per message (mail), `.ics` per calendar,
 `.vcf` per address book, preserved file paths plus a JSON index for files,
@@ -115,8 +198,12 @@ and JSON for identity, matrix account data and paperless metadata.
 Identity is re-confirmed at the moment of download, not only at request time.
 The download route redirects to the Zitadel authorize endpoint with
 `prompt=login` and `max_age=0`, which forces a fresh login: an existing
-portal session is deliberately not enough. Only after that fresh
-authorization-code round trip is a one-time download token minted.
+portal session is deliberately not enough. The redirect also carries an
+OAuth state bound to that job (in the same short-lived state cookie), so
+only the fresh round trip that this download started can finish it. When
+that round trip comes home, `/callback` records the step-up for the
+caller's own job, mints the one-time token and lands on
+`/download/<jobId>/consume?token=<token>`.
 
 The token is HMAC-bound (`EXPORT_DOWNLOAD_HMAC_KEY`) over the user's `sub`,
 the job id and the expiry, so it is:
@@ -128,9 +215,12 @@ the job id and the expiry, so it is:
 - **expiring**: it expires with the archive, never later;
 - **opaque**: it carries no user data, only an HMAC.
 
-No anonymous downloads, no reusable links. The optional e-mail delivery of
-the link (`EXPORT_MAIL_ENABLED`, default `false`) is opt-in and off by
-default; the in-place page is always the primary path.
+No token is minted without the completed fresh-login round trip (an
+existing session is never enough, and a step-up without `prompt=login` and
+`max_age=0` is not a fresh login). No anonymous downloads, no reusable
+links. The optional e-mail delivery of the link (`EXPORT_MAIL_ENABLED`,
+default `false`) is opt-in and off by default; the in-place page is always
+the primary path.
 
 ## Retention, rate limit and size cap
 
@@ -184,24 +274,49 @@ statuses, redaction (material dropped, counts kept), the step-up URL
 10 GiB cap with `skipped-size-cap` partial handling, the offline fake-state
 source registry (including the unavailable and skipped statuses and the
 never-collected foreign rows), the absence of any erase route, and that no
-transport seam fires. Two mutation teeth in
+transport seam fires.
+
+The same check also drives the full login round trip against a MOCK IdP:
+every seam is poisoned first, then a fake `_http` answers discovery, token
+and userinfo, and the served HTTP layer runs the journey for real
+(authorize redirect with state/scope/redirect_uri, the tampered and missing
+state rejections, the session cookie the API accepts, the forged/expired/
+wrong-secret cookie rejections, the 401-when-activated vs 503-when-inert
+posture, the identity-only manifest, the step-up plus single-use ticket,
+and a captured request log that must not contain a code, a token, a cookie
+value or a secret). Four mutation teeth in
 `tests/00-static/check_mutations.py` keep the gate honest: one drops the
-step-up prompt parameters, one disables the single-use token accounting.
+step-up prompt parameters, one disables the single-use token accounting,
+one skips the OAuth state comparison in the callback (login CSRF), and one
+skips the session cookie HMAC verification (session forgery).
+
+## Logging and secret hygiene
+
+The request log carries the method, the query-less path and the status
+only: never a token, a cookie value, an authorization code, a secret or a
+query string (the callback query carries the code and the state).
+`/healthz` reports the activation state and the NAMES of missing
+variables, never a value. The token exchange and the userinfo call go
+through the `_http` seam, so no other component of this service can dial
+out, and the mock IdP in the check proves the seam contract without a
+socket.
 
 ## Pending rollout (not in the offline core)
 
 The following are intentionally still open and are the next rollout step:
 
-1. build and publish the `export-service` image (pinned, versioned) and add
-   the scan evidence to the SBOM inventory;
-2. `services/export-service.yml` compose overlay under the `export` profile
-   (Redis DB 6 state, named volume `export_archive_data`, `/healthz`, IdP
-   backchannel pin, non-root hardening) plus the optional `export-edge`
-   router;
-3. the live collectors behind the transport seams, each flipping its source
-   from `unavailable` to `ok` only after its act-as-user path is verified
-   (the design's open questions 1 to 4);
+1. the live collectors behind the transport seams (mail over XOAUTH2,
+   files and paperless over the Zitadel token exchange, matrix account
+   data over the appservice), each flipping its source from
+   `unavailable` to `ok` only after its act-as-user path is verified (the
+   design's open questions 1 to 4);
+2. persisting the job state in Redis DB 6 instead of the in-memory core
+   (the compose overlay already pins the logical DB and the named volume);
+3. the public edge router (`export-edge`) in front of the internal-only
+   service, once the login round trip has been exercised against a real
+   user in the activated deployment;
 4. the e-mail delivery path (opt-in) and the e2e journey in the
    `tests/05-e2e/` style.
 
-Until then, the operator tools remain the runnable export path.
+Until a collector is verified, the operator tools remain the runnable
+export path for every source except the identity profile.

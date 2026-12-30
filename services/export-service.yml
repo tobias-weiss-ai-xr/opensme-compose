@@ -17,12 +17,18 @@ x-service-defaults: &service-defaults
 # retention, deletion) and the design note
 # docs/superpowers/specs/2026-12-29-self-service-data-export-design.md.
 #
-# POSTURE - deployed, INTERNAL, and deliberately INERT:
+# POSTURE - deployed, INTERNAL, and INERT until explicitly switched on:
 #   * no Traefik router and no host ports (the public edge overlay lands
 #     with the OIDC login wiring, the same posture as intercom-broker);
-#   * /healthz answers 200 with the activation state, EVERY API route
-#     answers 503 "not-activated" until the OIDC login round trip and the
-#     per-source collectors are implemented;
+#   * EXPORT_SELF_SERVICE_ENABLED passes through with the default false,
+#     so a plain `docker compose up` never activates self-service: while
+#     off, /healthz answers 200 with the activation state and every API
+#     route answers 503 "not-activated";
+#   * once the switch is on AND every required name is set, /login runs
+#     the Zitadel authorization-code round trip and the live collector
+#     serves the identity source only (every other source stays
+#     unavailable in the manifest with the collector-not-implemented
+#     reason);
 #   * no privileged credential exists: the design routes every collector
 #     through act-as-user (Zitadel token exchange / XOAUTH2 / appservice),
 #     so the service never gains a read-anyone capability.
@@ -54,6 +60,10 @@ services:
     tmpfs:
       - /tmp:mode=1777,size=16m
     environment:
+      # Activation switch, passed through with the default false so the
+      # deployed posture stays inert: see .env.example for what flipping
+      # it on requires (Zitadel client + redirect URI + the secrets).
+      EXPORT_SELF_SERVICE_ENABLED: ${EXPORT_SELF_SERVICE_ENABLED:-false}
       # Bind + volume knobs. EXPORT_BIND_HOST stays inside the compose
       # network: no host port is published by this overlay.
       EXPORT_BIND_HOST: "0.0.0.0"
@@ -69,8 +79,11 @@ services:
       # Job state (Redis logical DB 6 - the documented choice; 0 Celery/
       # SOGo6, 1 Notes, 2 Paperless/ticketing, 5 intercom-broker).
       EXPORT_REDIS_URL: ${EXPORT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/6}
-      # OIDC identity. Empty by default: /healthz reports the missing names
-      # and the API stays 503 (fail-closed, never a half-open login path).
+      # OIDC identity. Empty by default: activation() requires
+      # EXPORT_SELF_SERVICE_ENABLED on AND every name below non-empty
+      # (fail-closed, never a half-open login path). The browser-facing
+      # redirect URI is <EXPORT_PUBLIC_URL>/callback and must be
+      # registered on this Zitadel client.
       EXPORT_OIDC_ISSUER: ${EXPORT_OIDC_ISSUER:-}
       EXPORT_OIDC_AUTHORIZE_URL: ${EXPORT_OIDC_AUTHORIZE_URL:-}
       EXPORT_OIDC_CLIENT_ID: ${EXPORT_OIDC_CLIENT_ID:-}

@@ -1211,6 +1211,43 @@ MUTATIONS = [
               "check_export_service.py must go red",
     },
     {
+        "name": "export-oauth-state-not-verified",
+        "file": "export-service/app.py",
+        "old": '            if not state_matches(state_cookie, params.get("state", "")):',
+        "new": '            if False:  # BROKEN: OAuth state comparison skipped',
+        "check": "tests/00-static/check_export_service.py",
+        "why": "the OIDC login round trip behind EXPORT_SELF_SERVICE_ENABLED: "
+              "the callback must refuse any authorize redirect whose "
+              "echoed state does not equal the HttpOnly state cookie this "
+              "service set on /login. Skipping the comparison is login "
+              "CSRF / session fixation: an attacker who can get the "
+              "victim's browser to hit /callback with the attacker's own "
+              "code (a crafted link, an embedded image, a cross-site "
+              "form) mints a session the victim never asked for and "
+              "binds them into the attacker's flow, and the same skip "
+              "lets a download step-up state be replayed for a job it "
+              "was never minted for. The tampered-state-400, "
+              "no-session-on-rejection and missing-state-400 assertions "
+              "in check_export_service.py must go red",
+    },
+    {
+        "name": "export-session-signature-not-verified",
+        "file": "export-service/app.py",
+        "old": "    if not hmac.compare_digest(expected, tag):\n        return None",
+        "new": "    if False:  # BROKEN: session HMAC verification skipped\n        return None",
+        "check": "tests/00-static/check_export_service.py",
+        "why": "the stateless export session cookie is only as strong as "
+              "its HMAC-SHA256 tag under EXPORT_SESSION_SECRET: skipping "
+              "the constant-time tag comparison is session forgery, "
+              "because the payload is attacker-writable base64 JSON. "
+              "Anyone who flips the tag (or mints a cookie under a "
+              "guessable secret, e.g. after rotation) becomes any sub "
+              "they like and can request, read and download that "
+              "person's whole Art. 15 archive. The forged-cookie-401, "
+              "wrong-secret-401 and verify_session-rejects-tamper "
+              "assertions in check_export_service.py must go red",
+    },
+    {
         "name": "secret-rotation-dry-run-calls-api",
         "file": "scripts/rotate-client-secret.py",
         "old": "OFFLINE_DRY_RUN = True",

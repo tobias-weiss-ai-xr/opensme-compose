@@ -2,14 +2,21 @@
 """export-service/app.py - offline core of the self-service personal data
 export (GDPR Art. 15 access / Art. 20 portability).
 
-Status of this file: the OFFLINE, importable core of the future HTTP
-service. It is pure stdlib Python, deterministic (injectable clock), and
-it never opens a socket, never reads a secret and never mutates anything
-at import time. The compose overlay (services/export-service.yml) is
-deliberately NOT part of this change: putting a canonical image into
-docs/sbom/fleet-inventory.tsv before that image exists, builds and can be
-scanned would break the supply-chain evidence chain. The rollout is
-documented as PENDING in docs/data-export.md.
+Status of this file: the OFFLINE, importable core of the HTTP service,
+plus the live OIDC login round trip behind an explicit activation switch.
+It is pure stdlib Python, deterministic (injectable clock), and it never
+opens a socket, never reads a secret and never mutates anything at import
+time. The self-service surface answers 503 not-activated until an operator
+sets EXPORT_SELF_SERVICE_ENABLED (1/true/yes/on, default off) AND every
+name in REQUIRED_ENV is non-empty. Flipping the switch on enables the
+Zitadel authorization-code login (state cookie, code exchange, userinfo,
+HMAC-signed session cookie) and the identity-only live collector: the
+login already put the identity claims in hand, so zitadel-identity is
+collected from them, while every other source is honestly recorded as
+unavailable with the machine-readable collector-not-implemented reason
+(no data is invented and no source is marked ok without a collector).
+The compose overlay (services/export-service.yml) passes the switch
+through with the default false, so the deployed posture stays inert.
 
 Design source (read first):
 docs/superpowers/specs/2026-12-29-self-service-data-export-design.md
@@ -57,10 +64,20 @@ service, all deterministic and transport-free):
   contacts, files, matrix and paperless (unverified sources are recorded
   as unavailable, never silently omitted), and an append-only audit
   trail.
-* handle_request() - a pure request/response dispatcher for the future
-  HTTP surface (no port is bound here): /healthz, POST /api/exports,
+* handle_request() - a pure request/response dispatcher for the HTTP
+  surface (no port is bound here): /healthz, POST /api/exports,
   GET /api/exports/<jobId>, GET /download/<jobId>. Anonymous requests are
   401, other users' jobs are 404, and there is no erase route at all.
+* session_config() / authorize_url() / exchange_code() / userinfo() /
+  mint_session() / verify_session() - the Zitadel authorization-code login
+  round trip: a CSPRNG OAuth state bound in a short-lived HttpOnly cookie,
+  the token exchange and userinfo call THROUGH the _http transport seam
+  (never a bare socket), and a stateless HMAC-SHA256 session cookie
+  (URL-safe base64 payload + signature, expiry, constant-time compare),
+  the same pattern the Rust portal already trusts.
+* live_source_state() - the honest live-mode request state: identity from
+  the claims in hand, every other source forced to unavailable with the
+  collector-not-implemented reason code plus a short human note.
 
 Run the built-in offline self-journey with:
 
@@ -69,12 +86,14 @@ Run the built-in offline self-journey with:
 
 from __future__ import annotations
 
+import base64
 import calendar
 import hashlib
 import hmac
 import json
 import os
 import re
+import secrets
 import sys
 import time
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -719,15 +738,27 @@ def collect_source(name, state, user_sub, clock=None):
     for this user), failed (the source is marked unreachable), skipped
     (out of scope by design, Radicale). The byte size feeds the archive
     cap accounting.
+
+    An explicit `unavailable_reason` on the request-state block (live
+    mode) wins over every registry default, including the Radicale scope
+    decision: in live mode that store has no collector either, and its
+    scope note is preserved inside the human note.
     """
     spec = SOURCE_SPECS_BY_NAME[name]
     now = _now(clock)
+    block = (state or {}).get(spec["state_key"])
+    forced = ""
+    if isinstance(block, dict):
+        forced = str(block.get("unavailable_reason") or "").strip()
+    if forced:
+        return source_entry(
+            name, STATUS_UNAVAILABLE, spec["format"], {}, [],
+            reason=forced, started_at=now, finished_at=now), 0, None
     if spec.get("skipped_reason"):
         return source_entry(
             name, STATUS_SKIPPED, spec["format"], {}, [],
             reason=spec["skipped_reason"], started_at=now,
             finished_at=now), 0, None
-    block = (state or {}).get(spec["state_key"])
     if isinstance(block, dict) and block.get("unreachable"):
         return source_entry(
             name, STATUS_FAILED, spec["format"], {}, [],
@@ -814,6 +845,89 @@ def collect_archive(state, user_sub, clock=None,
 
 
 # ---------------------------------------------------------------------------
+# Live mode: the honest identity-only collector set
+# ---------------------------------------------------------------------------
+# When the activation switch is on, the login round trip already put the
+# identity claims in hand (userinfo), so zitadel-identity is served from
+# them. Every other source has NO live collector in this rollout: it is
+# recorded as unavailable with the machine-readable
+# collector-not-implemented reason code plus a short human note. No data
+# is invented and no source is marked ok without a collector.
+
+#: Machine-readable reason code for a source without a live collector.
+LIVE_REASON_CODE = "collector-not-implemented"
+
+#: The only source with a live collector today.
+LIVE_COLLECTORS = ("zitadel-identity",)
+
+#: Short human notes appended to the reason code (one per source).
+LIVE_SOURCE_NOTES = {
+    "stalwart-mail": "mail stays with the operator fallback "
+                     "scripts/gdpr-export.py until the XOAUTH2 collector "
+                     "is wired and verified",
+    "sogo6-calendar": "calendars stay with the operator fallback "
+                      "scripts/gdpr-export.py until the CalDAV "
+                      "act-as-user path is verified",
+    "sogo6-contacts": "contacts stay with the operator fallback "
+                      "scripts/gdpr-export.py until the CardDAV "
+                      "act-as-user path is verified",
+    "opencloud-files": "files stay with the operator fallback "
+                       "scripts/gdpr-export.py until the token exchange "
+                       "to the OpenCloud project audience is verified",
+    "tuwunel-matrix": "matrix account data stays with the operator fallback "
+                      "scripts/gdpr-export.py until the appservice "
+                      "namespace bounds are verified",
+    "paperless-documents": "documents stay with the operator fallback "
+                           "scripts/gdpr-export.py until the token "
+                           "exchange to the Paperless project audience is "
+                           "verified",
+    "radicale-public-bookings": "the Radicale store holds public bookings, "
+                                "resource rooms and org-shared trees, "
+                                "never the requester's personal data",
+}
+
+
+def live_unavailable_reason(name) -> str:
+    """The live-mode reason for a source without a collector.
+
+    Format: "<machine-readable code>: <short human note>", e.g.
+    "collector-not-implemented: mail stays with the operator fallback
+    scripts/gdpr-export.py until the XOAUTH2 collector is wired".
+    """
+    note = LIVE_SOURCE_NOTES.get(name) or (
+        "no live collector for this source in this rollout; use the "
+        "operator fallback scripts/gdpr-export.py")
+    return "%s: %s" % (LIVE_REASON_CODE, note)
+
+
+def live_source_state(session) -> dict:
+    """The request state of an ACTIVATED run: identity only, honestly.
+
+    The identity block is exactly the userinfo/ID-token claims the login
+    round trip already put in the session (no invented fields); every
+    other registry source carries act_as_user_verified False plus the
+    collector-not-implemented reason, so collect_source() records it as
+    unavailable. Radicale is included: in live mode it has no collector
+    either, and its scope note is preserved as the human note.
+    """
+    claims = {}
+    for key, value in (session or {}).items():
+        if key in IDENTITY_CLAIM_KEYS and value is not None:
+            claims[key] = value
+    state = {}
+    for name in SOURCE_ORDER:
+        spec = SOURCE_SPECS_BY_NAME[name]
+        if name in LIVE_COLLECTORS:
+            state[spec["state_key"]] = claims
+        else:
+            state[spec["state_key"]] = {
+                "act_as_user_verified": False,
+                "unavailable_reason": live_unavailable_reason(name),
+            }
+    return state
+
+
+# ---------------------------------------------------------------------------
 # Transport seams (live mode only; the offline core never calls them)
 # ---------------------------------------------------------------------------
 
@@ -851,6 +965,392 @@ def _smtp_send(host, to_addr, download_url):
 
 TRANSPORT_SEAMS = ("_http", "_imap_fetch", "_dav_report", "_matrix_login",
                    "_smtp_send")
+
+
+# ---------------------------------------------------------------------------
+# OIDC login round trip (Zitadel authorization code, pure stdlib)
+# ---------------------------------------------------------------------------
+# The browser-facing legs are URL building only; the two server-side legs
+# (token exchange, userinfo) go THROUGH the _http seam, never a bare
+# socket and never a new dependency. The session cookie mirrors the state
+# HMAC-cookie pattern the Rust portal already trusts (URL-safe base64
+# payload + HMAC-SHA256 tag + expiry, constant-time compare); no code is
+# shared with the portal, only the semantics.
+
+#: Zitadel v2 endpoint paths (what discovery confirms; used as the pinned
+#: fallback when discovery does not answer). Same paths as the portal.
+AUTHORIZE_PATH = "/oauth/v2/authorize"
+TOKEN_PATH = "/oauth/v2/token"
+USERINFO_PATH = "/oidc/v1/userinfo"
+DISCOVERY_PATH = "/.well-known/openid-configuration"
+
+#: Session cookie (HMAC-signed, stateless) and OAuth state cookie names.
+SESSION_COOKIE = "OPENSMEEXPORTSESSION"
+STATE_COOKIE = "OPENSMEEXPORTSTATE"
+SESSION_TTL_SECONDS = 12 * 3600      # same 12 h as the portal session
+STATE_TTL_SECONDS = 300              # the state cookie lives 5 minutes
+SESSION_CONTEXT = "opensme-export-session-v1"
+LOGIN_SCOPE = "openid profile email"
+
+#: Purpose prefixes of the OAuth state value: a plain login ("st") and a
+#: download step-up bound to one job ("dl:<jobId>").
+STATE_PREFIX_LOGIN = "st"
+STATE_PREFIX_DOWNLOAD = "dl"
+
+#: Claims the identity collector may copy from the session into the
+#: archive: nothing beyond what the IdP vouched for in userinfo.
+IDENTITY_CLAIM_KEYS = (
+    "sub", "preferred_username", "name", "given_name", "family_name",
+    "email", "email_verified", "org_memberships", "login_names",
+)
+
+
+class OidcFlowError(RuntimeError):
+    """Raised when a server-side leg of the login round trip fails."""
+
+
+def session_config(env=None) -> dict:
+    """The OIDC wiring of this service (issuer/base, client, session).
+
+    Pure: nothing is read at import time, nothing is opened. `issuer` is
+    the Zitadel issuer (and the discovery base), `base` is the same value
+    normalized without a trailing slash, `redirect_uri` defaults to the
+    public URL plus /callback, and `secure` is True when the public URL is
+    https (the cookie Secure attribute follows the deployment posture).
+    """
+    source = env if env is not None else {}
+
+    def _int(name, default):
+        raw = source.get(name)
+        try:
+            return int(raw) if raw not in (None, "") else default
+        except (TypeError, ValueError):
+            return default
+
+    issuer = str(source.get("EXPORT_OIDC_ISSUER") or "").strip().rstrip("/")
+    public_url = str(source.get("EXPORT_PUBLIC_URL") or "").strip().rstrip("/")
+    redirect_uri = str(source.get("EXPORT_OIDC_REDIRECT_URI")
+                       or (public_url + "/callback" if public_url else ""))
+    return {
+        "issuer": issuer,
+        "base": issuer,
+        "authorize_url": str(source.get("EXPORT_OIDC_AUTHORIZE_URL")
+                             or (issuer + AUTHORIZE_PATH if issuer else "")),
+        "client_id": str(source.get("EXPORT_OIDC_CLIENT_ID") or ""),
+        "client_secret": str(source.get("EXPORT_OIDC_CLIENT_SECRET") or ""),
+        "redirect_uri": redirect_uri,
+        "session_secret": str(source.get("EXPORT_SESSION_SECRET") or ""),
+        "cookie_name": str(source.get("EXPORT_SESSION_COOKIE_NAME")
+                           or SESSION_COOKIE),
+        "state_cookie_name": str(source.get("EXPORT_STATE_COOKIE_NAME")
+                                 or STATE_COOKIE),
+        "ttl": _int("EXPORT_SESSION_TTL_SECONDS", SESSION_TTL_SECONDS),
+        "state_ttl": _int("EXPORT_STATE_TTL_SECONDS", STATE_TTL_SECONDS),
+        "secure": public_url.startswith("https://"),
+    }
+
+
+def authorize_url(cfg, state) -> str:
+    """The authorize redirect for the login round trip.
+
+    Carries response_type=code, client_id, redirect_uri,
+    scope=openid profile email and the CSRF state. The step-up variant
+    (prompt=login, max_age=0) is built on top of this by step_up_url().
+    """
+    params = {
+        "response_type": "code",
+        "client_id": str((cfg or {}).get("client_id") or ""),
+        "redirect_uri": str((cfg or {}).get("redirect_uri") or ""),
+        "scope": LOGIN_SCOPE,
+        "state": str(state or ""),
+    }
+    base = str((cfg or {}).get("authorize_url") or "")
+    return base + ("&" if "?" in base else "?") + urlencode(params)
+
+
+def _endpoints(cfg) -> dict:
+    """Server-side OIDC endpoints: discovery through the seam, pinned paths.
+
+    Zitadel v2 serves the token endpoint at /oauth/v2/token and userinfo
+    at /oidc/v1/userinfo; discovery confirms both. A discovery failure
+    falls back to the pinned paths (the token call then fails loudly if
+    the issuer is wrong). The result is cached on the cfg mapping, so one
+    handler does one discovery per process, not per request.
+    """
+    cached = (cfg or {}).get("_endpoints")
+    if isinstance(cached, dict):
+        return cached
+    base = str((cfg or {}).get("base") or "")
+    endpoints = {
+        "authorize": str((cfg or {}).get("authorize_url")
+                         or base + AUTHORIZE_PATH),
+        "token": base + TOKEN_PATH,
+        "userinfo": base + USERINFO_PATH,
+    }
+    try:
+        resp = _http("GET", base + DISCOVERY_PATH, timeout=10)
+        if int(resp.get("status") or 0) == 200:
+            doc = json.loads(resp.get("body") or "{}")
+            if isinstance(doc, dict):
+                for source_key, target_key in (
+                        ("authorization_endpoint", "authorize"),
+                        ("token_endpoint", "token"),
+                        ("userinfo_endpoint", "userinfo")):
+                    value = doc.get(source_key)
+                    if value:
+                        endpoints[target_key] = str(value)
+    except Exception:
+        pass  # offline/unwired seam: the pinned paths are the fallback
+    cfg["_endpoints"] = endpoints
+    return endpoints
+
+
+def exchange_code(cfg, code) -> dict:
+    """Exchange the authorization code at the token endpoint (via _http).
+
+    Posts grant_type=authorization_code with the code, the redirect URI
+    and the client credentials. Returns the parsed token response (the
+    access token never reaches a log line or an error message). Raises
+    OidcFlowError for a refused code or a malformed response.
+    """
+    endpoints = _endpoints(cfg)
+    body = {
+        "grant_type": "authorization_code",
+        "code": str(code or ""),
+        "redirect_uri": str((cfg or {}).get("redirect_uri") or ""),
+        "client_id": str((cfg or {}).get("client_id") or ""),
+        "client_secret": str((cfg or {}).get("client_secret") or ""),
+    }
+    resp = _http("POST", endpoints["token"], body=body)
+    status = int(resp.get("status") or 0)
+    if status != 200:
+        raise OidcFlowError("token endpoint refused the code (status %d)"
+                            % status)
+    try:
+        data = json.loads(resp.get("body") or "")
+    except ValueError:
+        raise OidcFlowError("token endpoint returned a non-JSON body")
+    if not isinstance(data, dict) or not data.get("access_token"):
+        raise OidcFlowError("token response without an access_token")
+    return data
+
+
+def userinfo(cfg, access_token) -> dict:
+    """Fetch the userinfo claims for an access token (via _http).
+
+    The response is the one authoritative identity check of the round
+    trip (no JWT parsing, no JWKS). Raises OidcFlowError when the IdP
+    refuses the token or answers without a subject.
+    """
+    endpoints = _endpoints(cfg)
+    resp = _http("GET", endpoints["userinfo"], token=access_token)
+    status = int(resp.get("status") or 0)
+    if status != 200:
+        raise OidcFlowError("userinfo endpoint refused the token (status %d)"
+                            % status)
+    try:
+        data = json.loads(resp.get("body") or "")
+    except ValueError:
+        raise OidcFlowError("userinfo endpoint returned a non-JSON body")
+    if not isinstance(data, dict) or not str(data.get("sub") or "").strip():
+        raise OidcFlowError("userinfo response without a subject")
+    return data
+
+
+def _b64(data: bytes) -> str:
+    """URL-safe base64 without padding (cookie payload/tag encoding)."""
+    return base64.urlsafe_b64encode(bytes(data)).decode("ascii").rstrip("=")
+
+
+def _unb64(text) -> bytes:
+    padding = "=" * (-len(str(text)) % 4)
+    return base64.urlsafe_b64decode(str(text) + padding)
+
+
+def _session_tag(secret, payload: str) -> bytes:
+    message = (SESSION_CONTEXT + "." + str(payload)).encode("utf-8")
+    return hmac.new(_key(secret), message, hashlib.sha256).digest()
+
+
+def mint_session(cfg, sub, name, email, preferred_username="", now=None):
+    """Mint the stateless HMAC-signed session cookie value.
+
+    The cookie carries (sub, name, email, preferred_username, exp) as a
+    URL-safe base64 JSON payload plus an HMAC-SHA256 tag keyed by
+    EXPORT_SESSION_SECRET. It holds no secret material and no token: the
+    only thing a holder gains is "the IdP vouched for this sub until exp".
+    """
+    cfg = cfg or {}
+    at = int(time.time() if now is None else now)
+    exp = at + int(cfg.get("ttl") or SESSION_TTL_SECONDS)
+    claims = {
+        "sub": str(sub or ""),
+        "name": str(name or ""),
+        "email": str(email or ""),
+        "preferred_username": str(preferred_username or ""),
+        "exp": exp,
+    }
+    payload = _b64(json.dumps(claims, sort_keys=True,
+                              separators=(",", ":")).encode("utf-8"))
+    tag = _b64(_session_tag(cfg.get("session_secret"), payload))
+    return payload + "." + tag
+
+
+def verify_session(cfg, cookie, now=None):
+    """Verify a session cookie; None for any tamper, wrong key or expiry.
+
+    The HMAC-SHA256 tag is compared with hmac.compare_digest (constant
+    time), the payload is only parsed after the tag check, and an expired
+    session (now >= exp) or a session without a subject is rejected.
+    Returns the claims dict (sub, name, email, preferred_username, exp).
+    """
+    cfg = cfg or {}
+    raw = str(cookie or "").strip()
+    if not raw or "." not in raw:
+        return None
+    payload, _, tag = raw.partition(".")
+    if not payload or not tag:
+        return None
+    expected = _b64(_session_tag(cfg.get("session_secret"), payload))
+    if not hmac.compare_digest(expected, tag):
+        return None  # forged or minted under a different secret
+    try:
+        claims = json.loads(_unb64(payload).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(claims, dict):
+        return None
+    exp = claims.get("exp")
+    if not isinstance(exp, (int, float)) or isinstance(exp, bool):
+        return None
+    at = int(time.time() if now is None else now)
+    if at >= int(exp):
+        return None  # expired session
+    sub = claims.get("sub")
+    if not isinstance(sub, str) or not sub.strip():
+        return None
+    return claims
+
+
+def mint_state(prefix=STATE_PREFIX_LOGIN) -> str:
+    """A CSPRNG OAuth state value, prefixed with the flow purpose.
+
+    "st:<random>" for a plain login, "dl:<jobId>:<random>" for the
+    download step-up so the callback can finish that flow.
+    """
+    return "%s:%s" % (str(prefix or STATE_PREFIX_LOGIN),
+                      secrets.token_urlsafe(32))
+
+
+def parse_step_up_state(state):
+    """The job id bound in a download step-up state, else None.
+
+    Format "dl:<jobId>:<random>"; the job id is everything between the
+    first and the last colon, so a job id containing a colon still parses.
+    """
+    text = str(state or "")
+    prefix = STATE_PREFIX_DOWNLOAD + ":"
+    if not text.startswith(prefix):
+        return None
+    rest = text[len(prefix):]
+    job_id, sep, _random = rest.rpartition(":")
+    if not sep or not job_id:
+        return None
+    return job_id
+
+
+def state_matches(expected, provided) -> bool:
+    """Constant-time-ish OAuth state comparison (login CSRF guard).
+
+    Both sides are compared as UTF-8 bytes with hmac.compare_digest, so
+    the comparison time does not leak how much of the state matched.
+    """
+    if not expected or not provided:
+        return False
+    return hmac.compare_digest(str(expected).encode("utf-8"),
+                               str(provided).encode("utf-8"))
+
+
+def session_cookie_header(cfg, value, max_age=None) -> str:
+    """The Set-Cookie header line for the session cookie."""
+    cfg = cfg or {}
+    ttl = int(cfg.get("ttl") or SESSION_TTL_SECONDS)
+    age = ttl if max_age is None else int(max_age)
+    parts = [
+        "%s=%s" % (cfg.get("cookie_name") or SESSION_COOKIE, str(value)),
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Max-Age=%d" % age,
+    ]
+    if cfg.get("secure"):
+        parts.append("Secure")
+    return "; ".join(parts)
+
+
+def state_cookie_header(cfg, value, max_age=None) -> str:
+    """The Set-Cookie header line for the short-lived OAuth state cookie."""
+    cfg = cfg or {}
+    ttl = int(cfg.get("state_ttl") or STATE_TTL_SECONDS)
+    age = ttl if max_age is None else int(max_age)
+    parts = [
+        "%s=%s" % (cfg.get("state_cookie_name") or STATE_COOKIE,
+                   str(value)),
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Max-Age=%d" % age,
+    ]
+    if cfg.get("secure"):
+        parts.append("Secure")
+    return "; ".join(parts)
+
+
+def clear_state_cookie(cfg) -> str:
+    """The Set-Cookie header line that deletes the state cookie."""
+    return state_cookie_header(cfg, "", max_age=0)
+
+
+def live_http(method, url, body=None, token=None, timeout=30):
+    """The live transport behind the _http seam (installed by serve()).
+
+    Pure stdlib http.client, the only client-connection site in this
+    module, and it is installed ONLY when the activation switch is on, so
+    the offline core and the mock journeys keep the seam injectable.
+    Returns {"status": <int>, "body": <str>} exactly like the mock IdP in
+    the gate. Never logs the URL query, the token or the body.
+    """
+    import http.client
+
+    parts = urlsplit(str(url))
+    target = parts.path or "/"
+    if parts.query:
+        target += "?" + parts.query
+    headers = {"Accept": "application/json"}
+    payload = None
+    if body is not None:
+        payload = urlencode(body) if isinstance(body, dict) else str(body)
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    if token:
+        headers["Authorization"] = "Bearer " + str(token)
+    cls = (http.client.HTTPSConnection if parts.scheme == "https"
+           else http.client.HTTPConnection)
+    conn = cls(parts.netloc, timeout=int(timeout))
+    try:
+        conn.request(str(method).upper(), target, payload, headers)
+        resp = conn.getresponse()
+        raw = resp.read()
+        return {"status": int(resp.status),
+                "body": raw.decode("utf-8", "replace")}
+    finally:
+        conn.close()
+
+
+def _install_live_http() -> None:
+    """Swap the inert _http seam for the stdlib live transport (serve only)."""
+    global _http  # noqa: PLW0603 - the seam is the deliberate injection point
+    _http = live_http
+
 
 
 # ---------------------------------------------------------------------------
@@ -1128,6 +1628,9 @@ class ExportCore:
 
 ROUTES = (
     ("GET", "/healthz"),
+    ("GET", "/login"),
+    ("GET", "/callback"),
+    ("GET", "/logout"),
     ("POST", "/api/exports"),
     ("GET", "/api/exports/<jobId>"),
     ("GET", "/download/<jobId>"),
@@ -1137,13 +1640,22 @@ ROUTE_PATHS = tuple(path for _method, path in ROUTES)
 
 
 def handle_request(core, method, path, session=None, body=None, now=None,
-                   token=None):
+                   token=None, cfg=None, oauth_state=None,
+                   collect_state=None):
     """Dispatch one request against the core; returns (status, payload).
 
     Anonymous requests are 401. Other users' jobs are 404 (never a leak).
     The download route redirects to the Zitadel authorize URL with
     prompt=login and max_age=0; only after that fresh round trip is a
     one-time token issued, and it is consumed exactly once.
+
+    The live HTTP layer passes `cfg` (session_config) so the step-up
+    redirect uses the deployment's authorize endpoint and redirect URI
+    instead of the offline example constants, `oauth_state` for the
+    job-bound CSRF state it just minted, and `collect_state` (the
+    live-mode identity-only source state) for the job run. All three
+    default to the offline behaviour, so the offline journeys are
+    unchanged.
     """
     method = str(method).upper()
     path = str(path).rstrip("/") or "/"
@@ -1162,7 +1674,7 @@ def handle_request(core, method, path, session=None, body=None, now=None,
                               now=now)
         if result["accepted"]:
             job = result["job"]
-            core.run(job["jobId"], now=now)
+            core.run(job["jobId"], state=collect_state, now=now)
             return 202, {"jobId": job["jobId"], "state": job["state"],
                          "manifest": job["manifest"]}
         if result["reason"] == "rate-limited":
@@ -1201,11 +1713,16 @@ def handle_request(core, method, path, session=None, body=None, now=None,
         if job["state"] != "ready":
             return 410, {"error": "archive no longer available",
                          "state": job["state"]}
+        wiring = cfg or {}
+        authorize = str(wiring.get("authorize_url")
+                        or "https://auth.example.test/oauth/v2/authorize")
+        client_id = str(wiring.get("client_id") or "export-service")
+        redirect = str(wiring.get("redirect_uri")
+                       or "https://export.example.test/download/%s/consume"
+                       % job_id)
         return 302, {"location": step_up_url(
-            "https://auth.example.test/oauth/v2/authorize",
-            "export-service",
-            "https://export.example.test/download/%s/consume" % job_id,
-            "job-%s" % job_id)}
+            authorize, client_id, redirect,
+            str(oauth_state or ("job-%s" % job_id)))}
     return 404, {"error": "no such route"}
 
 
@@ -1328,29 +1845,64 @@ REQUIRED_ENV = (
     "EXPORT_PUBLIC_URL",
 )
 
-#: Why the API answers 503 even when every variable is present: the OIDC
-#: login round trip and the per-source collector transports are the NEXT
-#: rollout slice (open questions 1-6 of the design doc). Shipping a service
-#: that LOOKS live but serves nobody would be worse than an honest 503.
-ACTIVATION_PENDING = "oidc-login-and-collectors-not-implemented"
+#: The explicit activation switch. Values 1/true/yes/on (case-insensitive)
+#: turn the self-service surface on; anything else (including unset, the
+#: shipped default) keeps it inert. Activated requires the switch AND every
+#: REQUIRED_ENV name non-empty, so a half-configured deployment can never
+#: look live.
+ACTIVATION_SWITCH = "EXPORT_SELF_SERVICE_ENABLED"
+ACTIVATION_SWITCH_VALUES = ("1", "true", "yes", "on")
+
+#: Reason strings: the reason field always explains what is still missing
+#: or unverified, including the identity-only state of the live collector.
+ACTIVATION_SWITCH_OFF_REASON = (
+    "self-service-not-enabled: EXPORT_SELF_SERVICE_ENABLED is not set to "
+    "1/true/yes/on (the shipped default is off)")
+ACTIVATION_CONFIG_REASON = "configuration-incomplete"
+ACTIVATION_LIVE_REASON = (
+    "identity-only-live-collector: only zitadel-identity has a live "
+    "collector, every other source is unavailable (collector-not-implemented)")
+
+
+def switch_enabled(env=None) -> bool:
+    """True only when the activation switch is explicitly on."""
+    source = env if env is not None else {}
+    return str(source.get(ACTIVATION_SWITCH, "")).strip().lower() in (
+        ACTIVATION_SWITCH_VALUES)
 
 
 def activation(env=None) -> dict:
-    """Report configuration presence + why the API is still inert.
+    """Report switch + configuration presence and why the API is inert.
 
-    Pure: the caller passes the environment. Never returns a value, only
-    variable names, so a health probe cannot leak material.
+    activated is True ONLY when EXPORT_SELF_SERVICE_ENABLED is on AND every
+    REQUIRED_ENV name is non-empty. Pure: the caller passes the
+    environment. Never returns a value, only variable names, so a health
+    probe cannot leak material. The reason explains what is still missing
+    or unverified, even in the activated state (identity-only collector).
     """
     source = env if env is not None else {}
+    # the switch is read literally here (not via the constant) so the
+    # activation contract stays greppable in one place
+    enabled = str(source.get("EXPORT_SELF_SERVICE_ENABLED", "")
+                  ).strip().lower() in ACTIVATION_SWITCH_VALUES
     missing = [
         name for name in REQUIRED_ENV
         if not str(source.get(name, "")).strip()
     ]
+    configured = not missing
+    activated = enabled and configured
+    if activated:
+        reason = ACTIVATION_LIVE_REASON
+    elif not enabled:
+        reason = ACTIVATION_SWITCH_OFF_REASON
+    else:
+        reason = ACTIVATION_CONFIG_REASON
     return {
-        "configured": not missing,
+        "enabled": enabled,
+        "configured": configured,
         "missing": missing,
-        "activated": False,
-        "reason": ACTIVATION_PENDING,
+        "activated": activated,
+        "reason": reason,
     }
 
 
@@ -1372,11 +1924,30 @@ def health_payload(env=None) -> dict:
 INDEX_TEXT = (
     "openSME self-service data export (GDPR Art. 15 / Art. 20)\n"
     "\n"
-    "This deployment is not activated yet: the OIDC login round trip and\n"
-    "the per-source collectors are not implemented in this rollout, so the\n"
-    "API answers 503 instead of pretending to serve users.\n"
+    "This deployment is not activated: EXPORT_SELF_SERVICE_ENABLED is off\n"
+    "(or a required configuration name is still empty), so every API path\n"
+    "answers 503 instead of pretending to serve users.\n"
     "\n"
     "Until then, use the operator path:\n"
+    "  scripts/gdpr-export.py <user> --out bundle.json   (Art. 15)\n"
+    "  scripts/gdpr-erase.py <user> --dry-run            (Art. 17)\n"
+    "\n"
+    "Contract: docs/data-export.md\n"
+)
+
+ACTIVATED_INDEX_TEXT = (
+    "openSME self-service data export (GDPR Art. 15 / Art. 20)\n"
+    "\n"
+    "Sign in with your Zitadel account to request your personal data\n"
+    "export. Today the live collector serves your identity profile only;\n"
+    "every other source is honestly recorded as unavailable in the\n"
+    "manifest (collector-not-implemented) and stays covered by the\n"
+    "operator fallback.\n"
+    "\n"
+    "  /login     sign in (Zitadel authorization code)\n"
+    "  /logout    clear the export session\n"
+    "\n"
+    "Operator fallback (sources without a live collector, Art. 17):\n"
     "  scripts/gdpr-export.py <user> --out bundle.json   (Art. 15)\n"
     "  scripts/gdpr-erase.py <user> --dry-run            (Art. 17)\n"
     "\n"
@@ -1389,8 +1960,8 @@ def not_activated_body(env=None) -> dict:
     return {
         "error": "not-activated",
         "detail": "self-service export is deployed but not activated: "
-                  "the OIDC login round trip and the source collectors are "
-                  "the next rollout slice; use scripts/gdpr-export.py",
+                  "EXPORT_SELF_SERVICE_ENABLED is off or a required "
+                  "configuration name is empty; use scripts/gdpr-export.py",
         "missing": state["missing"],
         "operatorFallback": "scripts/gdpr-export.py",
     }
@@ -1399,40 +1970,109 @@ def not_activated_body(env=None) -> dict:
 def make_handler(env=None, core=None):
     """Build a BaseHTTPRequestHandler subclass bound to one environment map.
 
-    Routing is intentionally tiny and fail-closed: only /healthz and the
-    index answer 200, every other path answers 503 with the activation
-    reason. No request can reach the core until activation lands.
+    Routing is intentionally tiny and fail-closed:
+
+    * NOT activated (the shipped default): only /healthz and the index
+      answer 200, every other path answers 503 with the activation
+      reason, and no request can reach the core.
+    * activated (EXPORT_SELF_SERVICE_ENABLED on and every REQUIRED_ENV
+      name set): /login starts the OIDC round trip (state cookie + 302 to
+      the authorize URL), /callback verifies the state, exchanges the
+      code, fetches userinfo and mints the session cookie, /logout clears
+      both cookies, and every /api and /download route requires a
+      verified session cookie (401, never 503, once activated).
+
+    Logging is route + status only: no token, no cookie value, no code,
+    no secret and no query string ever reaches a log line.
     """
     import http.server
 
-    state = {"env": dict(env or {}) if env is not None else {}}
+    state = {
+        "env": dict(env or {}) if env is not None else {},
+        "activated": False,
+        "core": core,
+        "cfg": None,
+    }
 
     class Handler(http.server.BaseHTTPRequestHandler):
         server_version = "opensme-export-service"
         sys_version = ""
 
-        def _send(self, status, body, content_type):
+        # -- low-level response helpers ---------------------------------
+        def _send(self, status, body, content_type, cookies=()):
             raw = body.encode("utf-8") if isinstance(body, str) else body
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            for cookie in cookies:
+                self.send_header("Set-Cookie", cookie)
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(raw)
 
-        def _json(self, status, payload):
+        def _json(self, status, payload, cookies=()):
             self._send(status, json.dumps(payload, sort_keys=True) + "\n",
-                       "application/json")
+                       "application/json", cookies)
 
+        def _redirect(self, location, cookies=()):
+            self.send_response(302)
+            self.send_header("Location", str(location))
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            for cookie in cookies:
+                self.send_header("Set-Cookie", cookie)
+            self.end_headers()
+
+        # -- request parsing (query + cookies, never logged) ------------
+        def _route_path(self):
+            return (self.path or "/").split("?", 1)[0].rstrip("/") or "/"
+
+        def _query(self):
+            query = (self.path or "").split("?", 1)
+            return dict(parse_qsl(query[1] if len(query) > 1 else "",
+                                  keep_blank_values=True))
+
+        def _cookies(self):
+            raw = self.headers.get("Cookie") or ""
+            out = {}
+            for part in raw.split(";"):
+                if "=" in part:
+                    name, value = part.split("=", 1)
+                    out[name.strip()] = value.strip()
+            return out
+
+        def _session(self):
+            """The verified session claims, or None (401 by the caller)."""
+            cookie = self._cookies().get(
+                state["cfg"]["cookie_name"] or SESSION_COOKIE, "")
+            if not cookie:
+                return None
+            claims = verify_session(state["cfg"], cookie)
+            if not claims or not claims.get("sub"):
+                return None
+            return claims
+
+        # -- routing ------------------------------------------------------
         def do_GET(self):  # noqa: N802 - stdlib naming
-            path = (self.path or "/").split("?", 1)[0].rstrip("/") or "/"
+            path = self._route_path()
             if path == "/healthz":
                 self._json(200, health_payload(state["env"]))
                 return
             if path == "/":
-                self._send(200, INDEX_TEXT, "text/plain; charset=utf-8")
+                text = ACTIVATED_INDEX_TEXT if state["activated"] \
+                    else INDEX_TEXT
+                self._send(200, text, "text/plain; charset=utf-8")
+                return
+            if path == "/logout":
+                # always available and harmless: clears both cookies
+                self._redirect("/", cookies=(
+                    session_cookie_header(state["cfg"], "", max_age=0),
+                    clear_state_cookie(state["cfg"]),
+                ))
+                return
+            if state["activated"] and self._activated_get(path):
                 return
             self._json(503, not_activated_body(state["env"]))
 
@@ -1442,21 +2082,199 @@ def make_handler(env=None, core=None):
         def _reject(self):
             self._json(503, not_activated_body(state["env"]))
 
-        do_POST = do_PUT = do_DELETE = do_PATCH = _reject
+        def do_POST(self):  # noqa: N802 - stdlib naming
+            path = self._route_path()
+            if state["activated"] and (path.startswith("/api/")
+                                       or path.startswith("/download/")):
+                self._api("POST", path, self._query())
+                return
+            self._reject()
+
+        do_PUT = do_DELETE = do_PATCH = _reject
+
+        # -- the activated surface ----------------------------------------
+        def _activated_get(self, path):
+            """Every GET route while activated; True when it responded."""
+            if path == "/login":
+                self._login()
+                return True
+            if path == "/callback":
+                self._callback(self._query())
+                return True
+            if path.startswith("/api/") or path.startswith("/download/"):
+                self._api("GET", path, self._query())
+                return True
+            self._json(404, {"error": "no such route"})
+            return True
+
+        def _login(self):
+            """Start the authorization-code round trip."""
+            csrf = mint_state(STATE_PREFIX_LOGIN)
+            self._redirect(
+                authorize_url(state["cfg"], csrf),
+                cookies=(state_cookie_header(state["cfg"], csrf),))
+
+        def _callback(self, params):
+            """Finish the round trip: state, code, userinfo, session."""
+            cfg = state["cfg"]
+            core = state["core"]
+            cookies = self._cookies()
+            state_cookie = cookies.get(
+                cfg["state_cookie_name"] or STATE_COOKIE, "")
+            # Login CSRF guard: the echoed state must match the HttpOnly
+            # state cookie this service set on /login (or the download
+            # step-up). A mismatch, a missing echo or a missing cookie is
+            # a crafted callback: 400, and NO session cookie is minted.
+            if not state_matches(state_cookie, params.get("state", "")):
+                self._json(400, {
+                    "error": "invalid state",
+                    "detail": "the OAuth state is missing or does not "
+                              "match the state cookie (login CSRF "
+                              "rejected); no session was minted",
+                }, cookies=(clear_state_cookie(cfg),))
+                return
+            code = str(params.get("code") or "")
+            if not code:
+                self._json(400, {
+                    "error": "missing code",
+                    "detail": "the callback carried no authorization code",
+                }, cookies=(clear_state_cookie(cfg),))
+                return
+            job_id = parse_step_up_state(state_cookie)
+            try:
+                token_data = exchange_code(cfg, code)
+                claims = userinfo(cfg, token_data.get("access_token"))
+            except Exception:
+                # never echo the code, the token or the IdP body
+                self._json(503, {
+                    "error": "login-failed",
+                    "detail": "the token exchange or the userinfo call "
+                              "failed; nothing was minted",
+                }, cookies=(clear_state_cookie(cfg),))
+                return
+            sub = str(claims.get("sub") or "")
+            session_cookie = mint_session(
+                cfg, sub,
+                str(claims.get("name") or ""),
+                str(claims.get("email") or ""),
+                preferred_username=str(
+                    claims.get("preferred_username") or ""))
+            headers = [session_cookie_header(cfg, session_cookie),
+                       clear_state_cookie(cfg)]
+            if job_id:
+                # the download step-up came home: a FRESH login just
+                # completed (the redirect carried prompt=login and
+                # max_age=0), so record it and mint the one-time ticket
+                # for the caller's own job only.
+                job = core.status(job_id, sub)
+                if (job is not None and job.get("state") == "ready"
+                        and core.record_step_up(job_id, step_up_params())):
+                    ticket = core.issue_download_token(job_id)
+                    if ticket:
+                        self._redirect(
+                            "/download/%s/consume?token=%s" % (job_id,
+                                                               ticket),
+                            headers)
+                        return
+            self._redirect("/", headers)
+
+        def _api(self, method, path, params):
+            """The session-gated /api and /download surface."""
+            session = self._session()
+            if session is None:
+                # activated but unauthenticated: 401, never a 503 that
+                # would look like a misconfiguration
+                self._json(401, {
+                    "error": "authentication required",
+                    "detail": "a valid export-service session cookie is "
+                              "required (sign in at /login)",
+                })
+                return
+            if method == "POST":
+                length = int(self.headers.get("Content-Length") or 0)
+                if length > 0:
+                    # drain the body: the dispatcher takes no body input
+                    self.rfile.read(min(length, 1 << 20))
+            token = str(params.get("token") or "") or None
+            core = state["core"]
+            cfg = state["cfg"]
+            oauth_state = None
+            extra_cookies = []
+            if (method == "GET" and path.startswith("/download/")
+                    and not path.endswith("/consume")):
+                job_id = path[len("/download/"):].strip("/")
+                job = core.status(job_id, session["sub"])
+                if job is not None and job.get("state") == "ready":
+                    # bind the CSRF state to this job so the fresh-login
+                    # round trip can finish it in the callback
+                    oauth_state = mint_state(
+                        "%s:%s" % (STATE_PREFIX_DOWNLOAD, job_id))
+                    extra_cookies.append(
+                        state_cookie_header(cfg, oauth_state))
+            status, payload = handle_request(
+                core, method, path, session, token=token, cfg=cfg,
+                oauth_state=oauth_state,
+                collect_state=live_source_state(session),
+                now=core.now())
+            if (status == 302 and isinstance(payload, dict)
+                    and payload.get("location")):
+                self._redirect(str(payload["location"]), extra_cookies)
+                return
+            self._json(status, payload, extra_cookies)
+
+        # -- logging: route + status only, never material ---------------
+        def log_request(self, code="-", size="-"):
+            # The default would log the whole request line (query string
+            # included), which on /callback carries the authorization code
+            # and the state. Log the method, the query-less path and the
+            # status only.
+            print("export-service: %s %s -> %s"
+                  % (self.command, self._route_path(), code),
+                  file=sys.stderr)
 
         def log_message(self, fmt, *args):
-            # One line per request, no headers, no bodies, no query strings
-            # beyond the path already used for routing.
+            # One line per request, no headers, no bodies, no query
+            # strings, no cookie values.
             print("export-service: %s" % (fmt % args), file=sys.stderr)
+
+        def log_error(self, fmt, *args):
+            # same rule as log_request: the formatted text of the stdlib
+            # error paths embeds the request line, so log route + status
+            print("export-service: %s %s (request error)"
+                  % (self.command, self._route_path()), file=sys.stderr)
+
+    # -- bind the environment once (config, activation, core) -----------
+    state["cfg"] = session_config(state["env"])
+    state["activated"] = activation(state["env"])["activated"]
+    if core is not None:
+        state["core"] = core
+    elif state["activated"]:
+        # the live core: a real clock, no offline fake state, the
+        # deployment's download HMAC key
+        state["core"] = ExportCore(
+            clock=time.time, state=None,
+            secret=str(state["env"].get("EXPORT_DOWNLOAD_HMAC_KEY") or ""))
+    else:
+        state["core"] = ExportCore(clock=default_clock, state=None,
+                                   secret=b"")
 
     return Handler
 
 
 def serve(host="0.0.0.0", port=8080, env=None, ready=None):
-    """Serve the HTTP layer on a ThreadingHTTPServer; returns the server."""
+    """Serve the HTTP layer on a ThreadingHTTPServer; returns the server.
+
+    When the activation switch is on and the configuration is complete,
+    the stdlib live transport is installed behind the _http seam (the only
+    place a client connection is opened). While inert the seams stay
+    offline, so nothing can dial out of an inert deployment.
+    """
     import http.server
 
-    handler = make_handler(env)
+    env_map = dict(env if env is not None else os.environ)
+    if activation(env_map)["activated"]:
+        _install_live_http()
+    handler = make_handler(env_map)
     server = http.server.ThreadingHTTPServer((host, int(port)), handler)
     if ready is not None:
         ready(server)

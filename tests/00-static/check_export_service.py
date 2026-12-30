@@ -72,17 +72,46 @@ What this gate proves, offline (no stack, no IdP, no IMAP, no DAV):
         spec link, check_mutations.py carries the two teeth, and
         services/export-service.yml does NOT exist yet (the image is not
         built, so the SBOM inventory must not grow).
+  R14 - the deployable HTTP shell stays inert and leak-free while the
+        activation switch is off: /healthz 200 with the activation state
+        only (names, never values), every API path 503 not-activated, the
+        overlay posture (internal, no ports, pinned image) and the
+        --selftest / --serve entrypoints run.
+  R15 - the full OIDC login round trip behind the explicit activation
+        switch, driven against a MOCK IdP through the seam (every seam
+        poisoned first, then a fake _http answering discovery, token and
+        userinfo): the switch is off by default and activation requires
+        it AND every REQUIRED_ENV name; /login 302s to the authorize URL
+        carrying state+scope+redirect_uri and sets the short-lived
+        HttpOnly state cookie; /callback rejects a wrong, missing or
+        unaccompanied state with 400 and NO session; the happy path
+        exchanges the code, fetches userinfo and mints an HttpOnly
+        SameSite=Lax Path=/ session cookie the API accepts; a forged
+        (flipped signature), an expired and a wrong-secret cookie are
+        all rejected; the API is 401 (never 503) when activated while a
+        non-activated deployment keeps answering 503 not-activated; the
+        manifest of an activated run marks every non-identity source
+        unavailable with the collector-not-implemented reason; the
+        download path still requires the fresh-login step-up and a
+        single-use ticket; /healthz never carries a configuration value;
+        and no log line carries a token, a code or a cookie value.
 
 Usage:  python3 tests/00-static/check_export_service.py
 Exit:   0 pass, 1 fail. Wired into tests/run.py Layer 0.
 """
 
+import contextlib
+import http.client
+import http.server
 import importlib.util
+import io
 import json
 import socket
 import sys
+import threading
+import time
 from pathlib import Path
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from conftest import Result, ROOT  # noqa: E402
@@ -105,6 +134,31 @@ PLANTED = (
     "planted-credential-material-must-not-leak",
     "planted-credential-material",
 )
+
+# -- the mock IdP of the live round trip (R15) ---------------------------
+# Nothing here is a real credential: the issuer, the client and the code
+# are obviously fake example.test values, and the secrets are
+# sk-test-DO-NOT-USE placeholders the check itself never prints.
+ISSUER = "https://auth.example.test"
+PUBLIC_URL = "https://export.example.test"
+CLIENT_ID = "export-service-gate-client"
+STATE_COOKIE = "OPENSMEEXPORTSTATE"
+SESSION_COOKIE = "OPENSMEEXPORTSESSION"
+SESSION_SECRET = "sk-test-DO-NOT-USE-session-secret"
+LIVE_SECRET_VALUES = (
+    "sk-test-DO-NOT-USE-client-secret",
+    SESSION_SECRET,
+    "sk-test-DO-NOT-USE-download-hmac-key",
+)
+live_env = {
+    "EXPORT_SELF_SERVICE_ENABLED": "true",
+    "EXPORT_OIDC_ISSUER": ISSUER,
+    "EXPORT_OIDC_CLIENT_ID": CLIENT_ID,
+    "EXPORT_OIDC_CLIENT_SECRET": LIVE_SECRET_VALUES[0],
+    "EXPORT_SESSION_SECRET": SESSION_SECRET,
+    "EXPORT_DOWNLOAD_HMAC_KEY": LIVE_SECRET_VALUES[2],
+    "EXPORT_PUBLIC_URL": PUBLIC_URL,
+}
 
 MANIFEST_TOP_FIELDS = ("schemaVersion", "user", "requestedAt", "finishedAt",
                        "expiresAt", "partial", "sources")
@@ -147,6 +201,71 @@ def poison_transports(mod, room):
         wires[name] = wire
         setattr(mod, name, wire)
     return wires
+
+
+class MockIdp:
+    """A mock Zitadel behind the _http seam: discovery, token, userinfo.
+
+    The check poisons every transport seam first, then installs this fake
+    _http, so the whole login round trip runs against a mock IdP with no
+    socket ever opened. The authorization code and the access token are
+    obviously fake DO-NOT-USE strings, and the check asserts they never
+    reach a log line, a response body or the manifest.
+    """
+
+    def __init__(self, room):
+        self.room = room
+        self.issuer = ISSUER
+        self.code = "mock-auth-code-DO-NOT-USE"
+        self.access_token = "mock-access-token-DO-NOT-USE"
+        self.claims = {
+            "sub": SUB,
+            "preferred_username": "jane.doe",
+            "name": "Jane Doe",
+            "email": "jane.doe@example.test",
+        }
+        self.discovery_calls = 0
+        self.token_calls = 0
+        self.userinfo_calls = 0
+
+    def _json(self, status, payload):
+        return {"status": status, "body": json.dumps(payload)}
+
+    def __call__(self, method, url, body=None, token=None, timeout=30):
+        method = str(method).upper()
+        path = urlsplit(str(url)).path
+        if method == "GET" and path == "/.well-known/openid-configuration":
+            self.discovery_calls += 1
+            return self._json(200, {
+                "issuer": self.issuer,
+                "authorization_endpoint":
+                    self.issuer + "/oauth/v2/authorize",
+                "token_endpoint": self.issuer + "/oauth/v2/token",
+                "userinfo_endpoint": self.issuer + "/oidc/v1/userinfo",
+            })
+        if method == "POST" and path == "/oauth/v2/token":
+            self.token_calls += 1
+            if not isinstance(body, dict) or body.get(
+                    "grant_type") != "authorization_code":
+                return self._json(400, {"error": "unsupported_grant_type"})
+            if body.get("code") != self.code:
+                return self._json(400, {"error": "invalid_grant"})
+            if body.get("client_id") != CLIENT_ID:
+                return self._json(401, {"error": "invalid_client"})
+            return self._json(200, {
+                "access_token": self.access_token,
+                "token_type": "Bearer",
+                "expires_in": 3600,
+                "id_token": "mock-id-token-DO-NOT-USE",
+            })
+        if method == "GET" and path == "/oidc/v1/userinfo":
+            self.userinfo_calls += 1
+            if token != self.access_token:
+                return self._json(401, {"error": "invalid_token"})
+            return self._json(200, self.claims)
+        self.room.fail("the mock IdP received an unexpected request: %s %s"
+                       % (method, path))
+        return self._json(404, {"error": "no such endpoint"})
 
 
 def read_text(path: Path) -> str:
@@ -841,8 +960,6 @@ def main() -> int:
         except Exception:
             serve_proc.kill()
 
-    import http.server
-    import threading
     import urllib.error
     import urllib.request
 
@@ -886,6 +1003,412 @@ def main() -> int:
     finally:
         server.shutdown()
         server.server_close()
+
+    # -- R15: the OIDC login round trip against a MOCK IdP ---------------
+    room.info("Check 15 (R15): the full OIDC login round trip against a "
+              "mock IdP through the seam, behind the explicit "
+              "EXPORT_SELF_SERVICE_ENABLED switch")
+
+    # The activation contract first (pure functions, no server needed).
+    off = mod.activation({})
+    check(off["activated"] is False and off["enabled"] is False,
+          "an unset switch keeps the surface inert (default OFF)")
+    for value in ("1", "true", "YES", "On"):
+        check(mod.activation({"EXPORT_SELF_SERVICE_ENABLED": value}
+                             | dict(env))["activated"] is True,
+              f"EXPORT_SELF_SERVICE_ENABLED={value} activates a fully "
+              "configured deployment")
+    for value in ("0", "false", "no", "off", "", "garbage"):
+        check(mod.activation({"EXPORT_SELF_SERVICE_ENABLED": value}
+                             | dict(env))["activated"] is False,
+              f"EXPORT_SELF_SERVICE_ENABLED={value!r} never activates")
+    half = mod.activation({"EXPORT_SELF_SERVICE_ENABLED": "true",
+                           "EXPORT_OIDC_ISSUER": ISSUER,
+                           "EXPORT_PUBLIC_URL": "https://x.example.test"})
+    check(half["activated"] is False and half["configured"] is False
+          and "EXPORT_SESSION_SECRET" in half["missing"],
+          "the switch alone is not enough: a missing required name keeps "
+          "activated False (fail-closed, no half-open login path)")
+    check(bool(half["reason"]),
+          "the reason field explains what is still missing or unverified")
+
+    # Direct function level: the session/cookie primitives.
+    live_cfg = mod.session_config(live_env)
+    check(live_cfg["issuer"] == ISSUER and live_cfg["base"] == ISSUER
+          and live_cfg["redirect_uri"] == PUBLIC_URL + "/callback"
+          and live_cfg["cookie_name"] and live_cfg["ttl"] > 0
+          and live_cfg["secure"] is True,
+          "session_config() reads issuer/base, client id/secret, redirect "
+          "URI, session secret, cookie name, ttl and the https posture")
+    auth_url = mod.authorize_url(live_cfg, "st:probe")
+    auth_query = query_of(auth_url)
+    check(auth_url.startswith(ISSUER + "/oauth/v2/authorize"),
+          "authorize_url() targets the issuer's authorize endpoint")
+    check(auth_query.get("response_type") == "code"
+          and auth_query.get("client_id") == CLIENT_ID
+          and auth_query.get("redirect_uri") == PUBLIC_URL + "/callback"
+          and auth_query.get("scope") == "openid profile email"
+          and auth_query.get("state") == "st:probe",
+          "the authorize redirect carries response_type, client_id, "
+          "redirect_uri, scope=openid profile email and the state")
+    minted = mod.mint_session(live_cfg, SUB, "Jane Doe",
+                              "jane.doe@example.test", "jane.doe")
+    verified = mod.verify_session(live_cfg, minted)
+    check(isinstance(verified, dict) and verified.get("sub") == SUB
+          and verified.get("exp") > 0,
+          "mint_session()/verify_session() round-trip the subject and the "
+          "expiry (stateless HMAC cookie, no IdP call)")
+    check(mod.verify_session(live_cfg, "garbage") is None
+          and mod.verify_session(live_cfg, "") is None
+          and mod.verify_session(live_cfg, minted + "x") is None,
+          "a malformed cookie is rejected without raising")
+    other_secret_cfg = mod.session_config(
+        dict(live_env, EXPORT_SESSION_SECRET=SESSION_SECRET + "-other"))
+    check(mod.verify_session(other_secret_cfg, minted) is None,
+          "a cookie minted under a DIFFERENT session secret is rejected "
+          "(key rotation invalidates old sessions)")
+    expired_cookie = mod.mint_session(live_cfg, SUB, "n", "e",
+                                      now=int(time.time()) - 2 * live_cfg[
+                                          "ttl"])
+    check(mod.verify_session(live_cfg, expired_cookie) is None,
+          "an EXPIRED session cookie is rejected (now >= exp)")
+    payload_part, _, tag_part = minted.partition(".")
+    flipped = payload_part + "." + (tag_part[::-1] if tag_part else "x")
+    check(mod.verify_session(live_cfg, flipped) is None,
+          "a FORGED cookie (flipped HMAC tag) fails verification")
+    check(mod.state_matches("same", "same") is True
+          and mod.state_matches("same", "other") is False
+          and mod.state_matches("", "other") is False,
+          "state_matches() is an equality that fails closed on empty input")
+    check(mod.parse_step_up_state(mod.mint_state("dl:job-1")) == "job-1"
+          and mod.parse_step_up_state(mod.mint_state()) is None,
+          "the OAuth state carries its purpose: dl:<jobId> for the "
+          "download step-up, a plain prefix for login")
+    states = {mod.mint_state() for _ in range(8)}
+    check(len(states) == 8,
+          "the state is CSPRNG: two /login starts never share a state")
+
+    # The live journey: a fresh module, every seam poisoned, then a fake
+    # _http that answers discovery, token and userinfo (the mock IdP).
+    mod3 = load_module()
+    live_wires = poison_transports(mod3, room)
+    mock_idp = MockIdp(room)
+    mod3._http = mock_idp
+
+    live_clock = {"now": int(time.time())}
+    live_core = mod3.ExportCore(clock=lambda: live_clock["now"],
+                                state=None, secret=SECRET)
+    live_server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), mod3.make_handler(live_env, core=live_core))
+    live_thread = threading.Thread(target=live_server.serve_forever,
+                                   daemon=True)
+    live_thread.start()
+
+    def live_fetch(path, cookie=None, method="GET"):
+        conn = http.client.HTTPConnection(
+            "127.0.0.1", live_server.server_address[1], timeout=5)
+        try:
+            headers = {"Cookie": cookie} if cookie else {}
+            conn.request(method, path, headers=headers)
+            resp = conn.getresponse()
+            body = resp.read().decode("utf-8", "replace")
+            return resp.status, resp.getheaders(), body
+        finally:
+            conn.close()
+
+    def cookie_header(headers, name):
+        for key, value in headers:
+            if key.lower() == "set-cookie" and value.startswith(name + "="):
+                return value
+        return None
+
+    def cookie_value(header):
+        return header.split(";", 1)[0].split("=", 1)[1] if header else None
+
+    captured_log = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(captured_log):
+            # /login: state cookie + 302 to the authorize URL
+            code, headers, _body = live_fetch("/login")
+            location = dict(headers).get("Location", "")
+            state_cookie = cookie_header(headers, STATE_COOKIE)
+            check(code == 302 and location.startswith(
+                ISSUER + "/oauth/v2/authorize"),
+                  "GET /login 302s to the issuer's authorize endpoint")
+            login_query = query_of(location)
+            state_value = cookie_value(state_cookie)
+            check(login_query.get("state") == state_value
+                  and bool(state_value),
+                  "the authorize redirect and the state cookie carry the "
+                  "SAME CSPRNG state (the CSRF binding)")
+            check(login_query.get("scope") == "openid profile email"
+                  and login_query.get("redirect_uri")
+                  == PUBLIC_URL + "/callback"
+                  and login_query.get("client_id") == CLIENT_ID
+                  and login_query.get("response_type") == "code",
+                  "the /login redirect carries scope, redirect_uri, "
+                  "client_id and response_type=code")
+            check("HttpOnly" in state_cookie and "SameSite=Lax" in state_cookie
+                  and "Secure" in state_cookie,
+                  "the state cookie is HttpOnly, SameSite=Lax and Secure "
+                  "on an https public URL")
+            state_max_age = [part for part in state_cookie.split(";")
+                             if part.strip().startswith("Max-Age=")]
+            check(bool(state_max_age)
+                  and 0 < int(state_max_age[0].split("=")[1]) <= 600,
+                  "the state cookie is short-lived (max-age <= 600 s)")
+
+            # tampered / missing / unaccompanied state: 400, no session
+            tampered = live_fetch(
+                "/callback?code=" + mock_idp.code + "&state=tampered-state",
+                cookie=STATE_COOKIE + "=" + state_value)
+            check(tampered[0] == 400,
+                  "a callback with a TAMPERED state is rejected with 400")
+            check(cookie_header(tampered[1], SESSION_COOKIE) is None,
+                  "the rejected callback sets NO session cookie (login "
+                  "CSRF / session fixation guard)")
+            missing_state = live_fetch(
+                "/callback?code=" + mock_idp.code,
+                cookie=STATE_COOKIE + "=" + state_value)
+            check(missing_state[0] == 400
+                  and cookie_header(missing_state[1], SESSION_COOKIE) is None,
+                  "a callback without an echoed state is rejected with 400 "
+                  "and no session")
+            no_cookie = live_fetch(
+                "/callback?code=" + mock_idp.code + "&state=" + state_value)
+            check(no_cookie[0] == 400
+                  and cookie_header(no_cookie[1], SESSION_COOKIE) is None,
+                  "a callback without the state cookie is rejected with 400 "
+                  "and no session (the state must be HttpOnly-bound)")
+
+            # the happy path: code exchange + userinfo + session cookie
+            ok_call = live_fetch(
+                "/callback?code=" + mock_idp.code
+                + "&state=" + quote(state_value),
+                cookie=STATE_COOKIE + "=" + state_value)
+            session_cookie = cookie_header(ok_call[1], SESSION_COOKIE)
+            session_value = cookie_value(session_cookie)
+            check(ok_call[0] == 302
+                  and dict(ok_call[1]).get("Location") == "/",
+                  "the successful callback 302s to /")
+            check(bool(session_value),
+                  "the successful callback mints the session cookie")
+            check("HttpOnly" in session_cookie
+                  and "SameSite=Lax" in session_cookie
+                  and "Path=/" in session_cookie
+                  and "Secure" in session_cookie,
+                  "the session cookie is HttpOnly, SameSite=Lax, Path=/ and "
+                  "Secure on an https public URL")
+            check(mock_idp.discovery_calls >= 1
+                  and mock_idp.token_calls == 1
+                  and mock_idp.userinfo_calls == 1,
+                  "the round trip went through the seam: discovery, one "
+                  "token exchange and one userinfo call (no other transport)")
+            session_header = SESSION_COOKIE + "=" + session_value
+
+            # the API accepts the session and runs the identity-only job
+            code, _headers, body = live_fetch(
+                "/api/exports", cookie=session_header, method="POST")
+            check(code == 202 and "jobId" in body,
+                  "POST /api/exports with the session cookie is accepted "
+                  "(202) while activated")
+            live_job = json.loads(body)["jobId"]
+            live_manifest = json.loads(body)["manifest"]
+            live_statuses = statuses_of(live_manifest["sources"])
+            check(live_statuses["zitadel-identity"] == "ok",
+                  "the identity source is served from the claims in hand "
+                  "(userinfo already vouched for them)")
+            check(all(live_statuses[name] == "unavailable"
+                      for name in live_statuses
+                      if name != "zitadel-identity"),
+                  "every non-identity source is unavailable in the "
+                  "manifest of an activated run (nothing invented, nothing "
+                  "marked ok without a collector)")
+            for entry in live_manifest["sources"]:
+                if entry["name"] == "zitadel-identity":
+                    continue
+                check(entry["reason"].startswith(
+                    mod3.LIVE_REASON_CODE) and len(entry["reason"]) >
+                      len(mod3.LIVE_REASON_CODE) + 2,
+                      f"{entry['name']} carries the machine-readable "
+                      f"{mod3.LIVE_REASON_CODE} reason plus a human note")
+            check(set(live_statuses) == set(mod3.SOURCE_ORDER),
+                  "the live manifest still names the whole registry (never "
+                  "a silent omission)")
+            identity_entry = [s for s in live_manifest["sources"]
+                              if s["name"] == "zitadel-identity"][0]
+            check(identity_entry["itemCounts"].get("users") == 1,
+                  "the identity collector ran for exactly one subject")
+
+            # the session firewall on the activated surface
+            code, _headers, _body = live_fetch("/api/exports/" + live_job)
+            check(code == 401,
+                  "an activated API without a session cookie is 401 (never "
+                  "a 503 that would look like a misconfiguration)")
+            code, _headers, _body = live_fetch(
+                "/api/exports", method="POST")
+            check(code == 401,
+                  "an activated POST without a session cookie is 401")
+            forged_header = SESSION_COOKIE + "=" + flipped
+            code, _headers, _body = live_fetch(
+                "/api/exports/" + live_job, cookie=forged_header)
+            check(code == 401,
+                  "a FORGED session cookie (flipped HMAC tag) is rejected "
+                  "with 401 (session forgery guard)")
+            expired_header = SESSION_COOKIE + "=" + expired_cookie
+            code, _headers, _body = live_fetch(
+                "/api/exports/" + live_job, cookie=expired_header)
+            check(code == 401,
+                  "an EXPIRED session cookie is rejected with 401")
+            foreign_header = SESSION_COOKIE + "=" + mod.mint_session(
+                other_secret_cfg, SUB, "n", "e")
+            code, _headers, _body = live_fetch(
+                "/api/exports/" + live_job, cookie=foreign_header)
+            check(code == 401,
+                  "a cookie signed with a different session secret is "
+                  "rejected with 401")
+            code, _headers, body = live_fetch(
+                "/api/exports/" + live_job, cookie=session_header)
+            check(code == 200,
+                  "the caller sees their own job status with the session "
+                  "cookie")
+
+            # /healthz stays value-free even while activated
+            code, _headers, body = live_fetch("/healthz")
+            check(code == 200 and '"activated": true' in body,
+                  "/healthz answers 200 and reports the activated state "
+                  "(a boolean, not a value)")
+            for secret_value in LIVE_SECRET_VALUES:
+                check(secret_value not in body,
+                      "the activated /healthz body carries no configuration "
+                      "value")
+
+            # the download step-up: fresh login, then a single-use ticket
+            code, headers, _body = live_fetch(
+                "/download/" + live_job, cookie=session_header)
+            step_up_location = dict(headers).get("Location", "")
+            step_up_state_cookie = cookie_header(headers, STATE_COOKIE)
+            step_up_state = cookie_value(step_up_state_cookie)
+            step_up_query = query_of(step_up_location)
+            check(code == 302 and step_up_query.get("prompt") == "login"
+                  and step_up_query.get("max_age") == "0",
+                  "the download route still redirects to the step-up "
+                  "authorize URL (prompt=login, max_age=0)")
+            check(mod3.parse_step_up_state(step_up_state) == live_job,
+                  "the step-up state is bound to the job (the callback can "
+                  "only finish that job's fresh login)")
+            code, _headers, _body = live_fetch(
+                "/download/" + live_job + "/consume?token=not-a-ticket",
+                cookie=session_header)
+            check(code == 403,
+                  "the consume route rejects a bogus ticket (no step-up, no "
+                  "ticket)")
+            step_up_callback = live_fetch(
+                "/callback?code=" + mock_idp.code
+                + "&state=" + quote(step_up_state),
+                cookie=session_header + "; " + STATE_COOKIE + "="
+                + step_up_state)
+            consume_location = dict(step_up_callback[1]).get("Location", "")
+            check(step_up_callback[0] == 302
+                  and consume_location.startswith(
+                      "/download/" + live_job + "/consume?token="),
+                  "the step-up callback lands on the one-time ticket URL "
+                  "after the FRESH login round trip")
+            ticket = query_of(consume_location).get("token", "")
+            check(bool(ticket) and ticket.startswith(mod3.TOKEN_PREFIX),
+                  "the ticket is an HMAC-bound download token")
+            code, _headers, _body = live_fetch(
+                consume_location, cookie=session_header)
+            check(code == 200,
+                  "consuming the ticket after the fresh login downloads")
+            code, _headers, _body = live_fetch(
+                consume_location, cookie=session_header)
+            check(code == 403,
+                  "the ticket is single-use: the second presentation is 403")
+            check(live_core.step_ups.get(live_job) is not None,
+                  "the step-up was recorded only after the fresh-login "
+                  "authorize round trip came home")
+
+            # /logout clears both cookies
+            code, headers, _body = live_fetch(
+                "/logout", cookie=session_header)
+            cleared = [v for k, v in headers
+                       if k.lower() == "set-cookie"]
+            check(code == 302 and dict(headers).get("Location") == "/"
+                  and any(v.startswith(SESSION_COOKIE + "=;") for v in cleared)
+                  and any(v.startswith(STATE_COOKIE + "=;") for v in cleared),
+                  "GET /logout clears both cookies and 302s to /")
+    finally:
+        live_server.shutdown()
+        live_server.server_close()
+
+    # Only the _http seam carried the round trip; every other seam stayed
+    # a tripwire (the identity-only collector needs no transport).
+    check(all(wire.calls == 0 for name, wire in live_wires.items()
+              if name != "_http"),
+          "the activated identity-only journey fired no transport seam "
+          "besides the mocked _http (no IMAP/DAV/Matrix/SMTP dial-out)")
+
+    # Log hygiene: route + status only, never a code, token or cookie.
+    log_text = captured_log.getvalue()
+    for material in (mock_idp.code, mock_idp.access_token,
+                     session_value, state_value, ticket) + tuple(
+                         LIVE_SECRET_VALUES):
+        check(material not in log_text,
+              "the request log never carries a code, a token, a cookie "
+              "value or a secret (route + status only)")
+    check("/callback" in log_text,
+          "the request log still names the route (proving the log capture "
+          "actually saw the journey)")
+
+    # A non-activated deployment keeps answering 503 not-activated.
+    for label, not_active_env in (
+            ("switch off", dict(env)),
+            ("switch on, config incomplete", {
+                "EXPORT_SELF_SERVICE_ENABLED": "true",
+                "EXPORT_OIDC_ISSUER": ISSUER,
+                "EXPORT_PUBLIC_URL": "https://export.example.test",
+            })):
+        inert_server = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0), mod.make_handler(not_active_env))
+        inert_thread = threading.Thread(target=inert_server.serve_forever,
+                                        daemon=True)
+        inert_thread.start()
+        try:
+            def inert_fetch(path, method="GET"):
+                conn = http.client.HTTPConnection(
+                    "127.0.0.1", inert_server.server_address[1], timeout=5)
+                try:
+                    conn.request(method, path)
+                    resp = conn.getresponse()
+                    return (resp.status, resp.getheaders(),
+                            resp.read().decode("utf-8", "replace"))
+                finally:
+                    conn.close()
+
+            for path, method in (("/login", "GET"), ("/callback", "GET"),
+                                 ("/api/exports", "POST"),
+                                 ("/api/exports/job-1", "GET"),
+                                 ("/download/job-1", "GET")):
+                code, headers, body = inert_fetch(path, method=method)
+                check(code == 503 and '"error": "not-activated"' in body,
+                      f"with {label}, {method} {path} answers 503 "
+                      f"not-activated (the deployed default posture)")
+                check(not any(
+                    key.lower() == "set-cookie" and value.startswith(
+                        SESSION_COOKIE + "=") and not value.startswith(
+                            SESSION_COOKIE + "=;")
+                    for key, value in headers),
+                    f"with {label}, {method} {path} sets no session cookie")
+            code, _headers, body = inert_fetch("/healthz")
+            check(code == 200 and '"activated": false' in body,
+                  f"with {label}, /healthz stays 200 with activated=false")
+            for secret_value in LIVE_SECRET_VALUES:
+                check(secret_value not in body,
+                      f"with {label}, /healthz carries no configured value")
+        finally:
+            inert_server.shutdown()
+            inert_server.server_close()
 
     copyleft_marker = "AG" + "PL"
     for label, text in (("app.py", source),
