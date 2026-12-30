@@ -1692,6 +1692,22 @@ MUTATIONS = [
                "image with a HIGH finding block — the anchor must be a real finding "
                "block of a still-live image."},
     {
+        "name": "sbom-triage-kernel-header-justification-dropped",
+        "file": "sbom-triage.json",
+        "old": "      \"notes\": \"Debian linux-libc-dev 6.12.122-1 on ghcr.io/open-webui/open-webui:v0.14.3, CVE-2013-7445: the package contains kernel headers only (under /usr/include/linux, the kernel ABI for compiling) and no kernel image and no kernel module; a container runs the HOST kernel, so the vulnerable kernel code is not present in the image (component_not_present). Tranche 1 (T-449) of the strict-mode burn-down: the (image, vulnerability) pair list was derived mechanically from the scan artifacts by scripts/sbom_strict_report.py and the argument reviewed against the Debian packaging contract. Re-validate on the next base image refresh.\"",
+        "new": "      \"notes\": \"\"",
+        "check": "tests/00-static/check_sbom.py",
+        "why": "SBOM triage discipline (T-449) - a not_affected entry with an "
+               "emptied kernel-header note is an unexplained, unaudited "
+               "excuse: the note is the only record of WHY the finding left the "
+               "gate counter (Debian linux-libc-dev is kernel headers only, no "
+               "kernel image or module in the container filesystem, and the "
+               "container runs the HOST kernel). With the note gone the entry "
+               "still clears the CRITICAL/HIGH finding while saying nothing, so "
+               "check_sbom.py must fail instead of trusting the bare "
+               "status.",
+    },
+    {
         "name": "secrets-lab-key-allowlist-removed",
         "file": "tests/00-static/scan_secrets.py",
         "old": '    "traefik/certs/selfsigned.key",  # lab-only, *.lab SANs, no production use',

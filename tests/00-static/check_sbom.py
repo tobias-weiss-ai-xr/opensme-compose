@@ -10,7 +10,10 @@ Checks:
      covers every canonical inventory image; any per-image SBOM present must
      also be valid and non-empty;
   5. OpenVEX/report JSON is valid; every not_affected statement has justification;
-  6. committed SBOM/VEX artifacts contain no RFC1918/link-local addresses,
+  6. sbom-triage.json not_affected entries carry an OpenVEX-vocabulary
+     justification and a substantive (>=120 char) note, and the kernel-header
+     class states the headers-only / host-kernel argument;
+  7. committed SBOM/VEX artifacts contain no RFC1918/link-local addresses,
      split-horizon hostname markers, credential-like tokens, or user-home paths.
 
 Freshness is enforced when SBOM_STRICT_FRESH=1; heavy per-image raw SBOM/scan
@@ -194,6 +197,93 @@ def check_audit_gate(failures: list[str]) -> None:
         failures.append(
             f"image-security-audit has {len(recs)} open recommendation(s)"
         )
+
+
+# -- sbom-triage.json not_affected discipline ---------------------------------
+# A not_affected entry is the ONLY thing that removes a CRITICAL/HIGH finding
+# from the VEX gate counter, so it is the one place where laziness turns into
+# an unaudited excuse. Pinning:
+#   * the justification must come from the OpenVEX not_affected vocabulary
+#     (openvex.dev/ns/v0.2.0) - anything else is an invented reason;
+#   * the note must be substantive (>= MIN_NOTE_CHARS) so a reviewer can
+#     actually audit the claim instead of trusting a bare status;
+#   * the kernel-header class (Debian linux-libc-dev and friends - the
+#     headers-only packages) must state the real argument: kernel HEADERS
+#     under /usr/include/linux, no kernel image or module in the container
+#     filesystem, containers run the HOST kernel. A later blanket excuse
+#     without that reasoning must fail here.
+OPENVEX_NOT_AFFECTED_JUSTIFICATIONS = {
+    "component_not_present",
+    "vulnerable_code_not_present",
+    "vulnerable_code_not_in_execute_path",
+    "vulnerable_code_cannot_be_controlled_by_adversary",
+    "inline_mitigations_already_exist",
+}
+ALLOWED_TRIAGE_STATUS = {"affected", "not_affected", "fixed", "under_investigation"}
+MIN_NOTE_CHARS = 120
+# Detected from the triage entry itself (never from the gitignored, ~440 MB
+# scan artifacts) so the discipline also holds in a mutation shadow tree.
+KERNEL_HEADER_NOTE = re.compile(r"linux-libc-dev|linux-headers|kernel head", re.I)
+HOST_KERNEL_NOTE = re.compile(r"host kernel|no kernel", re.I)
+HEADERS_ONLY_NOTE = re.compile(r"header", re.I)
+
+
+def check_triage_discipline(failures: list[str]) -> None:
+    """sbom-triage.json not_affected entries must be reasoned, not asserted."""
+    path = ROOT / "sbom-triage.json"
+    try:
+        doc = json.loads(path.read_text())
+        entries = doc.get("exceptions")
+    except (OSError, ValueError) as exc:
+        failures.append(f"sbom-triage.json unreadable: {exc}")
+        return
+    if not isinstance(entries, list) or not entries:
+        failures.append("sbom-triage.json has no exceptions list")
+        return
+    seen: set[tuple[str, str]] = set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            failures.append("sbom-triage.json exception must be an object")
+            continue
+        image = entry.get("image") or ""
+        vuln = entry.get("vulnerability") or ""
+        status = entry.get("status")
+        where = f"{image} {vuln}".strip() or "<malformed entry>"
+        if not image or not vuln:
+            failures.append(f"sbom-triage.json entry lacks image/vulnerability: {where}")
+            continue
+        key = (image, vuln)
+        if key in seen:
+            # build_vex.py joins on exactly this key; a duplicate silently
+            # overwrites the first entry, so a weaker twin can hide a
+            # reviewed exception (or vice versa).
+            failures.append(f"sbom-triage.json duplicate (image, vulnerability): {where}")
+        seen.add(key)
+        if status not in ALLOWED_TRIAGE_STATUS:
+            failures.append(f"sbom-triage.json invalid status {status!r}: {where}")
+            continue
+        if status != "not_affected":
+            continue
+        justification = entry.get("justification") or ""
+        notes = entry.get("notes") or ""
+        if justification not in OPENVEX_NOT_AFFECTED_JUSTIFICATIONS:
+            failures.append(
+                "sbom-triage.json not_affected justification "
+                f"{justification!r} is not OpenVEX vocabulary: {where}"
+            )
+        if len(notes.strip()) < MIN_NOTE_CHARS:
+            failures.append(
+                f"sbom-triage.json not_affected note is under {MIN_NOTE_CHARS} "
+                f"characters (unexplained exception): {where}"
+            )
+        if KERNEL_HEADER_NOTE.search(notes):
+            if not (HEADERS_ONLY_NOTE.search(notes) and HOST_KERNEL_NOTE.search(notes)):
+                failures.append(
+                    "sbom-triage.json kernel-header not_affected lacks the "
+                    "headers-only / host-kernel argument (kernel headers under "
+                    "/usr/include/linux, no kernel image or module in the "
+                    f"container filesystem, containers run the host kernel): {where}"
+                )
 
 
 def main() -> int:
@@ -425,6 +515,9 @@ def main() -> int:
                 failures.append("vex-report.json missing statements")
         except ValueError as exc:
             failures.append(str(exc))
+
+    # -- 5b. sbom-triage.json not_affected discipline ------------------
+    check_triage_discipline(failures)
 
     # ── 6. artifact hygiene ────────────────────────────────────────────
     # Only scan the committed authoritative JSON reports; per-image SBOM/scan

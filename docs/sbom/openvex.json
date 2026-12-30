@@ -1,7 +1,7 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "id": "urn:uuid:2fdd5966-1df1-4f76-8c8a-dcf6eb935ef0",
-  "timestamp": "2026-12-30T00:08:34.079385+00:00",
+  "id": "urn:uuid:7a1682e4-60bc-47c7-94df-4666422a88fb",
+  "timestamp": "2026-12-30T08:21:28.700205+00:00",
   "author": "openSME supply-chain gate",
   "statements": [
     {
@@ -1751,7 +1751,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -1762,7 +1763,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -5766,7 +5768,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -5777,7 +5780,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -5788,7 +5792,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -5799,7 +5804,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6547,7 +6553,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6558,7 +6565,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6569,7 +6577,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6580,7 +6589,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -9254,7 +9264,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -9265,7 +9276,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -9309,7 +9321,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -10607,7 +10620,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -10618,7 +10632,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -17882,7 +17897,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -17893,7 +17909,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43135,7 +43152,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43300,7 +43318,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43311,7 +43330,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43410,7 +43430,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43630,7 +43651,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43641,7 +43663,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43685,7 +43708,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43762,7 +43786,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43938,7 +43963,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43993,7 +44019,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44026,7 +44053,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44092,7 +44120,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44312,7 +44341,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44521,7 +44551,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44532,7 +44563,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44631,7 +44663,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45093,7 +45126,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45335,7 +45369,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45445,7 +45480,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45478,7 +45514,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45555,7 +45592,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45676,7 +45714,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45709,7 +45748,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45797,7 +45837,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45819,7 +45860,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45962,7 +46004,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46072,7 +46115,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46105,7 +46149,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46193,7 +46238,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46204,7 +46250,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46358,7 +46405,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46908,7 +46956,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -47678,7 +47727,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -47689,7 +47739,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -47722,7 +47773,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -47788,7 +47840,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -47865,7 +47918,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48063,7 +48117,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48151,7 +48206,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48448,7 +48504,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48635,7 +48692,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48646,7 +48704,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48965,7 +49024,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48998,7 +49058,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49020,7 +49081,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49251,7 +49313,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49262,7 +49325,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49273,7 +49337,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49394,7 +49459,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49427,7 +49493,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49438,7 +49505,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49482,7 +49550,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -51550,7 +51619,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -51672,7 +51742,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52531,7 +52602,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52575,7 +52647,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52586,7 +52659,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52751,7 +52825,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52762,7 +52837,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52828,7 +52904,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52850,7 +52927,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52861,7 +52939,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52982,7 +53061,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52993,7 +53073,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53125,7 +53206,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53169,7 +53251,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53191,7 +53274,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53202,7 +53286,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53224,7 +53309,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53323,7 +53409,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53334,7 +53421,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53367,7 +53455,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53378,7 +53467,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53466,7 +53556,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53631,7 +53722,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53642,7 +53734,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53686,7 +53779,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53697,7 +53791,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53752,7 +53847,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53785,7 +53881,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53796,7 +53893,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53807,7 +53905,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53818,7 +53917,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53829,7 +53929,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54005,7 +54106,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54038,7 +54140,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54061,7 +54164,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54072,7 +54176,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54105,7 +54210,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54248,7 +54354,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54292,7 +54399,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -56921,7 +57029,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57130,7 +57239,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57306,7 +57416,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57427,7 +57538,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57460,7 +57572,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57592,7 +57705,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57691,7 +57805,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58000,7 +58115,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58011,7 +58127,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58110,7 +58227,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58121,7 +58239,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58132,7 +58251,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58143,7 +58263,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58154,7 +58275,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58331,7 +58453,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58342,7 +58465,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58441,7 +58565,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58485,7 +58610,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58496,7 +58622,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58562,7 +58689,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -59816,7 +59944,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -60333,7 +60462,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -63182,7 +63312,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -63193,7 +63324,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -64447,7 +64579,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -64458,7 +64591,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -70340,7 +70474,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -70351,7 +70486,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -79121,7 +79257,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -79132,7 +79269,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -90463,7 +90601,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -90474,7 +90613,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -90683,7 +90823,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -90694,7 +90835,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -98262,7 +98404,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -98273,7 +98416,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -98823,7 +98967,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -100627,7 +100772,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -100704,7 +100850,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -100781,7 +100928,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -100847,7 +100995,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -100880,7 +101029,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -100968,7 +101118,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
