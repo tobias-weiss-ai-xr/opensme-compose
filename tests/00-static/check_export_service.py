@@ -83,18 +83,22 @@ What this gate proves, offline (no stack, no IdP, no IMAP, no DAV):
         userinfo): the switch is off by default and activation requires
         it AND every REQUIRED_ENV name; /login 302s to the authorize URL
         carrying state+scope+redirect_uri and sets the short-lived
-        HttpOnly state cookie; /callback rejects a wrong, missing or
-        unaccompanied state with 400 and NO session; the happy path
-        exchanges the code, fetches userinfo and mints an HttpOnly
-        SameSite=Lax Path=/ session cookie the API accepts; a forged
-        (flipped signature), an expired and a wrong-secret cookie are
-        all rejected; the API is 401 (never 503) when activated while a
-        non-activated deployment keeps answering 503 not-activated; the
-        manifest of an activated run marks every non-identity source
-        unavailable with the collector-not-implemented reason; the
-        download path still requires the fresh-login step-up and a
-        single-use ticket; /healthz never carries a configuration value;
-        and no log line carries a token, a code or a cookie value.
+        HttpOnly state cookie (a FRESH state every time, Secure only on
+        an https public URL); /callback rejects a wrong, missing or
+        unaccompanied state with 400 and NO session, and an IdP error
+        redirect is 400 without reflecting the attacker-controlled error
+        text; the happy path exchanges the code, fetches userinfo and
+        mints an HttpOnly SameSite=Lax Path=/ session cookie the API
+        accepts; a forged (flipped signature), an expired and a
+        wrong-secret cookie are all rejected; the API is 401 (never 503)
+        when activated while a non-activated deployment keeps answering
+        503 not-activated (including /logout: an inert deployment has no
+        session to clear); the manifest of an activated run marks every
+        non-identity source unavailable with the collector-not-implemented
+        reason; the download path still requires the fresh-login step-up
+        and a single-use ticket, and a plain LOGIN state can never mint
+        one; /healthz never carries a configuration value; and no log
+        line carries a token, a code or a cookie value.
 
 Usage:  python3 tests/00-static/check_export_service.py
 Exit:   0 pass, 1 fail. Wired into tests/run.py Layer 0.
@@ -990,6 +994,7 @@ def main() -> int:
                              ("/api/exports/job-1", "GET"),
                              ("/download/job-1", "GET"),
                              ("/anything", "GET"),
+                             ("/logout", "GET"),
                              ("/api/erase", "POST")):
             code, body = fetch(path, method=method)
             check(code == 503 and '"error": "not-activated"' in body,
@@ -1087,6 +1092,19 @@ def main() -> int:
     states = {mod.mint_state() for _ in range(8)}
     check(len(states) == 8,
           "the state is CSPRNG: two /login starts never share a state")
+    http_cfg = mod.session_config(
+        dict(live_env, EXPORT_PUBLIC_URL="http://export.example.test"))
+    check(http_cfg["secure"] is False
+          and "Secure" not in mod.session_cookie_header(http_cfg, "x")
+          and "Secure" not in mod.state_cookie_header(http_cfg, "x"),
+          "the cookies carry Secure only on an https public URL (an "
+          "http deployment must not ship a Secure cookie a browser "
+          "would drop)")
+    check("HttpOnly" in mod.session_cookie_header(http_cfg, "x")
+          and "SameSite=Lax" in mod.session_cookie_header(http_cfg, "x")
+          and "Path=/" in mod.session_cookie_header(http_cfg, "x"),
+          "the session cookie keeps HttpOnly, SameSite=Lax and Path=/ on "
+          "every deployment posture")
 
     # The live journey: a fresh module, every seam poisoned, then a fake
     # _http that answers discovery, token and userinfo (the mock IdP).
@@ -1158,6 +1176,19 @@ def main() -> int:
                   and 0 < int(state_max_age[0].split("=")[1]) <= 600,
                   "the state cookie is short-lived (max-age <= 600 s)")
 
+            # a second /login must mint a FRESH state: a fixed or reused
+            # state value would make the CSRF binding predictable
+            second_login = live_fetch("/login")
+            second_state = cookie_value(
+                cookie_header(second_login[1], STATE_COOKIE))
+            check(second_login[0] == 302 and bool(second_state)
+                  and second_state != state_value
+                  and query_of(dict(second_login[1]).get(
+                      "Location", "")).get("state") == second_state,
+                  "every /login mints a NEW CSPRNG state (no fixed or "
+                  "replayed state value)")
+            state_value = second_state
+
             # tampered / missing / unaccompanied state: 400, no session
             tampered = live_fetch(
                 "/callback?code=" + mock_idp.code + "&state=tampered-state",
@@ -1180,6 +1211,28 @@ def main() -> int:
                   and cookie_header(no_cookie[1], SESSION_COOKIE) is None,
                   "a callback without the state cookie is rejected with 400 "
                   "and no session (the state must be HttpOnly-bound)")
+
+            # the IdP refusing the login (error redirect): 400, no session
+            refused = live_fetch(
+                "/callback?error=access_denied&state="
+                + quote(state_value),
+                cookie=STATE_COOKIE + "=" + state_value)
+            check(refused[0] == 400
+                  and "access_denied" in refused[2]
+                  and cookie_header(refused[1], SESSION_COOKIE) is None,
+                  "an error redirect from the IdP is rejected with 400, "
+                  "names the error code and mints NO session cookie")
+            odd_error = live_fetch(
+                "/callback?error=" + quote("<script>not-a-code</script>")
+                + "&state=" + quote(state_value),
+                cookie=STATE_COOKIE + "=" + state_value)
+            check(odd_error[0] == 400
+                  and "<script>" not in odd_error[2]
+                  and cookie_header(odd_error[1], SESSION_COOKIE) is None,
+                  "an attacker-controlled error string is never reflected "
+                  "into the response body (only a sanitized error code)")
+            state_value = cookie_value(
+                cookie_header(live_fetch("/login")[1], STATE_COOKIE))
 
             # the happy path: code exchange + userinfo + session cookie
             ok_call = live_fetch(
@@ -1329,6 +1382,28 @@ def main() -> int:
                   "the step-up was recorded only after the fresh-login "
                   "authorize round trip came home")
 
+            # a PLAIN login state can never finish a download step-up:
+            # the caller owns a ready job and holds a session, but the
+            # state cookie they present is a login state, so the callback
+            # must land on / with NO ticket (no download without the
+            # job-bound step-up round trip)
+            plain_login = live_fetch("/login")
+            plain_state = cookie_value(
+                cookie_header(plain_login[1], STATE_COOKIE))
+            replay = live_fetch(
+                "/callback?code=" + mock_idp.code
+                + "&state=" + quote(plain_state),
+                cookie=session_header + "; " + STATE_COOKIE + "="
+                + plain_state)
+            replay_location = dict(replay[1]).get("Location", "")
+            check(replay[0] == 302 and replay_location == "/",
+                  "a callback carrying a plain LOGIN state finishes a "
+                  "login, never a download (it lands on /)")
+            check("token=" not in replay_location
+                  and query_of(replay_location).get("token") is None,
+                  "a plain login state mints NO download ticket (the "
+                  "step-up state is job-bound)")
+
             # /logout clears both cookies
             code, headers, _body = live_fetch(
                 "/logout", cookie=session_header)
@@ -1387,6 +1462,7 @@ def main() -> int:
                     conn.close()
 
             for path, method in (("/login", "GET"), ("/callback", "GET"),
+                                 ("/logout", "GET"),
                                  ("/api/exports", "POST"),
                                  ("/api/exports/job-1", "GET"),
                                  ("/download/job-1", "GET")):

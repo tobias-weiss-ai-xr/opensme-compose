@@ -75,13 +75,20 @@ The login round trip is a plain OIDC authorization-code flow, pure stdlib:
 - `GET /callback` verifies that the echoed `state` equals the state cookie
   (constant-time comparison). A tampered, missing or unaccompanied state
   is a crafted callback (login CSRF / session fixation) and is rejected
-  with `400` and **no** session cookie. On a match the service exchanges
-  the code at the token endpoint and calls userinfo **through the `_http`
-  transport seam** (never a bare socket, no new dependency), then mints
+  with `400` and **no** session cookie. An error redirect from the
+  identity provider (`?error=access_denied` and friends) is also `400`
+  with no session: only the sanitized error code is echoed, never the
+  attacker-controlled `error_description` text. On a state match the
+  service exchanges the code at the token endpoint and calls userinfo
+  **through the `_http` transport seam** (never a bare socket, no new
+  dependency), then mints
   its own stateless HMAC-SHA256 session cookie (`HttpOnly`,
   `SameSite=Lax`, `Path=/`, `Secure` on https, 12 h TTL) and redirects to
   `/`.
-- `GET /logout` clears both cookies and redirects to `/`.
+- `GET /logout` clears both cookies and redirects to `/`. It is part of
+  the activated surface: while the switch is off there is no session to
+  clear, so `/logout` answers the same `503 not-activated` as every other
+  API path.
 - Every `/api` and `/download` route then requires the verified session
   cookie; a missing, forged, expired or wrong-secret cookie is `401`.
 
@@ -91,7 +98,9 @@ redirects to the authorize endpoint with `prompt=login` and `max_age=0`
 When that fresh round trip comes home, the callback records the step-up
 for the caller's own job, mints the one-time ticket and lands on
 `GET /download/<jobId>/consume?token=<ticket>`, which is single-use,
-user-bound and expiry-bound (see below).
+user-bound and expiry-bound (see below). The state carries its purpose:
+only a step-up state (`dl:<jobId>`) can finish a download, so a callback
+carrying a plain login state lands on `/` and mints no ticket.
 
 ## Scope
 
@@ -279,10 +288,13 @@ transport seam fires.
 The same check also drives the full login round trip against a MOCK IdP:
 every seam is poisoned first, then a fake `_http` answers discovery, token
 and userinfo, and the served HTTP layer runs the journey for real
-(authorize redirect with state/scope/redirect_uri, the tampered and missing
-state rejections, the session cookie the API accepts, the forged/expired/
+(authorize redirect with state/scope/redirect_uri, a FRESH state per
+`/login`, the tampered and missing state rejections, the IdP error
+redirect rejection without reflecting attacker text, the session cookie
+the API accepts, the forged/expired/
 wrong-secret cookie rejections, the 401-when-activated vs 503-when-inert
-posture, the identity-only manifest, the step-up plus single-use ticket,
+posture, the identity-only manifest, the step-up plus single-use ticket
+(including that a plain login state mints no ticket),
 and a captured request log that must not contain a code, a token, a cookie
 value or a secret). Four mutation teeth in
 `tests/00-static/check_mutations.py` keep the gate honest: one drops the

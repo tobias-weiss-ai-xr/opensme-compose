@@ -1974,11 +1974,13 @@ def make_handler(env=None, core=None):
 
     * NOT activated (the shipped default): only /healthz and the index
       answer 200, every other path answers 503 with the activation
-      reason, and no request can reach the core.
+      reason, and no request can reach the core (there is no session to
+      clear, so /logout answers 503 too).
     * activated (EXPORT_SELF_SERVICE_ENABLED on and every REQUIRED_ENV
       name set): /login starts the OIDC round trip (state cookie + 302 to
-      the authorize URL), /callback verifies the state, exchanges the
-      code, fetches userinfo and mints the session cookie, /logout clears
+      the authorize URL), /callback verifies the state, rejects an IdP
+      error redirect, exchanges the code, fetches userinfo and mints the
+      session cookie, /logout clears
       both cookies, and every /api and /download route requires a
       verified session cookie (401, never 503, once activated).
 
@@ -2065,13 +2067,6 @@ def make_handler(env=None, core=None):
                     else INDEX_TEXT
                 self._send(200, text, "text/plain; charset=utf-8")
                 return
-            if path == "/logout":
-                # always available and harmless: clears both cookies
-                self._redirect("/", cookies=(
-                    session_cookie_header(state["cfg"], "", max_age=0),
-                    clear_state_cookie(state["cfg"]),
-                ))
-                return
             if state["activated"] and self._activated_get(path):
                 return
             self._json(503, not_activated_body(state["env"]))
@@ -2101,6 +2096,15 @@ def make_handler(env=None, core=None):
             if path == "/callback":
                 self._callback(self._query())
                 return True
+            if path == "/logout":
+                # part of the activated surface: while the switch is off
+                # there is no session to clear, so /logout answers the
+                # same 503 not-activated as every other API path
+                self._redirect("/", cookies=(
+                    session_cookie_header(state["cfg"], "", max_age=0),
+                    clear_state_cookie(state["cfg"]),
+                ))
+                return True
             if path.startswith("/api/") or path.startswith("/download/"):
                 self._api("GET", path, self._query())
                 return True
@@ -2115,7 +2119,7 @@ def make_handler(env=None, core=None):
                 cookies=(state_cookie_header(state["cfg"], csrf),))
 
         def _callback(self, params):
-            """Finish the round trip: state, code, userinfo, session."""
+            """Finish the round trip: state, error/code, userinfo, session."""
             cfg = state["cfg"]
             core = state["core"]
             cookies = self._cookies()
@@ -2134,6 +2138,23 @@ def make_handler(env=None, core=None):
                 }, cookies=(clear_state_cookie(cfg),))
                 return
             code = str(params.get("code") or "")
+            denied = str(params.get("error") or "").strip()
+            if denied:
+                # The IdP redirected back with an error (access_denied and
+                # friends). Only the error CODE is echoed, never the free
+                # text (an attacker-controlled description must not be
+                # reflected into a response body), and no session is
+                # minted. The state was already verified above, so this is
+                # a genuine refused round trip, not a crafted callback.
+                self._json(400, {
+                    "error": "authorization refused",
+                    "detail": "the identity provider refused the login "
+                              "(%s); no session was minted"
+                              % (denied if re.fullmatch(
+                                  r"[a-z_][a-z0-9_.-]{0,63}", denied)
+                                  else "unspecified-error"),
+                }, cookies=(clear_state_cookie(cfg),))
+                return
             if not code:
                 self._json(400, {
                     "error": "missing code",
