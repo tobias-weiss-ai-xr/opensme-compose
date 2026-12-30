@@ -1,7 +1,7 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "id": "urn:uuid:885eac7c-2249-4d53-bbf8-2fe6c23b19d4",
-  "timestamp": "2026-12-29T23:28:21.447409+00:00",
+  "id": "urn:uuid:2fdd5966-1df1-4f76-8c8a-dcf6eb935ef0",
+  "timestamp": "2026-12-30T00:08:34.079385+00:00",
   "author": "openSME supply-chain gate",
   "statements": [
     {
@@ -13607,7 +13607,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "affected"
@@ -15005,7 +15005,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -32107,7 +32107,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "affected"
@@ -36012,7 +36012,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "affected"
@@ -66626,7 +66626,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -66670,7 +66670,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -76288,7 +76288,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -101537,7 +101537,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"

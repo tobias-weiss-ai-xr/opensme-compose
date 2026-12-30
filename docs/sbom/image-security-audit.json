@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T23:28:22.023249+00:00",
-  "inventory_digest": "4ca4d3a1b4c91c0f226f9b0f784f091e46a675a0b55f85700d3b6a69f921e250",
+  "generated_at": "2026-12-30T00:08:34.679362+00:00",
+  "inventory_digest": "8dee3e46fa2e95156273b08d388c6b3224aa561eeef37f489a4af14e8331c635",
   "summary": {
     "total_images": 74,
     "scanned": 72,
@@ -9,7 +9,7 @@
     "local_build_skipped": 2
   },
   "pinning": {
-    "digest_pinned": 8,
+    "digest_pinned": 72,
     "tagged": 55,
     "allowlisted": 15,
     "fail": 0
@@ -374,7 +374,7 @@
         "UNKNOWN": 2
       }
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0": {
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1": {
       "pin": "tagged",
       "pin_ok": true,
       "has_scan": true,

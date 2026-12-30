@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T23:28:21.447409+00:00",
-  "inventory_digest": "5b2027498a4b439c346785164844dc11c2c2305f527655c6630ddc34b07532a2",
+  "generated_at": "2026-12-30T00:08:34.079385+00:00",
+  "inventory_digest": "d0efa5a6d317767b6d5df4710fd2c3360e7651332577f285d8ac4ad208827d98",
   "inventory_scan_count": 74,
   "finding_count": 20064,
   "gate_findings": 3449,
@@ -167,7 +167,7 @@
       "MEDIUM": 21,
       "UNKNOWN": 2
     },
-    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0": {
+    "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1": {
       "HIGH": 5,
       "LOW": 4,
       "MEDIUM": 7
@@ -14045,7 +14045,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "affected"
@@ -15443,7 +15443,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -32545,7 +32545,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "affected"
@@ -36450,7 +36450,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "affected"
@@ -67064,7 +67064,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -67108,7 +67108,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -76726,7 +76726,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -101975,7 +101975,7 @@
       },
       "products": [
         {
-          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0"
+          "@id": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1"
         }
       ],
       "status": "under_investigation"
@@ -105418,7 +105418,7 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1",
       "vulnerability": "CVE-2025-47273",
       "package": "setuptools",
       "installed": "70.3.0",
@@ -112642,7 +112642,7 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1",
       "vulnerability": "CVE-2026-119586",
       "package": "sqlite-libs",
       "installed": "3.54.1-r0",
@@ -113922,7 +113922,7 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1",
       "vulnerability": "CVE-2026-124747",
       "package": "busybox",
       "installed": "1.38.0-r9",
@@ -113930,7 +113930,7 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1",
       "vulnerability": "CVE-2026-124747",
       "package": "busybox-binsh",
       "installed": "1.38.0-r9",
@@ -113938,7 +113938,7 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.0",
+      "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/export-service:0.1.1",
       "vulnerability": "CVE-2026-124747",
       "package": "ssl_client",
       "installed": "1.38.0-r9",
