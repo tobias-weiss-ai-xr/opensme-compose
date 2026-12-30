@@ -897,8 +897,7 @@ mod tests {
         };
         let alice_cloud = cloud_routes::scoped_cloud(&cfg, &alice)
             .expect("a configured cloud resolves a scoped client");
-        let bob_cloud =
-            cloud_routes::scoped_cloud(&cfg, &bob).expect("scoped client for bob");
+        let bob_cloud = cloud_routes::scoped_cloud(&cfg, &bob).expect("scoped client for bob");
         let alice_ns = cloud::bridge_namespace(&alice.sub);
         let bob_ns = cloud::bridge_namespace(&bob.sub);
         assert_ne!(alice_ns, bob_ns);

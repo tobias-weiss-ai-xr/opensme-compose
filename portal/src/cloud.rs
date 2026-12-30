@@ -1885,9 +1885,7 @@ mod tests {
         let scoped = base.scoped_to(&ns).unwrap();
         assert_eq!(
             scoped.dav_base,
-            format!(
-                "http://opensme-opencloud:9200/remote.php/dav/files/uploader/{ns}"
-            )
+            format!("http://opensme-opencloud:9200/remote.php/dav/files/uploader/{ns}")
         );
         assert_eq!(scoped.user, "uploader");
         assert_eq!(scoped.pass, "service-secret");
@@ -1932,7 +1930,9 @@ mod tests {
 
     #[test]
     fn bridge_shared_root_is_an_explicit_opt_in() {
-        let on = |v: &'static str| move |key: &str| (key == "CLOUD_BRIDGE_SHARED_ROOT").then(|| v.to_string());
+        let on = |v: &'static str| {
+            move |key: &str| (key == "CLOUD_BRIDGE_SHARED_ROOT").then(|| v.to_string())
+        };
         assert!(!bridge_shared_root(|_| None), "default is per-user");
         for v in ["1", "true", "TRUE", "yes", "on", " true "] {
             assert!(bridge_shared_root(on(v)), "{v:?} must enable legacy mode");

@@ -14,8 +14,8 @@ use std::sync::Arc;
 use crate::cloud;
 use crate::cloud_routes::cloud_dir_or_root;
 use crate::config::AppConfig;
-use crate::session;
 use crate::landing::html_escape;
+use crate::session;
 
 /// /files query: current directory (`path`, blank = dav root) plus the
 /// picker flag (`picker=1` → selection hands the URL back to the opener
