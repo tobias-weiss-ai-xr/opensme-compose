@@ -94,6 +94,39 @@ transitional baseline until per-CVE VEX triage lands. As of 2026-11-29 all
 owned images report 0 CRITICAL (dev-agent slims to docker-client, bases on
 nixpkgs 26.11; maintenance-bot on alpine:3.22/golang:1.25).
 
+## Strict-mode burn-down report
+
+`scripts/sbom_strict_report.py` is the planning half of the strict flip. It
+re-reads the same evidence the gate reads (`docs/sbom/artifacts/scan/*.trivy.json`
+plus `sbom-triage.json`, joined exactly the way `scripts/build_vex.py` joins
+them) and reports the CRITICAL/HIGH findings that still carry no `not_affected`
+disposition - precisely the debt that keeps `SBOM_BASELINE=0` from passing.
+
+```sh
+python3 scripts/sbom_strict_report.py          # readable summary
+python3 scripts/sbom_strict_report.py --json   # machine-readable plan
+python3 scripts/sbom_strict_report.py --list kernel-headers
+```
+
+`--json` emits `{gate_findings, by_package, by_image, tranches,
+recommended_tranches}`: the two maps rank the open debt by package and by
+image, and `tranches` ranks the classes that can be verified mechanically in
+bulk (kernel-header packages such as `linux-libc-dev`, Go stdlib findings that
+an image rebuild clears, distro packages with a published fixed version, and
+the upstream-unfixed pool), each with a count and a one-line rationale.
+`--list <tranche>` dumps the `(image, vulnerability, package, installed)` rows
+of one tranche, so a bulk triage entry set is derived from the scan artifacts
+instead of hand-typed.
+
+The report is stdlib-only, offline, and strictly read-only: it never writes to
+(or otherwise mutates) any evidence, and it exits 0 even with findings present,
+because the debt is its input, not its failure. It plans and never excuses
+anything - every finding it lists still needs a reviewed, reasoned
+`sbom-triage.json` entry before it leaves the gate counter. That discipline is
+enforced machine-side by `tests/00-static/check_sbom.py`: a `not_affected`
+entry must use an OpenVEX justification and carry a substantive note, and the
+kernel-header class must state the headers-only / host-kernel argument.
+
 ## Freshness and delta
 
 `scripts/check_sbom_freshness.py` rejects reports older than 24 hours and

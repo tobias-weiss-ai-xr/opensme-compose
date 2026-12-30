@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-30T00:08:34.079385+00:00",
+  "generated_at": "2026-12-30T08:21:28.700205+00:00",
   "inventory_digest": "d0efa5a6d317767b6d5df4710fd2c3360e7651332577f285d8ac4ad208827d98",
   "inventory_scan_count": 74,
   "finding_count": 20064,
-  "gate_findings": 3449,
+  "gate_findings": 3298,
   "severity_counts": {
     "CRITICAL": 93,
     "HIGH": 3389,
@@ -2189,7 +2189,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -2200,7 +2201,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6204,7 +6206,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6215,7 +6218,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6226,7 +6230,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6237,7 +6242,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6985,7 +6991,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -6996,7 +7003,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -7007,7 +7015,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -7018,7 +7027,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -9692,7 +9702,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -9703,7 +9714,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -9747,7 +9759,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -11045,7 +11058,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -11056,7 +11070,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -18320,7 +18335,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -18331,7 +18347,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43573,7 +43590,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43738,7 +43756,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43749,7 +43768,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -43848,7 +43868,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44068,7 +44089,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44079,7 +44101,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44123,7 +44146,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44200,7 +44224,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44376,7 +44401,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44431,7 +44457,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44464,7 +44491,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44530,7 +44558,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44750,7 +44779,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44959,7 +44989,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -44970,7 +45001,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45069,7 +45101,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45531,7 +45564,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45773,7 +45807,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45883,7 +45918,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45916,7 +45952,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -45993,7 +46030,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46114,7 +46152,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46147,7 +46186,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46235,7 +46275,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46257,7 +46298,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46400,7 +46442,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46510,7 +46553,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46543,7 +46587,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46631,7 +46676,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46642,7 +46688,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -46796,7 +46843,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -47346,7 +47394,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48116,7 +48165,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48127,7 +48177,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48160,7 +48211,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48226,7 +48278,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48303,7 +48356,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48501,7 +48555,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48589,7 +48644,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -48886,7 +48942,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49073,7 +49130,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49084,7 +49142,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49403,7 +49462,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49436,7 +49496,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49458,7 +49519,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49689,7 +49751,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49700,7 +49763,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49711,7 +49775,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49832,7 +49897,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49865,7 +49931,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49876,7 +49943,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -49920,7 +49988,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -51988,7 +52057,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52110,7 +52180,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -52969,7 +53040,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53013,7 +53085,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53024,7 +53097,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53189,7 +53263,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53200,7 +53275,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53266,7 +53342,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53288,7 +53365,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53299,7 +53377,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53420,7 +53499,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53431,7 +53511,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53563,7 +53644,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53607,7 +53689,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53629,7 +53712,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53640,7 +53724,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53662,7 +53747,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53761,7 +53847,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53772,7 +53859,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53805,7 +53893,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53816,7 +53905,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -53904,7 +53994,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54069,7 +54160,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54080,7 +54172,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54124,7 +54217,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54135,7 +54229,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54190,7 +54285,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54223,7 +54319,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54234,7 +54331,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54245,7 +54343,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54256,7 +54355,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54267,7 +54367,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54443,7 +54544,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54476,7 +54578,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54499,7 +54602,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54510,7 +54614,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54543,7 +54648,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54686,7 +54792,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -54730,7 +54837,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57359,7 +57467,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57568,7 +57677,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57744,7 +57854,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57865,7 +57976,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -57898,7 +58010,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58030,7 +58143,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58129,7 +58243,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58438,7 +58553,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58449,7 +58565,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58548,7 +58665,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58559,7 +58677,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58570,7 +58689,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58581,7 +58701,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58592,7 +58713,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58769,7 +58891,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58780,7 +58903,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58879,7 +59003,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58923,7 +59048,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -58934,7 +59060,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -59000,7 +59127,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -60254,7 +60382,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -60771,7 +60900,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -63620,7 +63750,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -63631,7 +63762,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -64885,7 +65017,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -64896,7 +65029,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -70778,7 +70912,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -70789,7 +70924,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -79559,7 +79695,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -79570,7 +79707,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -90901,7 +91039,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -90912,7 +91051,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -91121,7 +91261,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -91132,7 +91273,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -98700,7 +98842,8 @@
           "@id": "ghcr.io/open-webui/open-webui:v0.14.3"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -98711,7 +98854,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -99261,7 +99405,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -101065,7 +101210,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -101142,7 +101288,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -101219,7 +101366,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -101285,7 +101433,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -101318,7 +101467,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -101406,7 +101556,8 @@
           "@id": "sogo6-server:latest"
         }
       ],
-      "status": "affected"
+      "status": "not_affected",
+      "justification": "component_not_present"
     },
     {
       "vulnerability": {
@@ -105114,22 +105265,6 @@
       "severity": "CRITICAL"
     },
     {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2013-7445",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2013-7445",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
       "image": "operaton/operaton:2.2.2",
       "vulnerability": "CVE-2017-18640",
       "package": "org.yaml:snakeyaml",
@@ -105182,70 +105317,6 @@
       "vulnerability": "CVE-2019-16228",
       "package": "liblmdb0",
       "installed": "0.9.31-1+b2",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2019-19449",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2019-19449",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2019-19814",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2019-19814",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2021-3847",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2021-3847",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2021-3864",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2021-3864",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -105322,51 +105393,11 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2024-21803",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2024-21803",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2024-21963",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
       "image": "cryptpad/cryptpad:latest",
       "vulnerability": "CVE-2024-47554",
       "package": "commons-io:commons-io",
       "installed": "2.11.0",
       "fixed": "2.14.0",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2024-58015",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2024-58015",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
       "severity": "HIGH"
     },
     {
@@ -106318,22 +106349,6 @@
       "vulnerability": "CVE-2025-71436",
       "package": "libraptor2-0",
       "installed": "2.0.16-6",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-0004",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-0004",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -115322,422 +115337,6 @@
       "severity": "HIGH"
     },
     {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-138849",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-139082",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139082",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139093",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139114",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139115",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-139120",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139126",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139149",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139155",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139159",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139168",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139195",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139218",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139219",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139229",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139288",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139307",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139316",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139320",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139326",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139343",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139348",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139359",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139361",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139375",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139385",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139388",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139400",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139401",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139415",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139479",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139573",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139574",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139581",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139590",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139597",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139629",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139643",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139683",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-139706",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139706",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139735",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-139738",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139739",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139769",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139770",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139775",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139792",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-139795",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139795",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-139801",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
       "image": "ghcr.io/umami-software/umami:postgresql-latest",
       "vulnerability": "CVE-2026-139877",
       "package": "mysql2",
@@ -117138,22 +116737,6 @@
       "severity": "HIGH"
     },
     {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-142930",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-143400",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
       "image": "ghcr.io/tobias-weiss-ai-xr/opensme-compose/paperless-ngx:3.6.2-oidc",
       "vulnerability": "CVE-2026-143951",
       "package": "libdbus-1-3",
@@ -117391,302 +116974,6 @@
       "package": "transformers",
       "installed": "5.5.4",
       "fixed": "5.25.0",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-145989",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146023",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146025",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146101",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146115",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146151",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146163",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146167",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146212",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146214",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146253",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146267",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146271",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146272",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146275",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146288",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146289",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146294",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146295",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146303",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146325",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146326",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146330",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146331",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146336",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146339",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146340",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146341",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146342",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146343",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146366",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146370",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146372",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146373",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146376",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146390",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-146394",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
       "severity": "HIGH"
     },
     {
@@ -117966,182 +117253,6 @@
       "vulnerability": "CVE-2026-154740",
       "package": "libsqlite3-0",
       "installed": "3.46.1-7+deb13u2",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-156717",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-156739",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-156755",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157363",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157367",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157382",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157400",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157440",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157441",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157451",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157452",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157453",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157454",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157455",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157480",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157481",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157490",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157494",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157495",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157503",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157637",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-157697",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -118646,22 +117757,6 @@
       "vulnerability": "CVE-2026-19553",
       "package": "python3.13-minimal",
       "installed": "3.13.5-2+deb13u5",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-23102",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-23102",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -119478,22 +118573,6 @@
       "vulnerability": "CVE-2026-29036",
       "package": "libcjson1",
       "installed": "1.7.18-3.1+deb13u1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-31568",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-31568",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -121766,22 +120845,6 @@
       "vulnerability": "CVE-2026-45831",
       "package": "chromadb",
       "installed": "1.5.9",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-46279",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-46279",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -124462,22 +123525,6 @@
       "vulnerability": "CVE-2026-71200",
       "package": "libkrb5support0",
       "installed": "1.20.1-2+deb12u5",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-72042",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-72042",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
       "fixed": "",
       "severity": "HIGH"
     },
@@ -130891,38 +129938,6 @@
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-89675",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-89675",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-90315",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-90315",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
       "vulnerability": "CVE-2026-91094",
       "package": "dpkg",
       "installed": "1.22.22",
@@ -132051,82 +131066,10 @@
     },
     {
       "image": "ghcr.io/open-webui/open-webui:v0.14.3",
-      "vulnerability": "CVE-2026-98118",
-      "package": "linux-libc-dev",
-      "installed": "6.12.122-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-98118",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-98364",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "ghcr.io/open-webui/open-webui:v0.14.3",
       "vulnerability": "CVE-2026-9856",
       "package": "transformers",
       "installed": "5.5.4",
       "fixed": "5.10.0",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-99679",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-99709",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-99748",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-99809",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-99812",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
-      "severity": "HIGH"
-    },
-    {
-      "image": "sogo6-server:latest",
-      "vulnerability": "CVE-2026-99821",
-      "package": "linux-libc-dev",
-      "installed": "6.12.118-1",
-      "fixed": "",
       "severity": "HIGH"
     },
     {
