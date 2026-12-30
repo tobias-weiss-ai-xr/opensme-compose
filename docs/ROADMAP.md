@@ -76,9 +76,15 @@ Status and direction of the openSME Compose distribution.
   `portal-users/<hash-of-session-sub>` (opaque, lazily created, shared root
   only behind the loud `CLOUD_BRIDGE_SHARED_ROOT` migration flag), which is
   pinned by `tests/00-static/check_cloud_bridge.py` plus mutation teeth.
-  **Remaining follow-up (account level):** act-as-user access via Zitadel
-  token exchange (the intercom-broker pattern), which removes the shared
-  credential entirely — see `docs/opencloud.md` §2.1a.
+  **Account-level follow-up, designed:** act-as-user access via Zitadel
+  token exchange (the intercom-broker pattern) removes the shared service
+  account from the portal cloud bridge entirely. Design:
+  [docs/superpowers/specs/2026-12-30-act-as-user-cloud-access-design.md](superpowers/specs/2026-12-30-act-as-user-cloud-access-design.md):
+  a server-side, sealed session store in Redis, per-request bearer tokens
+  minted by RFC 8693 token exchange for the OpenCloud project audience,
+  user-owned OCS shares, a documented namespace-to-drive backfill, and the
+  shared account kept as a loudly-warned fallback behind
+  `CLOUD_BRIDGE_AUTH_MODE` (see also `docs/opencloud.md` §2.1a).
 
 ## Backlog / ideas
 
