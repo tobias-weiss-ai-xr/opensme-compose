@@ -1145,6 +1145,19 @@ MUTATIONS = [
               "check_export_service.py must go red",
     },
     {
+        "name": "ci-stack-jobs-concurrency-group-dropped",
+        "file": ".github/workflows/mailcow.yml",
+        "old": "    concurrency:\n      group: docker-e2e-${{ github.ref }}\n      cancel-in-progress: false\n",
+        "new": "",
+        "check": "tests/00-static/check_ci_concurrency.py",
+        "why": "the mailcow and mail-profile/e2e journeys each boot a Compose "
+              "stack whose edge Traefik publishes host :443; hosted runners "
+              "sometimes run two of them on the same VM and the loser dies "
+              "with 'address already in use'. The shared concurrency group is "
+              "what serializes them, so dropping it must turn "
+              "check_ci_concurrency.py red",
+    },
+    {
         "name": "cloud-bridge-shared-root-restored",
         "file": "portal/src/cloud_routes.rs",
         "old": "    if cloud::bridge_shared_root(|key| std::env::var(key).ok()) {\n        return Some(base.clone());\n    }",

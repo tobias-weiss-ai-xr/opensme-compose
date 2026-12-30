@@ -61,6 +61,7 @@ LAYERS = {
             ("BPMN compensation for AI tasks", "tests/00-static/check_bpmn_compensation.py"),
             ("Backup/restore contract", "tests/00-static/check_backup_restore.py"),
             ("Mail backend switch (XOR)", "tests/00-static/check_mail_backend.py"),
+            ("CI host-port concurrency", "tests/00-static/check_ci_concurrency.py"),
             ("Portal function catalog (tiles)", "tests/00-static/check_tiles.py"),
             ("Portal component bridge (intercom)", "tests/00-static/check_bridge.py"),
             ("Portal cloud-file bridge (contract)", "tests/00-static/check_cloud_bridge.py"),

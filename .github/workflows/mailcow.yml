@@ -24,6 +24,12 @@ jobs:
     name: mailcow — delivery round trip
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    # Shared with the mail-profile job in ci.yml: both boot a full Compose
+    # stack whose edge Traefik publishes host :443, so they must never share a
+    # hosted runner at the same time (port-bind collisions, 2026-12-30).
+    concurrency:
+      group: docker-e2e-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - name: Checkout (with mailcow submodule)
         uses: actions/checkout@v7
