@@ -263,13 +263,6 @@ jobs:
   e2e:
     name: E2E — SSO flows (demo stack)
     runs-on: ubuntu-latest
-    # Same host-port constraint as the mail-profile job below: this journey
-    # boots the demo stack, whose edge Traefik publishes host :443. Every
-    # stack-booting job shares ONE concurrency group so a runner that packs
-    # two of them onto one VM cannot produce "address already in use".
-    concurrency:
-      group: docker-e2e-${{ github.ref }}
-      cancel-in-progress: false
     # 40m was tight and got hit on a slow day (CI 2026-11-30: portability
     # journey cancelled at ~40m with every completed journey green) — the
     # job boots a full multi-service demo stack; give it headroom.
@@ -335,6 +328,28 @@ jobs:
             echo "::warning::DOCKERHUB_USERNAME or DOCKERHUB_TOKEN not configured — Docker Hub pulls will use the unauthenticated (lower) rate limit"
           fi
 
+      - name: Free host :443 from leftovers
+        # The stack boots an edge Traefik that publishes host :443. A runner
+        # reused from an earlier job can still have containers holding that
+        # port (and a stale Traefik router behind them), so booting dies with
+        # "failed to bind host port 0.0.0.0:443/tcp: address already in use"
+        # and, when the leftover Traefik wins the port, our own routers are
+        # dropped with "middleware hsts@file does not exist" (2026-12-30).
+        # Clear the port BEFORE booting and fail loudly if it cannot be.
+        run: |
+          set -u
+          ids=$(docker ps -q --filter publish=443 || true)
+          if [ -n "$ids" ]; then
+            echo "::warning::containers already publishing :443 on this runner:"
+            docker ps --filter publish=443 --format '{{.Names}} {{.Image}}' || true
+            docker rm -f $ids || true
+            sleep 3
+          fi
+          if ss -ltn 2>/dev/null | grep -q ':443 '; then
+            echo "::error:::443 is still bound after cleanup"
+            ss -ltnp 2>/dev/null | grep ':443 ' || true
+            exit 1
+          fi
       - name: Boot demo stack (generates .env with random passwords)
         env:
           EVENTS_ENABLED: "1"
@@ -491,21 +506,21 @@ jobs:
       - name: Run restore drill (backup → destroy → restore → verify)
         run: bash scripts/ci-e2e-step.sh python3 tests/05-e2e/restore_drill.py opensme.local
 
+      - name: Teardown
+        # Leaving the demo stack up keeps host :443 bound on a reused runner,
+        # which makes the NEXT stack-booting job die with "address already in
+        # use" (2026-12-30). Always tear down, pass or fail.
+        if: always()
+        run: |
+          docker compose \
+            -f docker-compose.yml -f idm/zitadel.yml \
+            -f opencloud/opencloud.yml -f profiles/demo.dev.yml \
+            --profile standalone down -v || true
+
   mail:
     name: E2E — mail profile (Stalwart + SOGo webmail)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Both heavyweight Docker-stack journeys (this one and the mailcow run in
-    # mailcow.yml) publish host :443 for their edge Traefik. Hosted runners
-    # occasionally place two jobs on the same VM, and the loser dies with
-    # "failed to bind host port 0.0.0.0:443/tcp: address already in use" (seen
-    # 2026-12-30 on three consecutive runs, plus a "hsts@file does not exist"
-    # router storm when the OTHER stack's Traefik won the port). A shared
-    # concurrency group serializes the two jobs across workflows; in-workflow
-    # `cancel-in-progress` still governs superseded pushes.
-    concurrency:
-      group: docker-e2e-${{ github.ref }}
-      cancel-in-progress: false
     # The demo stack boots no mail service on purpose (scripts/demo.sh skips
     # Stalwart and SOGo: too heavy for a two-minute evaluation), which left the
     # webmail page contract with no CI coverage at all. This job pays for the
@@ -533,6 +548,28 @@ jobs:
           chmod +x idm/zitadel/busybox
           file idm/zitadel/busybox | grep -q static || { echo "::error::busybox is not static"; exit 1; }
 
+      - name: Free host :443 from leftovers
+        # The stack boots an edge Traefik that publishes host :443. A runner
+        # reused from an earlier job can still have containers holding that
+        # port (and a stale Traefik router behind them), so booting dies with
+        # "failed to bind host port 0.0.0.0:443/tcp: address already in use"
+        # and, when the leftover Traefik wins the port, our own routers are
+        # dropped with "middleware hsts@file does not exist" (2026-12-30).
+        # Clear the port BEFORE booting and fail loudly if it cannot be.
+        run: |
+          set -u
+          ids=$(docker ps -q --filter publish=443 || true)
+          if [ -n "$ids" ]; then
+            echo "::warning::containers already publishing :443 on this runner:"
+            docker ps --filter publish=443 --format '{{.Names}} {{.Image}}' || true
+            docker rm -f $ids || true
+            sleep 3
+          fi
+          if ss -ltn 2>/dev/null | grep -q ':443 '; then
+            echo "::error:::443 is still bound after cleanup"
+            ss -ltnp 2>/dev/null | grep ':443 ' || true
+            exit 1
+          fi
       - name: Boot demo stack (generates .env with random passwords)
         run: bash scripts/ci-boot-demo.sh
 

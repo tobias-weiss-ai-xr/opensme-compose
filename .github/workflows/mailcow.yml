@@ -24,12 +24,6 @@ jobs:
     name: mailcow — delivery round trip
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    # Shared with the mail-profile job in ci.yml: both boot a full Compose
-    # stack whose edge Traefik publishes host :443, so they must never share a
-    # hosted runner at the same time (port-bind collisions, 2026-12-30).
-    concurrency:
-      group: docker-e2e-${{ github.ref }}
-      cancel-in-progress: false
     steps:
       - name: Checkout (with mailcow submodule)
         uses: actions/checkout@v7
@@ -54,6 +48,28 @@ jobs:
           docker rm "$cid" >/dev/null
           chmod +x idm/zitadel/busybox
 
+      - name: Free host :443 from leftovers
+        # The stack boots an edge Traefik that publishes host :443. A runner
+        # reused from an earlier job can still have containers holding that
+        # port (and a stale Traefik router behind them), so booting dies with
+        # "failed to bind host port 0.0.0.0:443/tcp: address already in use"
+        # and, when the leftover Traefik wins the port, our own routers are
+        # dropped with "middleware hsts@file does not exist" (2026-12-30).
+        # Clear the port BEFORE booting and fail loudly if it cannot be.
+        run: |
+          set -u
+          ids=$(docker ps -q --filter publish=443 || true)
+          if [ -n "$ids" ]; then
+            echo "::warning::containers already publishing :443 on this runner:"
+            docker ps --filter publish=443 --format '{{.Names}} {{.Image}}' || true
+            docker rm -f $ids || true
+            sleep 3
+          fi
+          if ss -ltn 2>/dev/null | grep -q ':443 '; then
+            echo "::error:::443 is still bound after cleanup"
+            ss -ltnp 2>/dev/null | grep ':443 ' || true
+            exit 1
+          fi
       - name: Boot demo stack (generates .env with random passwords)
         run: bash scripts/ci-boot-demo.sh
 

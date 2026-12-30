@@ -1145,17 +1145,18 @@ MUTATIONS = [
               "check_export_service.py must go red",
     },
     {
-        "name": "ci-stack-jobs-concurrency-group-dropped",
+        "name": "ci-host-port-preflight-softened",
         "file": ".github/workflows/mailcow.yml",
-        "old": "    concurrency:\n      group: docker-e2e-${{ github.ref }}\n      cancel-in-progress: false\n",
-        "new": "",
-        "check": "tests/00-static/check_ci_concurrency.py",
-        "why": "the mailcow and mail-profile/e2e journeys each boot a Compose "
-              "stack whose edge Traefik publishes host :443; hosted runners "
-              "sometimes run two of them on the same VM and the loser dies "
-              "with 'address already in use'. The shared concurrency group is "
-              "what serializes them, so dropping it must turn "
-              "check_ci_concurrency.py red",
+        "old": "            echo \"::error:::443 is still bound after cleanup\"\n            ss -ltnp 2>/dev/null | grep ':443 ' || true\n            exit 1\n",
+        "new": "            echo \"::warning:::443 still bound; hoping the boot wins the race\"\n",
+        "check": "tests/00-static/check_ci_host_ports.py",
+        "why": "every CI job that boots a Compose stack publishes host :443 "
+              "for its edge Traefik; a leftover stack from an earlier job on "
+              "the same runner makes the boot die with 'address already in "
+              "use' (or drops the new routers with 'hsts@file does not "
+              "exist'). The pre-flight must also FAIL when the port cannot "
+              "be freed: a silent continue only moves the collision into "
+              "the boot, so softening it must turn check_ci_host_ports.py red",
     },
     {
         "name": "cloud-bridge-shared-root-restored",
