@@ -29,7 +29,7 @@
 # Either way the runtime stage below is the SAME minimal alpine.
 
 # ── build stage: static musl binary ──────────────────────────
-FROM rust:1.97-alpine AS build
+FROM rust:1.100-alpine AS build
 RUN apk add --no-cache musl-dev
 WORKDIR /build
 COPY Cargo.toml ./
