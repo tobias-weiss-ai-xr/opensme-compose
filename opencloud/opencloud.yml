@@ -233,6 +233,23 @@ services:
     networks:
       opensme-net:
         ipv4_address: 172.19.0.17
+        # Netns-owner aliases (ALI-01): the three World-Office passengers
+        # below attach via network_mode: "service:opencloud" and get NO
+        # automatic DNS names — Docker registers no endpoint for a
+        # container-mode service — so their service names must live HERE
+        # (R3 of tests/00-static/check_netns_discipline.py, sogo6/redis
+        # class). All three resolve to this endpoint (172.19.0.17), which
+        # is the ONE namespace the trio listens in: 9300/9301
+        # collaboration, 8080 docserver, 8004 co-authoring — so a consumer
+        # dialing the service name reaches the right port. Dialed today:
+        # worldoffice-collaboration (opencloud's WOPI callback
+        # COLLABORATION_WOPI_SRC + the docserver's WOPI_HOST_URL);
+        # docserver/coauthoring are served via the public traefik origin
+        # but stay resolvable for same-stack consumers.
+        aliases:
+          - worldoffice-collaboration
+          - worldoffice-docserver
+          - worldoffice-coauthoring
     labels:
       - "traefik.enable=true"
       - "com.centurylinklabs.watchtower.enable=false"
@@ -317,7 +334,7 @@ services:
     # no endpoint for them — verified locally on 29.10.2, and
     # tests/00-static/check_netns_discipline.py R3): the trio's service
     # names must live as aliases on opencloud's opensme-net endpoint
-    # (owner-side edit, tracked separately).
+    # (owner-side edit, shipped in ALI-01).
     network_mode: "service:opencloud"
     environment:
       COLLABORATION_GRPC_ADDR: 0.0.0.0:9301
