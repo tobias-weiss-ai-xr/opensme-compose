@@ -12,6 +12,9 @@ Subcommands:
   svc <path> <service>             compose service must exist
        [--env KEY[=SUBSTR]] ...    service.environment has KEY (value contains
                                    SUBSTR when given; boolean-style values ok)
+       [--key-value KEY=SUBSTR] ... service top-level key KEY has a scalar
+                                   value that contains SUBSTR (substring
+                                   match, e.g. network_mode=service:stalwart)
        [--requires key,key]        service has these top-level keys
        [--absent key,key]          service must NOT have these keys
 Exit 0 = gate passed; exit 2 with a reason = gate failed.
@@ -40,11 +43,14 @@ def read_text(path: str) -> str:
 
 
 def pop_kv(args):
-    envs, requires, absent = [], [], []
+    envs, keyvals, requires, absent = [], [], [], []
     i = 0
     while i < len(args):
         if args[i] == "--env":
             envs.append(args[i + 1])
+            i += 2
+        elif args[i] == "--key-value":
+            keyvals.append(args[i + 1])
             i += 2
         elif args[i] == "--requires":
             requires = args[i + 1].split(",")
@@ -54,7 +60,7 @@ def pop_kv(args):
             i += 2
         else:
             i += 1
-    return envs, requires, absent
+    return envs, keyvals, requires, absent
 
 
 def main(argv):
@@ -84,7 +90,7 @@ def main(argv):
         svc = services.get(argv[3])
         if svc is None:
             fail(f"{path}: service '{argv[3]}' missing (have: {sorted(services)})")
-        envs, requires, absent = pop_kv(argv[4:])
+        envs, keyvals, requires, absent = pop_kv(argv[4:])
         env = svc.get("environment") or {}
         for req in requires:
             if req not in svc:
@@ -103,6 +109,18 @@ def main(argv):
                 fail(f"{path}: service '{argv[3]}' env missing '{key}'")
             if sub and sub not in str(val):
                 fail(f"{path}: service '{argv[3]}' env {key}={val!r} "
+                     f"does not contain {sub!r}")
+        for spec in keyvals:
+            key, _, sub = spec.partition("=")
+            val = svc.get(key)
+            if val is None:
+                fail(f"{path}: service '{argv[3]}' missing key '{key}' "
+                     f"(wanted value containing {sub!r})")
+            if not isinstance(val, (str, int, float, bool)):
+                fail(f"{path}: service '{argv[3]}' key '{key}' is not a "
+                     f"scalar value: {val!r}")
+            if sub and sub not in str(val):
+                fail(f"{path}: service '{argv[3]}' key '{key}'={val!r} "
                      f"does not contain {sub!r}")
         print(f"gate ok: {path} service '{argv[3]}' shape verified")
         return 0
