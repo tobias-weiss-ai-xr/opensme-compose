@@ -10,14 +10,23 @@ services:
     image: redis:alpine
     container_name: opensme-sogo6-redis
     restart: unless-stopped
-    # netns reduction (2026-12-09): shares sogo6-server's namespace — its only
-    # consumer is the server itself; Docker registers this container's names as
-    # aliases on the owner endpoint, so SOGO_P_REDIS_URL keeps resolving.
-    network_mode: "service:sogo6-server"
+    # Netns merge (2026-12-15, BND-04): the two mail planes now share ONE
+    # namespace — this is a passenger of STALWART (was: sogo6-server, which
+    # used to own a namespace of its own). Redis listens on the shared
+    # loopback :6379 and the server dials 127.0.0.1:6379: container-mode
+    # passengers get NO DNS names of their own (verified against Docker 29 /
+    # compose v5: the embedded DNS NXDOMAINs the passenger name from the
+    # owner's sandbox AND from third containers), and the alias list that
+    # used to make "opensme-sogo6-redis" resolvable lived on sogo6-server's
+    # own endpoint — gone with the merge. Stalwart's ports (25/143/465/587/
+    # 993/8080) do not collide with the sogo6 set (3000/5000/5432/6379).
+    network_mode: "service:stalwart"
     # Restart discipline: passengers are only networked while the OWNER netns
     # exists — declare the owner so a group `compose up` restarts in order
     # (owner-only recreation strands passengers in an orphaned netns).
     depends_on:
+      stalwart:
+        condition: service_started
       sogo6-server:
         condition: service_started
     volumes:
@@ -40,10 +49,13 @@ services:
     volumes:
       - sogo6-postgres-data:/var/lib/postgresql/data
       - ./sogo6-users-init.sql:/docker-entrypoint-initdb.d/10-users.sql:ro
-    # netns reduction (2026-12-09): passenger of sogo6-server (see sogo6-redis).
-    # SOGO_P_DB_* hostnames resolve via the owner endpoint's aliases.
-    network_mode: "service:sogo6-server"
+    # Netns merge (2026-12-15, BND-04): passenger of STALWART (was:
+    # sogo6-server; see sogo6-redis). Postgres listens on the shared loopback
+    # :5432 and the server dials 127.0.0.1 — passengers carry no DNS names.
+    network_mode: "service:stalwart"
     depends_on:
+      stalwart:
+        condition: service_started
       sogo6-server:
         condition: service_started
     healthcheck:
@@ -62,38 +74,53 @@ services:
     # blocks the sogo6-ui dependency chain. Same class as the zitadel pin.
     user: "1001"
     restart: unless-stopped
-    # OIDC RP (ModuleOIDC) and the external-calendar IcsFetcher both resolve
-    # public hostnames via Docker DNS, which returns stale bridge aliases for
-    # them; the IcsFetcher additionally rejects private IPs (SSRF guard), so
-    # both hosts are pinned to host-gateway (= docker0, where Traefik
-    # publishes 443). Same pattern as camunda/stalwart/notes backends.
-    # Only the IdP is pinned to host-gateway. The calendar host must resolve
-    # to the PUBLIC IP: the external-calendar IcsFetcher rejects private
-    # ranges as SSRF, so the edge CalDAV URL is reached via NAT hairpin.
-    extra_hosts:
-      # IDP_HOST_GATEWAY: what the IdP hostname resolves to inside the
-      # container. Defaults to Docker's "host-gateway" (docker0 IP). On hosts
-      # where docker0 is DOWN (no service on the default bridge) Docker 29
-      # writes "invalid IP" into /etc/hosts instead — the pin silently stops
-      # working and DNS falls through to the opensme-net alias (Zitadel's
-      # plain 8080, no TLS) -> "Failed to build OIDC auth URL". Set it to the
-      # docker0 address explicitly there (IDP_HOST_GATEWAY=<docker0 address>).
-      # Hostname = ZITADEL_DOMAIN — the host SOGO_D_OPENID_CONFIG_URL points to
-      # (never a literal: .env.example ships a different ZITADEL_DOMAIN).
-      - "${ZITADEL_DOMAIN:?ZITADEL_DOMAIN must be set in .env}:${IDP_HOST_GATEWAY:-host-gateway}"
+    # Netns merge (2026-12-15, BND-04): sogo6-server USED to own the mail-plane
+    # namespace (ui/redis/postgres were its passengers). The two mail planes
+    # merged into ONE — sogo6-server is now a PASSENGER of stalwart
+    # (mail/stalwart.yml), same compose project and invocation. Passenger
+    # discipline (R1-R4 of the netns campaign, each rule a live incident):
+    #   - NO networks:/ports: here — a container-mode service has none; the
+    #     mail ports are published by the OWNER (stalwart) and the sogo6 set
+    #     listens on free ports of the shared loopback (3000/5000/5432/6379
+    #     vs stalwart's 25/143/465/587/993/8080 — no overlap).
+    #   - NO extra_hosts: either — the daemon REJECTS the create ("conflicting
+    #     options: custom host-to-IP mapping and the network mode"). The IdP
+    #     host-gateway pin is INHERITED instead: a passenger shares the
+    #     owner's /etc/hosts (verified live: the passenger sees the owner's
+    #     add-host entries), and stalwart already pins
+    #     ${ZITADEL_DOMAIN}:host-gateway — docker0, where the edge publishes
+    #     443, exactly what the OIDC RP (ModuleOIDC) needs. Hosts with docker0
+    #     down must override the pin on STALWART (mail/stalwart.yml), the old
+    #     IDP_HOST_GATEWAY knob no longer reaches this container.
+    #   - hostname references that resolved through sogo6-server's (deleted)
+    #     endpoint alias list are gone: redis/postgres/the server itself are
+    #     now dialed over the shared loopback (SOGO_P_REDIS_URL,
+    #     SOGO_P_DB_HOST, sogo6-ui's API_PROXY_TARGET). "stalwart" itself
+    #     still resolves (the owner's own endpoint name — verified), so the
+    #     SMTP/IMAP host env stays as-is.
+    network_mode: "service:stalwart"
+    # Restart discipline: only networked while the OWNER netns exists — a
+    # stalwart recreate must be followed by an up -d of the sogo6 set (see
+    # the sogo6-redis note; depends_on orders a group `compose up`).
+    depends_on:
+      stalwart:
+        condition: service_started
     environment:
       TZ: ${TZ:-Europe/Berlin}
       FLASK_ENV: production
       SOGO_P_PUBLIC_BASE_URL: ${SOGO6_PUBLIC_URL:-https://webmail.home.opensme.graphwiz.ai}
-      # REQUIRED: Redis
-      SOGO_P_REDIS_URL: redis://opensme-sogo6-redis:6379/0
+      # REQUIRED: Redis — 127.0.0.1 because redis is a passenger of the SAME
+      # (stalwart-owned) netns: "opensme-sogo6-redis" had no DNS name after
+      # the BND-04 merge (the alias lived on sogo6-server's own endpoint).
+      SOGO_P_REDIS_URL: redis://127.0.0.1:6379/0
       SOGO_P_REDIS_RESP_3: "true"
       # REQUIRED: Secrets (32 chars each)
       SOGO_P_VOUCHER_SECRET: ${SOGO_P_VOUCHER_SECRET:-0123456789abcdef0123456789abcdef}
       SOGO_AES_ENC_KEY: ${SOGO_AES_ENC_KEY:-0123456789abcdef0123456789abcdef}
-      # Database (PostgreSQL)
+      # Database (PostgreSQL) — same-netns passenger, dialed over the shared
+      # loopback (see SOGO_P_REDIS_URL).
       SOGO_P_DB_TYPE: PostgreSQL
-      SOGO_P_DB_HOST: opensme-sogo6-postgres
+      SOGO_P_DB_HOST: 127.0.0.1
       SOGO_P_DB_PORT: "5432"
       SOGO_P_DB_USER: sogo
       SOGO_P_DB_PASS: ${SOGO_DB_PASSWORD:?SOGO_DB_PASSWORD must be set in .env}
@@ -133,20 +160,15 @@ services:
       SOGO_MAIL_SMTP_PORT: "587"
       # Agent (optional)
       SOGO_P_AGENT_WORKER_CONCURRENCY: "2"
-    networks:
-      opensme-net:
-        # netns reduction (2026-12-09): sogo6-ui/redis/postgres are passengers
-        # of this netns; passengers get NO DNS names of their own, so the
-        # owner endpoint must carry every hostname consumers use (the proven
-        # invoiceninja/postgres pattern — Docker does NOT auto-alias
-        # container: passengers).
-        aliases:
-          - opensme-sogo6-ui
-          - sogo6-ui
-          - opensme-sogo6-redis
-          - sogo6-redis
-          - opensme-sogo6-postgres
-          - sogo6-postgres
+    # NO networks: key — a container-mode passenger has no network of its own
+    # (see the netns-merge note above). The alias list that used to live here
+    # (opensme-sogo6-ui/-redis/-postgres + bare names) is what made those
+    # hostnames resolvable on opensme-net; with the merge the sogo6 set is
+    # only reachable (a) inside the shared netns via 127.0.0.1 and (b) from
+    # opensme-net via STALWART's endpoint — consumers that dialed
+    # opensme-sogo6-server:5000 from outside the netns must be repinned at
+    # opensme-stalwart:5000 (intercom-broker INTERCOM_BROKER_SOGO6_URL, the
+    # fleet traefik file-provider stand-in for :3000).
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
     healthcheck:
@@ -160,14 +182,22 @@ services:
     image: sogo6-ui:latest
     container_name: opensme-sogo6-ui
     restart: unless-stopped
-    # netns reduction (2026-12-09): passenger of sogo6-server. UI listens
-    # :3000 (server :5000 — no collision). The fleet traefik route is the
-    # FILE-provider stand-in; its repin targets were re-pointed at
-    # opensme-sogo6-server (the netns owner) so the :3000 upstream follows
-    # the merged namespace. Traefik labels stay (harmless: docker provider
-    # ignores this container; file provider owns the route).
-    network_mode: "service:sogo6-server"
+    # Netns merge (2026-12-15, BND-04): passenger of STALWART (was:
+    # sogo6-server, the previous namespace owner). UI listens :3000, the
+    # server :5000, postgres :5432, redis :6379 — no collision with
+    # stalwart's 25/143/465/587/993/8080 inside the ONE namespace.
+    # API_PROXY_TARGET dials the server over the shared loopback
+    # (127.0.0.1:5000): "opensme-sogo6-server" had no DNS name after the
+    # merge — passengers get none and the alias lived on that container's
+    # own endpoint. The fleet traefik route is the FILE-provider stand-in;
+    # its :3000 upstream must now be repinned at opensme-stalwart (the
+    # netns OWNER) so the route follows the merged namespace. Traefik
+    # labels stay (harmless: the docker provider ignores this container —
+    # it has no network; the file provider owns the route).
+    network_mode: "service:stalwart"
     depends_on:
+      stalwart:
+        condition: service_started
       sogo6-server:
         condition: service_healthy
     environment:
@@ -176,8 +206,10 @@ services:
       # the browser gets a doubled path on an unresolvable host).
       NEXT_PUBLIC_API_BASE_URL: ${SOGO6_PUBLIC_URL:-https://webmail.home.opensme.graphwiz.ai}
       # Internal backend the server-side /api proxy + SSE routes forward to
-      # (bare origin + /api; appended with the request path).
-      API_PROXY_TARGET: http://opensme-sogo6-server:5000/api
+      # (bare origin + /api; appended with the request path). 127.0.0.1: the
+      # server is co-located in the SAME (stalwart-owned) netns and its
+      # container name no longer resolves (BND-04 merge).
+      API_PROXY_TARGET: http://127.0.0.1:5000/api
       NEXT_PUBLIC_ADMIN_DOMAINS: ${OPENSME_DOMAIN:-opensme.graphwiz.ai}
       SSE_ENABLED: "true"
       # SSO-only deployment (R14): the login form zod-validates its input as
