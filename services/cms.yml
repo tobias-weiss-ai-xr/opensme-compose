@@ -163,6 +163,14 @@ services:
     # exist before a passenger can join its namespace; recreate the pair
     # as a GROUP (`up -d --force-recreate cms cms-rest`), a lone owner
     # recreate would strand the passenger on a dead netns.
+    # SCOPE: the bundle covers the cms profile ONLY. `store`
+    # (services/store.yml, profile `store`) must stay OUT of this netns:
+    # a `network_mode: "service:cms"` there makes compose reject the
+    # whole project on `--profile store up` ("service store depends on
+    # undefined service cms" — a profile-gated owner is not started when
+    # its profile is inactive; reproduced 2026-12-28), and store's
+    # traefik labels pin `traefik.docker.network=opensme-net`, which a
+    # passenger (no network attachment of its own) cannot honor.
     network_mode: "service:cms"
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
