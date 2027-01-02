@@ -115,7 +115,18 @@ services:
       retries: 3
       start_period: 30s
     networks:
-      - opensme-net
+      opensme-net:
+        # netns bundle (BND-03): cms-rest is a passenger of THIS netns
+        # (network_mode: service:cms), and Docker registers NO DNS name
+        # for passengers (verified live: compose v5 / engine 29 — a
+        # foreign container cannot resolve the passenger's service or
+        # container name). The owner endpoint therefore carries the
+        # passenger's names, so every consumer keeps working unchanged:
+        # the storefront (services/web.yml REST_URL) and the e2e sidecar
+        # both dial http://cms-rest:8080 on opensme-net.
+        aliases:
+          - cms
+          - cms-rest
     deploy:
       resources:
         limits:
@@ -128,7 +139,8 @@ services:
   # ── crap-rest: JSON gateway in front of the CMS gRPC API ──────────
   # The storefront (services/web.yml) consumes content as JSON via a
   # dedicated read-only CMS login — no gRPC codegen in the web tier.
-  # INTERNAL ONLY: no traefik labels, reachable solely on opensme-net.
+  # INTERNAL ONLY: no traefik labels, reachable solely on opensme-net
+  # (through the shared cms namespace — the owner carries the alias).
   # Version-locked to the cms binary (same upstream, same alpha train).
   cms-rest:
     <<: *service-defaults
@@ -139,6 +151,19 @@ services:
     depends_on:
       - cms
     command: ["-g", "http://cms:50051"]
+    # netns bundle (BND-03): passenger of the cms netns — one namespace
+    # for the whole cms profile instead of two (OpenVZ numiptent
+    # discipline, same proven pattern as postgres/invoiceninja-web/
+    # notes-backend/umami). Port-wise collision-free: cms listens 3000 +
+    # 50051, cms-rest 8080, and the healthcheck probes 127.0.0.1:8080 in
+    # the shared netns. No `networks:` key here (illegal alongside
+    # network_mode): cms owns the network attachment and carries the
+    # `cms-rest` alias for the name on opensme-net (see cms.networks).
+    # `depends_on: [cms]` already pins the start order — the owner must
+    # exist before a passenger can join its namespace; recreate the pair
+    # as a GROUP (`up -d --force-recreate cms cms-rest`), a lone owner
+    # recreate would strand the passenger on a dead netns.
+    network_mode: "service:cms"
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
     healthcheck:
@@ -148,8 +173,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 15s
-    networks:
-      - opensme-net
     deploy:
       resources:
         limits:
