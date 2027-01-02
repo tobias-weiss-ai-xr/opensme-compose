@@ -106,6 +106,15 @@ services:
     profiles:
       - donotstart
 
+  # worldoffice-collaboration is now a netns PASSENGER of opencloud (bundle
+  # 2027-01-02), so it must be disabled together with its owner — a passenger
+  # without its owner is an invalid compose project ("depends on undefined
+  # service opencloud"), which is exactly what compose_config.py caught for the
+  # soho chain (the other two passengers were already listed here).
+  worldoffice-collaboration:
+    profiles:
+      - donotstart
+
   worldoffice-docserver:
     profiles:
       - donotstart
