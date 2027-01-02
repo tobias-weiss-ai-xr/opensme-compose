@@ -126,6 +126,19 @@ services:
           # (sogo6-server/invoiceninja pattern, R3 of the netns discipline)
           - opensme-stalwart-webadmin
           - stalwart-webadmin
+          # sogo6 passenger alias (ALI-02, BND-04 merge): the whole sogo6
+          # set (mail/sogo6.yml) rides THIS namespace and container-mode
+          # passengers get no DNS names of their own. sogo6-server is the
+          # ONE name consumers dial from outside the netns — intercom-
+          # broker's INTERCOM_BROKER_SOGO6_URL default
+          # http://sogo6-server:5000 (.env.example, services/intercom-
+          # broker.yml, intercom-broker/app.py, contracts/intercom-broker.yml)
+          # — so it must resolve to THIS endpoint, where the passenger's
+          # :5000 listener lives. redis/postgres/ui get NO alias: the
+          # server dials them over the shared loopback (127.0.0.1) and
+          # scripts reach them by container name via docker exec (R3
+          # flags only referenced names).
+          - sogo6-server
     labels:
       - "traefik.enable=true"
       # 2026-12-10 window: edge (host netns) cannot dial opensme-net endpoints
