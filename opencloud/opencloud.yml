@@ -302,8 +302,23 @@ services:
     command: ["-c", "opencloud collaboration server"]
     volumes:
       - opencloud-config:/etc/opencloud
-    networks:
-      - opensme-net
+    # Netns bundle (BND-02): the whole World-Office trio rides opencloud's
+    # network namespace — 3 own namespaces -> 0 extra (~44 numiptent entries
+    # each on the OpenVZ host). Verified live on openedusuite.org that the
+    # ports inside the ONE shared netns do not collide: opencloud
+    # 9100-9282 + 40554, collaboration 9300/9301, docserver 8080,
+    # coauthoring 8004. Owner first, then the passengers.
+    depends_on:
+      opencloud:
+        condition: service_started
+    # Compose rejects `networks:` next to network_mode — the opensme-net
+    # membership (and the pinned 172.19.0.17) stays on the owner. NOTE
+    # container-mode passengers get NO automatic DNS names (Docker registers
+    # no endpoint for them — verified locally on 29.10.2, and
+    # tests/00-static/check_netns_discipline.py R3): the trio's service
+    # names must live as aliases on opencloud's opensme-net endpoint
+    # (owner-side edit, tracked separately).
+    network_mode: "service:opencloud"
     environment:
       COLLABORATION_GRPC_ADDR: 0.0.0.0:9301
       COLLABORATION_HTTP_ADDR: 0.0.0.0:9300
@@ -376,8 +391,13 @@ services:
       DOCSERVER_PUBLIC_URL: https://${WORLD_OFFICE_DOMAIN:-office.opensme.graphwiz.ai}
       WOPI_TOKEN_MODE: passthrough
       EDITOR_UI_DIR: /app/editor-ui
-    networks:
-      - opensme-net
+    # Same netns bundle as the collaboration proxy above (see its comment
+    # for the port map / DNS caveat): shares opencloud's namespace, no
+    # `networks:` key of its own, starts after the owner.
+    depends_on:
+      opencloud:
+        condition: service_started
+    network_mode: "service:opencloud"
     # No in-container healthcheck: the docserver image's tooling is unknown
     # (may ship no curl/shell), and a probe that can't exec would make the
     # container PERMANENTLY unhealthy, which makes traefik v3.5+ filter the
@@ -447,8 +467,13 @@ services:
       - "traefik.http.routers.worldoffice-ws.service=worldoffice-ws"
     volumes:
       - worldoffice-coauthoring-data:/var/lib/worldoffice/data
-    networks:
-      - opensme-net
+    # Third passenger of the opencloud netns bundle (see the collaboration
+    # block for the port map / DNS caveat): no `networks:` key of its own,
+    # starts after the owner.
+    depends_on:
+      opencloud:
+        condition: service_started
+    network_mode: "service:opencloud"
     deploy:
       resources:
         limits:
