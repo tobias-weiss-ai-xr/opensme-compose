@@ -991,18 +991,23 @@ MUTATIONS = [
     {
         "name": "netns-extra-hosts-conflict",
         "file": "mail/sogo6.yml",
-        "old": '    network_mode: "service:sogo6-server"\n    # Restart discipline',
-        "new": '    network_mode: "service:sogo6-server"\n    extra_hosts: ["issuer:192.0.2.1"]\n    # Restart discipline',
+        "old": '    network_mode: "service:stalwart"\n    # Restart discipline: passengers are only networked while the OWNER netns',
+        "new": '    network_mode: "service:stalwart"\n    extra_hosts: ["issuer:192.0.2.1"]\n    # Restart discipline: passengers are only networked while the OWNER netns',
         "check": "tests/00-static/check_netns_discipline.py",
-        "why": "R2 — extra_hosts on a network_mode service aborts container create at the daemon (seen live 2026-12-10)",
+        "why": "R2 — extra_hosts on a network_mode service aborts container "
+              "create at the daemon (seen live 2026-12-10); sogo6-redis is a "
+              "passenger of stalwart since the BND-04 mail-plane merge",
     },
     {
         "name": "netns-passenger-alias-loss",
-        "file": "mail/sogo6.yml",
-        "old": '          - opensme-sogo6-redis\n',
+        "file": "mail/stalwart.yml",
+        "old": '          - sogo6-server\n',
         "new": '          # alias deleted (mutation)\n',
         "check": "tests/00-static/check_netns_discipline.py",
-        "why": "R3 — dropping an owner alias silently breaks DNS for referenced passenger names (sogo6/redis outage class)",
+        "why": "R3 — dropping an owner alias silently breaks DNS for "
+              "referenced passenger names (sogo6/redis outage class); "
+              "stalwart's endpoint carries the sogo6-server alias since the "
+              "BND-04 merge (intercom-broker dials it at :5000)",
     },
     {
         "name": "coverage-runner-wiring",
