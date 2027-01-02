@@ -314,8 +314,25 @@ def main() -> int:
                        ).get("limits") or {}
         check(bool(rest_limits.get("cpus")) and bool(rest_limits.get("memory")),
               "cms-rest keeps deploy.resources.limits")
-        check("opensme-net" in (rest.get("networks") or []),
-              "cms-rest joins opensme-net (no new networks)")
+        # netns bundle (BND-03): cms-rest is a PASSENGER of the cms netns
+        # (network_mode: "service:cms"), no longer a network member of
+        # its own. Docker registers NO DNS name for a passenger, so the
+        # cms OWNER's opensme-net endpoint must carry the 'cms-rest'
+        # alias — that is what keeps the storefront (services/web.yml
+        # REST_URL) and the e2e sidecar dialing http://cms-rest:8080.
+        check(rest.get("network_mode") == "service:cms",
+              "cms-rest is a netns passenger of cms (network_mode: "
+              "'service:cms' — one namespace for the whole cms profile)")
+        check(not rest.get("networks") and not rest.get("ports"),
+              "cms-rest declares NO networks/ports of its own (illegal "
+              "alongside network_mode; cms owns the network attachment)")
+        owner_endpoint = ((cms.get("networks") or {}).get("opensme-net")
+                          or {})
+        check("cms-rest" in (owner_endpoint.get("aliases") or []),
+              "the cms opensme-net endpoint carries the 'cms-rest' alias "
+              "(passengers get no DNS name of their own — that alias is "
+              "what keeps storefront + e2e sidecar dialing "
+              "http://cms-rest:8080)")
     cms_env = cms.get("environment") or {}
     check(cms_env.get("CRAP_INQUIRY_TO") == "${CMS_INQUIRY_TO:-}",
           "cms receives CRAP_INQUIRY_TO default-off (inquiry mail needs "
