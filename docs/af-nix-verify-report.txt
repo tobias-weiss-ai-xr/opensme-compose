@@ -73,7 +73,7 @@ could run:
     opensme-notes-y-provider, opensme-tika.
  2. opensme-opencloud needed stale containerd/runc task state cleared
     (unforgeable "container with given ID already exists") and its static IP
-    172.19.0.17 back (opensme-postgres, dynamic IP, had taken it after the
+    <opensme-net container IP> back (opensme-postgres, dynamic IP, had taken it after the
     restart-order shuffle) — postgres was disconnected/reconnected so
     opencloud could claim .17.
  3. Refreshed the fleet-traefik standin backend IPs in

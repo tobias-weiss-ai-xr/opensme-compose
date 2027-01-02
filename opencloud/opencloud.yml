@@ -226,19 +226,22 @@ services:
       # fine, and edge routing uses the file-provider static IP below (not the
       # docker provider), so container health is monitored externally.
       test: ["NONE"]
-    # Static IP: the Traefik file provider (dynamic/cloud-csp.yml) pins
-    # cloud.home to 172.19.0.17 (CSP override) — keep its frame-src in
-    # sync with opencloud/csp.yaml. A dynamic renumber on recreate would
-    # 502 the whole cloud UI at the edge.
     networks:
       opensme-net:
-        ipv4_address: 172.19.0.17
+        # The edge dials a FIXED address for cloud.home (traefik file provider
+        # dynamic/cloud-csp.yml), so this container must not roam. 172.19.0.245
+        # is what the deployed chain pins (ansible role opensme_suite
+        # files/opensme-live.yml); it is stated here too so the generic file,
+        # the docs and the CSP stand-in all name ONE address. 2027-01-02: a
+        # stale lease pin here was silently overridden by that overlay, which
+        # is how cloud.home 502'd while every file "looked" pinned.
+        ipv4_address: 172.19.0.245
         # Netns-owner aliases (ALI-01): the three World-Office passengers
         # below attach via network_mode: "service:opencloud" and get NO
         # automatic DNS names — Docker registers no endpoint for a
         # container-mode service — so their service names must live HERE
         # (R3 of tests/00-static/check_netns_discipline.py, sogo6/redis
-        # class). All three resolve to this endpoint (172.19.0.17), which
+        # class). All three resolve to this endpoint (172.19.0.245), which
         # is the ONE namespace the trio listens in: 9300/9301
         # collaboration, 8080 docserver, 8004 co-authoring — so a consumer
         # dialing the service name reaches the right port. Dialed today:
@@ -329,7 +332,7 @@ services:
       opencloud:
         condition: service_started
     # Compose rejects `networks:` next to network_mode — the opensme-net
-    # membership (and the pinned 172.19.0.17) stays on the owner. NOTE
+    # membership (and the pinned 172.19.0.245) stays on the owner. NOTE
     # container-mode passengers get NO automatic DNS names (Docker registers
     # no endpoint for them — verified locally on 29.10.2, and
     # tests/00-static/check_netns_discipline.py R3): the trio's service

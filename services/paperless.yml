@@ -116,8 +116,8 @@ services:
       # these hosts — without the bypass the SSO entry renders but the login
       # dies right after the button click (discovery 000/503 through the
       # proxy). Same pattern as SOGO_NO_PROXY in mail/sogo.yml.
-      NO_PROXY: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.17,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg}
-      no_proxy: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.17,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg}
+      NO_PROXY: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.245,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg}
+      no_proxy: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.245,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg}
       # TLS trust for the OIDC backchannel (discovery/token/userinfo against
       # https://auth.<domain> via host-gateway -> traefik): the lab wildcard
       # is baked into the image's SYSTEM bundle (images/paperless-oidc:
@@ -320,8 +320,8 @@ services:
       # Docker injects the host proxy into containers; the token endpoint and
       # stalwart are internal (host-gateway / compose DNS) — bypass it, same
       # NO_PROXY set the owner uses for its own IdP backchannel.
-      NO_PROXY: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.17,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg,stalwart}
-      no_proxy: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.17,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg,stalwart}
+      NO_PROXY: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.245,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg,stalwart}
+      no_proxy: ${PAPERLESS_NO_PROXY:-localhost,127.0.0.1,opencloud,minio,seaweedfs,172.19.0.245,.opensme.local,.opensme.graphwiz.ai,paperless-gotenberg,stalwart}
     volumes:
       - ./scripts/paperless_xoauth_sidecar.py:/usr/local/bin/paperless_xoauth_sidecar.py:ro
     # netns discipline: PASSENGER of paperless-ngx. No networks/extra_hosts/

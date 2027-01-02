@@ -42,7 +42,7 @@ This document catalogs **all current integration points** between openSME-compos
 | **SOGo** | Groupware | Webmail, calendar, contacts. **No direct OpenCloud integration**; could use CalDAV/CardDAV. | Standalone | OIDC via Zitadel | ✅ Yes | ⚠️ **Missing CardDAV/CalDAV bridge to OpenCloud** |
 | **SOGo** | Mailbox | Connects to Stalwart IMAP/SMTP. | `stalwart:143`, `stalwart:587` | IMAP/SMTP Auth | ✅ Yes | ℹ️ Separate from cloud storage |
 | **SeaweedFS** | S3 API | Object storage backend for Notes, Invoice Ninja. Replaced MinIO (2026-10-05). | `http://seaweedfs:9000`, aliased as `minio` | Identity-based (seaweedfs-s3.json) | ✅ Yes | ⚠️ MinIO console removed; needs admin UI replacement |
-| **Traefik** | Routing (OpenCloud) | Reverse proxy for OpenCloud external access. | `https://cloud.${OPENCLOUD_DOMAIN}` | None (TLS termination) | ✅ Yes | ℹ️ Static IP configured (172.19.0.17) |
+| **Traefik** | Routing (OpenCloud) | Reverse proxy for OpenCloud external access. | `https://cloud.${OPENCLOUD_DOMAIN}` | None (TLS termination) | ✅ Yes | ℹ️ Static IP configured (172.19.0.245) |
 | **Traefik** | Routing (MinIO/S3) | Reverse proxy for S3 API endpoint (SeaweedFS). | `https://minio.${OPENSME_DOMAIN}` | None (TLS termination) | ✅ Yes | ⚠️ Should add authentication layer |
 
 ---
@@ -144,7 +144,7 @@ no_proxy: "*"
 ### 4. Network Dependencies
 
 All services communicate via the `opensme-net` Docker network:
-- **OpenCloud** has static IP: `172.19.0.17` (required for Traefik CSP config)
+- **OpenCloud** has static IP: `172.19.0.245` (required for Traefik CSP config)
 - **SeaweedFS** aliased as `minio` for backward compatibility
 - **Traefik** routes external traffic to internal services
 - **Portal** → OpenCloud (WebDAV): `http://opensme-opencloud:9200`
