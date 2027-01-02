@@ -373,7 +373,12 @@ services:
     # (uid 1000) needs it for the fonts dir and other ephemeral state
     # ("mkdir /tmp: permission denied" crash-loop, live 2026-12-26).
     tmpfs:
-      - /tmp
+      # mode=1777 is NOT optional: without it docker mounts the tmpfs 0755 and
+      # the collaboration service (uid 1000) cannot create its
+      # OC_BASE_DATA_PATH=/tmp/opencloud — it crash-loops with
+      # 'mkdir /tmp/opencloud: permission denied' (found in the bundle
+      # deploy, 2027-01-02).
+      - /tmp:mode=1777,size=256m
     deploy:
       resources:
         limits:
